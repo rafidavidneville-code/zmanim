@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zmanim & Luach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, reverent, exact — a shul's printed luach, not an app dashboard.
+   IDEA: the wall luach: one sheet of times in hanging columns, red-letter days in red.
+   PICTURE: a sky band of today — night, dawn, day, dusk — with the sun's arc and a "now" line.
+   COLOUR and TYPE: white paper, techelet blue ink and fields, luach red for holidays; Frank Ruhl Libre + Assistant.
+   LAYOUT: blue header band; one centred column of large times; calendar grid on wide screens, agenda list on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#141a2e,#e8ecf6);--mute:light-dark(#5a6278,#9aa3ba);
+--blue:light-dark(#1b4aa0,#8fb1ff);--field:light-dark(#1b4aa0,#13285c);--fieldInk:#fff;
+--tint:light-dark(#eef3fc,#141d36);--line:light-dark(#dfe4ef,#26304a);--red:light-dark(#c22d2d,#ff7a7a);--redT:light-dark(#fdeeee,#3a1820);
+--card:light-dark(#fff,#111933)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Assistant,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.serif{font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:700;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px);margin:0}h2{font-size:30px;margin:0 0 10px}h3{font-size:21px;margin:0 0 6px}
+a{color:var(--blue)}button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.he{font-family:"Frank Ruhl Libre",serif;direction:rtl;unicode-bidi:isolate}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--field);color:var(--fieldInk)}
+.top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;align-items:baseline;gap:10px;color:inherit;text-decoration:none;margin-inline-end:auto}
+.brand b{font-family:"Frank Ruhl Libre",serif;font-size:26px}.brand span{font-family:"Frank Ruhl Libre",serif;font-size:20px;opacity:.75}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:inherit;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:rgba(255,255,255,.18)}
+nav a:hover{background:rgba(255,255,255,.1)}
+.view{display:none;padding-block:clamp(22px,4vw,44px) 60px}.view.on{display:block}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--blue)}.btn.pri{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600}
+.chip.red{background:var(--redT);color:var(--red)}
+.mute{color:var(--mute)}.small{font-size:14px}
+/* Today */
+.daybar{display:flex;flex-wrap:wrap;align-items:end;gap:14px 24px;margin-bottom:18px}
+.daybar .dates{margin-inline-end:auto}
+.hdate{font-size:19px;margin-top:6px}.hdate .he{font-size:22px;margin-left:12px}
+.events{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.locbtn{background:none;border:0;padding:0;color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.dnav{display:flex;gap:6px}
+.sky{position:relative;height:150px;margin:6px 0 26px;border-radius:14px;overflow:hidden}
+.sky>svg{position:absolute;inset:0;width:100%;height:100%}
+.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
+.row .nm{font-weight:700;font-size:18px}.row .nm .he{font-weight:500;color:var(--mute);margin-left:10px;font-size:17px}
+.row .op{grid-column:1;font-size:14px;color:var(--mute)}
+.row .op button{background:none;border:0;color:var(--blue);padding:0 2px;cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:2px}
+.row .tm{grid-row:1/span 2;grid-column:2;font-family:"Frank Ruhl Libre",serif;font-size:clamp(28px,4.4vw,38px);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end}
+.row.past{opacity:.55}.row.next{background:var(--tint);border-radius:8px}
+.row.next .tm{color:var(--blue)}.row.spec .nm{color:var(--red)}
+.foot{margin-top:22px;font-size:14px;color:var(--mute);max-width:70ch}
+/* Calendar */
+.calhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+.calhead h2{margin:0;margin-inline-end:auto}.calhead .sub{display:block;font-size:18px;color:var(--mute);font-weight:500;margin-top:4px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tg{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;min-height:40px;font-size:15px}
+.tg input{width:18px;height:18px;accent-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--ink);border-left:1px solid var(--line)}
+.grid .dh{padding:8px 6px;font-weight:700;font-size:14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cell{min-height:118px;padding:6px 7px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;background:var(--card);text-align:start;font-size:13px;display:flex;flex-direction:column;gap:2px;border-top:0;border-left:0;border-radius:0}
+.cell:hover{background:var(--tint)}.cell.out{opacity:.38}.cell.sel{outline:2px solid var(--blue);outline-offset:-2px}
+.cell.shab{background:var(--tint)}.cell.today .gd{background:var(--blue);color:var(--bg);border-radius:999px;padding:0 7px}
+.cell .tp{display:flex;justify-content:space-between;align-items:baseline}
+.gd{font-weight:700;font-size:16px}.hd{font-family:"Frank Ruhl Libre",serif;font-size:15px;color:var(--mute)}
+.ev{color:var(--red);font-weight:700;line-height:1.2}.ev.rc,.ev.mod{color:var(--blue)}.ev.mn{color:var(--mute);font-weight:600}
+.ct{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agenda{display:none;list-style:none;padding:0;margin:0;border-top:2px solid var(--ink)}
+.agenda li button{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
+.agenda .ad{font-weight:700;font-size:20px;line-height:1}.agenda .ad small{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-top:3px}
+.agenda li.shab button{background:var(--tint)}.agenda li.sel button{outline:2px solid var(--blue);outline-offset:-2px}
+.detail{margin-top:26px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.detail .list .tm{font-size:28px}
+.years{margin-top:34px}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;border-bottom:2px solid var(--ink)}td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover{background:var(--tint)}
+/* Learn */
+.lead{font-size:18.5px;max-width:68ch}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:18px 0 8px;border-block:1px solid var(--line)}
+.scroll button{flex:none;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:40px;font-size:15px}
+@media(min-width:900px){.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+.art{padding:28px 0;border-bottom:1px solid var(--line);scroll-margin-top:70px}
+.art .h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.art .h .he{font-size:24px;color:var(--mute)}
+.art p{max-width:70ch}
+.common{border-inline-start:4px solid var(--blue);background:var(--tint);padding:12px 16px;border-radius:0 10px 10px 0;max-width:72ch;margin:14px 0}
+.common b{display:block;margin-bottom:2px}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.srcs a{font-size:14px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none}
+.srcs a:hover{border-color:var(--blue)}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:22px}
+.intro div{padding:18px;background:var(--tint);border-radius:12px}
+/* Prefs */
+.set{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px 40px;padding:24px 0;border-bottom:1px solid var(--line)}
+.set>div:first-child p{margin:4px 0 0}
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--blue);flex:none}
+.opt .t{margin-inline-start:auto;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.opt:has(input:checked){border-color:var(--blue);background:var(--tint)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+input[type=number],input[type=text],select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px;width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.msg{font-size:14px;margin-top:8px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:720px){.grid{display:none}.agenda{display:block}.set{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:600px){table{font-size:14px}nav a{padding:8px 10px}.brand span{display:none}.sky{height:130px}}
+@media(prefers-reduced-motion:no-preference){.row.next{animation:glow 2.4s ease-in-out 2}@keyframes glow{50%{box-shadow:0 0 0 4px var(--tint)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="#today"><b>Zmanim</b><span>זמנים</span></a>
+  <nav>
+    <a href="#today" data-v="today">Today</a>
+    <a href="#calendar" data-v="calendar">Calendar</a>
+    <a href="#learn" data-v="learn">Learn</a>
+    <a href="#prefs" data-v="prefs">Preferences</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="view" id="v-today"></section>
+  <section class="view" id="v-calendar"></section>
+  <section class="view" id="v-learn">
+    <h1>Every zman, and why</h1>
+    <p class="lead">Each zman below lists the opinions behind it, how they are calculated, what is commonly followed and why, and links to the sources on Sefaria. Times shown are for <b id="learnLoc"></b> today.</p>
+    <div class="intro">
+      <div><h3>Seasonal hours</h3><p>Most daytime zmanim use the <i>sha’ah zmanit</i>: one-twelfth of the day, whatever its length. In summer an hour may be 75 minutes and in winter 45. Today’s GRA hour here is <b id="hGra"></b>, and the Magen Avraham (72-min) hour is <b id="hMga"></b>.</p></div>
+      <div><h3>GRA vs Magen Avraham</h3><p>The central disagreement is where the day starts and ends. The <b>GRA</b> counts from sunrise to sunset. The <b>Magen Avraham</b> counts from dawn to nightfall. Because the Magen Avraham’s day starts earlier, his morning deadlines are earlier too.</p></div>
+      <div><h3>Minutes or degrees?</h3><p>The Gemara measures twilight in walking time: a <i>mil</i> is 18, 22.5 or 24 minutes. That is precise for Jerusalem around the equinox. Elsewhere and in other seasons, many authorities convert it to the sun’s depth below the horizon (e.g. 72 min ≈ 16.1°), so the time matches the actual darkness.</p></div>
+    </div>
+    <div class="scroll" id="learnNav"></div>
+    <div id="learnBody"></div>
+    <p class="foot">Times are calculated astronomically (NOAA solar algorithm), typically to within a minute. Real conditions, such as mountains, refraction and local custom, vary. Deadlines are rounded earlier and start times later. This is a learning and planning tool: for practical halachah, follow your community’s luach and your rav.</p>
+  </section>
+  <section class="view" id="v-prefs"></section>
+</main>
+<script>
+{
+/* ===== Astronomy (NOAA solar algorithm) ===== */
+const RAD = Math.PI / 180, MIN = 60000, DAYMS = 86400000;
+function solar(jc) {
+  const L0 = ((280.46646 + jc * (36000.76983 + jc * 0.0003032)) % 360 + 360) % 360;
+  const M = 357.52911 + jc * (35999.05029 - 0.0001537 * jc);
+  const e = 0.016708634 - jc * (0.000042037 + 0.0000001267 * jc);
+  const C = Math.sin(M * RAD) * (1.914602 - jc * (0.004817 + 0.000014 * jc)) + Math.sin(2 * M * RAD) * (0.019993 - 0.000101 * jc) + Math.sin(3 * M * RAD) * 0.000289;
+  const om = 125.04 - 1934.136 * jc;
+  const app = L0 + C - 0.00569 - 0.00478 * Math.sin(om * RAD);
+  const eps0 = 23 + (26 + (21.448 - jc * (46.815 + jc * (0.00059 - jc * 0.001813))) / 60) / 60;
+  const eps = eps0 + 0.00256 * Math.cos(om * RAD);
+  const decl = Math.asin(Math.sin(eps * RAD) * Math.sin(app * RAD)) / RAD;
+  let y = Math.tan(eps * RAD / 2); y *= y;
+  const eot = 4 * (y * Math.sin(2 * L0 * RAD) - 2 * e * Math.sin(M * RAD) + 4 * e * y * Math.sin(M * RAD) * Math.cos(2 * L0 * RAD) - 0.5 * y * y * Math.sin(4 * L0 * RAD) - 1.25 * e * e * Math.sin(2 * M * RAD)) / RAD;
+  return { decl, eot };
+}
+// UTC epoch ms when the sun's centre is at `zenith` degrees on civil date y-m-d; NaN if it never gets there
+function sunEvent(y, m, d, lat, lng, zenith, rising) {
+  const base = Date.UTC(y, m - 1, d), jd0 = base / DAYMS + 2440587.5;
+  let t = (720 - 4 * lng) / 1440;
+  for (let i = 0; i < 4; i++) {
+    const { decl, eot } = solar((jd0 + t - 2451545) / 36525);
+    const cosH = (Math.cos(zenith * RAD) - Math.sin(lat * RAD) * Math.sin(decl * RAD)) / (Math.cos(lat * RAD) * Math.cos(decl * RAD));
+    if (cosH > 1 || cosH < -1) return NaN;
+    const H = Math.acos(cosH) / RAD, noon = 720 - 4 * lng - eot;
+    t = (noon + (rising ? -4 * H : 4 * H)) / 1440;
+  }
+  return base + t * DAYMS;
+}
+function solarNoon(y, m, d, lng) {
+  const base = Date.UTC(y, m - 1, d), jd0 = base / DAYMS + 2440587.5;
+  let t = (720 - 4 * lng) / 1440;
+  for (let i = 0; i < 3; i++) { const { eot } = solar((jd0 + t - 2451545) / 36525); t = (720 - 4 * lng - eot) / 1440; }
+  return base + t * DAYMS;
+}
+
+/* ===== Hebrew calendar (after Reingold & Dershowitz, Calendrical Calculations) ===== */
+const HEPOCH = -1373427;
+const isLeap = y => ((7 * y + 1) % 19) < 7;
+const lastMonth = y => isLeap(y) ? 13 : 12;
+const _el = {};
+function elapsed(y) {
+  if (_el[y] != null) return _el[y];
+  const me = Math.floor((235 * y - 234) / 19), parts = 12084 + 13753 * me;
+  let day = 29 * me + Math.floor(parts / 25920);
+  if ((3 * (day + 1)) % 7 < 3) day++;
+  return (_el[y] = day);
+}
+function yearDelay(y) { const l = elapsed(y - 1), p = elapsed(y), n = elapsed(y + 1); return n - p === 356 ? 2 : p - l === 382 ? 1 : 0; }
+const newYear = y => HEPOCH + elapsed(y) + yearDelay(y);
+const yearDays = y => newYear(y + 1) - newYear(y);
+function monthDays(y, m) {
+  if ([2, 4, 6, 10, 13].includes(m)) return 29;
+  if (m === 12 && !isLeap(y)) return 29;
+  if (m === 8 && yearDays(y) % 10 !== 5) return 29;
+  if (m === 9 && yearDays(y) % 10 === 3) return 29;
+  return 30;
+}
+function rdFromHeb(y, m, d) {
+  let r = newYear(y) + d - 1;
+  if (m < 7) { for (let i = 7; i <= lastMonth(y); i++) r += monthDays(y, i); for (let i = 1; i < m; i++) r += monthDays(y, i); }
+  else for (let i = 7; i < m; i++) r += monthDays(y, i);
+  return r;
+}
+function hebFromRd(rd) {
+  const approx = Math.floor((rd - HEPOCH) / (35975351 / 98496)) + 1;
+  let y = approx - 1; while (newYear(y + 1) <= rd) y++;
+  let m = rd < rdFromHeb(y, 1, 1) ? 7 : 1;
+  while (rd > rdFromHeb(y, m, monthDays(y, m))) m = m === lastMonth(y) ? 1 : m + 1;
+  return { y, m, d: rd - rdFromHeb(y, m, 1) + 1 };
+}
+const rdFromG = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / DAYMS) + 719163;
+function gFromRd(rd) { const t = new Date((rd - 719163) * DAYMS); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+const dow = rd => ((rd % 7) + 7) % 7; // 0 = Sunday
+
+const HMONTH = ['', 'Nisan', 'Iyar', 'Sivan', 'Tammuz', 'Av', 'Elul', 'Tishrei', 'Cheshvan', 'Kislev', 'Tevet', 'Shevat', 'Adar', 'Adar II'];
+const HMONTH_HE = ['', 'ניסן', 'אייר', 'סיון', 'תמוז', 'אב', 'אלול', 'תשרי', 'חשון', 'כסלו', 'טבת', 'שבט', 'אדר', 'אדר ב׳'];
+function monthName(y, m, he) { if (m === 12 && isLeap(y)) return he ? 'אדר א׳' : 'Adar I'; return (he ? HMONTH_HE : HMONTH)[m]; }
+function gematria(n) {
+  const ones = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'], tens = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'], hund = ['', 'ק', 'ר', 'ש', 'ת', 'תק', 'תר', 'תש', 'תת', 'תתק'];
+  n %= 1000; let s = hund[Math.floor(n / 100)]; n %= 100;
+  if (n === 15) s += 'טו'; else if (n === 16) s += 'טז'; else s += tens[Math.floor(n / 10)] + ones[n % 10];
+  return s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳';
+}
+
+/* ===== Holidays ===== */
+// types: yt (yom tov), major (major fast), fast (minor fast), chag (festive, work allowed), rc, modern, erev, chol, minor
+const _hol = {};
+function holidays(hy, israel) {
+  const key = hy + (israel ? 'i' : 'd'); if (_hol[key]) return _hol[key];
+  const map = {}, add = (rd, name, he, type, extra) => (map[rd] = map[rd] || []).push(Object.assign({ name, he, type }, extra || {}));
+  const H = (m, d) => rdFromHeb(hy, m, d), adar = isLeap(hy) ? 13 : 12;
+  // Tishrei (start of hy)
+  add(rdFromHeb(hy, 7, 1) - 1, 'Erev Rosh Hashanah', 'ערב ראש השנה', 'erev');
+  add(rdFromHeb(hy, 7, 1), 'Rosh Hashanah I', 'ראש השנה א׳', 'yt');
+  add(rdFromHeb(hy, 7, 2), 'Rosh Hashanah II', 'ראש השנה ב׳', 'yt');
+  let g = rdFromHeb(hy, 7, 3); if (dow(g) === 6) g++;
+  add(g, 'Tzom Gedaliah', 'צום גדליה', 'fast');
+  add(rdFromHeb(hy, 7, 9), 'Erev Yom Kippur', 'ערב יום כיפור', 'erev', { fastEve: true });
+  add(rdFromHeb(hy, 7, 10), 'Yom Kippur', 'יום כיפור', 'yt', { majorFast: true });
+  add(rdFromHeb(hy, 7, 14), 'Erev Sukkot', 'ערב סוכות', 'erev');
+  add(rdFromHeb(hy, 7, 15), 'Sukkot I', 'סוכות א׳', 'yt');
+  if (israel) for (let d = 16; d <= 20; d++) add(rdFromHeb(hy, 7, d), 'Chol HaMoed Sukkot', 'חול המועד סוכות', 'chol');
+  else { add(rdFromHeb(hy, 7, 16), 'Sukkot II', 'סוכות ב׳', 'yt'); for (let d = 17; d <= 20; d++) add(rdFromHeb(hy, 7, d), 'Chol HaMoed Sukkot', 'חול המועד סוכות', 'chol'); }
+  add(rdFromHeb(hy, 7, 21), 'Hoshana Rabbah', 'הושענא רבה', 'chol');
+  if (israel) add(rdFromHeb(hy, 7, 22), 'Shemini Atzeret / Simchat Torah', 'שמיני עצרת ושמחת תורה', 'yt');
+  else { add(rdFromHeb(hy, 7, 22), 'Shemini Atzeret', 'שמיני עצרת', 'yt'); add(rdFromHeb(hy, 7, 23), 'Simchat Torah', 'שמחת תורה', 'yt'); }
+  // Chanukah
+  const ch = rdFromHeb(hy, 9, 25);
+  add(ch - 1, 'Erev Chanukah — light 1st candle tonight', 'ערב חנוכה', 'minor');
+  for (let i = 0; i < 8; i++) add(ch + i, 'Chanukah: ' + (i + 1) + ' candle' + (i ? 's' : '') + ' last night' + (i < 7 ? ', ' + (i + 2) + ' tonight' : ''), 'חנוכה', 'chag', { short: 'Chanukah ' + (i + 1) });
+  add(rdFromHeb(hy, 10, 10), 'Asara B’Tevet', 'עשרה בטבת', 'fast');
+  add(rdFromHeb(hy, 11, 15), 'Tu BiShvat', 'ט״ו בשבט', 'minor');
+  if (isLeap(hy)) { add(rdFromHeb(hy, 12, 14), 'Purim Katan', 'פורים קטן', 'minor'); add(rdFromHeb(hy, 12, 15), 'Shushan Purim Katan', 'שושן פורים קטן', 'minor'); }
+  let te = rdFromHeb(hy, adar, 13); if (dow(te) === 6) te -= 2;
+  add(te, 'Ta’anit Esther', 'תענית אסתר', 'fast');
+  add(rdFromHeb(hy, adar, 14), 'Purim', 'פורים', 'chag');
+  add(rdFromHeb(hy, adar, 15), 'Shushan Purim (Jerusalem)', 'שושן פורים', 'chag');
+  // Nisan
+  let tb = rdFromHeb(hy, 1, 14); if (dow(tb) === 6) tb -= 2;
+  add(tb, 'Ta’anit Bechorot (firstborn)', 'תענית בכורות', 'fast', { firstborn: true });
+  add(rdFromHeb(hy, 1, 14), 'Erev Pesach', 'ערב פסח', 'erev', { chametz: true });
+  add(rdFromHeb(hy, 1, 15), 'Pesach I', 'פסח א׳', 'yt');
+  if (israel) { for (let d = 16; d <= 20; d++) add(rdFromHeb(hy, 1, d), 'Chol HaMoed Pesach', 'חול המועד פסח', 'chol'); add(rdFromHeb(hy, 1, 21), 'Pesach VII', 'שביעי של פסח', 'yt'); }
+  else { add(rdFromHeb(hy, 1, 16), 'Pesach II', 'פסח ב׳', 'yt'); for (let d = 17; d <= 20; d++) add(rdFromHeb(hy, 1, d), 'Chol HaMoed Pesach', 'חול המועד פסח', 'chol'); add(rdFromHeb(hy, 1, 21), 'Pesach VII', 'שביעי של פסח', 'yt'); add(rdFromHeb(hy, 1, 22), 'Pesach VIII', 'אחרון של פסח', 'yt'); }
+  let ys = rdFromHeb(hy, 1, 27); if (dow(ys) === 5) ys--; else if (dow(ys) === 0) ys++;
+  add(ys, 'Yom HaShoah', 'יום השואה', 'modern');
+  let ya = rdFromHeb(hy, 2, 5); if (dow(ya) === 5) ya -= 1; else if (dow(ya) === 6) ya -= 2; else if (dow(ya) === 1) ya += 1;
+  add(ya - 1, 'Yom HaZikaron', 'יום הזיכרון', 'modern'); add(ya, 'Yom HaAtzmaut', 'יום העצמאות', 'modern');
+  add(rdFromHeb(hy, 2, 14), 'Pesach Sheni', 'פסח שני', 'minor');
+  add(rdFromHeb(hy, 2, 18), 'Lag BaOmer', 'ל״ג בעומר', 'chag');
+  add(rdFromHeb(hy, 2, 28), 'Yom Yerushalayim', 'יום ירושלים', 'modern');
+  add(rdFromHeb(hy, 3, 5), 'Erev Shavuot', 'ערב שבועות', 'erev');
+  add(rdFromHeb(hy, 3, 6), israel ? 'Shavuot' : 'Shavuot I', 'שבועות', 'yt');
+  if (!israel) add(rdFromHeb(hy, 3, 7), 'Shavuot II', 'שבועות ב׳', 'yt');
+  let t17 = rdFromHeb(hy, 4, 17); if (dow(t17) === 6) t17++;
+  add(t17, 'Shiva Asar B’Tammuz', 'שבעה עשר בתמוז', 'fast');
+  let av = rdFromHeb(hy, 5, 9); if (dow(av) === 6) av++;
+  add(av - 1, av - 1 === rdFromHeb(hy, 5, 9) ? 'Shabbat — Tisha B’Av postponed' : 'Erev Tisha B’Av', 'ערב תשעה באב', 'erev', { fastEve: true });
+  add(av, 'Tisha B’Av' + (av !== rdFromHeb(hy, 5, 9) ? ' (observed)' : ''), 'תשעה באב', 'major');
+  add(rdFromHeb(hy, 5, 15), 'Tu B’Av', 'ט״ו באב', 'minor');
+  // Rosh Chodesh
+  for (let m = 1; m <= lastMonth(hy); m++) {
+    if (m === 7) continue;
+    const nm = monthName(hy, m);
+    const prev = m === 1 ? lastMonth(hy) : m - 1;
+    if (monthDays(hy, prev) === 30 || m === 8) {
+      // 30th of previous month (for Cheshvan, 30 Tishrei is always present)
+      add(rdFromHeb(hy, m, 1) - 1, 'Rosh Chodesh ' + nm, 'ראש חודש', 'rc');
+    }
+    add(rdFromHeb(hy, m, 1), 'Rosh Chodesh ' + nm, 'ראש חודש', 'rc');
+  }
+  // Omer
+  const om = rdFromHeb(hy, 1, 15);
+  for (let i = 1; i <= 49; i++) (map[om + i - 1] = map[om + i - 1] || []).omer = i;
+  return (_hol[key] = map);
+}
+function eventsFor(rd, israel) {
+  const h = hebFromRd(rd), a = holidays(h.y, israel)[rd] || [];
+  const out = a.filter(e => e.type !== 'skip').slice();
+  out.omer = a.omer;
+  return out;
+}
+function isYomTov(rd, israel) { return eventsFor(rd, israel).some(e => e.type === 'yt'); }
+function isHoly(rd, israel) { return dow(rd) === 6 || isYomTov(rd, israel); }
+if (typeof module !== 'undefined' && module.exports) module.exports = { sunEvent, solarNoon, hebFromRd, rdFromHeb, rdFromG, gFromRd, dow, eventsFor, gematria, monthName, isHoly };
+
+/* ===== Locations ===== */
+const CITIES = [
+  ['Jerusalem', 'Israel', 31.778, 35.235, 754, 'Asia/Jerusalem', 1, 40],
+  ['Bnei Brak', 'Israel', 32.084, 34.834, 30, 'Asia/Jerusalem', 1, 18],
+  ['Tel Aviv', 'Israel', 32.080, 34.781, 20, 'Asia/Jerusalem', 1, 18],
+  ['Haifa', 'Israel', 32.794, 34.990, 250, 'Asia/Jerusalem', 1, 30],
+  ['Beit Shemesh', 'Israel', 31.747, 34.988, 300, 'Asia/Jerusalem', 1, 18],
+  ['Modi’in', 'Israel', 31.898, 35.010, 280, 'Asia/Jerusalem', 1, 18],
+  ['Efrat / Gush Etzion', 'Israel', 31.653, 35.150, 900, 'Asia/Jerusalem', 1, 18],
+  ['Tzfat', 'Israel', 32.966, 35.496, 900, 'Asia/Jerusalem', 1, 18],
+  ['Be’er Sheva', 'Israel', 31.252, 34.791, 260, 'Asia/Jerusalem', 1, 18],
+  ['New York', 'USA', 40.713, -74.006, 10, 'America/New_York', 0, 18],
+  ['Brooklyn', 'USA', 40.650, -73.950, 10, 'America/New_York', 0, 18],
+  ['Lakewood', 'USA', 40.096, -74.218, 20, 'America/New_York', 0, 18],
+  ['Monsey', 'USA', 41.111, -74.068, 150, 'America/New_York', 0, 18],
+  ['Baltimore', 'USA', 39.290, -76.612, 30, 'America/New_York', 0, 18],
+  ['Miami', 'USA', 25.762, -80.192, 2, 'America/New_York', 0, 18],
+  ['Chicago', 'USA', 41.878, -87.630, 180, 'America/Chicago', 0, 18],
+  ['Los Angeles', 'USA', 34.052, -118.244, 90, 'America/Los_Angeles', 0, 18],
+  ['Toronto', 'Canada', 43.653, -79.383, 76, 'America/Toronto', 0, 18],
+  ['Montreal', 'Canada', 45.502, -73.567, 30, 'America/Toronto', 0, 18],
+  ['Mexico City', 'Mexico', 19.433, -99.133, 2240, 'America/Mexico_City', 0, 18],
+  ['Buenos Aires', 'Argentina', -34.604, -58.382, 25, 'America/Argentina/Buenos_Aires', 0, 18],
+  ['São Paulo', 'Brazil', -23.551, -46.633, 760, 'America/Sao_Paulo', 0, 18],
+  ['London', 'UK', 51.507, -0.128, 15, 'Europe/London', 0, 18],
+  ['Manchester', 'UK', 53.480, -2.242, 40, 'Europe/London', 0, 18],
+  ['Gateshead', 'UK', 54.952, -1.603, 60, 'Europe/London', 0, 18],
+  ['Paris', 'France', 48.857, 2.352, 35, 'Europe/Paris', 0, 18],
+  ['Antwerp', 'Belgium', 51.219, 4.402, 10, 'Europe/Brussels', 0, 18],
+  ['Amsterdam', 'Netherlands', 52.370, 4.895, 0, 'Europe/Amsterdam', 0, 18],
+  ['Zurich', 'Switzerland', 47.377, 8.541, 410, 'Europe/Zurich', 0, 18],
+  ['Moscow', 'Russia', 55.756, 37.617, 150, 'Europe/Moscow', 0, 18],
+  ['Johannesburg', 'South Africa', -26.204, 28.047, 1750, 'Africa/Johannesburg', 0, 18],
+  ['Melbourne', 'Australia', -37.814, 144.963, 30, 'Australia/Melbourne', 0, 18],
+  ['Sydney', 'Australia', -33.869, 151.209, 20, 'Australia/Sydney', 0, 18]
+].map(([name, country, lat, lng, elev, tz, il, candles]) => ({ name, country, lat, lng, elev, tz, il: !!il, candles }));
+
+/* ===== Sources (Sefaria) ===== */
+const SF = 'https://www.sefaria.org/';
+const SA = (s, k) => ({ t: 'Shulchan Aruch, Orach Chaim ' + s + (k ? ':' + k : ''), u: SF + 'Shulchan_Arukh,_Orach_Chayim.' + s + (k ? '.' + k : '') });
+const MB = (s, k) => ({ t: 'Mishnah Berurah ' + s + (k ? ':' + k : ''), u: SF + 'Mishnah_Berurah.' + s + (k ? '.' + k : '') });
+const GM = (t, daf) => ({ t: 'Talmud Bavli, ' + t + ' ' + daf, u: SF + t.replace(/ /g, '_') + '.' + daf });
+const MS = (t, p, m) => ({ t: 'Mishnah ' + t + ' ' + p + ':' + m, u: SF + 'Mishnah_' + t + '.' + p + '.' + m });
+
+/* ===== Zmanim and their opinions =====
+   r: rounding — 'f' floor (deadlines: be early), 'c' ceil (start times: be late), 'n' nearest */
+const CATS = [
+  { id: 'alos', en: 'Dawn', he: 'עלות השחר', tr: 'Alot HaShachar', ops: [
+    ['a16_1', '16.1°', 'Sun 16.1° below the horizon', c => c.dawn(16.1), 'n', 'The angle the sun is at 72 minutes before sunrise in Jerusalem around the equinox. Scales the 72-minute shiur to your latitude and season.'],
+    ['a72', '72 minutes', '72 fixed minutes before sunrise', c => c.sr - 72 * MIN, 'n', '4 mil × 18 minutes per mil.'],
+    ['a72z', '72 zmaniyot', '72 proportional minutes (1/10 of the day)', c => c.sr - 1.2 * c.hGra, 'n', 'Proportional minutes: longer in summer, shorter in winter. Used by Rav Ovadia Yosef and many Sefardim.'],
+    ['a90', '90 minutes', '90 fixed minutes before sunrise', c => c.sr - 90 * MIN, 'n', '4 mil × 22.5 minutes per mil.'],
+    ['a90z', '90 zmaniyot', '90 proportional minutes', c => c.sr - 1.5 * c.hGra, 'n', ''],
+    ['a19_8', '19.8°', 'Sun 19.8° below the horizon (≈90 min)', c => c.dawn(19.8), 'n', 'Degree equivalent of 90 minutes in Jerusalem at the equinox.'],
+    ['a120', '120 minutes', '120 fixed minutes before sunrise', c => c.sr - 120 * MIN, 'n', 'A very stringent shiur, sometimes used to end the night for eating before a fast.']
+  ],
+    about: 'Dawn is the first light on the eastern horizon. The Gemara says a person walks four mil between dawn and sunrise. Halachically it is the start of the day. A daytime mitzvah done after dawn counts, at least after the fact (bedi’eved), and a minor fast begins then.',
+    common: 'Most calendars print 72 minutes or its degree equivalent, 16.1°. Degrees track how dark the sky actually is, so they are generally preferred far from Jerusalem’s latitude and in summer. For fasts, some are stringent and stop eating at the earlier 90-minute / 19.8° time. For daytime mitzvot done early, the later time is the stringent one.',
+    sources: [GM('Pesachim', '93b'), GM('Pesachim', '94a'), SA(89, 1), SA(459, 2), SA(564)] },
+
+  { id: 'misheyakir', en: 'Earliest tallit & tefillin', he: 'משיכיר', tr: 'Misheyakir', ops: [
+    ['m11_5', '11.5°', 'Sun 11.5° below the horizon', c => c.dawn(11.5), 'n', 'The earliest of the common times. Printed in many Israeli calendars.'],
+    ['m11', '11°', 'Sun 11° below the horizon', c => c.dawn(11), 'n', ''],
+    ['m10_2', '10.2°', 'Sun 10.2° below the horizon', c => c.dawn(10.2), 'n', 'A later, more cautious time, common in North American calendars.']
+  ],
+    about: 'Misheyakir is when there is enough light to recognise an acquaintance from four amot away. From then on one may put on tallit and tefillin with a berachah and recite Shema. In a pressing case one may also daven at this time, for example before travelling.',
+    common: 'Calendars differ between about 10.2° and 11.5°. The larger the angle, the earlier the time. If your community has no set custom, the later time (10.2°) is the safer choice when you are not pressed for time.',
+    sources: [GM('Berakhot', '9b'), SA(18, 3), SA(30, 1), SA(58, 1), MB(58)] },
+
+  { id: 'netz', en: 'Sunrise', he: 'הנץ החמה', tr: 'Netz HaChamah', ops: [
+    ['n_sea', 'Sea level', 'Sunrise at sea level', c => c.sr, 'c', 'Standard astronomical sunrise, including atmospheric refraction.'],
+    ['n_elev', 'Elevation adjusted', 'Sunrise seen from your elevation', c => c.srE, 'c', 'Earlier when you are high up, because you see further over the horizon.'],
+    ['n_amiti', 'Netz amiti (1.583°)', 'Ba’al HaTanya’s “true” sunrise', c => c.dawn(1.583), 'c', 'Used by Chabad as the start of the day when counting seasonal hours.']
+  ],
+    about: 'Sunrise is the ideal time to begin the Amidah of Shacharit. Davening k’vatikin means finishing the berachot of Shema just before sunrise, so that the Amidah starts at sunrise. From sunrise on, every daytime mitzvah is performed in its ideal time.',
+    common: 'Most calendars use sea-level sunrise. Some Israeli luchot for vatikin minyanim calculate the visible sunrise, taking local mountains into account. That is a topographic calculation this site does not do.',
+    sources: [GM('Berakhot', '9b'), SA(58, 1), SA(89, 1)] },
+
+  { id: 'shema', en: 'Latest Shema', he: 'סוף זמן קריאת שמע', tr: 'Sof Zman Kriat Shema', ops: [
+    ['s_mga90', 'Magen Avraham · 90 min', '3 hours of a dawn-to-nightfall day (90 min)', c => c.Z('M90', 3), 'f', ''],
+    ['s_mga16', 'Magen Avraham · 16.1°', '3 hours of a 16.1°–16.1° day', c => c.Z('M16', 3), 'f', ''],
+    ['s_mga72', 'Magen Avraham · 72 min', '3 hours of a dawn-to-nightfall day (72 min)', c => c.Z('M72', 3), 'f', 'The most widely printed Magen Avraham time.'],
+    ['s_mga72z', 'Magen Avraham · 72 zmaniyot', '3 hours, day = sunrise−72 zmaniyot to sunset+72 zmaniyot', c => c.Z('M72Z', 3), 'f', 'Sefardi practice following Rav Ovadia Yosef.'],
+    ['s_gra', 'GRA', '3 hours of a sunrise-to-sunset day', c => c.Z('GRA', 3), 'f', 'Vilna Gaon and Levush. The main halachic baseline.'],
+    ['s_tanya', 'Ba’al HaTanya', '3 hours of a netz amiti–shkiah amiti day', c => c.Z('TANYA', 3), 'f', 'Chabad practice.']
+  ],
+    about: 'The morning Shema must be recited within the first three seasonal hours of the day. A seasonal hour (sha’ah zmanit) is one-twelfth of the day, however long the day is. The disagreement is over where the day begins and ends. The Magen Avraham counts from dawn to nightfall. The GRA (Vilna Gaon) counts from sunrise to sunset, which makes his deadline later.',
+    common: 'Most calendars print both. Many people try to finish Shema by the Magen Avraham time, especially as a stringency for a Torah obligation, and rely on the GRA when necessary. Chabad uses the Ba’al HaTanya’s calculation. Many Sefardim use the Magen Avraham time in proportional minutes.',
+    sources: [MS('Berakhot', 1, 2), SA(58, 1), MB(58, 4), SA(459, 2)] },
+
+  { id: 'tefillah', en: 'Latest Shacharit', he: 'סוף זמן תפילה', tr: 'Sof Zman Tefillah', ops: [
+    ['q_mga72', 'Magen Avraham · 72 min', '4 hours of a dawn-to-nightfall day (72 min)', c => c.Z('M72', 4), 'f', ''],
+    ['q_mga16', 'Magen Avraham · 16.1°', '4 hours of a 16.1°–16.1° day', c => c.Z('M16', 4), 'f', ''],
+    ['q_mga72z', 'Magen Avraham · 72 zmaniyot', '4 hours (proportional 72)', c => c.Z('M72Z', 4), 'f', ''],
+    ['q_gra', 'GRA', '4 hours of a sunrise-to-sunset day', c => c.Z('GRA', 4), 'f', ''],
+    ['q_tanya', 'Ba’al HaTanya', '4 hours of a netz amiti–shkiah amiti day', c => c.Z('TANYA', 4), 'f', '']
+  ],
+    about: 'The Shacharit Amidah should be prayed by the end of the fourth seasonal hour, following R. Yehudah in the Mishnah. If someone missed it, they may still pray until midday and receive reward for prayer, though not for praying on time. The same four-hour mark is the last time to eat chametz on Erev Pesach.',
+    common: 'Most people work to the GRA time. Some are stringent for the Magen Avraham time. Because davening is a rabbinic obligation, the lenient GRA view is more widely relied on here than for Shema.',
+    sources: [MS('Berakhot', 4, 1), SA(89, 1), MB(89), SA(443, 1)] },
+
+  { id: 'chatzos', en: 'Midday', he: 'חצות היום', tr: 'Chatzot', ops: [
+    ['ch', 'Solar noon', 'Halfway between sunrise and sunset', c => c.noon, 'n', 'The same for the GRA and Magen Avraham, because both days are centred on noon.']
+  ],
+    about: 'Midday is the end of the time for Shacharit, even after the fact. Mincha may be prayed from half an hour after midday. On Erev Pesach, chametz becomes forbidden by Torah law from midday.',
+    common: 'Every opinion agrees on this time, apart from tiny differences in how noon is calculated.',
+    sources: [SA(89, 1), SA(233, 1), SA(443, 1)] },
+
+  { id: 'minchaG', en: 'Earliest Mincha', he: 'מנחה גדולה', tr: 'Mincha Gedolah', ops: [
+    ['mg_later', 'Later of ½ hour or 30 min', 'Whichever is later: half a seasonal hour or 30 clock minutes after midday', c => Math.max(c.Z('GRA', 6.5), c.noon + 30 * MIN), 'c', 'Common stringency: in winter a seasonal half-hour is shorter than 30 minutes.'],
+    ['mg_gra', 'GRA', '6.5 seasonal hours (sunrise–sunset)', c => c.Z('GRA', 6.5), 'c', ''],
+    ['mg_30', '30 min after midday', '30 fixed minutes after midday', c => c.noon + 30 * MIN, 'c', ''],
+    ['mg_mga72', 'Magen Avraham · 72 min', '6.5 seasonal hours (dawn–nightfall)', c => c.Z('M72', 6.5), 'c', '']
+  ],
+    about: 'Mincha corresponds to the afternoon tamid offering. That offering could be brought from half an hour after midday, once the sun had clearly begun to decline. Mincha Gedolah is the earliest time Mincha may be prayed.',
+    common: 'Many calendars print the later of half a seasonal hour or 30 fixed minutes, so that the time is never too early.',
+    sources: [GM('Berakhot', '26b'), MS('Berakhot', 4, 1), SA(233, 1)] },
+
+  { id: 'minchaK', en: 'Mincha Ketanah', he: 'מנחה קטנה', tr: 'Mincha Ketanah', ops: [
+    ['mk_gra', 'GRA', '9.5 seasonal hours (sunrise–sunset)', c => c.Z('GRA', 9.5), 'c', ''],
+    ['mk_mga72', 'Magen Avraham · 72 min', '9.5 seasonal hours (dawn–nightfall)', c => c.Z('M72', 9.5), 'c', '']
+  ],
+    about: 'Mincha Ketanah, “small Mincha”, begins 2.5 seasonal hours before the end of the day. According to many Rishonim this is the preferred time to daven Mincha.',
+    common: 'The GRA calculation is standard. Many shuls daven Mincha after Mincha Ketanah when they can.',
+    sources: [GM('Berakhot', '26b'), SA(233, 1)] },
+
+  { id: 'plag', en: 'Plag HaMincha', he: 'פלג המנחה', tr: 'Plag HaMincha', ops: [
+    ['p_gra', 'GRA', '10.75 seasonal hours (sunrise–sunset)', c => c.Z('GRA', 10.75), 'c', ''],
+    ['p_mga72', 'Magen Avraham · 72 min', '10.75 seasonal hours (dawn–nightfall)', c => c.Z('M72', 10.75), 'c', ''],
+    ['p_mga16', 'Magen Avraham · 16.1°', '10.75 seasonal hours (16.1° day)', c => c.Z('M16', 10.75), 'c', '']
+  ],
+    about: 'Plag HaMincha is 1¼ seasonal hours before the end of the day. R. Yehudah holds that Mincha ends here and Ma’ariv may begin. The Chachamim hold that Mincha continues until evening. Since the Gemara left the question open, one may follow either view, as long as one is consistent. The earliest time to accept Shabbat and light candles is also Plag HaMincha.',
+    common: 'The GRA time is the usual one printed, especially for early Shabbat in summer. Some print the Magen Avraham time as well.',
+    sources: [MS('Berakhot', 4, 1), GM('Berakhot', '27a'), SA(233, 1), SA(263, 4)] },
+
+  { id: 'shkiah', en: 'Sunset', he: 'שקיעה', tr: 'Shkiah', ops: [
+    ['k_sea', 'Sea level', 'Sunset at sea level', c => c.ss, 'f', ''],
+    ['k_elev', 'Elevation adjusted', 'Sunset seen from your elevation', c => c.ssE, 'f', 'Later when you are high up.']
+  ],
+    about: 'Sunset begins bein hashmashot, twilight of uncertain status. Shabbat and Yom Tov restrictions apply from sunset. Mincha should ideally be finished before sunset. The Gemara describes a process of two “sunsets”. The Geonim and GRA treat our visible sunset as the beginning of the night’s arrival. Rabbeinu Tam places it much later.',
+    common: 'Almost all communities treat visible sunset as the start of Shabbat restrictions, regardless of which view they follow for when Shabbat ends.',
+    sources: [GM('Shabbat', '34b'), GM('Shabbat', '35a'), SA(261, 1), SA(261, 2), MB(261)] },
+
+  { id: 'candles', en: 'Candle lighting', he: 'הדלקת נרות', tr: 'Hadlakat Nerot', single: true, special: true, ops: [
+    ['c18', '18 minutes', '18 minutes before sunset', c => c.ss - 18 * MIN, 'f', 'The custom in most communities around the world.'],
+    ['c20', '20 minutes', '20 minutes before sunset', c => c.ss - 20 * MIN, 'f', ''],
+    ['c22', '22 minutes', '22 minutes before sunset', c => c.ss - 22 * MIN, 'f', ''],
+    ['c30', '30 minutes', '30 minutes before sunset', c => c.ss - 30 * MIN, 'f', 'Haifa and some other cities.'],
+    ['c40', '40 minutes', '40 minutes before sunset', c => c.ss - 40 * MIN, 'f', 'The longstanding custom of Jerusalem.']
+  ],
+    about: 'Shabbat candles are lit before sunset. Adding time to Shabbat (tosefet Shabbat) is a mitzvah, and lighting early keeps people well away from desecrating Shabbat at the last minute. On the second night of Yom Tov, or on Yom Tov leading into a weekday night, candles are lit only after nightfall, from an existing flame.',
+    common: 'Most communities light 18 minutes before sunset. Jerusalem lights 40 minutes before, and Haifa 30. Follow your own city’s custom. This site uses sea-level sunset.',
+    sources: [GM('Yoma', '81b'), SA(261, 2), SA(263), MB(261)] },
+
+  { id: 'tzeis', en: 'Nightfall', he: 'צאת הכוכבים', tr: 'Tzeit HaKochavim', ops: [
+    ['t13_5', 'Geonim · 13.5 min', '¾ mil (13.5 minutes) after sunset', c => c.ss + 13.5 * MIN, 'c', 'Earliest view. Generally only relied on for rabbinic matters.'],
+    ['t13_5z', 'Geonim · 13.5 zmaniyot', '13.5 proportional minutes after sunset', c => c.ss + 0.225 * c.hGra, 'c', 'Rav Ovadia Yosef’s nightfall for most purposes.'],
+    ['t6', '6°', 'Sun 6° below the horizon', c => c.dusk(6), 'c', 'Ba’al HaTanya / Chabad nightfall.'],
+    ['t7_083', '7.083°', 'Sun 7.083° (7°5′) below the horizon', c => c.dusk(7.083), 'c', 'Three medium stars. Common in American calendars.'],
+    ['t8_5', '8.5°', 'Sun 8.5° below the horizon', c => c.dusk(8.5), 'c', 'Three small stars (Ohr Meir). Widely used in Israel and Europe.'],
+    ['t42', '42 minutes', '42 fixed minutes after sunset', c => c.ss + 42 * MIN, 'c', ''],
+    ['t50', '50 minutes', '50 fixed minutes after sunset', c => c.ss + 50 * MIN, 'c', 'Rav Moshe Feinstein’s ruling for New York.'],
+    ['t72', 'Rabbeinu Tam · 72 min', '72 fixed minutes after sunset', c => c.ss + 72 * MIN, 'c', '4 mil after sunset.'],
+    ['t72z', 'Rabbeinu Tam · 72 zmaniyot', '72 proportional minutes after sunset', c => c.ss + 1.2 * c.hGra, 'c', ''],
+    ['t16_1', 'Rabbeinu Tam · 16.1°', 'Sun 16.1° below the horizon', c => c.dusk(16.1), 'c', 'Degree equivalent of 72 minutes.']
+  ],
+    about: 'Night begins when three medium stars are visible. Shabbat ends, the evening Shema is said, and the new date begins at nightfall. Because stars are hard to tell apart, the Shulchan Aruch requires waiting for three small stars close together before ending Shabbat. The Geonim place nightfall a short time after sunset. Rabbeinu Tam holds that it is 72 minutes after sunset (4 mil).',
+    common: 'For everyday matters most use a degree-based time around 7°–8.5°. Many Chassidim and Sefardim wait until Rabbeinu Tam’s time to end Shabbat. Others treat that as a stringency for Torah-level matters.',
+    sources: [GM('Shabbat', '35b'), GM('Pesachim', '94a'), SA(235, 1), SA(261, 2), SA(293, 2)] },
+
+  { id: 'havdalah', en: 'Shabbat / Yom Tov ends', he: 'מוצאי שבת', tr: 'Motza’ei Shabbat', single: true, special: true, ops: [
+    ['h8_5', '8.5°', 'Sun 8.5° below the horizon', c => c.dusk(8.5), 'c', 'Common in Israel and Europe.'],
+    ['h7_083', '7.083°', 'Sun 7.083° below the horizon', c => c.dusk(7.083), 'c', ''],
+    ['h40', '40 minutes', '40 minutes after sunset', c => c.ss + 40 * MIN, 'c', ''],
+    ['h42', '42 minutes', '42 minutes after sunset', c => c.ss + 42 * MIN, 'c', ''],
+    ['h50', '50 minutes', '50 minutes after sunset', c => c.ss + 50 * MIN, 'c', 'Common in New York.'],
+    ['h72', 'Rabbeinu Tam · 72 min', '72 minutes after sunset', c => c.ss + 72 * MIN, 'c', ''],
+    ['h72z', 'Rabbeinu Tam · 72 zmaniyot', '72 proportional minutes', c => c.ss + 1.2 * c.hGra, 'c', '']
+  ],
+    about: 'Shabbat and Yom Tov end at nightfall. In practice, everyone adds a margin so as not to end Shabbat during uncertain twilight, and to add time to Shabbat as it leaves. The time chosen here appears on Saturday nights, at the end of Yom Tov, and at the end of Yom Kippur.',
+    common: 'Times range from about 40 minutes after sunset (degree-based, Israel) to 50 minutes (New York) and 72 minutes (Rabbeinu Tam).',
+    sources: [SA(293, 2), GM('Shabbat', '35b'), SA(261, 2)] },
+
+  { id: 'chatzosL', en: 'Midnight', he: 'חצות הלילה', tr: 'Chatzot HaLailah', ops: [
+    ['cl', 'Midpoint of the night', 'Halfway between sunset and next sunrise', c => (c.ss + c.srNext) / 2, 'f', '']
+  ],
+    about: 'Midnight is the rabbinic deadline for the evening Shema and Ma’ariv, and for eating the afikoman on Seder night. Some say Tikkun Chatzot after midnight.',
+    common: 'Most calendars give the midpoint between sunset and sunrise. That is almost exactly 12 hours after midday.',
+    sources: [SA(235, 3), SA(1, 2), SA(477, 1)] }
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+const OP = {}; CATS.forEach(c => c.ops.forEach(o => OP[o[0]] = { id: o[0], short: o[1], desc: o[2], fn: o[3], r: o[4], note: o[5], cat: c }));
+
+const PRESETS = {
+  israel: { name: 'Common in Israel', sel: { alos: ['a16_1'], misheyakir: ['m11_5'], netz: ['n_sea'], shema: ['s_mga72', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_later'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t8_5'], chatzosL: [], havdalah: ['h8_5'] } },
+  diaspora: { name: 'Common in America / Europe', sel: { alos: ['a72'], misheyakir: ['m11'], netz: ['n_sea'], shema: ['s_mga72', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_later'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t7_083'], chatzosL: [], havdalah: ['h50'] } },
+  sefardi: { name: 'Sefardi (Yalkut Yosef style)', sel: { alos: ['a72z'], misheyakir: ['m11_5'], netz: ['n_sea'], shema: ['s_mga72z', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_gra'], minchaK: ['mk_gra'], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t13_5z'], chatzosL: [], havdalah: ['h72z'] } },
+  chabad: { name: 'Ba’al HaTanya (Chabad style)', sel: { alos: ['a16_1'], misheyakir: ['m10_2'], netz: ['n_sea'], shema: ['s_tanya'], tefillah: ['q_tanya'], chatzos: ['ch'], minchaG: ['mg_gra'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t6'], chatzosL: ['cl'], havdalah: ['h8_5'] } },
+  all: { name: 'Everything', sel: Object.fromEntries(CATS.filter(c => !c.single).map(c => [c.id, c.ops.map(o => o[0])])) }
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'zmanim.prefs.v1';
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- preferences ---------- */
+function guessCity() {
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  if (tz === 'Asia/Hebron' || tz === 'Asia/Gaza' || tz === 'Asia/Tel_Aviv') tz = 'Asia/Jerusalem';
+  return CITIES.find(c => c.tz === tz) || CITIES[0];
+}
+function defaults() {
+  const c = guessCity(), sel = clone(PRESETS[c.il ? 'israel' : 'diaspora'].sel);
+  sel.candles = ['c' + c.candles];
+  return { loc: { name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, israel: c.il, h24: c.country !== 'USA', sel,
+    cal: { cand: true, fast: true, sr: false, ss: false, shema: false, tz: false } };
+}
+let P = defaults();
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.loc && s.sel) P = Object.assign(P, s); } catch (e) {}
+for (const c of CATS) { P.sel[c.id] = (P.sel[c.id] || []).filter(id => OP[id]); if (c.single && !P.sel[c.id].length) P.sel[c.id] = [c.ops[0][0]]; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+
+/* ---------- time helpers ---------- */
+let _f = {};
+function fmtT(ms, r) {
+  if (!isFinite(ms)) return '—';
+  const t = r === 'f' ? Math.floor(ms / MIN) * MIN : r === 'c' ? Math.ceil(ms / MIN) * MIN : Math.round(ms / MIN) * MIN;
+  const k = P.loc.tz + P.h24;
+  if (!_f[k]) _f[k] = new Intl.DateTimeFormat(P.h24 ? 'en-GB' : 'en-US', { timeZone: P.loc.tz, hour: 'numeric', minute: '2-digit', hour12: !P.h24 });
+  return _f[k].format(t);
+}
+function todayRd() {
+  const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: P.loc.tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number);
+  return rdFromG(y, m, d);
+}
+const gDate = (rd, o) => { const g = gFromRd(rd); return new Date(Date.UTC(g.y, g.m - 1, g.d)).toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, o)); };
+const hebStr = rd => { const h = hebFromRd(rd); return h.d + ' ' + monthName(h.y, h.m) + ' ' + h.y; };
+const hebStrHe = rd => { const h = hebFromRd(rd); return gematria(h.d) + ' ' + monthName(h.y, h.m, true) + ' ' + gematria(h.y); };
+const dur = ms => isFinite(ms) ? Math.floor(ms / MIN) + ' min ' + Math.round((ms % MIN) / 1000) + ' s' : '—';
+
+function dayCtx(rd) {
+  const g = gFromRd(rd), { lat, lng } = P.loc, el = Math.max(0, +P.loc.elev || 0), memo = {};
+  const m = (k, f) => k in memo ? memo[k] : (memo[k] = f());
+  const S = (z, r, gg) => { gg = gg || g; return sunEvent(gg.y, gg.m, gg.d, lat, lng, z, r); };
+  const c = {
+    rd,
+    get sr() { return m('sr', () => S(90.833, true)); },
+    get ss() { return m('ss', () => S(90.833, false)); },
+    get srE() { return m('srE', () => S(90.833 + 0.0347 * Math.sqrt(el), true)); },
+    get ssE() { return m('ssE', () => S(90.833 + 0.0347 * Math.sqrt(el), false)); },
+    get noon() { return m('noon', () => solarNoon(g.y, g.m, g.d, lng)); },
+    get hGra() { return (c.ss - c.sr) / 12; },
+    get srNext() { return m('srN', () => S(90.833, true, gFromRd(rd + 1))); },
+    dawn: d => m('d' + d, () => S(90 + d, true)),
+    dusk: d => m('k' + d, () => S(90 + d, false))
+  };
+  const D = { GRA: () => [c.sr, c.ss], M72: () => [c.sr - 72 * MIN, c.ss + 72 * MIN], M72Z: () => [c.sr - 1.2 * c.hGra, c.ss + 1.2 * c.hGra],
+    M16: () => [c.dawn(16.1), c.dusk(16.1)], M90: () => [c.sr - 90 * MIN, c.ss + 90 * MIN], TANYA: () => [c.dawn(1.583), c.dusk(1.583)] };
+  c.Z = (sys, h) => { const [a, b] = D[sys](); return a + (b - a) * h / 12; };
+  return c;
+}
+
+/* ---------- rows for a day ---------- */
+function specialRows(rd, c) {
+  const il = P.israel, H = r => isHoly(r, il), out = [];
+  const cand = OP[P.sel.candles[0]], hav = OP[P.sel.havdalah[0]];
+  const ev = eventsFor(rd, il), evN = eventsFor(rd + 1, il);
+  const alos = OP[(P.sel.alos || [])[0] || 'a72'], tz = OP[(P.sel.tzeis || [])[0] || 't8_5'];
+  const R = (nm, he, op, cat, t, r, kind) => out.push({ nm, he, op, cat, t, r, spec: 1, kind });
+  if (H(rd + 1)) {
+    if (!H(rd) || dow(rd + 1) === 6) R('Candle lighting', 'הדלקת נרות', cand.short + ' before sunset', 'candles', cand.fn(c), 'f', 'cand');
+    else R('Candle lighting, not before', 'הדלקת נרות', 'after nightfall, from an existing flame (' + hav.short + ')', 'candles', hav.fn(c), 'c', 'cand');
+  }
+  if (H(rd) && !H(rd + 1)) {
+    const yk = ev.some(e => e.majorFast), yt = ev.some(e => e.type === 'yt'), sh = dow(rd) === 6;
+    R(yk ? 'Yom Kippur ends' : sh && yt ? 'Shabbat & Yom Tov end' : sh ? 'Shabbat ends' : 'Yom Tov ends', 'מוצאי שבת / יום טוב', hav.short, 'havdalah', hav.fn(c), 'c', 'cand');
+  }
+  const fast = ev.find(e => e.type === 'fast');
+  if (fast) {
+    R('Fast begins', 'תחילת הצום', fast.name + ' · dawn, ' + alos.short, 'alos', alos.fn(c), 'n', 'fast');
+    R('Fast ends', 'סוף הצום', 'nightfall, ' + tz.short, 'tzeis', tz.fn(c), 'c', 'fast');
+  }
+  if (ev.some(e => e.fastEve)) R('Fast begins', 'תחילת הצום', 'at sunset · ' + (evN.some(e => e.majorFast) ? 'Yom Kippur' : 'Tisha B’Av'), 'shkiah', c.ss, 'f', 'fast');
+  if (ev.some(e => e.type === 'major')) R('Fast ends', 'סוף הצום', 'nightfall, ' + tz.short, 'tzeis', tz.fn(c), 'c', 'fast');
+  if (ev.some(e => e.chametz)) for (const [s, l] of [['M72', 'Magen Avraham'], ['GRA', 'GRA']]) {
+    R('Stop eating chametz', 'סוף זמן אכילת חמץ', l + ' · 4 hours', 'tefillah', c.Z(s, 4), 'f', 'chametz');
+    R('Burn chametz by', 'סוף זמן ביעור חמץ', l + ' · 5 hours', 'tefillah', c.Z(s, 5), 'f', 'chametz');
+  }
+  return out;
+}
+function rowsFor(rd, all) {
+  const c = dayCtx(rd), rows = [];
+  for (const cat of CATS) {
+    if (cat.special) continue;
+    for (const id of all ? cat.ops.map(o => o[0]) : P.sel[cat.id]) { const o = OP[id]; rows.push({ nm: cat.en, he: cat.he, op: o.short, cat: cat.id, t: o.fn(c), r: o.r }); }
+  }
+  rows.push(...specialRows(rd, c));
+  return rows.sort((a, b) => (isFinite(a.t) ? a.t : 9e15) - (isFinite(b.t) ? b.t : 9e15));
+}
+function rowsHtml(rows, now) {
+  const ni = now ? rows.findIndex(r => r.t > now) : -1;
+  return '<ul class="list">' + rows.map((r, i) => `<li class="row${r.spec ? ' spec' : ''}${now && r.t <= now ? ' past' : ''}${i === ni ? ' next' : ''}">
+    <div class="nm">${esc(r.nm)}<span class="he">${r.he}</span></div>
+    <div class="op">${esc(r.op)} · <button data-learn="${r.cat}">why?</button></div>
+    <div class="tm">${fmtT(r.t, r.r)}</div></li>`).join('') + '</ul>';
+}
+function evChips(rd) {
+  const ev = eventsFor(rd, P.israel), out = [];
+  if (dow(rd) === 6) out.push('<span class="chip red">Shabbat</span>');
+  ev.forEach(e => out.push(`<span class="chip${['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? ' red' : ''}">${esc(e.name)}</span>`));
+  if (ev.omer) out.push(`<span class="chip">Omer tonight: day ${ev.omer}</span>`);
+  return out.join('');
+}
+
+/* ---------- Today ---------- */
+let viewRd = null;
+function renderToday() {
+  const t = todayRd(), rd = viewRd == null ? t : viewRd, now = rd === t ? Date.now() : 0;
+  const nh = hebFromRd(rd + 1);
+  $('#v-today').innerHTML = `
+  <div class="daybar"><div class="dates">
+    <h1>${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h1>
+    <div class="hdate">${hebStr(rd)}<span class="he">${hebStrHe(rd)}</span></div>
+    <div class="small mute">From sunset: ${nh.d} ${monthName(nh.y, nh.m)} · <button class="locbtn" data-go="prefs">${esc(P.loc.name)}</button> · ${P.israel ? 'Israel' : 'Diaspora'} calendar</div>
+    <div class="events">${evChips(rd)}</div></div>
+    <div class="dnav"><button class="btn" data-day="-1" aria-label="Previous day">←</button><button class="btn" data-day="0">Today</button><button class="btn" data-day="1" aria-label="Next day">→</button></div>
+  </div>
+  <div class="sky" id="sky"><svg aria-label="Sky band from dawn to nightfall" role="img"></svg></div>
+  ${rowsHtml(rowsFor(rd), now)}
+  ${now && !rowsFor(rd).some(r => r.t > now) ? '<p><button class="btn" data-day="1">Today’s zmanim have passed. See tomorrow →</button></p>' : ''}
+  <p class="foot">Showing your chosen opinions. Change them in <a href="#prefs">Preferences</a>, or tap “why?” for the sources. Deadlines are rounded earlier and start times later.</p>`;
+  drawSky(rd, now);
+}
+let skyRO = null;
+function drawSky(rd, now) {
+  const box = $('#sky'), s = box && box.querySelector('svg'); if (!s) return;
+  const draw = () => {
+    const W = s.clientWidth, Hh = s.clientHeight, c = dayCtx(rd), base = Hh - 34;
+    let sr = c.sr, ss = c.ss;
+    if (!isFinite(sr) || !isFinite(ss)) { s.innerHTML = `<rect width="${W}" height="${Hh}" fill="#13204a"/><text x="16" y="30" fill="#fff" font-size="14">The sun does not rise and set normally here today.</text>`; return; }
+    const al = isFinite(c.dawn(16.1)) ? c.dawn(16.1) : sr - 72 * MIN, tz = isFinite(c.dusk(8.5)) ? c.dusk(8.5) : ss + 45 * MIN, noon = c.noon;
+    const a = al - 50 * MIN, b = tz + 50 * MIN, X = t => (t - a) / (b - a) * W, P_ = t => ((t - a) / (b - a) * 100).toFixed(2) + '%';
+    const stops = [[a, '#0b1533'], [al, '#26306a'], [sr - 20 * MIN, '#8a6fae'], [sr, '#f3a866'], [sr + 60 * MIN, '#9fd2f6'], [noon, '#78bdf0'], [ss - 60 * MIN, '#9fd2f6'], [ss, '#f08b5b'], [ss + 20 * MIN, '#7a5a9e'], [tz, '#26306a'], [b, '#0b1533']];
+    const xs = X(sr), xe = X(ss), xn = X(noon), peak = 24, ctrl = 2 * peak - base;
+    let sun = '';
+    if (now && now > sr && now < ss) { const u = (now - sr) / (ss - sr), y = (1 - u) ** 2 * base + 2 * u * (1 - u) * ctrl + u * u * base; sun = `<circle cx="${X(now)}" cy="${y}" r="10" fill="#ffd86b" stroke="#fff6d0" stroke-width="3"/>`; }
+    const nowL = now && now > a && now < b ? `<line x1="${X(now)}" x2="${X(now)}" y1="0" y2="${Hh}" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><text x="${Math.min(X(now) + 6, W - 34)}" y="16" fill="#fff" font-size="13" font-weight="700">now</text>` : '';
+    const narrow = W < 520, lab = (x, t, anchor) => `<text x="${x}" y="${Hh - 12}" fill="#fff" font-size="13" font-weight="600" text-anchor="${anchor || 'middle'}">${t}</text>`;
+    s.innerHTML = `<defs><linearGradient id="g" x1="0" x2="1">${stops.map(([t, col]) => `<stop offset="${P_(t)}" stop-color="${col}"/>`).join('')}</linearGradient></defs>
+      <rect width="${W}" height="${Hh}" fill="url(#g)"/>
+      <path d="M${xs},${base} Q${xn},${ctrl} ${xe},${base}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2"/>
+      ${nowL}${sun}
+      <rect y="${base}" width="${W}" height="${Hh - base}" fill="rgba(8,12,30,.62)"/>
+      ${[al, sr, noon, ss, tz].map(t => `<line x1="${X(t)}" x2="${X(t)}" y1="${base - 6}" y2="${base}" stroke="#fff" stroke-width="2"/>`).join('')}
+      ${lab(xs, narrow ? 'Rise ' + fmtT(sr, 'c') : 'Sunrise ' + fmtT(sr, 'c'))}${lab(xn, narrow ? fmtT(noon) : 'Midday ' + fmtT(noon))}${lab(xe, narrow ? 'Set ' + fmtT(ss, 'f') : 'Sunset ' + fmtT(ss, 'f'))}
+      ${narrow ? '' : `<text x="${X(al)}" y="${base - 12}" fill="#fff" font-size="12" text-anchor="middle">dawn</text><text x="${X(tz)}" y="${base - 12}" fill="#fff" font-size="12" text-anchor="middle">night</text>`}`;
+  };
+  if (skyRO) skyRO.disconnect();
+  skyRO = new ResizeObserver(draw); skyRO.observe(s);
+}
+
+/* ---------- Calendar ---------- */
+let cal = null, selRd = null, showAll = false;
+function cellTimes(rd) {
+  const c = dayCtx(rd), sp = specialRows(rd, c), out = [], cf = P.cal;
+  if (cf.cand) sp.filter(r => r.kind === 'cand').forEach(r => out.push(['', r.nm.includes('Candle') ? 'Candles' : 'Ends', fmtT(r.t, r.r)]));
+  if (cf.fast) sp.filter(r => r.kind === 'fast').forEach(r => out.push(['', r.nm.replace('Fast ', 'Fast '), fmtT(r.t, r.r)]));
+  if (cf.sr) out.push(['', 'Sunrise', fmtT(c.sr, 'c')]);
+  if (cf.shema && P.sel.shema[0]) { const o = OP[P.sel.shema[0]]; out.push(['', 'Shema', fmtT(o.fn(c), o.r)]); }
+  if (cf.ss) out.push(['', 'Sunset', fmtT(c.ss, 'f')]);
+  if (cf.tz && P.sel.tzeis[0]) { const o = OP[P.sel.tzeis[0]]; out.push(['', 'Nightfall', fmtT(o.fn(c), o.r)]); }
+  return out.map(([i, l, t]) => `<span class="ct">${l} ${t}</span>`).join('');
+}
+const evCls = t => t === 'rc' ? 'ev rc' : t === 'modern' ? 'ev mod' : (t === 'minor' || t === 'chol') ? 'ev mn' : 'ev';
+function evLines(rd) { return eventsFor(rd, P.israel).map(e => `<span class="${evCls(e.type)}">${esc(e.short || e.name)}</span>`).join(''); }
+function renderCal() {
+  const t = todayRd();
+  if (!cal) { const g = gFromRd(t); cal = { y: g.y, m: g.m }; }
+  if (selRd == null) selRd = t;
+  const first = rdFromG(cal.y, cal.m, 1), last = rdFromG(cal.y + (cal.m === 12 ? 1 : 0), cal.m === 12 ? 1 : cal.m + 1, 1) - 1;
+  const start = first - dow(first), end = last + (6 - dow(last)), h1 = hebFromRd(first), h2 = hebFromRd(last);
+  const title = new Date(Date.UTC(cal.y, cal.m - 1, 1)).toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+  const sub = monthName(h1.y, h1.m) + (h1.y !== h2.y ? ' ' + h1.y : '') + ' – ' + monthName(h2.y, h2.m) + ' ' + h2.y;
+  let cells = '', ag = '';
+  for (let rd = start; rd <= end; rd++) {
+    const g = gFromRd(rd), h = hebFromRd(rd), out = rd < first || rd > last, sh = dow(rd) === 6;
+    const hl = gematria(h.d) + (h.d === 1 || rd === start ? ' ' + monthName(h.y, h.m, true) : '');
+    cells += `<button class="cell${out ? ' out' : ''}${sh ? ' shab' : ''}${rd === t ? ' today' : ''}${rd === selRd ? ' sel' : ''}" data-rd="${rd}">
+      <span class="tp"><span class="gd">${g.d}</span><span class="hd he">${hl}</span></span>${sh ? '<span class="ev">Shabbat</span>' : ''}${evLines(rd)}${out ? '' : cellTimes(rd)}</button>`;
+    if (!out) ag += `<li class="${sh ? 'shab' : ''}${rd === selRd ? ' sel' : ''}"><button data-rd="${rd}"><span class="ad">${g.d}<small>${gDate(rd, { weekday: 'short' })}</small></span>
+      <span><span class="hd he">${gematria(h.d)} ${monthName(h.y, h.m, true)}</span> <span class="small mute">${h.d} ${monthName(h.y, h.m)}</span><br>${sh ? '<span class="ev">Shabbat</span> ' : ''}${eventsFor(rd, P.israel).map(e => `<span class="${evCls(e.type)}">${esc(e.short || e.name)}</span>`).join(' · ')}
+      <span style="display:flex;flex-wrap:wrap;gap:2px 12px">${cellTimes(rd)}</span></span></button></li>`;
+  }
+  const tgl = [['cand', 'Candles & Havdalah'], ['fast', 'Fast times'], ['sr', 'Sunrise'], ['shema', 'Latest Shema'], ['ss', 'Sunset'], ['tz', 'Nightfall']];
+  $('#v-calendar').innerHTML = `
+  <div class="calhead"><h2>${title}<span class="sub">${sub}</span></h2>
+    <button class="btn" data-mon="-1" aria-label="Previous month">←</button><button class="btn" data-mon="0">This month</button><button class="btn" data-mon="1" aria-label="Next month">→</button></div>
+  <div class="toggles" aria-label="Show in each day">${tgl.map(([k, l]) => `<label class="tg"><input type="checkbox" data-cal="${k}" ${P.cal[k] ? 'checked' : ''}>${l}</label>`).join('')}</div>
+  <div class="grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Shabbat'].map(d => `<div class="dh">${d}</div>`).join('')}${cells}</div>
+  <ul class="agenda">${ag}</ul>
+  <div class="detail" id="detail"></div>
+  <div class="years" id="years"></div>`;
+  renderDetail(); renderYear(hebFromRd(first + 14).y);
+}
+function renderDetail() {
+  const rd = selRd, d = $('#detail'); if (!d) return;
+  d.innerHTML = `<div class="daybar" style="margin-bottom:10px"><div class="dates"><h3>${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
+    <div class="hdate">${hebStr(rd)}<span class="he">${hebStrHe(rd)}</span></div><div class="events">${evChips(rd)}</div></div>
+    <label class="tg"><input type="checkbox" id="showAll" ${showAll ? 'checked' : ''}>Show every opinion</label></div>
+    ${rowsHtml(rowsFor(rd, showAll), 0)}`;
+}
+function renderYear(hy) {
+  const items = [], a = newYear(hy), b = newYear(hy + 1);
+  for (let rd = a; rd < b; rd++) for (const e of eventsFor(rd, P.israel)) {
+    if (['rc', 'chol', 'erev'].includes(e.type) && !e.fastEve) continue;
+    if ((e.short && e.short !== 'Chanukah 1') || e.name.startsWith('Erev Chanukah')) continue;
+    if (e.type === 'erev' && e.fastEve) continue;
+    items.push([rd, e.short === 'Chanukah 1' ? 'Chanukah (8 days; first candle the night before)' : e.name, e.type]);
+  }
+  $('#years').innerHTML = `<h2>Chagim & fasts, ${hy} · ${gematria(hy)}</h2><p class="small mute">${P.israel ? 'Israel' : 'Diaspora'} schedule. Fasts that fall on Shabbat are shown on their observed day. Tap a row to open it.</p>
+  <div class="scroll" style="display:block;border:0;margin:0;padding:0"><table class="stack"><thead><tr><th>Day</th><th>Date</th><th>Hebrew date</th><th>Occasion</th></tr></thead><tbody>
+  ${items.map(([rd, n, t]) => `<tr class="click" data-rd="${rd}" data-jump="1"><td>${gDate(rd, { weekday: 'short' })}</td><td class="n" style="text-align:start">${gDate(rd, { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>${hebStr(rd).replace(/ \d+$/, '')}</td><td class="${['yt', 'major', 'fast'].includes(t) ? 'ev' : ''}">${esc(n)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+/* ---------- Learn ---------- */
+function renderLearn() {
+  const rd = todayRd(), c = dayCtx(rd);
+  $('#learnLoc').textContent = P.loc.name;
+  $('#hGra').textContent = dur(c.hGra);
+  $('#hMga').textContent = dur((c.ss - c.sr + 144 * MIN) / 12);
+  $('#learnNav').innerHTML = CATS.map(k => `<button data-scroll="${k.id}">${esc(k.en)}</button>`).join('');
+  $('#learnBody').innerHTML = CATS.map(k => `<article class="art" id="art-${k.id}">
+    <div class="h"><h2>${esc(k.en)}</h2><span class="he">${k.he}</span><span class="mute">${esc(k.tr)}</span></div>
+    <p>${esc(k.about)}</p>
+    <div class="common"><b>What is commonly used, and why</b>${esc(k.common)}</div>
+    <div class="scroll" style="display:block;border:0;margin:0;padding:0"><table class="stack"><thead><tr><th>Opinion</th><th>Calculation</th><th>Today</th><th>Notes</th></tr></thead><tbody>
+    ${k.ops.map(o => `<tr><td><b>${esc(o[1])}</b>${P.sel[k.id].includes(o[0]) ? ' <span class="chip">your choice</span>' : ''}</td><td>${esc(o[2])}</td><td class="n">${fmtT(o[3](c), o[4])}</td><td class="mute">${esc(o[5])}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="srcs">${k.sources.map(s => `<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)} ↗</a>`).join('')}</div>
+  </article>`).join('') + `<article class="art"><h2>The calendar</h2><p>The fixed Hebrew calendar follows the rules set out by the Rambam: the molad, the postponements of Rosh Hashanah, and the 19-year leap cycle. Holidays outside Israel add a second day of Yom Tov. Minor fasts that fall on Shabbat move to Sunday, except Ta’anit Esther, which moves back to Thursday. Modern Israeli days follow the Chief Rabbinate’s adjustments.</p>
+  <div class="srcs"><a href="${SF}Mishneh_Torah,_Sanctification_of_the_New_Month.6" target="_blank" rel="noopener">Rambam, Hilchot Kiddush HaChodesh 6–8 ↗</a><a href="${SA(550).u}" target="_blank" rel="noopener">${SA(550).t} ↗</a><a href="${SA(686).u}" target="_blank" rel="noopener">${SA(686).t} ↗</a><a href="${SA(496).u}" target="_blank" rel="noopener">${SA(496).t} (second day of Yom Tov) ↗</a></div></article>`;
+}
+
+/* ---------- Preferences ---------- */
+let locMsg = '';
+function renderPrefs() {
+  const c = dayCtx(todayRd());
+  const il = CITIES.filter(x => x.il), wo = CITIES.filter(x => !x.il);
+  const opt = x => `<option value="${CITIES.indexOf(x)}" ${x.name === P.loc.name ? 'selected' : ''}>${esc(x.name)}${x.il ? '' : ', ' + esc(x.country)}</option>`;
+  $('#v-prefs').innerHTML = `<h1>Preferences</h1><p class="lead">Choose your location and which opinions appear on the home page. Tick more than one to see them side by side, or none to hide that zman. Settings are saved in this browser.</p>
+  <div class="set"><div><h3>Location</h3><p class="small mute">Currently ${esc(P.loc.name)} (${(+P.loc.lat).toFixed(3)}, ${(+P.loc.lng).toFixed(3)}, ${esc(P.loc.tz)}).</p></div><div>
+    <div class="presets"><button class="btn pri" id="geo">Use my current location</button>
+    <select id="city" aria-label="Choose a city" style="width:auto;flex:1 1 200px"><option value="">Choose a city…</option><optgroup label="Israel">${il.map(opt).join('')}</optgroup><optgroup label="Rest of the world">${wo.map(opt).join('')}</optgroup></select></div>
+    <div class="msg mute" id="locMsg">${esc(locMsg)}</div>
+    <details style="margin-top:12px"><summary>Enter coordinates manually</summary><div class="fields" style="margin-top:10px">
+      <label class="f">Name<input type="text" id="fName" value="${esc(P.loc.name)}"></label>
+      <label class="f">Latitude (N +)<input type="number" step="0.001" id="fLat" value="${P.loc.lat}"></label>
+      <label class="f">Longitude (E +)<input type="number" step="0.001" id="fLng" value="${P.loc.lng}"></label>
+      <label class="f">Elevation (m)<input type="number" step="1" id="fElev" value="${P.loc.elev}"></label>
+      <label class="f">Time zone<input type="text" id="fTz" value="${esc(P.loc.tz)}" placeholder="e.g. Asia/Jerusalem"></label>
+    </div><button class="btn" id="saveLoc" style="margin-top:10px">Save location</button></details>
+  </div></div>
+  <div class="set"><div><h3>Calendar &amp; display</h3><p class="small mute">Israel keeps one day of Yom Tov; the Diaspora keeps two.</p></div><div style="display:flex;flex-wrap:wrap;gap:12px">
+    <div class="seg"><button data-il="1" aria-pressed="${P.israel}">Israel</button><button data-il="0" aria-pressed="${!P.israel}">Diaspora</button></div>
+    <div class="seg"><button data-h24="1" aria-pressed="${P.h24}">24-hour</button><button data-h24="0" aria-pressed="${!P.h24}">12-hour</button></div></div></div>
+  <div class="set"><div><h3>Start from a custom</h3><p class="small mute">Typical starting points only. Always check your own community’s luach.</p></div><div class="presets">
+    ${Object.entries(PRESETS).map(([k, p]) => `<button class="btn" data-preset="${k}">${esc(p.name)}</button>`).join('')}</div></div>
+  ${CATS.map(k => `<div class="set"><div><h3>${esc(k.en)} <span class="he mute">${k.he}</span></h3><p class="small mute">${k.single ? 'Choose one. Shown on the relevant days only.' : 'Tick any number.'} <button class="locbtn small" data-learn="${k.id}">Learn more</button></p></div>
+    <div class="opts">${k.ops.map(o => `<label class="opt"><input type="${k.single ? 'radio' : 'checkbox'}" name="o-${k.id}" data-cat="${k.id}" value="${o[0]}" ${P.sel[k.id].includes(o[0]) ? 'checked' : ''}><span><b>${esc(o[1])}</b><br><span class="small mute">${esc(o[2])}</span></span><span class="t">${fmtT(o[3](c), o[4])}</span></label>`).join('')}</div></div>`).join('')}
+  <div class="set"><div><h3>Reset</h3></div><div><button class="btn" id="reset">Restore defaults</button></div></div>`;
+}
+function setLoc(l, il, candles) {
+  try { new Intl.DateTimeFormat('en', { timeZone: l.tz }); } catch (e) { locMsg = 'That time zone isn’t recognised. Use a name like Europe/London.'; renderPrefs(); return; }
+  P.loc = l; if (il != null) P.israel = il; if (candles) P.sel.candles = ['c' + candles]; _f = {}; cal = null; selRd = null; viewRd = null; save();
+}
+function nearest(lat, lng) { let best = null, bd = 1e9; for (const c of CITIES) { const d = Math.hypot(c.lat - lat, (c.lng - lng) * Math.cos(lat * RAD)); if (d < bd) { bd = d; best = c; } } return { c: best, km: bd * 111 }; }
+
+/* ---------- routing & events ---------- */
+const VIEWS = { today: renderToday, calendar: renderCal, learn: renderLearn, prefs: renderPrefs };
+let pendingScroll = null;
+function route() {
+  let v = location.hash.slice(1); if (!VIEWS[v]) v = 'today';
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  VIEWS[v]();
+  if (v === 'learn' && pendingScroll) { const el = document.getElementById('art-' + pendingScroll); pendingScroll = null; if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); }
+  else window.scrollTo(0, 0);
+}
+function go(v) { if (location.hash.slice(1) === v) route(); else location.hash = v; }
+addEventListener('hashchange', route);
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, [data-rd]'); if (!b) return;
+  const ds = b.dataset;
+  if (ds.learn) { pendingScroll = ds.learn; go('learn'); }
+  else if (ds.go) go(ds.go);
+  else if (ds.day != null) { const t = todayRd(); viewRd = ds.day === '0' ? null : (viewRd == null ? t : viewRd) + +ds.day; if (viewRd === t) viewRd = null; renderToday(); }
+  else if (ds.mon != null) { if (ds.mon === '0') { cal = null; selRd = null; } else { let m = cal.m + +ds.mon, y = cal.y; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } cal = { y, m }; selRd = rdFromG(y, m, 1); } renderCal(); }
+  else if (ds.rd) { selRd = +ds.rd; if (ds.jump) { const g = gFromRd(selRd); cal = { y: g.y, m: g.m }; renderCal(); $('#detail').scrollIntoView({ block: 'start' }); } else { renderCal(); $('#detail').scrollIntoView({ block: 'nearest' }); } }
+  else if (ds.scroll) { const el = document.getElementById('art-' + ds.scroll); if (el) el.scrollIntoView({ block: 'start' }); }
+  else if (ds.il != null) { P.israel = ds.il === '1'; save(); renderPrefs(); }
+  else if (ds.h24 != null) { P.h24 = ds.h24 === '1'; _f = {}; save(); renderPrefs(); }
+  else if (ds.preset) { const cand = P.sel.candles, hav = P.sel.havdalah; P.sel = Object.assign({ candles: cand, havdalah: hav }, clone(PRESETS[ds.preset].sel)); save(); renderPrefs(); }
+  else if (b.id === 'reset') { P = defaults(); _f = {}; locMsg = ''; save(); renderPrefs(); }
+  else if (b.id === 'saveLoc') {
+    const lat = parseFloat($('#fLat').value), lng = parseFloat($('#fLng').value);
+    if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) { locMsg = 'Please enter a valid latitude and longitude.'; renderPrefs(); return; }
+    setLoc({ name: $('#fName').value.trim() || 'My location', lat, lng, elev: parseFloat($('#fElev').value) || 0, tz: $('#fTz').value.trim() || P.loc.tz });
+    locMsg = 'Location saved.'; renderPrefs();
+  }
+  else if (b.id === 'geo') {
+    locMsg = 'Asking your browser for your location…'; $('#locMsg').textContent = locMsg;
+    const fail = () => { locMsg = 'Your browser didn’t share a location here. Choose the nearest city or enter coordinates instead.'; renderPrefs(); };
+    try {
+      navigator.geolocation.getCurrentPosition(p => {
+        const lat = +p.coords.latitude.toFixed(4), lng = +p.coords.longitude.toFixed(4), n = nearest(lat, lng);
+        let tz = 'UTC'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+        if (tz === 'Asia/Hebron' || tz === 'Asia/Gaza') tz = 'Asia/Jerusalem';
+        const close = n.km < 40;
+        setLoc({ name: close ? 'Near ' + n.c.name : 'My location', lat, lng, elev: close ? n.c.elev : 0, tz: close ? n.c.tz : tz }, close ? n.c.il : tz === 'Asia/Jerusalem', close ? n.c.candles : null);
+        locMsg = 'Using your current location.'; renderPrefs();
+      }, fail, { timeout: 10000, maximumAge: 600000 });
+    } catch (err) { fail(); }
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'city' && t.value !== '') { const c = CITIES[+t.value]; setLoc({ name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, c.il, c.candles); locMsg = c.name + ' selected. Candle lighting set to the local custom (' + c.candles + ' min).'; renderPrefs(); }
+  else if (t.dataset.cat) { const k = CAT[t.dataset.cat]; P.sel[k.id] = k.single ? [t.value] : [...document.querySelectorAll(`input[data-cat="${k.id}"]:checked`)].map(i => i.value); save(); }
+  else if (t.dataset.cal) { P.cal[t.dataset.cal] = t.checked; save(); renderCal(); }
+  else if (t.id === 'showAll') { showAll = t.checked; renderDetail(); }
+});
+setInterval(() => { if ($('#v-today').classList.contains('on') && viewRd == null) renderToday(); }, 60000);
+route();
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zmanim & Luach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, reverent, exact — a shul's printed luach, not an app dashboard.
+   IDEA: the wall luach: one sheet of times in hanging columns, red-letter days in red.
+   PICTURE: a sky band of today — night, dawn, day, dusk — with the sun's arc and a "now" line.
+   COLOUR and TYPE: white paper, techelet blue ink and fields, luach red for holidays; Frank Ruhl Libre + Assistant.
+   LAYOUT: blue header band; one centred column of large times; calendar grid on wide screens, agenda list on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#141a2e,#e8ecf6);--mute:light-dark(#5a6278,#9aa3ba);
+--blue:light-dark(#1b4aa0,#8fb1ff);--field:light-dark(#1b4aa0,#13285c);--fieldInk:#fff;
+--tint:light-dark(#eef3fc,#141d36);--line:light-dark(#dfe4ef,#26304a);--red:light-dark(#c22d2d,#ff7a7a);--redT:light-dark(#fdeeee,#3a1820);
+--card:light-dark(#fff,#111933)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Assistant,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.serif{font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:700;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px);margin:0}h2{font-size:30px;margin:0 0 10px}h3{font-size:21px;margin:0 0 6px}
+a{color:var(--blue)}button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.he{font-family:"Frank Ruhl Libre",serif;direction:rtl;unicode-bidi:isolate}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--field);color:var(--fieldInk)}
+.top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;align-items:baseline;gap:10px;color:inherit;text-decoration:none;margin-inline-end:auto}
+.brand b{font-family:"Frank Ruhl Libre",serif;font-size:26px}.brand span{font-family:"Frank Ruhl Libre",serif;font-size:20px;opacity:.75}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:inherit;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:rgba(255,255,255,.18)}
+nav a:hover{background:rgba(255,255,255,.1)}
+.view{display:none;padding-block:clamp(22px,4vw,44px) 60px}.view.on{display:block}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--blue)}.btn.pri{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600}
+.chip.red{background:var(--redT);color:var(--red)}
+.mute{color:var(--mute)}.small{font-size:14px}
+/* Today */
+.daybar{display:flex;flex-wrap:wrap;align-items:end;gap:14px 24px;margin-bottom:18px}
+.daybar .dates{margin-inline-end:auto}
+.hdate{font-size:19px;margin-top:6px}.hdate .he{font-size:22px;margin-left:12px}
+.events{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.locbtn{background:none;border:0;padding:0;color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.dnav{display:flex;gap:6px}
+.sky{position:relative;height:150px;margin:6px 0 26px;border-radius:14px;overflow:hidden}
+.sky>svg{position:absolute;inset:0;width:100%;height:100%}
+.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
+.row .nm{font-weight:700;font-size:18px}.row .nm .he{font-weight:500;color:var(--mute);margin-left:10px;font-size:17px}
+.row .op{grid-column:1;font-size:14px;color:var(--mute)}
+.row .op button{background:none;border:0;color:var(--blue);padding:0 2px;cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:2px}
+.row .tm{grid-row:1/span 2;grid-column:2;font-family:"Frank Ruhl Libre",serif;font-size:clamp(28px,4.4vw,38px);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end}
+.row.past{opacity:.55}.row.next{background:var(--tint);border-radius:8px}
+.row.next .tm{color:var(--blue)}.row.spec .nm{color:var(--red)}
+.foot{margin-top:22px;font-size:14px;color:var(--mute);max-width:70ch}
+/* Calendar */
+.calhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+.calhead h2{margin:0;margin-inline-end:auto}.calhead .sub{display:block;font-size:18px;color:var(--mute);font-weight:500;margin-top:4px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tg{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;min-height:40px;font-size:15px}
+.tg input{width:18px;height:18px;accent-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--ink);border-left:1px solid var(--line)}
+.grid .dh{padding:8px 6px;font-weight:700;font-size:14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cell{min-height:118px;padding:6px 7px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;background:var(--card);text-align:start;font-size:13px;display:flex;flex-direction:column;gap:2px;border-top:0;border-left:0;border-radius:0}
+.cell:hover{background:var(--tint)}.cell.out{opacity:.38}.cell.sel{outline:2px solid var(--blue);outline-offset:-2px}
+.cell.shab{background:var(--tint)}.cell.today .gd{background:var(--blue);color:var(--bg);border-radius:999px;padding:0 7px}
+.cell .tp{display:flex;justify-content:space-between;align-items:baseline}
+.gd{font-weight:700;font-size:16px}.hd{font-family:"Frank Ruhl Libre",serif;font-size:15px;color:var(--mute)}
+.ev{color:var(--red);font-weight:700;line-height:1.2}.ev.rc,.ev.mod{color:var(--blue)}.ev.mn{color:var(--mute);font-weight:600}
+.ct{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agenda{display:none;list-style:none;padding:0;margin:0;border-top:2px solid var(--ink)}
+.agenda li button{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
+.agenda .ad{font-weight:700;font-size:20px;line-height:1}.agenda .ad small{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-top:3px}
+.agenda li.shab button{background:var(--tint)}.agenda li.sel button{outline:2px solid var(--blue);outline-offset:-2px}
+.detail{margin-top:26px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.detail .list .tm{font-size:28px}
+.years{margin-top:34px}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;border-bottom:2px solid var(--ink)}td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover{background:var(--tint)}
+/* Learn */
+.lead{font-size:18.5px;max-width:68ch}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:18px 0 8px;border-block:1px solid var(--line)}
+.scroll button{flex:none;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:40px;font-size:15px}
+@media(min-width:900px){.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+.art{padding:28px 0;border-bottom:1px solid var(--line);scroll-margin-top:70px}
+.art .h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.art .h .he{font-size:24px;color:var(--mute)}
+.art p{max-width:70ch}
+.common{border-inline-start:4px solid var(--blue);background:var(--tint);padding:12px 16px;border-radius:0 10px 10px 0;max-width:72ch;margin:14px 0}
+.common b{display:block;margin-bottom:2px}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.srcs a{font-size:14px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none}
+.srcs a:hover{border-color:var(--blue)}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:22px}
+.intro div{padding:18px;background:var(--tint);border-radius:12px}
+/* Prefs */
+.set{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px 40px;padding:24px 0;border-bottom:1px solid var(--line)}
+.set>div:first-child p{margin:4px 0 0}
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--blue);flex:none}
+.opt .t{margin-inline-start:auto;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.opt:has(input:checked){border-color:var(--blue);background:var(--tint)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+input[type=number],input[type=text],select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px;width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.msg{font-size:14px;margin-top:8px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:720px){.grid{display:none}.agenda{display:block}.set{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:600px){table{font-size:14px}nav a{padding:8px 10px}.brand span{display:none}.sky{height:130px}}
+@media(prefers-reduced-motion:no-preference){.row.next{animation:glow 2.4s ease-in-out 2}@keyframes glow{50%{box-shadow:0 0 0 4px var(--tint)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="#today"><b>Zmanim</b><span>זמנים</span></a>
+  <nav>
+    <a href="#today" data-v="today">Today</a>
+    <a href="#calendar" data-v="calendar">Calendar</a>
+    <a href="#learn" data-v="learn">Learn</a>
+    <a href="#prefs" data-v="prefs">Preferences</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="view" id="v-today"></section>
+  <section class="view" id="v-calendar"></section>
+  <section class="view" id="v-learn">
+    <h1>Every zman, and why</h1>
+    <p class="lead">Each zman below lists the opinions behind it, how they are calculated, what is commonly followed and why, and links to the sources on Sefaria. Times shown are for <b id="learnLoc"></b> today.</p>
+    <div class="intro">
+      <div><h3>Seasonal hours</h3><p>Most daytime zmanim use the <i>sha’ah zmanit</i>: one-twelfth of the day, whatever its length. In summer an hour may be 75 minutes and in winter 45. Today’s GRA hour here is <b id="hGra"></b>, and the Magen Avraham (72-min) hour is <b id="hMga"></b>.</p></div>
+      <div><h3>GRA vs Magen Avraham</h3><p>The central disagreement is where the day starts and ends. The <b>GRA</b> counts from sunrise to sunset. The <b>Magen Avraham</b> counts from dawn to nightfall. Because the Magen Avraham’s day starts earlier, his morning deadlines are earlier too.</p></div>
+      <div><h3>Minutes or degrees?</h3><p>The Gemara measures twilight in walking time: a <i>mil</i> is 18, 22.5 or 24 minutes. That is precise for Jerusalem around the equinox. Elsewhere and in other seasons, many authorities convert it to the sun’s depth below the horizon (e.g. 72 min ≈ 16.1°), so the time matches the actual darkness.</p></div>
+    </div>
+    <div class="scroll" id="learnNav"></div>
+    <div id="learnBody"></div>
+    <p class="foot">Times are calculated astronomically (NOAA solar algorithm), typically to within a minute. Real conditions, such as mountains, refraction and local custom, vary. Deadlines are rounded earlier and start times later. This is a learning and planning tool: for practical halachah, follow your community’s luach and your rav.</p>
+  </section>
+  <section class="view" id="v-prefs"></section>
+</main>
