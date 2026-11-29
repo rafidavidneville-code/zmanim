@@ -80,7 +80,7 @@ nav a:hover{background:rgba(255,255,255,.1)}
 .daybar{display:flex;flex-wrap:wrap;align-items:end;gap:14px 24px;margin-bottom:18px}
 .daybar .dates{margin-inline-end:auto}
 .hdate{margin-top:6px}.hdate .he{font-size:24px}
-.events{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.events{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;direction:rtl;justify-content:flex-end}
 .dnav{display:flex;gap:6px}
 .skyread{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;min-height:76px;margin-top:4px}
 .skyread .srt{font-family:"Frank Ruhl Libre",serif;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -130,7 +130,7 @@ nav a:hover{background:rgba(255,255,255,.1)}
 .cell .tp{display:flex;justify-content:space-between;align-items:baseline}
 .gd{font-weight:700;font-size:16px}.hd{font-family:"Frank Ruhl Libre",serif;font-size:15px;color:var(--mute)}
 .ev{color:var(--red);font-weight:700;line-height:1.2}.ev.rc,.ev.mod{color:var(--blue)}.ev.mn{color:var(--mute);font-weight:600}
-.ct{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;unicode-bidi:isolate;text-align:left}
+.ct{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .agenda{display:none;list-style:none;padding:0;margin:0;border-top:2px solid var(--ink)}
 .agenda li button{direction:ltr;width:100%;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
 .agenda .ad{font-weight:700;font-size:20px;line-height:1}.agenda .ad small{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-top:3px}
@@ -1046,24 +1046,48 @@ const KEY = 'zmanim.prefs.v1';
 const clone = o => JSON.parse(JSON.stringify(o));
 const TERM = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
 
-/* ---------- Hebrew inside English text ---------- */
-// Wrap runs of Hebrew in <bdi> so they keep their own direction inside English sentences (input must already be escaped)
-const HE_RUN = /[֐-׿יִ-ﭏ](?:[֐-׿יִ-ﭏ׳״\-–־]|\s(?=[֐-׿]))*/g;
-const heWrap = h => h.replace(HE_RUN, m => `<bdi class="hw">${m}</bdi>`);
-const txt = s => heWrap(esc(s == null ? '' : s));
+/* ---------- Hebrew inside English text ----------
+   Neighbouring Hebrew — words, dictionary links, and anything between them that contains no Latin letters
+   (spaces, punctuation, numbers) — is grouped into ONE right-to-left unit, so the words keep their Hebrew order. */
+const HEB = /[֐-׿יִ-ﭏ]/, LAT = /[A-Za-zÀ-ɏ]/, STRONG = /[A-Za-zÀ-ɏ֐-׿יִ-ﭏ]/;
 const label0 = slug => { const d = DICTMAP[slug]; return d ? d.he.replace(/ \(.*\)$/, '').split(' / ')[0] : slug; };
 const plain = s => String(s || '').replace(TERM, (m, slug, label) => label || label0(slug));
 const firstSentence = s => { const t = plain(s), i = t.indexOf('. '); return i > 0 ? t.slice(0, i + 1) : t; };
-function rich(s) {
-  const src = String(s || ''), re = new RegExp(TERM.source, 'g'); let out = '', last = 0, m;
-  while ((m = re.exec(src))) {
-    out += txt(src.slice(last, m.index));
-    const d = DICTMAP[m[1]], l = txt(m[2] || label0(m[1]));
-    out += d ? `<a class="term" href="#dict-${m[1]}" title="${esc(firstSentence(d.def))}">${l}</a>` : l;
-    last = re.lastIndex;
-  }
-  return out + txt(src.slice(last));
+const firstStrong = s => { const m = plain(s).match(STRONG); return m ? (HEB.test(m[0]) ? 'rtl' : 'ltr') : null; };
+function bidiItems(src, links) {
+  const items = [], re = new RegExp(TERM.source, 'g'); let last = 0, m;
+  const pushText = str => {
+    const r = /[֐-׿יִ-ﭏ]+/g; let i = 0, mm;
+    while ((mm = r.exec(str))) { if (mm.index > i) items.push({ k: 'x', s: str.slice(i, mm.index) }); items.push({ k: 'h', s: mm[0] }); i = r.lastIndex; }
+    if (i < str.length) items.push({ k: 'x', s: str.slice(i) });
+  };
+  if (links) while ((m = re.exec(src))) { pushText(src.slice(last, m.index)); items.push({ k: 'l', slug: m[1], s: m[2] || label0(m[1]) }); last = re.lastIndex; }
+  pushText(src.slice(last));
+  return items;
 }
+const isHe = it => !!it && (it.k === 'h' || (it.k === 'l' && HEB.test(it.s)));
+const isNeutral = it => !!it && it.k === 'x' && !LAT.test(it.s);
+function itemHtml(it) {
+  if (it.k !== 'l') return esc(it.s);
+  const d = DICTMAP[it.slug];
+  return d ? `<a class="term" href="#dict-${it.slug}" title="${esc(firstSentence(d.def))}">${esc(it.s)}</a>` : esc(it.s);
+}
+function bidiHtml(items) {
+  let out = '';
+  for (let i = 0; i < items.length; i++) {
+    if (!isHe(items[i])) { out += itemHtml(items[i]); continue; }
+    let j = i, g = itemHtml(items[i]), gt = items[i].s;
+    while (isNeutral(items[j + 1]) && isHe(items[j + 2])) { g += itemHtml(items[j + 1]) + itemHtml(items[j + 2]); gt += items[j + 1].s + items[j + 2].s; j += 2; }
+    const open = (gt.match(/\(/g) || []).length - (gt.match(/\)/g) || []).length; // keep brackets inside the group balanced
+    if (open > 0 && items[j + 1] && items[j + 1].k === 'x' && items[j + 1].s.startsWith(')')) { g += ')'; items[j + 1] = { k: 'x', s: items[j + 1].s.slice(1) }; }
+    out += `<bdi dir="rtl" class="hw">${g}</bdi>`; i = j;
+  }
+  return out;
+}
+const txt = s => bidiHtml(bidiItems(String(s == null ? '' : s), false));
+const rich = s => bidiHtml(bidiItems(String(s || ''), true));
+// A label that starts with Hebrew is laid out right-to-left as a whole (numbers and Latin inside keep their own direction)
+const L = s => firstStrong(s) === 'rtl' ? `<bdi dir="rtl" class="lab">${txt(s)}</bdi>` : txt(s);
 
 /* ---------- preferences ---------- */
 function guessCity() {
@@ -1191,8 +1215,8 @@ function specialEvents(rd, c) {
   if (n) {
     const co = OP[P.sel.chanukah[0] || 'cn_ss'], latest = c.tzP() + 30 * MIN;
     let t = co.fn(c), when = co.short, r = co.r, how = co.desc;
-    if (dow(rd) === 5) { t = cand.fn(c); when = 'before שבת candles'; r = 'f'; how = 'On ערב שבת, light before the שבת candles (by ' + fmtT(cand.fn(c), 'f') + '), with enough oil to burn until half an hour after צאת הכוכבים'; }
-    else if (dow(rd) === 6) { t = mz.fn(c); when = 'after שבת ends'; r = 'c'; how = 'On מוצאי שבת, light after שבת ends (' + mz.short + ')'; }
+    if (dow(rd) === 5) { t = cand.fn(c); when = 'לפני הדלקת נרות שבת'; r = 'f'; how = 'On ערב שבת, light before the שבת candles (by ' + fmtT(cand.fn(c), 'f') + '), with enough oil to burn until half an hour after צאת הכוכבים'; }
+    else if (dow(rd) === 6) { t = mz.fn(c); when = 'במוצאי שבת'; r = 'c'; how = 'On מוצאי שבת, light after שבת ends (' + mz.short + ')'; }
     row({ kind: 'chanukah', cat: 'chanukah', nm: 'הדלקת נר חנוכה', op: 'נר ' + gematria(n) + ' · ' + when, desc: how, t, r,
       brief: CAT.chanukah.brief + ' Tonight the lights should burn until at least ' + fmtT(latest, 'c') + ' (half an hour after צאת הכוכבים).' });
   }
@@ -1209,19 +1233,24 @@ function rowsFor(rd, all) {
   return rows.sort((a, b) => (isFinite(a.t) ? a.t : 9e15) - (isFinite(b.t) ? b.t : 9e15));
 }
 const LISTS = {};
+function opHtml(r) {
+  const h = txt(r.op) + r.tags.map(t => ` <span class="tag">${txt(t.label)}</span>`).join('');
+  const d = firstStrong(r.op) || (r.tags.length ? 'rtl' : null);
+  return d === 'rtl' ? `<bdi dir="rtl" class="lab">${h}</bdi>` : h;
+}
 function rowsHtml(rows, now, key) {
   LISTS[key] = rows;
   const ni = now ? rows.findIndex(r => r.t > now) : -1;
   return '<ul class="list">' + rows.map((r, i) => `<li><button class="row${r.spec || r.tags.length ? ' spec' : ''}${now && r.t <= now ? ' past' : ''}${i === ni ? ' next' : ''}" data-list="${key}" data-i="${i}">
-    <span class="nm">${txt(r.nm)}</span>
-    <span class="op">${txt(r.op)}${r.tags.map(t => ` <span class="tag">${txt(t.label)}</span>`).join('')}</span>
+    <span class="nm">${L(r.nm)}</span>
+    <span class="op">${opHtml(r)}</span>
     <span class="tm">${fmtT(r.t, r.r)}</span></button></li>`).join('') + '</ul>';
 }
 function evChips(rd) {
   const ev = eventsFor(rd, P.israel), out = [];
-  if (dow(rd) === 6) out.push('<span class="chip red">' + txt('שבת') + '</span>');
-  ev.forEach(e => out.push(`<span class="chip${['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? ' red' : ''}">${txt(e.he)}</span>`));
-  if (ev.omer) out.push(`<span class="chip">${txt('ספירת העומר הלילה')}: ${ev.omer}</span>`);
+  if (dow(rd) === 6) out.push('<span class="chip red" dir="rtl">' + txt('שבת') + '</span>');
+  ev.forEach(e => out.push(`<span class="chip${['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? ' red' : ''}" dir="rtl">${txt(e.he)}</span>`));
+  if (ev.omer) out.push(`<span class="chip" dir="rtl">${txt('ספירת העומר הלילה: ' + ev.omer)}</span>`);
   return out.join('');
 }
 
@@ -1241,7 +1270,7 @@ const closeX = '<button class="x" data-close aria-label="Close">×</button>';
 function openZmanSheet(r) {
   const k = CAT[r.cat], href = r.href || '#learn-' + k.slug;
   openSheet(`<div class="sh-h"><div><h2 id="sheetT">${txt(r.nm)}</h2></div>${closeX}</div>
-    <div class="sh-time"><span class="big">${fmtT(r.t, r.r)}</span><span><b>${txt(r.op)}</b><br><span class="small mute">${rich(r.desc)}</span></span></div>
+    <div class="sh-time"><span class="big">${fmtT(r.t, r.r)}</span><span><b>${L(r.op)}</b><br><span class="small mute">${rich(r.desc)}</span></span></div>
     ${r.tags.map(t => `<div class="sh-tag"><span class="tag">${txt(t.label)}</span><p>${rich(t.brief)}</p></div>`).join('')}
     <p>${rich(r.brief || k.brief)}</p>
     <div class="sh-act"><a class="btn pri" href="${href}">${r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a><button class="btn" data-close>Close</button></div>`);
@@ -1372,7 +1401,7 @@ function updateSky() {
   if (t == null) {
     const dl = c.ss - c.sr;
     out.innerHTML = `<span class="srt">${isFinite(dl) ? fmtDur(dl) : '—'}</span><span class="srl">of daylight</span>
-      <span class="srd">${txt('הנץ')} ${fmtT(c.sr, 'c')} · ${txt('חצות')} ${fmtT(c.noon)} · ${txt('שקיעה')} ${fmtT(c.ss, 'f')}</span>
+      <span class="srd"><bdi dir="rtl" class="lab">${txt('הנץ ' + fmtT(c.sr, 'c') + ' · חצות ' + fmtT(c.noon) + ' · שקיעה ' + fmtT(c.ss, 'f'))}</bdi></span>
       <span class="srd">Drag across the sky to explore the day.</span>`;
   } else {
     const v = S.alt(t), next = S.marks.find(m => m.r.t > t + 1000);
@@ -1381,9 +1410,9 @@ function updateSky() {
       : isFinite(S.tz) && t >= c.ss && t < S.tz ? 'Between שקיעה and צאת הכוכבים' : 'Night';
     const label = S.snap ? S.snap.r.nm + ' · ' + S.snap.r.op : S.scrub == null ? 'Now' : '';
     const btn = S.scrub != null ? `<button class="btn srnow" data-skynow>${S.now ? 'Now' : 'Reset'}</button>` : '';
-    out.innerHTML = `<span class="srt">${fmtT(t, S.snap ? S.snap.r.r : 'n')}</span><span class="srl">${txt(label)}</span>${btn}
+    out.innerHTML = `<span class="srt">${fmtT(t, S.snap ? S.snap.r.r : 'n')}</span><span class="srl">${L(label)}</span>${btn}
       <span class="srd">Sun ${Math.abs(v).toFixed(1)}° ${v >= 0 ? 'above' : 'below'} the horizon · ${txt(phase)}</span>
-      <span class="srd">${next ? 'Next: ' + txt(next.r.nm) + ' ' + fmtT(next.r.t, next.r.r) + (S.scrub == null ? ' (in ' + fmtDur(next.r.t - t) + ')' : '') : 'No more זמנים this day'.replace('זמנים', '<bdi class="hw">זמנים</bdi>')}</span>`;
+      <span class="srd">${next ? 'Next: ' + txt(next.r.nm) + ' ' + fmtT(next.r.t, next.r.r) + (S.scrub == null ? ' (in ' + fmtDur(next.r.t - t) + ')' : '') : txt('No more זמנים this day')}</span>`;
   }
   S.svg.setAttribute('aria-valuenow', String(Math.round(((t == null ? c.noon : t) - S.a) / MIN)));
   S.svg.setAttribute('aria-valuetext', out.textContent.replace(/\s+/g, ' ').replace(/ (Now|Reset)$/, '').trim());
@@ -1403,7 +1432,7 @@ function cellTimes(rd) {
   if (cf.shema && P.sel.shema[0]) { const o = OP[P.sel.shema[0]]; out.push(['סוף זמן ק״ש', fmtT(o.fn(c), o.r)]); }
   if (cf.ss) out.push(['שקיעה', fmtT(c.ss, 'f')]);
   if (cf.tz && P.sel.tzeis[0]) { const o = OP[P.sel.tzeis[0]]; out.push(['צאה״כ', fmtT(o.fn(c), o.r)]); }
-  return out.map(([l, t]) => `<span class="ct">${txt(l)} ${t}</span>`).join('');
+  return out.map(([l, t]) => `<span class="ct" dir="rtl">${txt(l + ' ' + t)}</span>`).join('');
 }
 const evCls = t => t === 'rc' ? 'ev rc' : t === 'modern' ? 'ev mod' : (t === 'minor' || t === 'chol') ? 'ev mn' : 'ev';
 const evLines = (rd, sep) => eventsFor(rd, P.israel).map(e => `<span class="${evCls(e.type)}">${txt(e.heShort || e.he)}</span>`).join(sep || '');
@@ -1422,7 +1451,7 @@ function renderCal() {
     cells += `<button class="cell${out ? ' out' : ''}${sh ? ' shab' : ''}${rd === t ? ' today' : ''}${rd === selRd ? ' sel' : ''}" data-rd="${rd}">
       <span class="tp"><span class="gd">${g.d}</span><bdi class="hd he">${hl}</bdi></span>${sh ? '<span class="ev">' + txt('שבת') + '</span>' : ''}${evLines(rd)}${out ? '' : cellTimes(rd)}</button>`;
     if (!out) ag += `<li class="${sh ? 'shab' : ''}${rd === selRd ? ' sel' : ''}"><button data-rd="${rd}"><span class="ad">${g.d}<small>${gDate(rd, { weekday: 'short' })}</small></span>
-      <span><bdi class="hd he">${hebDM(rd)}</bdi><br>${sh ? '<span class="ev">' + txt('שבת') + '</span> ' : ''}${evLines(rd, ' · ')}
+      <span><bdi class="hd he">${hebDM(rd)}</bdi><br><bdi dir="rtl" class="lab">${sh ? '<span class="ev">' + txt('שבת') + '</span>' + (eventsFor(rd, P.israel).length ? ' · ' : '') : ''}${evLines(rd, ' · ')}</bdi>
       <span style="display:flex;flex-wrap:wrap;gap:2px 12px">${cellTimes(rd)}</span></span></button></li>`;
   }
   const tgl = [['cand', 'נרות ומוצאי שבת'], ['chan', 'נר חנוכה'], ['fast', 'צומות'], ['sr', 'הנץ החמה'], ['shema', 'סוף זמן ק״ש'], ['ss', 'שקיעה'], ['tz', 'צאת הכוכבים']];
@@ -1447,11 +1476,11 @@ function renderYear(hy) {
   const items = [], a = newYear(hy), b = newYear(hy + 1);
   for (let rd = a; rd < b; rd++) for (const e of eventsFor(rd, P.israel)) {
     if (['rc', 'chol', 'erev'].includes(e.type) || e.chanukahEve || (e.chanukahDay && e.chanukahDay > 1)) continue;
-    items.push([rd, e.chanukahDay ? 'חנוכה (8 days; first light the night before)' : e.he, e.type]);
+    items.push([rd, e.chanukahDay ? 'חנוכה (ח׳ ימים)' : e.he, e.type]);
   }
-  $('#years').innerHTML = `<h2>${txt('חגים and צומות')}, <bdi class="he">${gematria(hy)}</bdi></h2><p class="small mute">${P.israel ? 'Israel' : 'Diaspora'} schedule. Fasts that fall on ${txt('שבת')} are shown on their observed day. Tap a row to open it.</p>
+  $('#years').innerHTML = `<h2>${txt('חגים and צומות in ' + gematria(hy))}</h2><p class="small mute">${P.israel ? 'Israel' : 'Diaspora'} schedule. Fasts that fall on ${txt('שבת')} are shown on their observed day. Tap a row to open it.</p>
   <table><thead><tr><th>Day</th><th>Date</th><th>${txt('תאריך')}</th><th>Occasion</th></tr></thead><tbody>
-  ${items.map(([rd, n, t]) => `<tr class="click" data-rd="${rd}" data-jump="1"><td>${gDate(rd, { weekday: 'short' })}</td><td class="n">${gDate(rd, { day: 'numeric', month: 'short', year: 'numeric' })}</td><td><bdi class="hw">${hebDM(rd)}</bdi></td><td class="${['yt', 'major', 'fast'].includes(t) ? 'ev' : ''}">${txt(n)}</td></tr>`).join('')}
+  ${items.map(([rd, n, t]) => `<tr class="click" data-rd="${rd}" data-jump="1"><td>${gDate(rd, { weekday: 'short' })}</td><td class="n">${gDate(rd, { day: 'numeric', month: 'short', year: 'numeric' })}</td><td><bdi class="hw">${hebDM(rd)}</bdi></td><td class="${['yt', 'major', 'fast'].includes(t) ? 'ev' : ''}">${L(n)}</td></tr>`).join('')}
   </tbody></table>`;
 }
 
@@ -1485,10 +1514,10 @@ function renderLearnHome() {
   const c = dayCtx(todayRd());
   const card = k => {
     const s = P.sel[k.id], o = OP[s[0] || k.ops[0][0]];
-    const extra = k.id === 'tzeis' ? `<span class="zs">${txt('מוצאי שבת')}: ${txt(OP[P.motzash].short)}</span>` : '';
+    const extra = k.id === 'tzeis' ? `<span class="zs">${L('מוצאי שבת: ' + OP[P.motzash].short)}</span>` : '';
     return `<a class="zc" href="#learn-${k.slug}"><span class="zt${s.length ? '' : ' dim'}">${fmtT(o.fn(c), o.r)}</span>
       <span class="zn">${txt(k.he)}</span>
-      <span class="zs">${s.length ? (k.single ? 'Your custom: ' : 'Your choice: ') + s.map(id => txt(OP[id].short)).join(', ') : 'Not on your home page'}</span>${extra}</a>`;
+      <span class="zs">${s.length ? (k.single ? 'Your custom: ' : 'Your choice: ') + L(s.map(id => OP[id].short).join(', ')) : 'Not on your home page'}</span>${extra}</a>`;
   };
   const ideas = [
     ['שעה זמנית', `Most daytime זמנים are counted in [[shaah-zmanit|שעות זמניות]]: a twelfth of the day, whatever its length. In summer one may be 75 minutes and in winter 45. Today’s גר״א hour in ${P.loc.name} is ${dur(c.hGra)}, and the מגן אברהם (72-minute) hour is ${dur((c.ss - c.sr + 144 * MIN) / 12)}.`],
@@ -1502,11 +1531,11 @@ function renderLearnHome() {
       <div class="presets"><div class="seg"><button data-il="1" aria-pressed="${P.israel}">Israel</button><button data-il="0" aria-pressed="${!P.israel}">Diaspora</button></div>
       <div class="seg"><button data-h24="1" aria-pressed="${P.h24}">24-hour</button><button data-h24="0" aria-pressed="${!P.h24}">12-hour</button></div></div></section>
     <section class="panel" id="look"><h2>Appearance</h2><p class="small mute">Choose a colour scheme. Each has a light and a dark version; Automatic follows your device.</p>
-      <div class="swatches">${SCHEMES.map(s => `<button class="sw" data-scheme="${s.id}" aria-pressed="${P.scheme === s.id}"><span class="swp" style="--a:${s.field};--b:${s.bg};--c:${s.accent};--d:${s.red};--e:${s.ink}" aria-hidden="true"><b></b><span><i></i><i></i><em></em></span></span>${txt(s.name)}</button>`).join('')}</div>
+      <div class="swatches">${SCHEMES.map(s => `<button class="sw" data-scheme="${s.id}" aria-pressed="${P.scheme === s.id}"><span class="swp" style="--a:${s.field};--b:${s.bg};--c:${s.accent};--d:${s.red};--e:${s.ink}" aria-hidden="true"><b></b><span><i></i><i></i><em></em></span></span>${L(s.name)}</button>`).join('')}</div>
       <div class="seg" aria-label="Light or dark">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${P.mode === k}">${l}</button>`).join('')}</div></section>
     <section class="block"><h2>The ${txt('זמנים')} of the day</h2>
       <p class="small mute">${rich('Start from a custom, then fine-tune each זמן on its own page. These are typical starting points only: always check your own community’s [[luach|לוח]].')}</p>
-      <div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="btn" data-preset="${k}">${txt(p.name)}</button>`).join('')}<button class="linkbtn" id="reset">Restore defaults</button></div>
+      <div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="btn" data-preset="${k}">${L(p.name)}</button>`).join('')}<button class="linkbtn" id="reset">Restore defaults</button></div>
       <div class="msg" id="presetMsg"></div>
       <div class="zgrid">${CATS.map(card).join('')}</div></section>
     <section class="block"><h2>Key ideas</h2><div class="intro">${ideas.map(([h, p]) => `<div><h3>${txt(h)}</h3><p>${rich(p)}</p></div>`).join('')}</div></section>
@@ -1526,9 +1555,9 @@ function renderZman(k) {
     <p class="lead">${rich(k.about)}</p>
     <div class="common"><b>What is commonly used, and why</b>${rich(k.common)}</div>
     <h2 style="margin-top:30px">${k.single ? 'Choose your custom' : 'The opinions: who holds them and why'}</h2>
-    <p class="small mute">${k.single ? 'Choose one. It appears on your home page on the days it applies.' : 'Tick any number to show them on your home page, or none to hide this זמן.'.replace('זמן', '<bdi class="hw">זמן</bdi>')} Times are for ${esc(P.loc.name)} today.</p>
+    <p class="small mute">${k.single ? 'Choose one. It appears on your home page on the days it applies.' : txt('Tick any number to show them on your home page, or none to hide this זמן.')} Times are for ${esc(P.loc.name)} today.</p>
     <div class="opts">${k.ops.map(o => `<label class="opt"><input type="${k.single ? 'radio' : 'checkbox'}" name="o-${k.id}" data-cat="${k.id}" value="${o[0]}" ${P.sel[k.id].includes(o[0]) ? 'checked' : ''}>
-      <span class="ob"><b>${txt(o[1])}</b><span class="small mute">${rich(o[2])}</span><span class="who">${rich(o[5])}</span></span><span class="t">${fmtT(o[3](c), o[4])}</span></label>`).join('')}</div>
+      <span class="ob"><b>${L(o[1])}</b><span class="small mute">${rich(o[2])}</span><span class="who">${rich(o[5])}</span></span><span class="t">${fmtT(o[3](c), o[4])}</span></label>`).join('')}</div>
     ${motz}
     <h2 style="margin-top:30px">Sources</h2>
     <p class="small mute">Tap a source to read the passage with a translation.</p>
