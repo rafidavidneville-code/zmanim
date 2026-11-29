@@ -27,6 +27,14 @@ function sunEvent(y, m, d, lat, lng, zenith, rising) {
   }
   return base + t * DAYMS;
 }
+// Geometric altitude of the sun's centre (degrees) at UTC epoch ms
+function sunAltitude(ms, lat, lng) {
+  const { decl, eot } = solar((ms / DAYMS + 2440587.5 - 2451545) / 36525);
+  const utcMin = (((ms % DAYMS) + DAYMS) % DAYMS) / MIN;
+  const tst = (((utcMin + eot + 4 * lng) % 1440) + 1440) % 1440, ha = tst / 4 - 180;
+  const cz = Math.sin(lat * RAD) * Math.sin(decl * RAD) + Math.cos(lat * RAD) * Math.cos(decl * RAD) * Math.cos(ha * RAD);
+  return 90 - Math.acos(Math.max(-1, Math.min(1, cz))) / RAD;
+}
 function solarNoon(y, m, d, lng) {
   const base = Date.UTC(y, m - 1, d), jd0 = base / DAYMS + 2440587.5;
   let t = (720 - 4 * lng) / 1440;

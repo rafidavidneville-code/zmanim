@@ -2,8 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zmanim & Luach</title>
+<meta name="description" content="Halachic times for your location, a Jewish calendar alongside the secular one, and the sources behind every zman.">
+<meta name="theme-color" content="#1b4aa0" id="themeColor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zmanim">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
@@ -13,12 +23,24 @@
    PICTURE: a sky band of today — night, dawn, day, dusk — with the sun's arc and a "now" line.
    COLOUR and TYPE: white paper, techelet blue ink and fields, luach red for holidays; Frank Ruhl Libre + Assistant.
    LAYOUT: blue header band; one column of large times; Learn as a hub of cards opening to one page per zman. */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#141a2e,#e8ecf6);--mute:light-dark(#5a6278,#9aa3ba);
+:root,:root[data-scheme=techelet]{--bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#141a2e,#e8ecf6);--mute:light-dark(#5a6278,#9aa3ba);
 --blue:light-dark(#1b4aa0,#8fb1ff);--field:light-dark(#1b4aa0,#13285c);--fieldInk:#fff;
---tint:light-dark(#eef3fc,#141d36);--line:light-dark(#dfe4ef,#26304a);--red:light-dark(#c22d2d,#ff7a7a);--redT:light-dark(#fdeeee,#3a1820);
---card:light-dark(#fff,#111933)}
+--tint:light-dark(#eef3fc,#141d36);--line:light-dark(#dfe4ef,#26304a);--red:light-dark(#c22d2d,#ff7a7a);--redT:light-dark(#fdeeee,#3a1820);--card:light-dark(#fff,#111933)}
+:root[data-scheme=stone]{--bg:light-dark(#f4f0e8,#191712);--ink:light-dark(#2a261f,#efe9de);--mute:light-dark(#6f665a,#a89f90);
+--blue:light-dark(#55691f,#c2d38a);--field:light-dark(#4b5a26,#2a3118);
+--tint:light-dark(#e9e3d6,#25221b);--line:light-dark(#dbd2c2,#38332a);--red:light-dark(#b0352a,#ff8a7a);--redT:light-dark(#f6e1dc,#3a1e1a);--card:light-dark(#fbf9f4,#201e18)}
+:root[data-scheme=kinneret]{--bg:light-dark(#ffffff,#071417);--ink:light-dark(#0f2328,#e2f1f3);--mute:light-dark(#50686d,#93abb0);
+--blue:light-dark(#0b6d80,#6fd3e3);--field:light-dark(#0b5a6a,#0a3640);
+--tint:light-dark(#e6f3f5,#0f2429);--line:light-dark(#d3e4e7,#1f3a40);--red:light-dark(#c22d2d,#ff7a7a);--redT:light-dark(#fdeeee,#3a1820);--card:light-dark(#fff,#0c1c20)}
+:root[data-scheme=dusk]{--bg:light-dark(#fdf9fc,#130b16);--ink:light-dark(#24152a,#f1e6f2);--mute:light-dark(#6d5a72,#ad9cb1);
+--blue:light-dark(#86358a,#e3a3e0);--field:light-dark(#4a2353,#2a1330);
+--tint:light-dark(#f5eaf4,#21142a);--line:light-dark(#e8d9e8,#3a2840);--red:light-dark(#c4392a,#ff8f7f);--redT:light-dark(#fbe8e4,#3e1c1a);--card:light-dark(#fff,#1b1120)}
+:root[data-scheme=mono]{--bg:light-dark(#ffffff,#000000);--ink:light-dark(#000000,#ffffff);--mute:light-dark(#4a4a4a,#b8b8b8);
+--blue:light-dark(#000000,#ffffff);--field:light-dark(#000000,#161616);
+--tint:light-dark(#f0f0f0,#1a1a1a);--line:light-dark(#cfcfcf,#3a3a3a);--red:light-dark(#c00000,#ff6b6b);--redT:light-dark(#fde8e8,#3a1414);--card:light-dark(#fff,#0a0a0a)}
+:root{color-scheme:light dark;--fieldInk:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Assistant,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.serif{font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:700;line-height:1.1;text-wrap:balance}
@@ -29,7 +51,7 @@ a{color:var(--blue)}button,select,input{font:inherit;font-size:16px;color:inheri
 a.term{color:inherit;text-decoration:underline dotted var(--blue);text-decoration-thickness:2px;text-underline-offset:4px}
 a.term:hover{color:var(--blue)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
-header{background:var(--field);color:var(--fieldInk)}
+header{background:var(--field);color:var(--fieldInk);padding-top:env(safe-area-inset-top)}
 .top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-block:14px}
 .brand{display:flex;align-items:baseline;gap:10px;color:inherit;text-decoration:none;margin-inline-end:auto}
 .brand b{font-family:"Frank Ruhl Libre",serif;font-size:26px}.brand span{font-family:"Frank Ruhl Libre",serif;font-size:20px;opacity:.75}
@@ -51,8 +73,15 @@ nav a:hover{background:rgba(255,255,255,.1)}
 .hdate{font-size:19px;margin-top:6px}.hdate .he{font-size:22px;margin-left:12px}
 .events{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .dnav{display:flex;gap:6px}
-.sky{position:relative;height:110px;margin:6px 0 22px;border-radius:14px;overflow:hidden}
-.sky>svg{position:absolute;inset:0;width:100%;height:100%}
+.skyread{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;min-height:76px;margin-top:4px}
+.skyread .srt{font-family:"Frank Ruhl Libre",serif;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.skyread .srl{font-weight:700;font-size:17px}
+.skyread .srd{flex-basis:100%;font-size:14.5px;color:var(--mute)}
+.skyread .srnow{margin-inline-start:auto;align-self:center;min-height:36px;padding:4px 12px;font-size:14px}
+.sky{position:relative;height:160px;margin:8px 0 22px;border-radius:14px;overflow:hidden;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.sky>svg{position:absolute;inset:0;width:100%;height:100%;outline:none}
+.sky:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.row.hl{box-shadow:inset 4px 0 0 var(--blue);background:var(--tint)}
 .list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 .row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:13px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;border-radius:0}
 .row:hover{background:var(--tint)}
@@ -128,6 +157,13 @@ input[type=number],input[type=text],input[type=search],select{padding:9px 10px;b
 .seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 .msg{font-size:14px;margin-top:6px;color:var(--mute)}
 .presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 14px}
+.sw{display:grid;gap:8px;padding:10px;border:2px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;text-align:start;font-weight:600}
+.sw[aria-pressed=true]{border-color:var(--blue)}
+.swp{display:grid;grid-template-rows:18px 1fr;height:62px;border-radius:9px;overflow:hidden;border:1px solid rgba(0,0,0,.12)}
+.swp b{background:var(--a)}.swp span{background:var(--b);display:flex;gap:6px;align-items:center;padding:0 10px}
+.swp i{display:block;width:14px;height:14px;border-radius:50%}.swp i:first-child{background:var(--c)}.swp i+i{background:var(--d)}
+.swp em{flex:1;height:5px;border-radius:3px;background:var(--e);opacity:.35}
 .zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px}
 .zc{display:flex;flex-direction:column;gap:1px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;background:var(--card)}
 .zc:hover{border-color:var(--blue);background:var(--tint)}
@@ -168,7 +204,7 @@ section.block{margin-top:40px}
 .de .go{display:inline-block;margin-top:6px;font-weight:600}
 .foot{margin-top:28px;font-size:14px;color:var(--mute);max-width:70ch}
 @media(max-width:720px){.grid{display:none}.agenda{display:block}}
-@media(max-width:600px){table{font-size:14px}nav a{padding:8px 10px}.brand span{display:none}.sky{height:96px}.opt{gap:10px;padding:12px}.opt .t{font-size:20px}.pn a{min-width:0;flex:1 1 140px}}
+@media(max-width:600px){table{font-size:14px}nav a{padding:8px 10px}.brand span{display:none}.sky{height:140px}.skyread .srt{font-size:30px}.opt{gap:10px;padding:12px}.opt .t{font-size:20px}.pn a{min-width:0;flex:1 1 140px}}
 </style>
 </head>
 <body>

@@ -26,7 +26,7 @@ function defaults() {
   const c = guessCity(), sel = clone(PRESETS[c.il ? 'israel' : 'diaspora'].sel);
   sel.candles = ['c' + c.candles];
   return { loc: { name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, israel: c.il, h24: c.country !== 'USA', sel,
-    cal: { cand: true, fast: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [] };
+    cal: { cand: true, fast: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], scheme: 'techelet', mode: 'auto' };
 }
 const validTz = tz => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch (e) { return false; } };
 let P = defaults();
@@ -35,6 +35,26 @@ if (!validTz(P.loc.tz)) P.loc = defaults().loc;
 if (!Array.isArray(P.places)) P.places = [];
 for (const c of CATS) { P.sel[c.id] = (P.sel[c.id] || []).filter(id => OP[id]); if (c.single && !P.sel[c.id].length) P.sel[c.id] = [c.ops[0][0]]; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+
+/* ---------- appearance ---------- */
+const SCHEMES = [
+  { id: 'techelet', name: 'Techelet', field: '#1b4aa0', fieldD: '#13285c', bg: '#ffffff', accent: '#1b4aa0', red: '#c22d2d', ink: '#141a2e' },
+  { id: 'stone', name: 'Jerusalem stone', field: '#4b5a26', fieldD: '#2a3118', bg: '#f4f0e8', accent: '#55691f', red: '#b0352a', ink: '#2a261f' },
+  { id: 'kinneret', name: 'Kinneret', field: '#0b5a6a', fieldD: '#0a3640', bg: '#ffffff', accent: '#0b6d80', red: '#c22d2d', ink: '#0f2328' },
+  { id: 'dusk', name: 'Dusk', field: '#4a2353', fieldD: '#2a1330', bg: '#fdf9fc', accent: '#86358a', red: '#c4392a', ink: '#24152a' },
+  { id: 'mono', name: 'Black & white', field: '#000000', fieldD: '#161616', bg: '#ffffff', accent: '#000000', red: '#c00000', ink: '#000000' }
+];
+if (!SCHEMES.some(s => s.id === P.scheme)) P.scheme = 'techelet';
+if (!['auto', 'light', 'dark'].includes(P.mode)) P.mode = 'auto';
+function applyAppearance() {
+  const r = document.documentElement, s = SCHEMES.find(x => x.id === P.scheme);
+  r.dataset.scheme = P.scheme; r.dataset.mode = P.mode;
+  let dark = P.mode === 'dark';
+  if (P.mode === 'auto') { const th = r.dataset.theme; try { dark = th ? th === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {} }
+  const m = document.getElementById('themeColor'); if (m) m.setAttribute('content', dark ? s.fieldD : s.field);
+}
+applyAppearance();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyAppearance); } catch (e) {}
 
 /* ---------- time helpers ---------- */
 let _f = {};
@@ -177,39 +197,120 @@ function renderToday() {
     <div class="events">${evChips(rd)}</div></div>
     <div class="dnav"><button class="btn" data-day="-1" aria-label="Previous day">←</button><button class="btn" data-day="0">Today</button><button class="btn" data-day="1" aria-label="Next day">→</button></div>
   </div>
-  <div class="sky" id="sky"><svg aria-label="Sky band from Alot HaShachar to Tzeit HaKochavim" role="img"></svg></div>
+  <div class="skyread" id="skyread" aria-live="polite"></div>
+  <div class="sky"><svg id="skysvg" tabindex="0" role="slider" aria-label="The sun through the day. Drag, or use the arrow keys; Page Up and Page Down jump between zmanim." aria-valuemin="0" aria-valuemax="1440"></svg></div>
   ${rowsHtml(rows, now, 'home')}
   ${now && !rows.some(r => r.t > now) ? '<p><button class="btn" data-day="1">Today’s zmanim have passed. See tomorrow →</button></p>' : ''}
-  <p class="hint">Tap any zman for a short explanation.</p>`;
-  drawSky(rd, now);
+  <p class="hint">Tap any zman for a short explanation. Drag across the sky to explore the day.</p>`;
+  initSky(rd, now, rows);
 }
-let skyRO = null;
-function drawSky(rd, now) {
-  const box = $('#sky'), s = box && box.querySelector('svg'); if (!s) return;
+
+/* ---------- interactive sun chart ---------- */
+let SKY = null, skyRO = null, _tzf = {};
+const fmtDur = ms => { const m = Math.round(ms / MIN), h = Math.floor(m / 60); return (h ? h + ' h ' : '') + (m % 60) + ' min'; };
+function tzOffsetMin(ms) {
+  const tz = P.loc.tz;
+  if (!_tzf[tz]) _tzf[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
+  const o = {}; _tzf[tz].formatToParts(ms).forEach(p => o[p.type] = p.value);
+  return Math.round((Date.UTC(+o.year, +o.month - 1, +o.day, +o.hour % 24, +o.minute, +o.second) - ms) / MIN);
+}
+function localMidnight(rd) { const g = gFromRd(rd), u = Date.UTC(g.y, g.m - 1, g.d), t = u - tzOffsetMin(u) * MIN; return u - tzOffsetMin(t) * MIN; }
+function initSky(rd, now, rows) {
+  const svg = $('#skysvg'); if (!svg) return;
+  const c = dayCtx(rd), a = localMidnight(rd), b = localMidnight(rd + 1), { lat, lng } = P.loc;
+  const marks = rows.map((r, i) => ({ r, i })).filter(m => isFinite(m.r.t) && m.r.t >= a && m.r.t <= b);
+  const S = SKY = { rd, now, marks, a, b, c, svg, scrub: null, snap: null, drag: false,
+    al: OP[P.sel.alos[0] || 'a16_1'].fn(c), tz: OP[P.sel.tzeis[0] || 't8_5'].fn(c), alt: t => sunAltitude(t, lat, lng) };
   const draw = () => {
-    const W = s.clientWidth, Hh = s.clientHeight, c = dayCtx(rd), base = Hh - 30;
-    const sr = c.sr, ss = c.ss;
-    if (!W) return;
-    if (!isFinite(sr) || !isFinite(ss)) { s.innerHTML = `<rect width="${W}" height="${Hh}" fill="#13204a"/><text x="16" y="30" fill="#fff" font-size="14">The sun does not rise and set normally here today.</text>`; return; }
-    const al = isFinite(c.dawn(16.1)) ? c.dawn(16.1) : sr - 72 * MIN, tz = isFinite(c.dusk(8.5)) ? c.dusk(8.5) : ss + 45 * MIN, noon = c.noon;
-    const a = al - 50 * MIN, b = tz + 50 * MIN, X = t => (t - a) / (b - a) * W, pc = t => ((t - a) / (b - a) * 100).toFixed(2) + '%';
-    const stops = [[a, '#0b1533'], [al, '#26306a'], [sr - 20 * MIN, '#8a6fae'], [sr, '#f3a866'], [sr + 60 * MIN, '#9fd2f6'], [noon, '#78bdf0'], [ss - 60 * MIN, '#9fd2f6'], [ss, '#f08b5b'], [ss + 20 * MIN, '#7a5a9e'], [tz, '#26306a'], [b, '#0b1533']];
-    const xs = X(sr), xe = X(ss), xn = X(noon), peak = 18, ctrl = 2 * peak - base;
-    let sun = '';
-    if (now && now > sr && now < ss) { const u = (now - sr) / (ss - sr), y = (1 - u) ** 2 * base + 2 * u * (1 - u) * ctrl + u * u * base; sun = `<circle cx="${X(now)}" cy="${y}" r="9" fill="#ffd86b" stroke="#fff6d0" stroke-width="3"/>`; }
-    const nowL = now && now > a && now < b ? `<line x1="${X(now)}" x2="${X(now)}" y1="0" y2="${Hh}" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><text x="${Math.min(X(now) + 6, W - 34)}" y="16" fill="#fff" font-size="13" font-weight="700">now</text>` : '';
-    const narrow = W < 520, lab = (x, t) => `<text x="${x}" y="${Hh - 10}" fill="#fff" font-size="13" font-weight="600" text-anchor="middle">${t}</text>`;
-    s.innerHTML = `<defs><linearGradient id="g" x1="0" x2="1">${stops.map(([t, col]) => `<stop offset="${pc(t)}" stop-color="${col}"/>`).join('')}</linearGradient></defs>
-      <rect width="${W}" height="${Hh}" fill="url(#g)"/>
-      <path d="M${xs},${base} Q${xn},${ctrl} ${xe},${base}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2"/>
-      ${nowL}${sun}
-      <rect y="${base}" width="${W}" height="${Hh - base}" fill="rgba(8,12,30,.62)"/>
-      ${[al, sr, noon, ss, tz].map(t => `<line x1="${X(t)}" x2="${X(t)}" y1="${base - 6}" y2="${base}" stroke="#fff" stroke-width="2"/>`).join('')}
-      ${lab(xs, (narrow ? '' : 'Netz ') + fmtT(sr, 'c'))}${lab(xn, (narrow ? '' : 'Chatzot ') + fmtT(noon))}${lab(xe, (narrow ? '' : 'Shkiah ') + fmtT(ss, 'f'))}
-      ${narrow ? '' : `<text x="${X(al)}" y="${base - 12}" fill="#fff" font-size="12" text-anchor="middle">Alot</text><text x="${X(tz)}" y="${base - 12}" fill="#fff" font-size="12" text-anchor="middle">Tzeit</text>`}`;
+    const W = svg.clientWidth, H = svg.clientHeight; if (!W || SKY !== S) return;
+    const N = Math.max(60, Math.round(W / 3)), pts = [];
+    let mx = -90, mn = 90;
+    for (let i = 0; i <= N; i++) { const t = a + (b - a) * i / N, v = S.alt(t); pts.push([t, v]); mx = Math.max(mx, v); mn = Math.min(mn, v); }
+    const top = 14, bot = H - 26, span = bot - top, hi = Math.max(mx, 1), lo = Math.min(mn, -1);
+    const hy = Math.min(top + span * 0.78, Math.max(top + span * 0.42, top + span * hi / (hi - lo)));
+    const su = (hy - top) / hi, sd = (bot - hy) / -lo;
+    const X = t => (t - a) / (b - a) * W, Y = v => v >= 0 ? hy - v * su : hy - v * sd;
+    Object.assign(S, { W, H, X, Y });
+    const d = pts.map(([t, v], i) => (i ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(v).toFixed(1)).join('');
+    const sr = c.sr, ss = c.ss, al = c.dawn(16.1), tz = c.dusk(8.5);
+    let stops = [[a, '#0b1533'], [al, '#26306a'], [sr - 20 * MIN, '#8a6fae'], [sr, '#f3a866'], [sr + 60 * MIN, '#9fd2f6'], [c.noon, '#78bdf0'], [ss - 60 * MIN, '#9fd2f6'], [ss, '#f08b5b'], [ss + 20 * MIN, '#7a5a9e'], [tz, '#26306a'], [b, '#0b1533']]
+      .filter(([t]) => isFinite(t) && t >= a && t <= b).sort((p, q) => p[0] - q[0]);
+    if (!isFinite(sr)) stops = mx > 0 ? [[a, '#78bdf0'], [b, '#78bdf0']] : [[a, '#0b1533'], [b, '#0b1533']];
+    const step = W < 420 ? 6 : 3, ticks = [];
+    for (let h = step; h < 24; h += step) { const t = a + h * 3600000, l = P.h24 ? String(h).padStart(2, '0') : (h % 12 || 12) + (h < 12 ? 'am' : 'pm'); ticks.push(`<text x="${X(t)}" y="${H - 8}" fill="rgba(255,255,255,.78)" font-size="12" text-anchor="middle">${l}</text>`); }
+    svg.innerHTML = `<defs><linearGradient id="skyg" x1="0" x2="1">${stops.map(([t, col]) => `<stop offset="${((t - a) / (b - a) * 100).toFixed(2)}%" stop-color="${col}"/>`).join('')}</linearGradient>
+      <clipPath id="skyAbove"><rect width="${W}" height="${hy}"/></clipPath><clipPath id="skyBelow"><rect y="${hy}" width="${W}" height="${H - hy}"/></clipPath></defs>
+      <rect width="${W}" height="${H}" fill="url(#skyg)"/>
+      <rect y="${hy}" width="${W}" height="${H - hy}" fill="rgba(6,10,26,.58)"/>
+      <line x1="0" x2="${W}" y1="${hy}" y2="${hy}" stroke="rgba(255,255,255,.6)" stroke-width="1"/>
+      <path d="${d}" fill="none" stroke="#fff" stroke-width="2.5" clip-path="url(#skyAbove)"/>
+      <path d="${d}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="3 4" clip-path="url(#skyBelow)"/>
+      ${marks.map(m => `<circle cx="${X(m.r.t).toFixed(1)}" cy="${Y(S.alt(m.r.t)).toFixed(1)}" r="3.8" fill="${m.r.spec ? '#ffb3a8' : '#fff'}" stroke="rgba(8,12,30,.65)" stroke-width="1.5"/>`).join('')}
+      ${ticks.join('')}<g id="skydyn"></g>`;
+    updateSky();
   };
   if (skyRO) skyRO.disconnect();
-  skyRO = new ResizeObserver(draw); skyRO.observe(s);
+  skyRO = new ResizeObserver(draw); skyRO.observe(svg);
+  const xOf = e => { const r = svg.getBoundingClientRect(); return Math.max(0, Math.min(S.W, e.clientX - r.left)); };
+  svg.addEventListener('pointerdown', e => { S.drag = true; try { svg.setPointerCapture(e.pointerId); } catch (_) {} scrubX(xOf(e)); });
+  svg.addEventListener('pointermove', e => { if (S.drag || e.pointerType === 'mouse') scrubX(xOf(e)); });
+  svg.addEventListener('pointerup', () => { S.drag = false; });
+  svg.addEventListener('pointercancel', () => { S.drag = false; clearScrub(); });
+  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !S.drag) clearScrub(); });
+  svg.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Escape'].includes(e.key)) return;
+    e.preventDefault();
+    if (e.key === 'Escape') return clearScrub();
+    const base = S.scrub != null ? S.scrub : (S.now || c.noon);
+    if (e.key === 'PageUp' || e.key === 'PageDown') {
+      const m = e.key === 'PageDown' ? S.marks.find(m => m.r.t > base + 1000) : S.marks.slice().reverse().find(m => m.r.t < base - 1000);
+      if (m) { S.scrub = m.r.t; S.snap = m; updateSky(); } return;
+    }
+    let t = e.key === 'Home' ? a : e.key === 'End' ? b - MIN : base + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 60 : 5) * MIN;
+    t = Math.max(a, Math.min(b, t));
+    const m = S.marks.find(m => Math.abs(m.r.t - t) < 2.5 * MIN);
+    S.scrub = m ? m.r.t : t; S.snap = m || null; updateSky();
+  });
+}
+function scrubX(x) {
+  const S = SKY; if (!S || !S.X) return;
+  let t = S.a + x / S.W * (S.b - S.a), snap = null, best = 11;
+  for (const m of S.marks) { const dd = Math.abs(S.X(m.r.t) - x); if (dd < best) { best = dd; snap = m; } }
+  S.scrub = snap ? snap.r.t : t; S.snap = snap; updateSky();
+}
+function clearScrub() { if (!SKY) return; SKY.scrub = null; SKY.snap = null; updateSky(); }
+function updateSky() {
+  const S = SKY, out = $('#skyread'); if (!S || !S.X || !out) return;
+  const c = S.c, t = S.scrub != null ? S.scrub : (S.now || null), g = S.svg.querySelector('#skydyn');
+  if (g) {
+    if (t == null) g.innerHTML = '';
+    else {
+      const x = S.X(t), v = S.alt(t), y = S.Y(v), up = v > -0.833;
+      g.innerHTML = `<line x1="${x}" x2="${x}" y1="0" y2="${S.H - 24}" stroke="#fff" stroke-width="1.5" stroke-opacity=".9"${S.scrub == null ? ' stroke-dasharray="4 4"' : ''}/>
+        ${up ? `<circle cx="${x}" cy="${y}" r="17" fill="#ffd86b" opacity=".28"/>` : ''}
+        <circle cx="${x}" cy="${y}" r="8.5" fill="${up ? '#ffd86b' : '#1b2550'}" stroke="${up ? '#fff6d0' : '#cfd8ff'}" stroke-width="2.5"/>`;
+    }
+  }
+  if (t == null) {
+    const dl = c.ss - c.sr;
+    out.innerHTML = `<span class="srt">${isFinite(dl) ? fmtDur(dl) : '—'}</span><span class="srl">of daylight</span>
+      <span class="srd">Netz ${fmtT(c.sr, 'c')} · Chatzot ${fmtT(c.noon)} · Shkiah ${fmtT(c.ss, 'f')}</span>
+      <span class="srd">Drag across the sky to explore the day.</span>`;
+  } else {
+    const v = S.alt(t), next = S.marks.find(m => m.r.t > t + 1000);
+    const phase = isFinite(c.sr) && t >= c.sr && t < c.ss ? 'Sha’ah zmanit ' + (Math.floor((t - c.sr) / c.hGra) + 1) + ' of 12 (GRA)'
+      : isFinite(S.al) && t >= S.al && t < c.sr ? 'Between Alot HaShachar and Netz'
+      : isFinite(S.tz) && t >= c.ss && t < S.tz ? 'Between Shkiah and Tzeit HaKochavim' : 'Night';
+    const label = S.snap ? S.snap.r.nm + ' · ' + S.snap.r.op : S.scrub == null ? 'Now' : '';
+    const btn = S.scrub != null ? `<button class="btn srnow" data-skynow>${S.now ? 'Now' : 'Reset'}</button>` : '';
+    out.innerHTML = `<span class="srt">${fmtT(t, S.snap ? S.snap.r.r : 'n')}</span><span class="srl">${esc(label)}</span>${btn}
+      <span class="srd">Sun ${Math.abs(v).toFixed(1)}° ${v >= 0 ? 'above' : 'below'} the horizon · ${phase}</span>
+      <span class="srd">${next ? 'Next: ' + esc(next.r.nm) + ' ' + fmtT(next.r.t, next.r.r) + (S.scrub == null ? ' (in ' + fmtDur(next.r.t - t) + ')' : '') : 'No more zmanim this day'}</span>`;
+  }
+  S.svg.setAttribute('aria-valuenow', String(Math.round(((t == null ? c.noon : t) - S.a) / MIN)));
+  S.svg.setAttribute('aria-valuetext', out.textContent.replace(/\s+/g, ' ').replace(/ (Now|Reset)$/, '').trim());
+  document.querySelectorAll('#v-today .row.hl').forEach(e => e.classList.remove('hl'));
+  if (S.snap) { const el = document.querySelector(`#v-today .row[data-i="${S.snap.i}"]`); if (el) el.classList.add('hl'); }
 }
 
 /* ---------- Calendar ---------- */
@@ -320,6 +421,9 @@ function renderLearnHome() {
     <section class="panel"><h2>Calendar & display</h2><p class="small mute">${rich('Israel keeps one day of [[yom-tov|Yom Tov]]; outside Israel two are kept ([[yom-tov-sheni|Yom Tov Sheni]]).')}</p>
       <div class="presets"><div class="seg"><button data-il="1" aria-pressed="${P.israel}">Israel</button><button data-il="0" aria-pressed="${!P.israel}">Diaspora</button></div>
       <div class="seg"><button data-h24="1" aria-pressed="${P.h24}">24-hour</button><button data-h24="0" aria-pressed="${!P.h24}">12-hour</button></div></div></section>
+    <section class="panel" id="look"><h2>Appearance</h2><p class="small mute">Choose a colour scheme. Each has a light and a dark version; Automatic follows your device.</p>
+      <div class="swatches">${SCHEMES.map(s => `<button class="sw" data-scheme="${s.id}" aria-pressed="${P.scheme === s.id}"><span class="swp" style="--a:${s.field};--b:${s.bg};--c:${s.accent};--d:${s.red};--e:${s.ink}" aria-hidden="true"><b></b><span><i></i><i></i><em></em></span></span>${esc(s.name)}</button>`).join('')}</div>
+      <div class="seg" aria-label="Light or dark">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${P.mode === k}">${l}</button>`).join('')}</div></section>
     <section class="block"><h2>The zmanim of the day</h2>
       <p class="small mute">${rich('Start from a custom, then fine-tune each zman on its own page. These are typical starting points only: always check your own community’s [[luach]].')}</p>
       <div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="btn" data-preset="${k}">${esc(p.name)}</button>`).join('')}<button class="linkbtn" id="reset">Restore defaults</button></div>
@@ -420,6 +524,7 @@ document.addEventListener('click', e => {
   const ds = b.dataset;
   if ('close' in ds) closeSheet();
   else if (ds.list) openZmanSheet(LISTS[ds.list][+ds.i]);
+  else if ('skynow' in ds) clearScrub();
   else if ('locsheet' in ds) openLocSheet();
   else if ('geooff' in ds) { P.useGeo = false; locMsg = 'Current location turned off. Choose a place or city.'; save(); rerender(); openLocSheet(); }
   else if (ds.scrollto) { closeSheet(); pendingScroll = ds.scrollto; go('learn'); }
@@ -444,9 +549,11 @@ document.addEventListener('click', e => {
   else if (ds.mon != null) { if (ds.mon === '0') { cal = null; selRd = null; } else { let m = cal.m + +ds.mon, y = cal.y; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } cal = { y, m }; selRd = rdFromG(y, m, 1); } renderCal(); }
   else if (ds.rd) { selRd = +ds.rd; if (ds.jump) { const g = gFromRd(selRd); cal = { y: g.y, m: g.m }; } renderCal(); $('#detail').scrollIntoView({ block: ds.jump ? 'start' : 'nearest' }); }
   else if (ds.il != null) { P.israel = ds.il === '1'; save(); rerender(); }
+  else if (ds.scheme) { P.scheme = ds.scheme; save(); applyAppearance(); document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x.dataset.scheme === P.scheme)); }
+  else if (ds.mode) { P.mode = ds.mode; save(); applyAppearance(); document.querySelectorAll('button[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === P.mode)); }
   else if (ds.h24 != null) { P.h24 = ds.h24 === '1'; _f = {}; save(); rerender(); }
   else if (ds.preset) { const keep = { candles: P.sel.candles, havdalah: P.sel.havdalah }; P.sel = Object.assign(keep, clone(PRESETS[ds.preset].sel)); save(); rerender(); $('#presetMsg').textContent = PRESETS[ds.preset].name + ' applied.'; }
-  else if (b.id === 'reset') { const keep = P.places; P = defaults(); P.places = keep; _f = {}; locMsg = ''; save(); rerender(); $('#presetMsg').textContent = 'Defaults restored. Your saved places were kept.'; }
+  else if (b.id === 'reset') { const keep = P.places, look = [P.scheme, P.mode]; P = defaults(); P.places = keep; [P.scheme, P.mode] = look; _f = {}; locMsg = ''; save(); rerender(); $('#presetMsg').textContent = 'Defaults restored. Your saved places were kept.'; }
 });
 document.addEventListener('change', e => {
   const t = e.target;
@@ -462,6 +569,6 @@ document.addEventListener('input', e => {
   document.querySelectorAll('#dlist .de').forEach(d => { const hit = !q || d.dataset.s.includes(q); d.hidden = !hit; if (hit) n++; });
   $('#dnone').hidden = n > 0;
 });
-setInterval(() => { if ($('#v-today').classList.contains('on') && viewRd == null && $('#sheetBg').hidden) renderToday(); }, 60000);
+setInterval(() => { if ($('#v-today').classList.contains('on') && viewRd == null && $('#sheetBg').hidden && !(SKY && SKY.scrub != null)) renderToday(); }, 60000);
 route();
 if (P.useGeo) locate();
