@@ -1,0 +1,176 @@
+"""Build src/sources.js: short excerpts of the sources (Hebrew, from Sefaria's public export
+of public-domain editions) with our own English translations and Sefaria links.
+
+Usage: python3 tools/make_sources.py /path/to/sefaria-json-dir
+The directory must contain the JSON files named in FILES below.
+"""
+import json, re, sys
+from pathlib import Path
+
+D = Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/sf')
+FILES = {'sa': 'sa.json', 'mb': 'mbm.json', 'ma': 'ma.json', 'gra': 'gra.json', 'mish': 'mish.json', 'rambam': 'rambam.json'}
+_cache = {}
+
+
+def load(name):
+    if name not in _cache:
+        t = json.load(open(D / name))['text']
+        if isinstance(t, dict):  # complex texts: take the main (unnamed) node
+            t = t.get('') or max((v for v in t.values() if isinstance(v, list)), key=len)
+        _cache[name] = t
+    return _cache[name]
+
+
+def clean(s):
+    s = re.sub(r'<[^>]+>', '', s)
+    s = re.sub(r'[֑-ֽֿ-ׂׄ-ׇ]', '', s)  # niqqud and cantillation
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def seg(kind, *idx):
+    if kind == 'talmud':
+        tr, d, j = idx
+        T = load(tr + '.json'); n = int(d[:-1]); i = 2 * (n - 1) + (0 if d[-1] == 'a' else 1)
+        return clean(T[i][j])
+    A = load(FILES[kind])
+    for k in idx:
+        A = A[k - 1]
+    if isinstance(A, list):
+        A = ' '.join(A)
+    return clean(A)
+
+
+def cut(text, start=None, end=None):
+    a = text.index(start) if start else 0
+    b = text.index(end, a) + len(end) if end else len(text)
+    return text[a:b].strip()
+
+
+GEM = None
+
+
+def gem(n):
+    ones = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט']; tens = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ']
+    hund = ['', 'ק', 'ר', 'ש', 'ת', 'תק', 'תר', 'תש', 'תת', 'תתק']
+    s = hund[n // 100]; n %= 100
+    s += 'טו' if n == 15 else 'טז' if n == 16 else tens[n // 10] + ones[n % 10]
+    return s[:-1] + '״' + s[-1] if len(s) > 1 else s + '׳'
+
+
+SF = 'https://www.sefaria.org/'
+TR_HE = {'Pesachim': 'פסחים', 'Berakhot': 'ברכות', 'Shabbat': 'שבת', 'Yoma': 'יומא'}
+
+
+def talmud(key, tr, d, segs, en, start=None, end=None):
+    text = ' '.join(seg('talmud', tr, d, j) for j in segs)
+    ref = f'{tr}.{d}.{segs[0] + 1}' + (f'-{segs[-1] + 1}' if len(segs) > 1 else '')
+    n = int(d[:-1])
+    return key, {'n': f'גמרא {TR_HE[tr]} {gem(n)} {"ע״א" if d[-1] == "a" else "ע״ב"}', 'u': SF + ref, 'he': cut(text, start, end), 'en': en}
+
+
+def sa(key, s, k, en, start=None, end=None):
+    return key, {'n': f'שולחן ערוך, אורח חיים {gem(s)}:{gem(k)}', 'u': f'{SF}Shulchan_Arukh,_Orach_Chayim.{s}.{k}', 'he': cut(seg('sa', s, k), start, end), 'en': en}
+
+
+def mb(key, s, k, en, start=None, end=None):
+    return key, {'n': f'משנה ברורה {gem(s)}:{gem(k)}', 'u': f'{SF}Mishnah_Berurah.{s}.{k}', 'he': cut(seg('mb', s, k), start, end), 'en': en}
+
+
+def multi(key, n, u, parts, en):
+    return key, {'n': n, 'u': u, 'he': ' … '.join(parts), 'en': en}
+
+
+S = dict([
+    talmud('pes93b', 'Pesachim', '93b', [10],
+           'How far does a person walk in a day? Ten פרסאות. From עלות השחר until הנץ החמה is five מילין, and from sunset until צאת הכוכבים is five מילין.',
+           'כמה מהלך אדם ביום', 'ועד צאת הכוכבים חמשת מילין'),
+    talmud('pes94a', 'Pesachim', '94a', [5],
+           'An objection: ר׳ יהודה says the thickness of the sky is a tenth of the day. Proof: how far does an average person walk in a day? Ten פרסאות. From עלות השחר until הנץ החמה is four מילין, and from sunset until צאת הכוכבים is four מילין; so the sky’s thickness is a tenth of the day. This refutes רבא and עולא — a refutation.'),
+    talmud('ber9b', 'Berakhot', '9b', [11, 12],
+           'It was taught: ר׳ מאיר says, from when one can tell a wolf from a dog; ר׳ עקיבא says, a donkey from a wild donkey; and אחרים say, from when one can see his friend four אמות away and recognise him. רב הונא said: the halachah follows אחרים. אביי said: for תפילין, like אחרים; for קריאת שמע, like the ותיקין, as ר׳ יוחנן said: the ותיקין would finish it with הנץ החמה.'),
+    talmud('ber9bv', 'Berakhot', '9b', [13],
+           'It was also taught so: the ותיקין would finish it with הנץ החמה, so as to join גאולה to תפילה, and so pray in the day.'),
+    ('mber12', {'n': 'משנה ברכות א׳:ב׳', 'u': SF + 'Mishnah_Berakhot.1.2', 'he': seg('mish', 1, 2),
+                'en': 'From when may one recite שמע in the morning? From when one can tell תכלת from white. ר׳ אליעזר says: תכלת from leek-green; and one finishes it by הנץ החמה. ר׳ יהושע says: until three hours, for that is when princes rise. One who reads it later loses nothing; he is like one reading from the תורה.'}),
+    ('mber41', {'n': 'משנה ברכות ד׳:א׳', 'u': SF + 'Mishnah_Berakhot.4.1', 'he': seg('mish', 4, 1),
+                'en': 'The morning תפילה may be said until midday; ר׳ יהודה says, until four hours. The תפילה of מנחה, until evening; ר׳ יהודה says, until פלג המנחה. The evening תפילה has no fixed time, and מוסף may be said all day; ר׳ יהודה says, until seven hours.'}),
+    talmud('ber26bt', 'Berakhot', '26b', [3],
+           'ר׳ יוסי ברבי חנינא said: the תפילות were instituted by the אבות. ר׳ יהושע בן לוי said: the תפילות were instituted to correspond to the תמידין.'),
+    talmud('ber26bm', 'Berakhot', '26b', [11],
+           'Which is מנחה גדולה? From six and a half hours onward. Which is מנחה קטנה? From nine and a half hours onward.'),
+    talmud('ber26bp', 'Berakhot', '26b', [12],
+           'They asked: does ר׳ יהודה mean the first half of [מנחה קטנה] or the last half? Come and hear, as it was taught: ר׳ יהודה says, they meant the last half, which is eleven hours less a quarter.'),
+    talmud('ber27a', 'Berakhot', '27a', [13],
+           'Now that the halachah has not been stated either way, one who acts like this master has acted properly, and one who acts like that master has acted properly.',
+           'השתא דלא אתמר הלכתא'),
+    talmud('shab21b', 'Shabbat', '21b', [2, 3],
+           'Its mitzvah is from when the sun sets until the foot is gone from the marketplace. … Until when? רבה בר בר חנה said in the name of ר׳ יוחנן: until the feet of the Tarmodians [the last traders to leave] are gone.',
+           'מצותה משתשקע החמה'),
+    talmud('shab34b', 'Shabbat', '34b', [5],
+           'How long is בין השמשות? רבה said in the name of רב יהודה in the name of שמואל: three parts of a מיל. What are three parts? If three halves, let it say a מיל and a half; if three thirds, let it say a מיל. Rather, three quarters of a מיל.',
+           'שיעור ביה"ש בכמה', 'אלא תלתא ריבעי מילא'),
+    talmud('shab35b', 'Shabbat', '35b', [1],
+           'רב יהודה said in the name of שמואל: one star — day; two — בין השמשות; three — night. … ר׳ יוסי said: not the large stars seen by day, nor the small ones seen only at night, but the medium ones.',
+           None, 'אלא בינונים'),
+    talmud('yoma81b', 'Yoma', '81b', [1],
+           '“And you shall afflict yourselves on the ninth of the month” — could one begin fasting on the ninth? The verse says “in the evening”. If in the evening, could it be after dark? It says “on the ninth”. How so? One begins fasting while it is still day. From here we learn that we add from the weekday onto the holy day.',
+           '(ויקרא כג, לב) ועניתם', 'מכאן שמוסיפין מחול על הקודש'),
+    sa('sa18_3', 18, 3, 'From when does one say the ברכה on ציצית in the morning? From when one can tell its תכלת from its white.', None, 'ללבן שבה'),
+    sa('sa30_1', 30, 1, 'The time to put them on in the morning is from when one can see a friend he is used to, a little way off at four אמות, and recognise him.'),
+    sa('sa58_1', 58, 1, 'The time for the morning קריאת שמע is from when one can see a friend he is used to, a little way off at four אמות, and recognise him; and it continues until the end of three hours, a quarter of the day. The choicest way is to read it like the ותיקין (students; רש״י: humble people who cherish mitzvot), who aimed to read it a little before הנץ החמה (sunrise, as in “the pomegranates bloomed”), so as to finish קריאת שמע and its ברכות with הנץ החמה and join the תפילה to it immediately at sunrise. Whoever can manage this has a very great reward.',
+       None, 'שכרו מרבה מאד'),
+    sa('sa89_1', 89, 1, 'The time of the morning תפילה: its mitzvah is to begin with הנץ החמה, as it says “they will fear You with the sun”; and if one prayed from when עמוד השחר rose and lit up the east, he has fulfilled his obligation. Its time lasts until the end of four hours, a third of the day. If one erred or transgressed and prayed after four hours, until midday, although he does not get the reward of praying on time, he does get the reward of prayer.',
+       None, 'שכר תפלה מיהא אכא'),
+    sa('sa233_1', 233, 1, 'One who prayed מנחה from six and a half hours onward has fulfilled his obligation. Its main time is from nine and a half hours onward — until night according to the Sages, and according to ר׳ יהודה until פלג המנחה, the end of eleven hours less a quarter. רמ״א: We measure these hours by the length of the day: even if the day is long, we divide it into twelve hours, called שעות זמניות; and wherever the Sages gave a measure in hours, we use these hours.',
+       None, 'משערינן לשעות אלו'),
+    sa('sa235_1', 235, 1, 'The time for the night קריאת שמע is from when three small stars come out.', None, 'שלשה כוכבים קטנים'),
+    sa('sa235_3', 235, 3, 'לכתחילה one should recite קריאת שמע immediately at צאת הכוכבים, and its time lasts until midnight; if he delayed and recited it before עמוד השחר rose, he has fulfilled his obligation.'),
+    sa('sa261_1', 261, 1, 'Doubtful darkness, which is בין השמשות (רמ״א: the time to walk three quarters of a מיל after sunset; a מיל is a third of an hour less a thirtieth, i.e. 18 minutes)…', None, "פחות חלק ל')"),
+    sa('sa261_2', 261, 2, 'Some say one must add from the weekday onto the holy day. The time for this addition is from the beginning of sunset, when the sun is no longer seen over the land, until בין השמשות; this time is three and a quarter מילין. One may make all of it an addition, or part of it, as long as he adds some time that is definitely day. The length of בין השמשות is three quarters of a מיל, a walk of 1,500 אמות, before night. רמ״א: If one wishes to accept שבת early, from פלג המנחה on, he may.',
+       None, 'הרשות בידו'),
+    sa('sa263_4', 263, 4, 'One should not light while it is still broad day, for then it is not evident that he lights in honour of שבת; nor should he light late. If he wishes to light while it is broad day and accept שבת at once, he may, since accepting שבת makes it no longer “early” — provided it is from פלג המנחה onward, an hour and a quarter before night.',
+       None, 'שעה ורביע קדם הלילה'),
+    sa('sa267_2', 267, 2, 'On שבת we pray ערבית earlier than on weekdays, and from פלג המנחה one may light, accept שבת in ערבית, and eat immediately.', None, 'ולאכל מיד'),
+    sa('sa293_2', 293, 2, 'One must be careful not to do מלאכה until three small stars are seen — not scattered, but close together; on a cloudy day one should wait until all doubt is gone.'),
+    sa('sa443_1', 443, 1, 'חמץ from six hours onward on the fourteenth [of ניסן] is forbidden even to benefit from … and the Sages forbade it two hours earlier, from the beginning of the fifth hour; yet throughout the fifth hour one may still benefit from it.',
+       None, 'כל שעה חמישית מתר בהנאה'),
+    sa('sa459_2', 459, 2, 'A מיל is a quarter of an hour plus a twentieth of an hour [= 18 minutes].', 'ושעור מיל', 'מן השעה'),
+    sa('sa477_1', 477, 1, '…and he should be careful to eat it [the אפיקומן] before midnight.', 'ויהא זהיר', 'קדם חצות'),
+    sa('sa564_1', 564, 1, 'On any fast where one may eat the night before, communal or private, one may eat and drink until עמוד השחר rises — provided he did not go to sleep for the night. If he did, he may not eat or drink again unless he had stipulated that he would.',
+       None, 'אלא אם כן התנה לאכל או לשתות'),
+    sa('sa550_3', 550, 3, 'All four of these fasts, if they fall on שבת, are postponed until after שבת.', None, 'נדחין לאחר השבת'),
+    sa('sa686_2', 686, 2, 'We fast on the thirteenth of אדר; if פורים falls on Sunday, we fast early, on Thursday.', None, 'ביום חמישי'),
+    sa('sa496_1', 496, 1, 'In the Diaspora, where two days of יום טוב are kept because of doubt, whatever is forbidden on the first day is forbidden on the second.', None, 'אסור בשני'),
+    sa('sa672_1', 672, 1, 'We do not light the נר חנוכה before the sun sets, but at the end of its setting — neither later nor earlier. Some say that if one is busy he may light from פלג המנחה onward, provided he puts in oil to last until the foot is gone from the marketplace.'),
+    sa('sa672_2', 672, 2, 'If one forgot, or deliberately did not light at sunset, he goes on lighting until the foot is gone from the marketplace — about half an hour, when people are coming and going and the miracle is publicised (פרסומי ניסא).',
+       None, 'ואכא פרסומי נסא'),
+    sa('sa679_1', 679, 1, 'On ערב שבת we light the נר חנוכה first and then the שבת candle. רמ״א: and one says the ברכות as on a weekday, even though lighting while it is still broad day.'),
+    sa('sa681_2', 681, 2, 'The נר חנוכה is lit in the בית כנסת before הבדלה. רמ״א: and all the more so at home, one lights and then makes הבדלה, since he already heard הבדלה in the בית כנסת.'),
+    mb('mb58_4', 58, 4, '“Three hours” — that is when princes rise, so it is still called “when you rise up”. These three hours are counted from עמוד השחר — so wrote the מגן אברהם; the view of the גר״א is from הנץ החמה. לכתחילה it makes no difference, since one may not delay in any case.'),
+    mb('mb89_2', 89, 2, '“עמוד השחר” is when the dawn begins to shine, a little at a time. The שולחן ערוך implies that before the east is lit up one has not fulfilled the obligation even בדיעבד, and many אחרונים agree, against the מגן אברהם.',
+       None, 'דלא כמ"א'),
+    mb('mb233_1', 233, 1, 'Because מנחה was instituted to correspond to the afternoon תמיד, whose slaughter by Torah law may begin after six and a half hours — half an hour after midday. But so that individual offerings could be brought first, they would delay it each day until nine and a half hours … Therefore the main time for מנחה לכתחילה is from nine and a half hours on; yet one who prayed from six and a half hours on has fulfilled his obligation, since the essential Torah time of the תמיד begins then.',
+       None, 'מתחיל מאותו זמן'),
+    mb('mb261_23', 261, 23, '“Three quarters of a מיל” — about a quarter of an hour. The שולחן ערוך here brings the view of רבינו תם and his followers, but many ראשונים — and the גר״א agrees with them — hold that בין השמשות begins immediately after sunset, from when the sun is hidden from our eyes, and lasts three quarters of a מיל; then the three medium stars come out, and it is night by Torah law for all purposes. One must therefore be very careful not to do מלאכה once the sun has been hidden … One who is strict and stops מלאכה half an hour, or at least a third of an hour, before sunset is praiseworthy, for he satisfies all the ראשונים.',
+       None, 'ידי שיטת כל הראשונים'),
+    mb('mb459_15', 459, 15, '“A quarter of an hour etc.” — that is 18 minutes in all.', None, 'בס"ה'),
+    mb('mb672_1', 672, 1, '“At the end of its setting” — that is, צאת הכוכבים, when people are passing and see the lights in his home, and the miracle is publicised. On ערב שבת we light earlier, as below in 679. The שולחן ערוך follows the טור, who understands the גמרא’s “from when the sun sets” as the end of sunset; but in truth many ראשונים hold the גמרא means the beginning of the second sunset, about a quarter of an hour earlier. See the ביאור הלכה, where we explain that those who pray מעריב on time (after צאת הכוכבים) should לכתחילה light before מעריב — and so did the גר״א [but he should put in enough oil to burn half an hour after צאת הכוכבים].',
+       None, 'חצי שעה אחר צאת הכוכבים]'),
+    ('ma58_1', {'n': 'מגן אברהם נ״ח:א׳', 'u': SF + 'Magen_Avraham.58.1', 'he': seg('ma', 58, 1),
+                'en': '“Three hours” — it seems to me that here everyone agrees we count from עלות השחר; so it is implied in the גמרא (3a), see תוספות there … and see what I wrote in 233.'}),
+    multi('ma89_2', 'מגן אברהם פ״ט:ב׳', SF + 'Magen_Avraham.89.2',
+          [cut(seg('ma', 89, 2), None, 'ר"ל קודם הנץ החמה'), cut(seg('ma', 89, 2), 'ונ"ל דפסק', 'לאידך מ"ד')],
+          '“From when עלות השחר rose” — that is the light that sparkles on the eastern edge an hour and a fifth before the sun rises [רמב״ם], meaning before הנץ החמה … It seems to me he rules that from עלות השחר to הנץ החמה is four מילין, since the גמרא concludes with a refutation of the other view.'),
+    ('gra459_2', {'n': 'ביאור הגר״א תנ״ט:ב׳', 'u': SF + 'Beur_HaGra_on_Shulchan_Arukh,_Orach_Chayim.459.2',
+                  'he': cut(seg('gra', 459, 2), 'ושיעור מיל כו', 'ט"ו שעות'),
+                  'en': '“And a מיל is etc.” — so wrote the תרומת הדשן, reckoning by ten פרסאות a day. But this is very puzzling and a great error: we say [in Pesachim] that the ten פרסאות are from עלות השחר to צאת הכוכבים, so for him the twelve hours of an average day would run from עלות השחר to צאת הכוכבים. That is a great mistake, for all the astronomers have written that at the equinoxes, the average days, there are twelve hours from הנץ החמה to sunset, and from עלות השחר to צאת הכוכבים is fifteen hours.'}),
+    ('rambam7_1', {'n': 'רמב״ם, הלכות קידוש החודש ז׳:א׳', 'u': SF + 'Mishneh_Torah,_Sanctification_of_the_New_Month.7.1',
+                   'he': cut(seg('rambam', 7, 1), None, 'סימן להם אד"ו'),
+                   'en': 'By this calculation, ראש חודש תשרי is never fixed on Sunday, Wednesday or Friday; the sign for them is אד״ו.'}),
+])
+
+out = Path(__file__).resolve().parent.parent / 'src' / 'sources.js'
+out.write_text('/* Generated by tools/make_sources.py. Hebrew: Sefaria export of public-domain editions (Torat Emet, Vilna, Wikisource). English: our own translation. */\nconst SOURCES = ' + json.dumps(S, ensure_ascii=False, indent=0) + ';\n')
+print(f'wrote {len(S)} sources to {out}')
+for k, v in S.items():
+    print(k, '|', v['n'], '|', v['he'][:90])

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zmanim & Luach</title>
+<title>זמנים</title>
 <meta name="description" content="Halachic times for your location, a Jewish calendar alongside the secular one, and the sources behind every zman.">
 <meta name="theme-color" content="#1b4aa0" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Zmanim">
+<meta name="apple-mobile-web-app-title" content="זמנים">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
@@ -48,13 +48,22 @@ h1{font-size:clamp(30px,5vw,46px);margin:0}h2{font-size:28px;margin:0 0 10px}h3{
 a{color:var(--blue)}button,select,input{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .he{font-family:"Frank Ruhl Libre",serif;direction:rtl;unicode-bidi:isolate}
+bdi.hw{font-size:1.04em}
+.tag{display:inline-block;padding:0 8px;border-radius:999px;background:var(--redT);color:var(--red);font-size:13px;font-weight:700;line-height:1.6;white-space:nowrap}
+.sh-tag{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--tint)}.sh-tag p{margin:6px 0 0}
+.src-he{margin:14px 0 6px;padding:14px 16px;border-inline-end:4px solid var(--blue);background:var(--tint);border-radius:10px 0 0 10px;font-family:"Frank Ruhl Libre",serif;font-size:19px;line-height:1.7}
+.src-en{margin-top:4px}
+.who{display:block;margin-top:6px;font-size:15px;line-height:1.5}
+.motz{max-width:820px;margin-top:14px}
 a.term{color:inherit;text-decoration:underline dotted var(--blue);text-decoration-thickness:2px;text-underline-offset:4px}
 a.term:hover{color:var(--blue)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 header{background:var(--field);color:var(--fieldInk);padding-top:env(safe-area-inset-top)}
 .top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-block:14px}
 .brand{display:flex;align-items:baseline;gap:10px;color:inherit;text-decoration:none;margin-inline-end:auto}
-.brand b{font-family:"Frank Ruhl Libre",serif;font-size:26px}.brand span{font-family:"Frank Ruhl Libre",serif;font-size:20px;opacity:.75}
+.brand b{font-family:"Frank Ruhl Libre",serif;font-size:28px}
+.navback{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px 6px 10px;min-height:40px;cursor:pointer;font-weight:700}
+.navback:hover{background:rgba(255,255,255,.22)}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:inherit;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current=page]{background:rgba(255,255,255,.18)}
@@ -70,7 +79,7 @@ nav a:hover{background:rgba(255,255,255,.1)}
 /* Today */
 .daybar{display:flex;flex-wrap:wrap;align-items:end;gap:14px 24px;margin-bottom:18px}
 .daybar .dates{margin-inline-end:auto}
-.hdate{font-size:19px;margin-top:6px}.hdate .he{font-size:22px;margin-left:12px}
+.hdate{margin-top:6px}.hdate .he{font-size:24px}
 .events{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .dnav{display:flex;gap:6px}
 .skyread{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;min-height:76px;margin-top:4px}
@@ -85,7 +94,7 @@ nav a:hover{background:rgba(255,255,255,.1)}
 .list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 .row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:13px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;border-radius:0}
 .row:hover{background:var(--tint)}
-.row .nm{font-weight:700;font-size:18px}.row .nm .he{font-weight:500;color:var(--mute);margin-left:10px;font-size:17px;display:inline-block;white-space:nowrap}
+.row .nm{font-weight:700;font-size:20px;font-family:"Frank Ruhl Libre",serif}
 .row .op{grid-column:1;font-size:14px;color:var(--mute)}
 .row .tm{grid-row:1/span 2;grid-column:2;font-family:"Frank Ruhl Libre",serif;font-size:clamp(28px,4.4vw,38px);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end}
 .row.past{opacity:.55}.row.next{background:var(--tint)}
@@ -115,15 +124,15 @@ nav a:hover{background:rgba(255,255,255,.1)}
 .tg input{width:18px;height:18px;accent-color:var(--blue)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--ink);border-left:1px solid var(--line)}
 .grid .dh{padding:8px 6px;font-weight:700;font-size:14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.cell{min-height:118px;padding:6px 7px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;background:var(--card);text-align:start;font-size:13px;display:flex;flex-direction:column;gap:2px;border-radius:0}
+.cell{direction:ltr;min-height:118px;padding:6px 7px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;background:var(--card);text-align:start;font-size:13px;display:flex;flex-direction:column;gap:2px;border-radius:0}
 .cell:hover{background:var(--tint)}.cell.out{opacity:.38}.cell.sel{outline:2px solid var(--blue);outline-offset:-2px}
 .cell.shab{background:var(--tint)}.cell.today .gd{background:var(--blue);color:var(--bg);border-radius:999px;padding:0 7px}
 .cell .tp{display:flex;justify-content:space-between;align-items:baseline}
 .gd{font-weight:700;font-size:16px}.hd{font-family:"Frank Ruhl Libre",serif;font-size:15px;color:var(--mute)}
 .ev{color:var(--red);font-weight:700;line-height:1.2}.ev.rc,.ev.mod{color:var(--blue)}.ev.mn{color:var(--mute);font-weight:600}
-.ct{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;unicode-bidi:isolate;text-align:left}
 .agenda{display:none;list-style:none;padding:0;margin:0;border-top:2px solid var(--ink)}
-.agenda li button{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
+.agenda li button{direction:ltr;width:100%;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
 .agenda .ad{font-weight:700;font-size:20px;line-height:1}.agenda .ad small{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-top:3px}
 .agenda li.shab button{background:var(--tint)}.agenda li.sel button{outline:2px solid var(--blue);outline-offset:-2px}
 .detail{margin-top:26px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
@@ -169,14 +178,14 @@ input[type=number],input[type=text],input[type=search],select{padding:9px 10px;b
 .zc:hover{border-color:var(--blue);background:var(--tint)}
 .zc .zt{font-family:"Frank Ruhl Libre",serif;font-size:30px;font-variant-numeric:tabular-nums;line-height:1.1}
 .zc .zt.dim{color:var(--mute)}
-.zc .zn{font-weight:700;font-size:18px;margin-top:6px}.zc .he{color:var(--mute);font-size:18px;align-self:flex-start}
+.zc .zn{font-weight:700;font-size:20px;margin-top:6px;font-family:"Frank Ruhl Libre",serif}
 .zc .ze{font-size:14px;color:var(--mute)}.zc .zs{font-size:14px;color:var(--blue);font-weight:600;margin-top:8px}
 .intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
 .intro div{padding:18px;background:var(--tint);border-radius:12px}.intro p{margin:0}
 section.block{margin-top:40px}
 /* Zman page */
-.back{display:inline-flex;min-height:44px;align-items:center;font-weight:600;text-decoration:none}
-.zh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}.zh .he{font-size:clamp(26px,4vw,36px);color:var(--mute)}
+.back{display:inline-flex;gap:.3em;min-height:44px;align-items:center;font-weight:600;text-decoration:none}
+.zh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px}
 .gloss{font-size:19px;color:var(--mute);margin:4px 0 18px}
 .zpage p{max-width:70ch}
 .common{border-inline-start:4px solid var(--blue);background:var(--tint);padding:12px 16px;border-radius:0 10px 10px 0;max-width:72ch;margin:18px 0}
@@ -187,8 +196,8 @@ section.block{margin-top:40px}
 .opt .ob{display:grid;gap:2px}
 .opt .t{font-family:"Frank Ruhl Libre",serif;font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
 .opt:has(input:checked){border-color:var(--blue);background:var(--tint)}
-.srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.srcs a{font-size:14px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
-.srcs a:hover{border-color:var(--blue)}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.srcbtn{font-size:15px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--blue);min-height:40px;cursor:pointer;font-family:"Frank Ruhl Libre",serif;font-weight:700}
+.srcbtn:hover{border-color:var(--blue);background:var(--tint)}
 .pn{display:flex;justify-content:space-between;gap:12px;margin-top:36px;flex-wrap:wrap}
 .pn a{display:grid;padding:12px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;min-width:200px}
 .pn a:hover{border-color:var(--blue)}.pn a small{color:var(--mute)}.pn a.nx{text-align:end;margin-inline-start:auto}
@@ -198,7 +207,7 @@ section.block{margin-top:40px}
 .letters a{min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;text-decoration:none;font-weight:700}
 .letters a:hover{background:var(--tint)}
 .de{padding:16px 10px;border-bottom:1px solid var(--line);scroll-margin-top:80px;border-radius:10px}
-.de h3{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.de h3 .he{color:var(--mute);font-weight:500}
+.de h3{font-size:24px}
 .de .en{color:var(--mute);margin:0 0 4px;font-weight:600}.de p{margin:0;max-width:72ch}
 .de.hit{background:var(--tint);box-shadow:inset 4px 0 0 var(--blue)}
 .de .go{display:inline-block;margin-top:6px;font-weight:600}
@@ -209,7 +218,8 @@ section.block{margin-top:40px}
 </head>
 <body>
 <header><div class="wrap top">
-  <a class="brand" href="#today"><b>Zmanim</b><span>זמנים</span></a>
+  <button class="navback" id="navBack" hidden aria-label="Back">‹ Back</button>
+  <a class="brand" href="#today"><b>זמנים</b></a>
   <nav>
     <a href="#today" data-v="today">Today</a>
     <a href="#calendar" data-v="calendar">Calendar</a>
@@ -343,15 +353,15 @@ function holidays(hy, israel) {
   else { add(rdFromHeb(hy, 7, 22), 'Shemini Atzeret', 'שמיני עצרת', 'yt'); add(rdFromHeb(hy, 7, 23), 'Simchat Torah', 'שמחת תורה', 'yt'); }
   // Chanukah
   const ch = rdFromHeb(hy, 9, 25);
-  add(ch - 1, 'Erev Chanukah — light 1st candle tonight', 'ערב חנוכה', 'minor');
-  for (let i = 0; i < 8; i++) add(ch + i, 'Chanukah: ' + (i + 1) + ' candle' + (i ? 's' : '') + ' last night' + (i < 7 ? ', ' + (i + 2) + ' tonight' : ''), 'חנוכה', 'chag', { short: 'Chanukah ' + (i + 1) });
+  add(ch - 1, 'Erev Chanukah', 'ערב חנוכה', 'minor', { chanukahEve: 1 });
+  for (let i = 0; i < 8; i++) add(ch + i, 'Chanukah ' + (i + 1), 'חנוכה – יום ' + gematria(i + 1), 'chag', { short: 'Chanukah ' + (i + 1), heShort: 'חנוכה ' + gematria(i + 1), chanukahDay: i + 1 });
   add(rdFromHeb(hy, 10, 10), 'Asara B’Tevet', 'עשרה בטבת', 'fast');
   add(rdFromHeb(hy, 11, 15), 'Tu BiShvat', 'ט״ו בשבט', 'minor');
   if (isLeap(hy)) { add(rdFromHeb(hy, 12, 14), 'Purim Katan', 'פורים קטן', 'minor'); add(rdFromHeb(hy, 12, 15), 'Shushan Purim Katan', 'שושן פורים קטן', 'minor'); }
   let te = rdFromHeb(hy, adar, 13); if (dow(te) === 6) te -= 2;
   add(te, 'Ta’anit Esther', 'תענית אסתר', 'fast');
   add(rdFromHeb(hy, adar, 14), 'Purim', 'פורים', 'chag');
-  add(rdFromHeb(hy, adar, 15), 'Shushan Purim (Jerusalem)', 'שושן פורים', 'chag');
+  add(rdFromHeb(hy, adar, 15), 'Shushan Purim (Jerusalem)', 'שושן פורים (ירושלים)', 'chag');
   // Nisan
   let tb = rdFromHeb(hy, 1, 14); if (dow(tb) === 6) tb -= 2;
   add(tb, 'Ta’anit Bechorot (firstborn)', 'תענית בכורות', 'fast', { firstborn: true });
@@ -373,7 +383,7 @@ function holidays(hy, israel) {
   add(t17, 'Shiva Asar B’Tammuz', 'שבעה עשר בתמוז', 'fast');
   let av = rdFromHeb(hy, 5, 9); if (dow(av) === 6) av++;
   add(av - 1, av - 1 === rdFromHeb(hy, 5, 9) ? 'Shabbat — Tisha B’Av postponed' : 'Erev Tisha B’Av', 'ערב תשעה באב', 'erev', { fastEve: true });
-  add(av, 'Tisha B’Av' + (av !== rdFromHeb(hy, 5, 9) ? ' (observed)' : ''), 'תשעה באב', 'major');
+  add(av, 'Tisha B’Av' + (av !== rdFromHeb(hy, 5, 9) ? ' (observed)' : ''), 'תשעה באב' + (av !== rdFromHeb(hy, 5, 9) ? ' נדחה' : ''), 'major');
   add(rdFromHeb(hy, 5, 15), 'Tu B’Av', 'ט״ו באב', 'minor');
   // Rosh Chodesh
   for (let m = 1; m <= lastMonth(hy); m++) {
@@ -382,9 +392,9 @@ function holidays(hy, israel) {
     const prev = m === 1 ? lastMonth(hy) : m - 1;
     if (monthDays(hy, prev) === 30 || m === 8) {
       // 30th of previous month (for Cheshvan, 30 Tishrei is always present)
-      add(rdFromHeb(hy, m, 1) - 1, 'Rosh Chodesh ' + nm, 'ראש חודש', 'rc');
+      add(rdFromHeb(hy, m, 1) - 1, 'Rosh Chodesh ' + nm, 'ראש חודש ' + monthName(hy, m, true), 'rc');
     }
-    add(rdFromHeb(hy, m, 1), 'Rosh Chodesh ' + nm, 'ראש חודש', 'rc');
+    add(rdFromHeb(hy, m, 1), 'Rosh Chodesh ' + nm, 'ראש חודש ' + monthName(hy, m, true), 'rc');
   }
   // Omer
   const om = rdFromHeb(hy, 1, 15);
@@ -400,6 +410,292 @@ function eventsFor(rd, israel) {
 function isYomTov(rd, israel) { return eventsFor(rd, israel).some(e => e.type === 'yt'); }
 function isHoly(rd, israel) { return dow(rd) === 6 || isYomTov(rd, israel); }
 if (typeof module !== 'undefined' && module.exports) module.exports = { sunEvent, solarNoon, hebFromRd, rdFromHeb, rdFromG, gFromRd, dow, eventsFor, gematria, monthName, isHoly };
+
+/* Generated by tools/make_sources.py. Hebrew: Sefaria export of public-domain editions (Torat Emet, Vilna, Wikisource). English: our own translation. */
+const SOURCES = {
+"pes93b": {
+"n": "גמרא פסחים צ״ג ע״ב",
+"u": "https://www.sefaria.org/Pesachim.93b.11",
+"he": "כמה מהלך אדם ביום עשרה פרסאות מעלות השחר ועד הנץ החמה חמשת מילין משקיעת החמה ועד צאת הכוכבים חמשת מילין",
+"en": "How far does a person walk in a day? Ten פרסאות. From עלות השחר until הנץ החמה is five מילין, and from sunset until צאת הכוכבים is five מילין."
+},
+"pes94a": {
+"n": "גמרא פסחים צ״ד ע״א",
+"u": "https://www.sefaria.org/Pesachim.94a.6",
+"he": "מיתיבי רבי יהודה אומר עוביו של רקיע אחד מעשרה ביום תדע כמה מהלך אדם בינוני ביום עשר פרסאות ומעלות השחר עד הנץ החמה ארבעת מילין משקיעת החמה ועד צאת הכוכבים ארבעת מילין נמצאת עוביו של רקיע אחד מעשרה ביום תיובתא דרבא תיובתא דעולא תיובתא",
+"en": "An objection: ר׳ יהודה says the thickness of the sky is a tenth of the day. Proof: how far does an average person walk in a day? Ten פרסאות. From עלות השחר until הנץ החמה is four מילין, and from sunset until צאת הכוכבים is four מילין; so the sky’s thickness is a tenth of the day. This refutes רבא and עולא — a refutation."
+},
+"ber9b": {
+"n": "גמרא ברכות ט׳ ע״ב",
+"u": "https://www.sefaria.org/Berakhot.9b.12-13",
+"he": "תניא רבי מאיר אומר משיכיר בין זאב לכלב ר\"ע אומר בין חמור לערוד ואחרים אומרים משיראה את חברו רחוק ד' אמות ויכירנו אמר רב הונא הלכה כאחרים אמר אביי לתפילין כאחרים לק\"ש כותיקין דאמר ר' יוחנן ותיקין היו גומרין אותה עם הנץ החמה",
+"en": "It was taught: ר׳ מאיר says, from when one can tell a wolf from a dog; ר׳ עקיבא says, a donkey from a wild donkey; and אחרים say, from when one can see his friend four אמות away and recognise him. רב הונא said: the halachah follows אחרים. אביי said: for תפילין, like אחרים; for קריאת שמע, like the ותיקין, as ר׳ יוחנן said: the ותיקין would finish it with הנץ החמה."
+},
+"ber9bv": {
+"n": "גמרא ברכות ט׳ ע״ב",
+"u": "https://www.sefaria.org/Berakhot.9b.14",
+"he": "תניא נמי הכי ותיקין היו גומרין אותה עם הנץ החמה כדי שיסמוך גאולה לתפלה ונמצא מתפלל ביום",
+"en": "It was also taught so: the ותיקין would finish it with הנץ החמה, so as to join גאולה to תפילה, and so pray in the day."
+},
+"mber12": {
+"n": "משנה ברכות א׳:ב׳",
+"u": "https://www.sefaria.org/Mishnah_Berakhot.1.2",
+"he": "מאימתי קורין את שמע בשחרית משיכיר בין תכלת ללבן רבי אליעזר אומר בין תכלת לכרתי וגומרה עד הנץ החמה. רבי יהושע אומר עד שלש שעות. שכן דרך בני מלכים לעמוד בשלש שעות הקורא מכאן ואילך לא הפסיד כאדם הקורא בתורה:",
+"en": "From when may one recite שמע in the morning? From when one can tell תכלת from white. ר׳ אליעזר says: תכלת from leek-green; and one finishes it by הנץ החמה. ר׳ יהושע says: until three hours, for that is when princes rise. One who reads it later loses nothing; he is like one reading from the תורה."
+},
+"mber41": {
+"n": "משנה ברכות ד׳:א׳",
+"u": "https://www.sefaria.org/Mishnah_Berakhot.4.1",
+"he": "תפלת השחר עד חצות. רבי יהודה אומר עד ארבע שעות תפלת המנחה עד הערב. רבי יהודה אומר עד פלג המנחה. תפלת הערב אין לה קבע ושל מוספין כל היום רבי יהודה אומר עד שבע שעות:",
+"en": "The morning תפילה may be said until midday; ר׳ יהודה says, until four hours. The תפילה of מנחה, until evening; ר׳ יהודה says, until פלג המנחה. The evening תפילה has no fixed time, and מוסף may be said all day; ר׳ יהודה says, until seven hours."
+},
+"ber26bt": {
+"n": "גמרא ברכות כ״ו ע״ב",
+"u": "https://www.sefaria.org/Berakhot.26b.4",
+"he": "איתמר רבי יוסי ברבי חנינא אמר תפלות אבות תקנום רבי יהושע בן לוי אמר תפלות כנגד תמידין תקנום",
+"en": "ר׳ יוסי ברבי חנינא said: the תפילות were instituted by the אבות. ר׳ יהושע בן לוי said: the תפילות were instituted to correspond to the תמידין."
+},
+"ber26bm": {
+"n": "גמרא ברכות כ״ו ע״ב",
+"u": "https://www.sefaria.org/Berakhot.26b.12",
+"he": "ואיזו היא מנחה גדולה משש שעות ומחצה ולמעלה ואיזו היא מנחה קטנה מתשע שעות ומחצה ולמעלה",
+"en": "Which is מנחה גדולה? From six and a half hours onward. Which is מנחה קטנה? From nine and a half hours onward."
+},
+"ber26bp": {
+"n": "גמרא ברכות כ״ו ע״ב",
+"u": "https://www.sefaria.org/Berakhot.26b.13",
+"he": "איבעיא להו רבי יהודה פלג מנחה קמא קאמר או פלג מנחה אחרונה קאמר תא שמע דתניא ר' יהודה אומר פלג המנחה אחרונה אמרו והיא י\"א שעות חסר רביע",
+"en": "They asked: does ר׳ יהודה mean the first half of [מנחה קטנה] or the last half? Come and hear, as it was taught: ר׳ יהודה says, they meant the last half, which is eleven hours less a quarter."
+},
+"ber27a": {
+"n": "גמרא ברכות כ״ז ע״א",
+"u": "https://www.sefaria.org/Berakhot.27a.14",
+"he": "השתא דלא אתמר הלכתא לא כמר ולא כמר דעבד כמר עבד ודעבד כמר עבד",
+"en": "Now that the halachah has not been stated either way, one who acts like this master has acted properly, and one who acts like that master has acted properly."
+},
+"shab21b": {
+"n": "גמרא שבת כ״א ע״ב",
+"u": "https://www.sefaria.org/Shabbat.21b.3-4",
+"he": "מצותה משתשקע החמה עד שתכלה רגל מן השוק מאי לאו דאי כבתה הדר מדליק לה לא דאי לא אדליק מדליק וא\"נ לשיעורה: עד שתכלה רגל מן השוק ועד כמה אמר רבה בר בר חנה אמר ר' יוחנן עד דכליא ריגלא דתרמודאי:",
+"en": "Its mitzvah is from when the sun sets until the foot is gone from the marketplace. … Until when? רבה בר בר חנה said in the name of ר׳ יוחנן: until the feet of the Tarmodians [the last traders to leave] are gone."
+},
+"shab34b": {
+"n": "גמרא שבת ל״ד ע״ב",
+"u": "https://www.sefaria.org/Shabbat.34b.6",
+"he": "שיעור ביה\"ש בכמה אמר רבה אמר רב יהודה אמר שמואל שלשה חלקי מיל מאי ג' חלקי מיל אילימא תלתא פלגי מילא נימא מיל ומחצה אלא תלתא תילתי מילא נימא מיל אלא תלתא ריבעי מילא",
+"en": "How long is בין השמשות? רבה said in the name of רב יהודה in the name of שמואל: three parts of a מיל. What are three parts? If three halves, let it say a מיל and a half; if three thirds, let it say a מיל. Rather, three quarters of a מיל."
+},
+"shab35b": {
+"n": "גמרא שבת ל״ה ע״ב",
+"u": "https://www.sefaria.org/Shabbat.35b.2",
+"he": "א\"ר יהודה אמר שמואל כוכב אחד יום שנים בין השמשות שלשה לילה תנ\"ה כוכב אחד יום שנים בין השמשות שלשה לילה א\"ר יוסי לא כוכבים גדולים הנראין ביום ולא כוכבים קטנים שאין נראין אלא בלילה אלא בינונים",
+"en": "רב יהודה said in the name of שמואל: one star — day; two — בין השמשות; three — night. … ר׳ יוסי said: not the large stars seen by day, nor the small ones seen only at night, but the medium ones."
+},
+"yoma81b": {
+"n": "גמרא יומא פ״א ע״ב",
+"u": "https://www.sefaria.org/Yoma.81b.2",
+"he": "(ויקרא כג, לב) ועניתם את נפשותיכם בתשעה לחודש יכול יתחיל ויתענה בתשעה ת\"ל בערב אי בערב יכול משתחשך ת\"ל בתשעה הא כיצד מתחיל ומתענה מבעוד יום מכאן שמוסיפין מחול על הקודש",
+"en": "“And you shall afflict yourselves on the ninth of the month” — could one begin fasting on the ninth? The verse says “in the evening”. If in the evening, could it be after dark? It says “on the ninth”. How so? One begins fasting while it is still day. From here we learn that we add from the weekday onto the holy day."
+},
+"sa18_3": {
+"n": "שולחן ערוך, אורח חיים י״ח:ג׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.18.3",
+"he": "מאימתי מברך על הציצית בשחר, משיכיר בין תכלת שבה ללבן שבה",
+"en": "From when does one say the ברכה on ציצית in the morning? From when one can tell its תכלת from its white."
+},
+"sa30_1": {
+"n": "שולחן ערוך, אורח חיים ל׳:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.30.1",
+"he": "זמן הנחתן בבקר, משיראה את חברו הרגיל עמו קצת ברחוק ארבע אמות ויכירנו.",
+"en": "The time to put them on in the morning is from when one can see a friend he is used to, a little way off at four אמות, and recognise him."
+},
+"sa58_1": {
+"n": "שולחן ערוך, אורח חיים נ״ח:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.58.1",
+"he": "זמן קריאת שמע של שחרית, משיראה את חברו הרגיל עמו קצת ברחוק ד' אמות, ויכירנו, ונמשך זמנה עד סוף ג' שעות שהוא רביע היום. ומצוה מן המבחר לקרותה כותיקים (פי' תלמידים ורש\"י פי' אנשים ענוים ומחבבים המצות), שהיו מכונים לקרותה מעט קדם הנץ החמה (פי' יציאת החמה כמו הנצו הרמונים), כדי שיסים קריאת שמע וברכותיה עם הנץ החמה, ויסמך לה התפלה מיד בהנץ החמה. ומי שיוכל לכון לעשות, כן שכרו מרבה מאד",
+"en": "The time for the morning קריאת שמע is from when one can see a friend he is used to, a little way off at four אמות, and recognise him; and it continues until the end of three hours, a quarter of the day. The choicest way is to read it like the ותיקין (students; רש״י: humble people who cherish mitzvot), who aimed to read it a little before הנץ החמה (sunrise, as in “the pomegranates bloomed”), so as to finish קריאת שמע and its ברכות with הנץ החמה and join the תפילה to it immediately at sunrise. Whoever can manage this has a very great reward."
+},
+"sa89_1": {
+"n": "שולחן ערוך, אורח חיים פ״ט:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.89.1",
+"he": "זמן תפלת השחר, מצותה שיתחיל עם הנץ החמה, כדכתיב יראוך עם שמש, ואם התפלל משעלה עמוד השחר והאיר פני המזרח, יצא. ונמשך זמנה עד סוף ד' שעות, שהוא שליש היום. ואם טעה או עבר והתפלל אחר ד' שעות עד חצות, אף על פי שאין לו שכר כתפלה בזמנה, שכר תפלה מיהא אכא",
+"en": "The time of the morning תפילה: its mitzvah is to begin with הנץ החמה, as it says “they will fear You with the sun”; and if one prayed from when עמוד השחר rose and lit up the east, he has fulfilled his obligation. Its time lasts until the end of four hours, a third of the day. If one erred or transgressed and prayed after four hours, until midday, although he does not get the reward of praying on time, he does get the reward of prayer."
+},
+"sa233_1": {
+"n": "שולחן ערוך, אורח חיים רל״ג:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.233.1",
+"he": "מי שהתפלל תפלת המנחה לאחר ו' שעות ומחצה ולמעלה, יצא. ועקר זמנה מט' שעות ומחצה ולמעלה עד הלילה לרבנן, ולרבי יהודה עד פלג המנחה שהוא עד סוף י\" א שעות חסר רביע. הגה: ומשערינן שעות אלו לפי ענין היום, ואף אם היום ארך משערינן לי\"ב שעות והם נקראים שעות זמניות, וכן כל מקום ששערו חכמים בשעות, משערינן לשעות אלו",
+"en": "One who prayed מנחה from six and a half hours onward has fulfilled his obligation. Its main time is from nine and a half hours onward — until night according to the Sages, and according to ר׳ יהודה until פלג המנחה, the end of eleven hours less a quarter. רמ״א: We measure these hours by the length of the day: even if the day is long, we divide it into twelve hours, called שעות זמניות; and wherever the Sages gave a measure in hours, we use these hours."
+},
+"sa235_1": {
+"n": "שולחן ערוך, אורח חיים רל״ה:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.235.1",
+"he": "זמן קריאת שמע בלילה משעת יציאת שלשה כוכבים קטנים",
+"en": "The time for the night קריאת שמע is from when three small stars come out."
+},
+"sa235_3": {
+"n": "שולחן ערוך, אורח חיים רל״ה:ג׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.235.3",
+"he": "לכתחלה צריך לקרות קריאת שמע מיד בצאת הכוכבים, וזמנה עד חצי הלילה; ואם עבר ואחר וקרא עד שלא עלה עמוד השחר, יצא ידי חובתו.",
+"en": "לכתחילה one should recite קריאת שמע immediately at צאת הכוכבים, and its time lasts until midnight; if he delayed and recited it before עמוד השחר rose, he has fulfilled his obligation."
+},
+"sa261_1": {
+"n": "שולחן ערוך, אורח חיים רס״א:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.261.1",
+"he": "ספק חשכה, והוא בין השמשות, (הינו כדי שעור הלוך ג' רביעי מיל אחר שקיעת החמה (טור בסימן רצ\"ג וכדלקמן סוף סימן ב') (ושעור מיל הוא שליש שעה פחות חלק ל')",
+"en": "Doubtful darkness, which is בין השמשות (רמ״א: the time to walk three quarters of a מיל after sunset; a מיל is a third of an hour less a thirtieth, i.e. 18 minutes)…"
+},
+"sa261_2": {
+"n": "שולחן ערוך, אורח חיים רס״א:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.261.2",
+"he": "יש אומרים שצריך להוסיף מחל על הקדש; וזמן תוספת זה הוא מתחלת השקיעה שאין השמש נראית על הארץ עד זמן בין השמשות; והזמן הזה שהוא ג' מילין ורביע, רצה לעשותו כלו תוספת, עושה. רצה לעשות ממנו מקצת, עושה; ובלבד שיוסיף איזה זמן שיהיה ודאי יום מחל על הקדש. ושעור זמן בין השמשות הוא ג' רביעי מיל שהם מהלך אלף ות\"ק אמות קדם הלילה. הגה: ואם רוצה להקדים ולקבל עליו השבת מפלג המנחה ואילך, הרשות בידו",
+"en": "Some say one must add from the weekday onto the holy day. The time for this addition is from the beginning of sunset, when the sun is no longer seen over the land, until בין השמשות; this time is three and a quarter מילין. One may make all of it an addition, or part of it, as long as he adds some time that is definitely day. The length of בין השמשות is three quarters of a מיל, a walk of 1,500 אמות, before night. רמ״א: If one wishes to accept שבת early, from פלג המנחה on, he may."
+},
+"sa263_4": {
+"n": "שולחן ערוך, אורח חיים רס״ג:ד׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.263.4",
+"he": "לא יקדים למהר להדליקו בעוד היום גדול שאז אינו נכר שמדליקו לכבוד שבת; וגם לא יאחר. ואם רוצה להדליק נר בעוד היום גדול ולקבל עליו שבת מיד, רשאי כי כיון שמקבל עליו שבת מיד אין זו הקדמה, ובלבד שיהא מפלג המנחה ולמעלה שהוא שעה ורביע קדם הלילה",
+"en": "One should not light while it is still broad day, for then it is not evident that he lights in honour of שבת; nor should he light late. If he wishes to light while it is broad day and accept שבת at once, he may, since accepting שבת makes it no longer “early” — provided it is from פלג המנחה onward, an hour and a quarter before night."
+},
+"sa267_2": {
+"n": "שולחן ערוך, אורח חיים רס״ז:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.267.2",
+"he": "מקדימין להתפלל ערבית יותר מבימות החל, ובפלג המנחה יכול להדליק ולקבל שבת בתפלת ערבית ולאכל מיד",
+"en": "On שבת we pray ערבית earlier than on weekdays, and from פלג המנחה one may light, accept שבת in ערבית, and eat immediately."
+},
+"sa293_2": {
+"n": "שולחן ערוך, אורח חיים רצ״ג:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.293.2",
+"he": "צריך לזהר מלעשות מלאכה עד שיראו שלשה כוכבים קטנים, ולא יהיו מפזרים אלא רצופים, ואם הוא יום המענן ימתין עד שיצא הספק מלבו.",
+"en": "One must be careful not to do מלאכה until three small stars are seen — not scattered, but close together; on a cloudy day one should wait until all doubt is gone."
+},
+"sa443_1": {
+"n": "שולחן ערוך, אורח חיים תמ״ג:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.443.1",
+"he": "חמץ מו' שעות ולמעלה ביום י\"ד, אסור בהנאה, אפלו חמצו של עכו\"ם אסור ליהנות ממנו (טור סימן ת\"ן וריב\"ש סימן ת'), ואסרוהו חכמים שתי שעות קדם דהינו מתחלת שעה חמישית, ומיהו כל שעה חמישית מתר בהנאה",
+"en": "חמץ from six hours onward on the fourteenth [of ניסן] is forbidden even to benefit from … and the Sages forbade it two hours earlier, from the beginning of the fifth hour; yet throughout the fifth hour one may still benefit from it."
+},
+"sa459_2": {
+"n": "שולחן ערוך, אורח חיים תנ״ט:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.459.2",
+"he": "ושעור מיל הוי רביעית שעה וחלק מעשרים מן השעה",
+"en": "A מיל is a quarter of an hour plus a twentieth of an hour [= 18 minutes]."
+},
+"sa477_1": {
+"n": "שולחן ערוך, אורח חיים תע״ז:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.477.1",
+"he": "ויהא זהיר לאכלו קדם חצות",
+"en": "…and he should be careful to eat it [the אפיקומן] before midnight."
+},
+"sa564_1": {
+"n": "שולחן ערוך, אורח חיים תקס״ד:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.564.1",
+"he": "כל תענית שאוכלים בו בלילה, בין צבור בין יחיד, הרי זה אוכל ושותה עד שיעלה עמוד השחר, והוא שלא ישן שנת קבע (טור), אבל אם ישן שנת קבע אינו חוזר ואוכל ולא שותה, אלא אם כן התנה לאכל או לשתות",
+"en": "On any fast where one may eat the night before, communal or private, one may eat and drink until עמוד השחר rises — provided he did not go to sleep for the night. If he did, he may not eat or drink again unless he had stipulated that he would."
+},
+"sa550_3": {
+"n": "שולחן ערוך, אורח חיים תק״נ:ג׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.550.3",
+"he": "כל ד' צומות הללו אם חלו להיות בשבת, נדחין לאחר השבת",
+"en": "All four of these fasts, if they fall on שבת, are postponed until after שבת."
+},
+"sa686_2": {
+"n": "שולחן ערוך, אורח חיים תרפ״ו:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.686.2",
+"he": "מתענים בי\"ג באדר; ואם חל פורים באחד בשבת, מקדימין להתענות ביום חמישי",
+"en": "We fast on the thirteenth of אדר; if פורים falls on Sunday, we fast early, on Thursday."
+},
+"sa496_1": {
+"n": "שולחן ערוך, אורח חיים תצ״ו:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.496.1",
+"he": "בגליות שעושין שני ימים טובים מספק, כל מה שאסור בראשון אסור בשני",
+"en": "In the Diaspora, where two days of יום טוב are kept because of doubt, whatever is forbidden on the first day is forbidden on the second."
+},
+"sa672_1": {
+"n": "שולחן ערוך, אורח חיים תרע״ב:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.672.1",
+"he": "אין מדליקין נר חנכה קדם שתשקע החמה, אלא עם סוף שקיעתה, לא מאחרים ולא מקדימים. ויש מי שאומר שאם הוא טרוד יכול להדליק מפלג המנחה ולמעלה, ובלבד שיתן בה שמן עד שתכלה רגל מן השוק.",
+"en": "We do not light the נר חנוכה before the sun sets, but at the end of its setting — neither later nor earlier. Some say that if one is busy he may light from פלג המנחה onward, provided he puts in oil to last until the foot is gone from the marketplace."
+},
+"sa672_2": {
+"n": "שולחן ערוך, אורח חיים תרע״ב:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.672.2",
+"he": "שכח או הזיד ולא הדליק עם שקיעת החמה, מדליק והולך עד שתכלה רגל מן השוק, שהוא כמו חצי שעה שאז העם עוברים ושבים ואכא פרסומי נסא",
+"en": "If one forgot, or deliberately did not light at sunset, he goes on lighting until the foot is gone from the marketplace — about half an hour, when people are coming and going and the miracle is publicised (פרסומי ניסא)."
+},
+"sa679_1": {
+"n": "שולחן ערוך, אורח חיים תרע״ט:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.679.1",
+"he": "בערב שבת מדליקין נר חנכה תחלה ואחר כך נר שבת. הגה: ומברך עליהם כמו בחל, אף על פי שמדליקין בעוד היום גדול (ת\"ה סי' ק\"ב).",
+"en": "On ערב שבת we light the נר חנוכה first and then the שבת candle. רמ״א: and one says the ברכות as on a weekday, even though lighting while it is still broad day."
+},
+"sa681_2": {
+"n": "שולחן ערוך, אורח חיים תרפ״א:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.681.2",
+"he": "מדליקין נר חנכה בבית הכנסת קדם ההבדלה. הגה: וכל שכן בביתו שמדליק ואחר כך מבדיל, שהרי כבר הבדיל בבית הכנסת.",
+"en": "The נר חנוכה is lit in the בית כנסת before הבדלה. רמ״א: and all the more so at home, one lights and then makes הבדלה, since he already heard הבדלה in the בית כנסת."
+},
+"mb58_4": {
+"n": "משנה ברורה נ״ח:ד׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.58.4",
+"he": "(ד) ג' שעות - שכן דרך בני מלכים לעמוד אז ולהכי קרינן ביה עדיין ובקומך. ומונין אלו הג' שעות מזמן עמוד השחר כן כתב המ\"א ודעת הגר\"א משעת הנץ החמה ולענין לכתחילה אין נ\"מ בזה דבלא\"ה אסור לאחר וכנ\"ל בסק\"ג:",
+"en": "“Three hours” — that is when princes rise, so it is still called “when you rise up”. These three hours are counted from עמוד השחר — so wrote the מגן אברהם; the view of the גר״א is from הנץ החמה. לכתחילה it makes no difference, since one may not delay in any case."
+},
+"mb89_2": {
+"n": "משנה ברורה פ״ט:ב׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.89.2",
+"he": "(ב) עמוד השחר - עה\"ש הוא מה שמתחיל השחר להבריק במקצתו מעט מעט ומשמע מדברי המחבר דקודם האיר אף בדיעבד לא יצא וכן הסכימו הרבה אחרונים דלא כמ\"א",
+"en": "“עמוד השחר” is when the dawn begins to shine, a little at a time. The שולחן ערוך implies that before the east is lit up one has not fulfilled the obligation even בדיעבד, and many אחרונים agree, against the מגן אברהם."
+},
+"mb233_1": {
+"n": "משנה ברורה רל״ג:א׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.233.1",
+"he": "(א) שהתפלל וכו' - דתפלת המנחה כנגד תמיד של בין הערבים תקנוה וזמן שחיטתו מדאורייתא התחלתו אחר שש שעות ומחצה דהיינו חצי שעה אחר חצות היום ורק משום כדי שיהיו יכולין להקריב קרבנות יחיד מקודם [שאחר התמיד של בין הערבים אסור להקריב שום קרבן] לכן היו מאחרין הקרבתו בכל יום עד ט' שעות ומחצה לבד מערב פסח שחל להיות בע\"ש שהיו שוחטין התמיד בשש שעות ומחצה וע\"כ עיקר זמן תפלת המנחה לכתחלה הוא מט' ומחצה ולמעלה כנגד התמיד שהיו מקריבין בכל יום ומ\"מ אם התפלל משש ומחצה ולמעלה יצא אחרי דעיקר זמנו של תמיד מדאורייתא מתחיל מאותו זמן",
+"en": "Because מנחה was instituted to correspond to the afternoon תמיד, whose slaughter by Torah law may begin after six and a half hours — half an hour after midday. But so that individual offerings could be brought first, they would delay it each day until nine and a half hours … Therefore the main time for מנחה לכתחילה is from nine and a half hours on; yet one who prayed from six and a half hours on has fulfilled his obligation, since the essential Torah time of the תמיד begins then."
+},
+"mb261_23": {
+"n": "משנה ברורה רס״א:כ״ג",
+"u": "https://www.sefaria.org/Mishnah_Berurah.261.23",
+"he": "(כג) ג' רבעי מיל - והוא לערך רבע שעה. והנה השו\"ע הזכיר בסעיף זה דעת ר\"ת וסייעתו אבל הרבה מהראשונים ס\"ל וגם הגר\"א הסכים לשיטתם דבה\"ש מתחיל תיכף אחר תחלת השקיעה היינו משעה שהחמה נתכסה מעינינו ונמשך זמנו כדי ג' רבעי מיל ואח\"כ בסמוך לו יוצאין הג' כוכבים בינונים והוא לילה מה\"ת לכל דבר. ולפ\"ז יש ליזהר מאד שלא לעשות מלאכה אחר שהחמה נתכסה מעינינו ואפילו מלאכת מצוה כגון הדלקת הנרות לסעודת שבת ג\"כ יזהר מאד לגמור הדלקתם קודם שתשקע החמה דלאח\"כ הוא בכלל בה\"ש ועיין לעיל בסק\"ו. ולכתחלה אין להמתין עד הרגע האחרון רק יקדים הדלקתם משעה שהשמש בראשי האילנות כדלקמן ומי שמחמיר על עצמו ופורש עצמו ממלאכה חצי שעה או עכ\"פ שליש שעה קודם שקיעה אשרי לו דהוא יוצא בזה ידי שיטת כל הראשונים",
+"en": "“Three quarters of a מיל” — about a quarter of an hour. The שולחן ערוך here brings the view of רבינו תם and his followers, but many ראשונים — and the גר״א agrees with them — hold that בין השמשות begins immediately after sunset, from when the sun is hidden from our eyes, and lasts three quarters of a מיל; then the three medium stars come out, and it is night by Torah law for all purposes. One must therefore be very careful not to do מלאכה once the sun has been hidden … One who is strict and stops מלאכה half an hour, or at least a third of an hour, before sunset is praiseworthy, for he satisfies all the ראשונים."
+},
+"mb459_15": {
+"n": "משנה ברורה תנ״ט:ט״ו",
+"u": "https://www.sefaria.org/Mishnah_Berurah.459.15",
+"he": "(טו) הוי רביעית שעה וכו' - והוא י\"ח מינוטין בס\"ה",
+"en": "“A quarter of an hour etc.” — that is 18 minutes in all."
+},
+"mb672_1": {
+"n": "משנה ברורה תרע״ב:א׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.672.1",
+"he": "(א) עם סוף שקיעתה - היינו צאת הכוכבים שאז העם עוברין ושבין ורואין בביתו ואיכא פרסומי ניסא. אכן בע\"ש מקדימין וכדלקמן בסי' תרע\"ט והנה המחבר סתם כדעת הטור וסייעתו דס\"ל דמה שאמר הגמרא דזמן הדלקת נר חנוכה הוא משתשקע החמה היינו סוף שקיעה אבל באמת יש הרבה ראשונים דס\"ל דכונת הגמרא הוא על תחלת שקיעה שניה והוא בערך רבע שעה מקודם ועיין בביאור הלכה שביארנו דלאותן האנשים הנוהגין להתפלל מעריב בזמנו דהיינו אחר צאת הכוכבים נכון לנהוג כן לכתחלה להדליק קודם מעריב וכ\"כ במור וקציעה וכן נהג הגר\"א [אכן יטיל בה כ\"כ שמן שידלוק חצי שעה אחר צאת הכוכבים]",
+"en": "“At the end of its setting” — that is, צאת הכוכבים, when people are passing and see the lights in his home, and the miracle is publicised. On ערב שבת we light earlier, as below in 679. The שולחן ערוך follows the טור, who understands the גמרא’s “from when the sun sets” as the end of sunset; but in truth many ראשונים hold the גמרא means the beginning of the second sunset, about a quarter of an hour earlier. See the ביאור הלכה, where we explain that those who pray מעריב on time (after צאת הכוכבים) should לכתחילה light before מעריב — and so did the גר״א [but he should put in enough oil to burn half an hour after צאת הכוכבים]."
+},
+"ma58_1": {
+"n": "מגן אברהם נ״ח:א׳",
+"u": "https://www.sefaria.org/Magen_Avraham.58.1",
+"he": "שלש שעות. נ\"ל דהכא לכ\"ע מנינן מעלות השחר וכ\"מ בגמ' דף ג' ע\"א בתו' ד\"ה אלא למאן דגני ובגמ' גבי הא דפריך מדוד ע\"ש ועמ\"ש סי' רל\"ג:",
+"en": "“Three hours” — it seems to me that here everyone agrees we count from עלות השחר; so it is implied in the גמרא (3a), see תוספות there … and see what I wrote in 233."
+},
+"ma89_2": {
+"n": "מגן אברהם פ״ט:ב׳",
+"u": "https://www.sefaria.org/Magen_Avraham.89.2",
+"he": "משעל' ע\"ה. היינו האור הנוצץ בפאת המזרח קודם עלות השמש שעה וחומש שעה [הרמב\"ם] ר\"ל קודם הנץ החמה … ונ\"ל דפסק כמ\"ד מע\"ה עד הנץ החמה ד' מילין משום דאסיק בתיובת' לאידך מ\"ד",
+"en": "“From when עלות השחר rose” — that is the light that sparkles on the eastern edge an hour and a fifth before the sun rises [רמב״ם], meaning before הנץ החמה … It seems to me he rules that from עלות השחר to הנץ החמה is four מילין, since the גמרא concludes with a refutation of the other view."
+},
+"gra459_2": {
+"n": "ביאור הגר״א תנ״ט:ב׳",
+"u": "https://www.sefaria.org/Beur_HaGra_on_Shulchan_Arukh,_Orach_Chayim.459.2",
+"he": "ושיעור מיל כו'. כך כ' בתה\"ד לפי חשבון עשרה פרסאות ביום. אבל הוא תמוה מאד ושגגה גדולה היא מאד דהא אמרינן בפרקמי שהיה דעשרה פרסאות הוא מע\"ה עד צ\"ה וא\"כ י\"ב שעות ביום בינוני לדידי' מע\"ה עד צ\"ה וטעות גדולה הוא שכ\"כ כל התוכנים שבתקופת ניסן תקופת תשרי שהן ימים בינונים י\"ב שעות מנץ החמה עד השקיעה ומע\"ה עד צ\"ה הוא ט\"ו שעות",
+"en": "“And a מיל is etc.” — so wrote the תרומת הדשן, reckoning by ten פרסאות a day. But this is very puzzling and a great error: we say [in Pesachim] that the ten פרסאות are from עלות השחר to צאת הכוכבים, so for him the twelve hours of an average day would run from עלות השחר to צאת הכוכבים. That is a great mistake, for all the astronomers have written that at the equinoxes, the average days, there are twelve hours from הנץ החמה to sunset, and from עלות השחר to צאת הכוכבים is fifteen hours."
+},
+"rambam7_1": {
+"n": "רמב״ם, הלכות קידוש החודש ז׳:א׳",
+"u": "https://www.sefaria.org/Mishneh_Torah,_Sanctification_of_the_New_Month.7.1",
+"he": "אין קובעין לעולם ראש חדש תשרי לפי חשבון זה לא באחד בשבת ולא ברביעי בשבת ולא בערב שבת. סימן להם אד\"ו",
+"en": "By this calculation, ראש חודש תשרי is never fixed on Sunday, Wednesday or Friday; the sign for them is אד״ו."
+}
+};
 
 /* ===== Locations ===== */
 const CITIES = [
@@ -438,249 +734,310 @@ const CITIES = [
   ['Sydney', 'Australia', -33.869, 151.209, 20, 'Australia/Sydney', 0, 18]
 ].map(([name, country, lat, lng, elev, tz, il, candles]) => ({ name, country, lat, lng, elev, tz, il: !!il, candles }));
 
-/* ===== Sources (Sefaria) ===== */
 const SF = 'https://www.sefaria.org/';
-const SA = (s, k) => ({ t: 'Shulchan Aruch, Orach Chaim ' + s + (k ? ':' + k : ''), u: SF + 'Shulchan_Arukh,_Orach_Chayim.' + s + (k ? '.' + k : '') });
-const MB = (s, k) => ({ t: 'Mishnah Berurah ' + s + (k ? ':' + k : ''), u: SF + 'Mishnah_Berurah.' + s + (k ? '.' + k : '') });
-const GM = (t, daf) => ({ t: 'Talmud Bavli, ' + t + ' ' + daf, u: SF + t.replace(/ /g, '_') + '.' + daf });
-const MS = (t, p, m) => ({ t: 'Mishnah ' + t + ' ' + p + ':' + m, u: SF + 'Mishnah_' + t + '.' + p + '.' + m });
 
 /* ===== Zmanim and their opinions =====
    Text may contain [[dictionary-slug]] or [[dictionary-slug|label]] links.
-   r: rounding — 'f' floor (deadlines: be early), 'c' ceil (start times: be late), 'n' nearest */
+   Opinion arrays: [id, name, calculation, fn(ctx) -> epoch ms, rounding, who holds it and why]
+   rounding: 'f' floor (deadlines: be early), 'c' ceil (start times: be late), 'n' nearest */
 const CATS = [
-  { id: 'alos', slug: 'alot-hashachar', tr: 'Alot HaShachar', he: 'עלות השחר', en: 'Dawn', ops: [
-    ['a16_1', '16.1°', 'Sun 16.1° below the horizon', c => c.dawn(16.1), 'n', 'Where the sun is 72 minutes before sunrise in Jerusalem around the equinox. Scales the 72-minute shiur to your latitude and season.'],
-    ['a72', '72 minutes', '72 fixed minutes before sunrise', c => c.sr - 72 * MIN, 'n', '4 [[mil]] × 18 minutes per mil.'],
-    ['a72z', '72 zmaniyot', '72 proportional minutes (1/10 of the day)', c => c.sr - 1.2 * c.hGra, 'n', '[[zmaniyot|Proportional minutes]]: longer in summer, shorter in winter. Used by Rav Ovadia Yosef and many [[sefardim|Sefardim]].'],
-    ['a90', '90 minutes', '90 fixed minutes before sunrise', c => c.sr - 90 * MIN, 'n', '4 [[mil]] × 22.5 minutes per mil.'],
-    ['a90z', '90 zmaniyot', '90 proportional minutes', c => c.sr - 1.5 * c.hGra, 'n', ''],
-    ['a19_8', '19.8°', 'Sun 19.8° below the horizon (≈90 min)', c => c.dawn(19.8), 'n', 'Degree equivalent of 90 minutes in Jerusalem at the equinox.'],
-    ['a120', '120 minutes', '120 fixed minutes before sunrise', c => c.sr - 120 * MIN, 'n', 'A very stringent shiur, sometimes used to end the night for eating before a fast.']
+  { id: 'alos', slug: 'alot-hashachar', he: 'עלות השחר', ops: [
+    ['a16_1', '16.1°', 'Sun 16.1° below the horizon', c => c.dawn(16.1), 'n',
+      'Converts the 72 minutes of the [[gemara|גמרא]] into the depth of the sun below the horizon at that moment in Jerusalem at the equinox (when the גמרא’s measures fit exactly). Many [[poskim|פוסקים]] and most modern [[luach|לוחות]] use it, reasoning that the גמרא describes a level of light, not a clock interval, so in summer or far from Israel the clock time has to change.'],
+    ['a72', '72 minutes', '72 fixed minutes before sunrise', c => c.sr - 72 * MIN, 'n',
+      'The גמרא concludes that a person walks four [[mil|מילין]] from עלות השחר to sunrise, and the [[shulchan-aruch|שולחן ערוך]] (459:2) sets a מיל at 18 minutes: 4 × 18 = 72. The [[magen-avraham|מגן אברהם]] (89:2) explains the [[rambam|רמב״ם]]’s “an hour and a fifth” this way. Held by those who apply it as fixed clock time all year, as many older calendars did.'],
+    ['a72z', '72 דקות זמניות', '72 proportional minutes (a tenth of the day)', c => c.sr - 1.2 * c.hGra, 'n',
+      'The same four מילין, read as a share of the day: the גמרא says a person walks ten [[parsah|פרסאות]] (40 מילין) in a day, so four מילין are a tenth of it. [[ovadia|הרב עובדיה יוסף]] and many [[sefardim|ספרדים]] therefore use 72 [[zmaniyot|דקות זמניות]], which lengthen in summer and shorten in winter.'],
+    ['a90', '90 minutes', '90 fixed minutes before sunrise', c => c.sr - 90 * MIN, 'n',
+      'Two routes lead to 90: the other view in the גמרא (five מילין × 18 minutes), or four מילין of 22.5 minutes each — the length of a מיל the [[gra|גר״א]] derives by spreading the 40 מילין of a day over the 15 hours from עלות השחר to צאת הכוכבים. Used mainly as a [[chumra|חומרא]], for example to stop eating before a fast.'],
+    ['a90z', '90 דקות זמניות', '90 proportional minutes (15% of the day)', c => c.sr - 1.5 * c.hGra, 'n',
+      'The 90-minute view counted in [[zmaniyot|דקות זמניות]], for those who measure the walk as a share of the day.'],
+    ['a19_8', '19.8°', 'Sun 19.8° below the horizon (≈ 90 min)', c => c.dawn(19.8), 'n',
+      'The 90-minute view converted to the sun’s depth below the horizon, in the same way as 16.1° is for 72 minutes. A [[chumra|חומרא]] used in some calendars, especially for fasts.'],
+    ['a120', '120 minutes', '120 fixed minutes before sunrise', c => c.sr - 120 * MIN, 'n',
+      'Five מילין of 24 minutes, the longest common estimate of a [[mil|מיל]]. A strong [[chumra|חומרא]], used by few, mostly for when a fast begins.']
   ],
-    brief: 'The first light on the eastern horizon and the start of the halachic day. A daytime [[mitzvah]] done from now counts [[bedieved|bedi’eved]], and minor fasts begin.',
-    about: 'Alot HaShachar is the first light on the eastern horizon. The [[gemara|Gemara]] says a person can walk four [[mil]] between dawn and sunrise. In [[halachah]] it is the start of the day: a daytime [[mitzvah]] done after dawn counts, at least [[bedieved|bedi’eved]], and a minor [[taanit|ta’anit]] begins then.',
-    common: 'Most calendars print 72 minutes or its degree equivalent, 16.1°. Degrees follow how dark the sky actually is, so they are generally preferred far from Jerusalem’s latitude and in summer. For fasts, some stop eating at the earlier 90-minute or 19.8° time as a stringency. For daytime mitzvot done early, the later time is the stringent one.',
-    sources: [GM('Pesachim', '93b'), GM('Pesachim', '94a'), SA(89, 1), SA(459, 2), SA(564)] },
+    brief: 'The first light on the eastern horizon and the start of the halachic day. A daytime [[mitzvah|מצוה]] done from now counts [[bedieved|בדיעבד]], and minor fasts begin.',
+    about: 'עלות השחר is the first light on the eastern horizon. The [[gemara|גמרא]] (פסחים צ״ג ע״ב–צ״ד ע״א) records two views of how long it is before sunrise — five [[mil|מילין]] or four — and concludes with four. In [[halachah|הלכה]] it starts the day: a daytime [[mitzvah|מצוה]] done after it counts, at least [[bedieved|בדיעבד]], and a minor [[taanit|תענית]] begins then.',
+    common: 'Most calendars print 72 minutes or its degree equivalent, 16.1°. Degrees follow how dark the sky actually is, so they are generally preferred far from Jerusalem’s latitude and in summer. For fasts, some stop eating at the earlier 90-minute or 19.8° time as a [[chumra|חומרא]]; for daytime mitzvot done early, the later time is the stringent one.',
+    sources: ['pes94a', 'pes93b', 'ma89_2', 'sa459_2', 'mb459_15', 'sa89_1', 'mb89_2', 'sa564_1'] },
 
-  { id: 'misheyakir', slug: 'misheyakir', tr: 'Misheyakir', he: 'משיכיר', en: 'Earliest tallit & tefillin', ops: [
-    ['m11_5', '11.5°', 'Sun 11.5° below the horizon', c => c.dawn(11.5), 'n', 'The earliest of the common times. Printed in many Israeli calendars.'],
-    ['m11', '11°', 'Sun 11° below the horizon', c => c.dawn(11), 'n', ''],
-    ['m10_2', '10.2°', 'Sun 10.2° below the horizon', c => c.dawn(10.2), 'n', 'A later, more cautious time, common in North American calendars.']
+  { id: 'misheyakir', slug: 'misheyakir', he: 'משיכיר', ops: [
+    ['m11_5', '11.5°', 'Sun 11.5° below the horizon', c => c.dawn(11.5), 'n',
+      'The [[gemara|גמרא]] and [[shulchan-aruch|שולחן ערוך]] define משיכיר by sight — recognising an acquaintance four [[amah|אמות]] away — and never give it in minutes, so later authorities estimated it. 11.5° (about 50 minutes before sunrise in Jerusalem at the equinox) is the earliest common estimate, printed in many Israeli [[luach|לוחות]] and relied on when necessary.'],
+    ['m11', '11°', 'Sun 11° below the horizon', c => c.dawn(11), 'n',
+      'A middle estimate, about 48 minutes before sunrise in Jerusalem at the equinox, used by several calendars.'],
+    ['m10_2', '10.2°', 'Sun 10.2° below the horizon', c => c.dawn(10.2), 'n',
+      'A later, more cautious estimate, about 44 minutes before sunrise in Jerusalem at the equinox, common in North American calendars. Waiting for it satisfies the earlier estimates too.']
   ],
-    brief: 'Once there is enough light to recognise an acquaintance at four [[amah|amot]], you may put on [[tallit]] and [[tefillin]] with a [[berachah]] and say the morning [[kriat-shema|Shema]].',
-    about: 'Misheyakir means “when one recognises”: when there is enough light to recognise an acquaintance from four [[amah|amot]] away. From then on one may put on [[tallit]] and [[tefillin]] with a [[berachah]] and recite the morning [[kriat-shema|Shema]]. In a pressing case, such as before travelling, one may also daven [[shacharit|Shacharit]] from this time.',
-    common: 'Calendars range from about 10.2° to 11.5° below the horizon. The larger the angle, the earlier the time. If your community has no set custom, the later time (10.2°) is the safer choice when you are not pressed for time.',
-    sources: [GM('Berakhot', '9b'), SA(18, 3), SA(30, 1), SA(58, 1), MB(58)] },
+    brief: 'Once there is enough light to recognise an acquaintance at four [[amah|אמות]], you may put on [[tallit|טלית]] and [[tefillin|תפילין]] with a [[berachah|ברכה]] and say the morning [[kriat-shema|קריאת שמע]].',
+    about: 'משיכיר — “when one recognises” — is when there is enough light to recognise an acquaintance from four [[amah|אמות]] away. The [[gemara|גמרא]] (ברכות ט׳ ע״ב) rules this way for [[tefillin|תפילין]], and the [[shulchan-aruch|שולחן ערוך]] applies it to [[tallit|ציצית]], תפילין and the morning [[kriat-shema|קריאת שמע]]. In a pressing case, such as before travelling, one may also pray [[shacharit|שחרית]] from this time.',
+    common: 'Calendars range from about 10.2° to 11.5° below the horizon. The larger the angle, the earlier the time. If your community has no set custom, the later time is the safer choice when you are not pressed for time.',
+    sources: ['ber9b', 'sa58_1', 'sa18_3', 'sa30_1'] },
 
-  { id: 'netz', slug: 'netz-hachamah', tr: 'Netz HaChamah', he: 'הנץ החמה', en: 'Sunrise', ops: [
-    ['n_sea', 'Sea level', 'Sunrise at sea level', c => c.sr, 'c', 'Standard astronomical sunrise, including atmospheric refraction.'],
-    ['n_elev', 'Elevation adjusted', 'Sunrise seen from your elevation', c => c.srE, 'c', 'Earlier when you are high up, because you see further over the horizon.'],
-    ['n_amiti', 'Netz amiti (1.583°)', '[[baal-hatanya|Ba’al HaTanya]]’s “true” sunrise', c => c.dawn(1.583), 'c', 'Used by Chabad as the start of the day when counting [[shaah-zmanit|sha’ot zmaniyot]].']
+  { id: 'netz', slug: 'netz-hachamah', he: 'הנץ החמה', ops: [
+    ['n_sea', 'Sea level', 'Sunrise over a flat, sea-level horizon', c => c.sr, 'c',
+      'When the top of the sun crosses a level horizon — the standard used by most calendars. Many [[poskim|פוסקים]] hold that the halachic sunrise does not change with the height you happen to stand at.'],
+    ['n_elev', 'Elevation adjusted', 'Sunrise as seen from your elevation', c => c.srE, 'c',
+      'From a height you see the sun earlier. Some hold that the moment the sun is actually visible from where you are is what counts, and some [[vatikin|ותיקין]] minyanim use the visible sunrise. This adjusts for your elevation only, not for hills on the horizon.'],
+    ['n_amiti', 'נץ אמיתי (1.583°)', 'The [[baal-hatanya|בעל התניא]]’s “true” sunrise', c => c.dawn(1.583), 'c',
+      'The [[baal-hatanya|בעל התניא]] counts the day’s hours from the “true” sunrise. [[chabad|חב״ד]] calendars calculate it as the moment the sun’s centre is 1.583° below the horizon, and use it for their [[shaah-zmanit|שעות זמניות]].']
   ],
-    brief: 'Sunrise: the ideal time to begin the [[amidah|Amidah]] of [[shacharit|Shacharit]]. Those who daven [[vatikin|k’vatikin]] time it for exactly this moment.',
-    about: 'Netz HaChamah is sunrise. It is the ideal time to begin the [[amidah|Amidah]] of [[shacharit|Shacharit]]. Davening [[vatikin|k’vatikin]] means finishing the blessings of Shema just before sunrise, so that the Amidah starts with the sun. From sunrise on, every daytime [[mitzvah]] is done [[lechatchilah]].',
-    common: 'Most calendars use sea-level sunrise. Some Israeli [[luach|luchot]] for vatikin minyanim calculate the visible sunrise, allowing for local mountains. That is a topographic calculation this site does not do.',
-    sources: [GM('Berakhot', '9b'), SA(58, 1), SA(89, 1)] },
+    brief: 'Sunrise: the ideal time to begin the [[amidah|עמידה]] of [[shacharit|שחרית]]. Those who pray [[vatikin|כוותיקין]] time it for exactly this moment.',
+    about: 'הנץ החמה is sunrise. It is the ideal time to begin the [[amidah|עמידה]] of [[shacharit|שחרית]]. Praying [[vatikin|כוותיקין]] means finishing the ברכות of [[kriat-shema|קריאת שמע]] just before sunrise, so that the עמידה starts with the sun. From sunrise on, every daytime [[mitzvah|מצוה]] is done [[lechatchilah|לכתחילה]].',
+    common: 'Most calendars use sea-level sunrise. Some Israeli [[luach|לוחות]] for ותיקין minyanim calculate the visible sunrise, allowing for local hills — a topographic calculation this site does not do.',
+    sources: ['ber9bv', 'sa58_1', 'sa89_1'] },
 
-  { id: 'shema', slug: 'sof-zman-kriat-shema', tr: 'Sof Zman Kriat Shema', he: 'סוף זמן קריאת שמע', en: 'Latest time for Shema', ops: [
-    ['s_mga90', 'Magen Avraham · 90 min', '3 hours of a dawn-to-nightfall day (90 min)', c => c.Z('M90', 3), 'f', ''],
-    ['s_mga16', 'Magen Avraham · 16.1°', '3 hours of a 16.1°–16.1° day', c => c.Z('M16', 3), 'f', ''],
-    ['s_mga72', 'Magen Avraham · 72 min', '3 hours of a dawn-to-nightfall day (72 min)', c => c.Z('M72', 3), 'f', 'The most widely printed [[magen-avraham|Magen Avraham]] time.'],
-    ['s_mga72z', 'Magen Avraham · 72 zmaniyot', '3 hours, day = sunrise−72 zmaniyot to sunset+72 zmaniyot', c => c.Z('M72Z', 3), 'f', '[[sefardim|Sefardi]] practice following Rav Ovadia Yosef.'],
-    ['s_gra', 'GRA', '3 hours of a sunrise-to-sunset day', c => c.Z('GRA', 3), 'f', 'The [[gra|Vilna Gaon]] and the Levush. The main halachic baseline.'],
-    ['s_tanya', 'Ba’al HaTanya', '3 hours of a netz amiti–shkiah amiti day', c => c.Z('TANYA', 3), 'f', 'Chabad practice.']
+  { id: 'shema', slug: 'sof-zman-kriat-shema', he: 'סוף זמן קריאת שמע', ops: [
+    ['s_mga90', 'מגן אברהם · 90 min', '3 hours of a day from עלות השחר to צאת הכוכבים, 90 min each side', c => c.Z('M90', 3), 'f',
+      'The [[magen-avraham|מגן אברהם]]’s way of counting, with a 90-minute עלות השחר and צאת הכוכבים. A [[chumra|חומרא]] for those who hold that עלות השחר is 90 minutes.'],
+    ['s_mga16', 'מגן אברהם · 16.1°', '3 hours of a day from 16.1° to 16.1°', c => c.Z('M16', 3), 'f',
+      'The [[magen-avraham|מגן אברהם]]’s count, with degree-based עלות השחר and צאת הכוכבים. Used in calendars that use degrees throughout.'],
+    ['s_mga72', 'מגן אברהם · 72 min', '3 hours of a day from עלות השחר to צאת הכוכבים, 72 min each side', c => c.Z('M72', 3), 'f',
+      'The [[magen-avraham|מגן אברהם]] (58:1) writes that the three hours are counted from עלות השחר, so his day runs from עלות השחר to צאת הכוכבים. The [[mishnah-berurah|משנה ברורה]] (58:4) brings his view alongside the [[gra|גר״א]]. Many keep it as the deadline [[lechatchilah|לכתחילה]] because קריאת שמע is [[deoraita|דאורייתא]].'],
+    ['s_mga72z', 'מגן אברהם · 72 דקות זמניות', '3 hours, day = sunrise − 72 דקות זמניות to sunset + 72 דקות זמניות', c => c.Z('M72Z', 3), 'f',
+      'The [[magen-avraham|מגן אברהם]]’s count with 72 [[zmaniyot|דקות זמניות]] on each side — the practice of [[ovadia|הרב עובדיה יוסף]] and many [[sefardim|ספרדים]].'],
+    ['s_gra', 'גר״א', '3 hours of a day from sunrise to sunset', c => c.Z('GRA', 3), 'f',
+      'The [[gra|גר״א]] counts the twelve hours from sunrise to sunset, arguing that at the equinox the day of twelve hours runs from sunrise to sunset (ביאור הגר״א 459:2); the [[levush|לבוש]] agrees. Most [[poskim|פוסקים]] accept it as the halachic deadline, and many rely on it once the מגן אברהם time has passed.'],
+    ['s_tanya', 'בעל התניא', '3 hours of a day from נץ אמיתי to שקיעה אמיתית', c => c.Z('TANYA', 3), 'f',
+      'The [[baal-hatanya|בעל התניא]]’s calculation, counting the day from “true” sunrise to “true” sunset. Followed by [[chabad|חב״ד]].']
   ],
-    brief: 'The morning Shema must be said within the first three [[shaah-zmanit|sha’ot zmaniyot]] of the day. The [[magen-avraham|Magen Avraham]] and the [[gra|GRA]] differ on how the day is counted.',
-    about: 'The morning [[kriat-shema|Shema]] must be said within the first three [[shaah-zmanit|sha’ot zmaniyot]] of the day. A sha’ah zmanit is one-twelfth of the day, however long the day is. The question is where the day begins and ends. The [[magen-avraham|Magen Avraham]] counts from dawn to nightfall. The [[gra|GRA]] counts from sunrise to sunset, which makes his deadline later.',
-    common: 'Most calendars print both. Many people try to finish Shema by the Magen Avraham time, since Shema is a Torah obligation ([[deoraita|de’oraita]]), and rely on the GRA when necessary. Chabad follows the [[baal-hatanya|Ba’al HaTanya]]. Many [[sefardim|Sefardim]] use the Magen Avraham time in [[zmaniyot|proportional minutes]].',
-    sources: [MS('Berakhot', 1, 2), SA(58, 1), MB(58, 4), SA(459, 2)] },
+    brief: 'The morning שמע must be said within the first three [[shaah-zmanit|שעות זמניות]] of the day. The [[magen-avraham|מגן אברהם]] and the [[gra|גר״א]] differ on how the day is counted.',
+    about: 'The morning [[kriat-shema|קריאת שמע]] must be said within the first three [[shaah-zmanit|שעות זמניות]] of the day ([[mishnah|משנה]] ברכות א׳:ב׳). A שעה זמנית is a twelfth of the day, however long the day is. The question is where the day begins and ends: the [[magen-avraham|מגן אברהם]] counts from עלות השחר to צאת הכוכבים; the [[gra|גר״א]] counts from sunrise to sunset, which makes his deadline later.',
+    common: 'Most calendars print both. Many try to finish שמע by the מגן אברהם time, since it is [[deoraita|דאורייתא]], and rely on the גר״א when necessary. [[chabad|חב״ד]] follows the [[baal-hatanya|בעל התניא]]; many [[sefardim|ספרדים]] use the מגן אברהם time in [[zmaniyot|דקות זמניות]].',
+    sources: ['mber12', 'sa58_1', 'ma58_1', 'mb58_4', 'gra459_2'] },
 
-  { id: 'tefillah', slug: 'sof-zman-tefillah', tr: 'Sof Zman Tefillah', he: 'סוף זמן תפילה', en: 'Latest time for Shacharit', ops: [
-    ['q_mga72', 'Magen Avraham · 72 min', '4 hours of a dawn-to-nightfall day (72 min)', c => c.Z('M72', 4), 'f', ''],
-    ['q_mga16', 'Magen Avraham · 16.1°', '4 hours of a 16.1°–16.1° day', c => c.Z('M16', 4), 'f', ''],
-    ['q_mga72z', 'Magen Avraham · 72 zmaniyot', '4 hours (proportional 72)', c => c.Z('M72Z', 4), 'f', ''],
-    ['q_gra', 'GRA', '4 hours of a sunrise-to-sunset day', c => c.Z('GRA', 4), 'f', ''],
-    ['q_tanya', 'Ba’al HaTanya', '4 hours of a netz amiti–shkiah amiti day', c => c.Z('TANYA', 4), 'f', '']
+  { id: 'tefillah', slug: 'sof-zman-tefillah', he: 'סוף זמן תפילה', ops: [
+    ['q_mga72', 'מגן אברהם · 72 min', '4 hours of a day from עלות השחר to צאת הכוכבים, 72 min each side', c => c.Z('M72', 4), 'f',
+      'The [[magen-avraham|מגן אברהם]]’s day, as for קריאת שמע. Some are careful to finish [[shacharit|שחרית]] by it.'],
+    ['q_mga16', 'מגן אברהם · 16.1°', '4 hours of a day from 16.1° to 16.1°', c => c.Z('M16', 4), 'f',
+      'The [[magen-avraham|מגן אברהם]]’s day with degree-based עלות השחר and צאת הכוכבים.'],
+    ['q_mga72z', 'מגן אברהם · 72 דקות זמניות', '4 hours, proportional 72 each side', c => c.Z('M72Z', 4), 'f',
+      'The [[sefardim|ספרדי]] calculation of the מגן אברהם’s day in [[zmaniyot|דקות זמניות]].'],
+    ['q_gra', 'גר״א', '4 hours of a day from sunrise to sunset', c => c.Z('GRA', 4), 'f',
+      'The [[gra|גר״א]]’s day. This is the time most people work to: [[tefillah|תפילה]] is [[deoraita|דרבנן]], so the more lenient count is widely relied on.'],
+    ['q_tanya', 'בעל התניא', '4 hours of a day from נץ אמיתי to שקיעה אמיתית', c => c.Z('TANYA', 4), 'f',
+      'The [[baal-hatanya|בעל התניא]]’s count, followed by [[chabad|חב״ד]].']
   ],
-    brief: 'The [[shacharit|Shacharit]] [[amidah|Amidah]] should be said within the first four [[shaah-zmanit|sha’ot zmaniyot]]. After that, until [[chatzot]], it still counts [[bedieved|bedi’eved]].',
-    about: 'The Shacharit [[amidah|Amidah]] should be said by the end of the fourth [[shaah-zmanit|sha’ah zmanit]], following R. Yehudah in the [[mishnah|Mishnah]]. Someone who missed it may still daven until [[chatzot]] and is rewarded for prayer, though not for praying on time. The same four-hour mark is the last time to eat [[chametz]] on [[erev|Erev]] Pesach.',
-    common: 'Most people work to the [[gra|GRA]] time, and some are stringent for the [[magen-avraham|Magen Avraham]]. Because davening is a rabbinic obligation ([[deoraita|derabbanan]]), the GRA is more widely relied on here than for Shema.',
-    sources: [MS('Berakhot', 4, 1), SA(89, 1), MB(89), SA(443, 1)] },
+    brief: 'The [[shacharit|שחרית]] [[amidah|עמידה]] should be said within the first four [[shaah-zmanit|שעות זמניות]]. After that, until [[chatzot|חצות]], it still counts [[bedieved|בדיעבד]].',
+    about: 'The שחרית [[amidah|עמידה]] should be said by the end of the fourth [[shaah-zmanit|שעה זמנית]], following ר׳ יהודה in the [[mishnah|משנה]] (ברכות ד׳:א׳). Someone who missed it may still pray until [[chatzot|חצות]] and is rewarded for praying, though not for praying on time. The same four-hour mark is the last time to eat [[chametz|חמץ]] on [[erev|ערב]] פסח.',
+    common: 'Most people work to the [[gra|גר״א]] time, and some are stringent for the [[magen-avraham|מגן אברהם]]. Because תפילה is [[deoraita|דרבנן]], the גר״א is more widely relied on here than for קריאת שמע.',
+    sources: ['mber41', 'sa89_1', 'sa443_1'] },
 
-  { id: 'chatzos', slug: 'chatzot-hayom', tr: 'Chatzot HaYom', he: 'חצות היום', en: 'Midday', ops: [
-    ['ch', 'Solar noon', 'Halfway between sunrise and sunset', c => c.noon, 'n', 'The same for the GRA and the Magen Avraham, because both days are centred on noon.']
+  { id: 'chatzos', slug: 'chatzot-hayom', he: 'חצות היום', ops: [
+    ['ch', 'Solar noon', 'Halfway between sunrise and sunset', c => c.noon, 'n',
+      'Every opinion agrees: both the [[gra|גר״א]]’s and the [[magen-avraham|מגן אברהם]]’s days are centred on midday, so their midpoints coincide.']
   ],
-    brief: 'Midday, halfway between sunrise and sunset. The last time for [[shacharit|Shacharit]]; [[mincha|Mincha]] may begin half an hour later.',
-    about: 'Chatzot HaYom is midday, halfway between sunrise and sunset. It is the last time for [[shacharit|Shacharit]], even [[bedieved|bedi’eved]], and [[mincha|Mincha]] may begin half an hour later. On [[erev|Erev]] Pesach, [[chametz]] becomes forbidden by Torah law from midday.',
+    brief: 'Midday, halfway between sunrise and sunset. The last time for [[shacharit|שחרית]]; [[mincha|מנחה]] may begin half an hour later.',
+    about: 'חצות היום is midday, halfway between sunrise and sunset. It is the last time for [[shacharit|שחרית]], even [[bedieved|בדיעבד]], and [[mincha|מנחה]] may begin half an hour later. On [[erev|ערב]] פסח, [[chametz|חמץ]] becomes forbidden by תורה law from midday.',
     common: 'Every opinion agrees on this time, apart from tiny differences in how noon is calculated.',
-    sources: [SA(89, 1), SA(233, 1), SA(443, 1)] },
+    sources: ['sa89_1', 'sa233_1', 'sa443_1'] },
 
-  { id: 'minchaG', slug: 'mincha-gedolah', tr: 'Mincha Gedolah', he: 'מנחה גדולה', en: 'Earliest Mincha', ops: [
-    ['mg_later', 'Later of ½ hour or 30 min', 'Whichever is later: half a seasonal hour or 30 clock minutes after midday', c => Math.max(c.Z('GRA', 6.5), c.noon + 30 * MIN), 'c', 'A common stringency: in winter a seasonal half-hour is shorter than 30 minutes.'],
-    ['mg_gra', 'GRA', '6.5 seasonal hours (sunrise–sunset)', c => c.Z('GRA', 6.5), 'c', ''],
-    ['mg_30', '30 min after midday', '30 fixed minutes after midday', c => c.noon + 30 * MIN, 'c', ''],
-    ['mg_mga72', 'Magen Avraham · 72 min', '6.5 seasonal hours (dawn–nightfall)', c => c.Z('M72', 6.5), 'c', '']
+  { id: 'minchaG', slug: 'mincha-gedolah', he: 'מנחה גדולה', ops: [
+    ['mg_later', 'Later of ½ שעה זמנית or 30 min', 'Whichever is later: half a שעה זמנית or 30 clock minutes after midday', c => Math.max(c.Z('GRA', 6.5), c.noon + 30 * MIN), 'c',
+      'The [[mishnah-berurah|משנה ברורה]] (233:1) explains that the afternoon [[tamid|תמיד]] could be brought from “half an hour after midday”. Some read this as half a [[shaah-zmanit|שעה זמנית]], others as 30 clock minutes; many calendars print whichever is later, so the time is valid by both.'],
+    ['mg_gra', 'גר״א', '6½ שעות זמניות of a sunrise-to-sunset day', c => c.Z('GRA', 6.5), 'c',
+      'Six and a half hours, as the [[gemara|גמרא]] (ברכות כ״ו ע״ב) and [[shulchan-aruch|שולחן ערוך]] (233:1) state, counted in [[shaah-zmanit|שעות זמניות]] of the [[gra|גר״א]]’s day — the [[rema|רמ״א]] there says all hours of the Sages are שעות זמניות.'],
+    ['mg_30', '30 min after midday', '30 fixed minutes after midday', c => c.noon + 30 * MIN, 'c',
+      'For those who read the “half hour” as fixed clock time. In summer it is earlier than half a שעה זמנית.'],
+    ['mg_mga72', 'מגן אברהם · 72 min', '6½ hours of a day from עלות השחר to צאת הכוכבים', c => c.Z('M72', 6.5), 'c',
+      'Counted in the [[magen-avraham|מגן אברהם]]’s day; a later, more stringent time.']
   ],
-    brief: 'The earliest time to daven [[mincha|Mincha]]: half a [[shaah-zmanit|sha’ah zmanit]] after [[chatzot]].',
-    about: '[[mincha|Mincha]] corresponds to the afternoon [[tamid]] offering. That offering could be brought from half an hour after midday, once the sun had clearly begun to decline. Mincha Gedolah is therefore the earliest time Mincha may be davened.',
-    common: 'Many calendars print the later of half a [[shaah-zmanit|sha’ah zmanit]] or 30 clock minutes, so the time is never too early. In winter, half a sha’ah zmanit is shorter than 30 minutes.',
-    sources: [GM('Berakhot', '26b'), MS('Berakhot', 4, 1), SA(233, 1)] },
+    brief: 'The earliest time to pray [[mincha|מנחה]]: half a [[shaah-zmanit|שעה זמנית]] after [[chatzot|חצות]].',
+    about: '[[mincha|מנחה]] corresponds to the afternoon [[tamid|תמיד]] offering, which by תורה law could be brought from half an hour after midday, once the sun had clearly begun to decline. מנחה גדולה is therefore the earliest time מנחה may be prayed.',
+    common: 'Many calendars print the later of half a [[shaah-zmanit|שעה זמנית]] or 30 clock minutes, so the time is never too early. In winter, half a שעה זמנית is shorter than 30 minutes.',
+    sources: ['ber26bt', 'ber26bm', 'mb233_1', 'sa233_1'] },
 
-  { id: 'minchaK', slug: 'mincha-ketanah', tr: 'Mincha Ketanah', he: 'מנחה קטנה', en: 'Preferred Mincha', ops: [
-    ['mk_gra', 'GRA', '9.5 seasonal hours (sunrise–sunset)', c => c.Z('GRA', 9.5), 'c', ''],
-    ['mk_mga72', 'Magen Avraham · 72 min', '9.5 seasonal hours (dawn–nightfall)', c => c.Z('M72', 9.5), 'c', '']
+  { id: 'minchaK', slug: 'mincha-ketanah', he: 'מנחה קטנה', ops: [
+    ['mk_gra', 'גר״א', '9½ שעות זמניות of a sunrise-to-sunset day', c => c.Z('GRA', 9.5), 'c',
+      'Nine and a half hours ([[gemara|גמרא]] ברכות כ״ו ע״ב, [[shulchan-aruch|שולחן ערוך]] 233:1) of the [[gra|גר״א]]’s day. The [[mishnah-berurah|משנה ברורה]] (233:1) calls this the main time for [[mincha|מנחה]] [[lechatchilah|לכתחילה]], since the daily [[tamid|תמיד]] was usually brought then; one who prays from מנחה גדולה has still fulfilled the obligation.'],
+    ['mk_mga72', 'מגן אברהם · 72 min', '9½ hours of a day from עלות השחר to צאת הכוכבים', c => c.Z('M72', 9.5), 'c',
+      'The same nine and a half hours, counted in the [[magen-avraham|מגן אברהם]]’s day.']
   ],
-    brief: '2½ [[shaah-zmanit|sha’ot zmaniyot]] before the end of the day. According to many [[rishonim|Rishonim]], the preferred time for [[mincha|Mincha]].',
-    about: 'Mincha Ketanah, “small Mincha”, begins 2½ [[shaah-zmanit|sha’ot zmaniyot]] before the end of the day. According to many [[rishonim|Rishonim]], this is the preferred time to daven [[mincha|Mincha]].',
-    common: 'The [[gra|GRA]] calculation is standard. Many shuls daven Mincha after Mincha Ketanah when they can.',
-    sources: [GM('Berakhot', '26b'), SA(233, 1)] },
+    brief: '2½ [[shaah-zmanit|שעות זמניות]] before the end of the day. According to many, the preferred time for [[mincha|מנחה]].',
+    about: 'מנחה קטנה begins 2½ [[shaah-zmanit|שעות זמניות]] before the end of the day. Because the daily [[tamid|תמיד]] was usually offered then, many [[rishonim|ראשונים]] and the [[mishnah-berurah|משנה ברורה]] treat it as the preferred time to pray [[mincha|מנחה]].',
+    common: 'The [[gra|גר״א]] calculation is standard. Many communities pray מנחה after מנחה קטנה when they can.',
+    sources: ['ber26bm', 'mb233_1', 'sa233_1'] },
 
-  { id: 'plag', slug: 'plag-hamincha', tr: 'Plag HaMincha', he: 'פלג המנחה', en: 'Earliest Shabbat & Ma’ariv', ops: [
-    ['p_gra', 'GRA', '10.75 seasonal hours (sunrise–sunset)', c => c.Z('GRA', 10.75), 'c', ''],
-    ['p_mga72', 'Magen Avraham · 72 min', '10.75 seasonal hours (dawn–nightfall)', c => c.Z('M72', 10.75), 'c', ''],
-    ['p_mga16', 'Magen Avraham · 16.1°', '10.75 seasonal hours (16.1° day)', c => c.Z('M16', 10.75), 'c', '']
+  { id: 'plag', slug: 'plag-hamincha', he: 'פלג המנחה', ops: [
+    ['p_gra', 'גר״א', '10¾ שעות זמניות of a sunrise-to-sunset day', c => c.Z('GRA', 10.75), 'c',
+      '“Eleven hours less a quarter” ([[gemara|גמרא]] ברכות כ״ו ע״ב, [[shulchan-aruch|שולחן ערוך]] 233:1) of the [[gra|גר״א]]’s day. The standard time for accepting שבת early (שולחן ערוך 263:4, 267:2).'],
+    ['p_mga72', 'מגן אברהם · 72 min', '10¾ hours of a day from עלות השחר to צאת הכוכבים', c => c.Z('M72', 10.75), 'c',
+      'Counted in the [[magen-avraham|מגן אברהם]]’s day. It is later, so it is the stringent choice when using פלג המנחה to start שבת or [[maariv|ערבית]] early.'],
+    ['p_mga16', 'מגן אברהם · 16.1°', '10¾ hours of a 16.1°-to-16.1° day', c => c.Z('M16', 10.75), 'c',
+      'The [[magen-avraham|מגן אברהם]]’s count with degree-based עלות השחר and צאת הכוכבים.']
   ],
-    brief: '1¼ [[shaah-zmanit|sha’ot zmaniyot]] before the end of the day. The earliest time to accept Shabbat and light candles, and to daven [[maariv|Ma’ariv]] for those who follow R. Yehudah.',
-    about: 'Plag HaMincha is 1¼ [[shaah-zmanit|sha’ot zmaniyot]] before the end of the day. R. Yehudah holds that [[mincha|Mincha]] ends here and [[maariv|Ma’ariv]] may begin. The Chachamim hold that Mincha continues until evening. Since the [[gemara|Gemara]] left the question open, one may follow either view, as long as one is consistent. Plag HaMincha is also the earliest time to accept Shabbat and light candles.',
-    common: 'The [[gra|GRA]] time is the one usually printed, especially for early Shabbat in summer. Some calendars also print the [[magen-avraham|Magen Avraham]] time.',
-    sources: [MS('Berakhot', 4, 1), GM('Berakhot', '27a'), SA(233, 1), SA(263, 4)] },
+    brief: '1¼ [[shaah-zmanit|שעות זמניות]] before the end of the day: the earliest time to accept שבת and light candles, and to pray [[maariv|ערבית]] for those who follow ר׳ יהודה.',
+    about: 'פלג המנחה is 1¼ [[shaah-zmanit|שעות זמניות]] before the end of the day. ר׳ יהודה holds that [[mincha|מנחה]] ends here and [[maariv|ערבית]] may begin; the חכמים hold that מנחה continues until evening. Since the [[gemara|גמרא]] left the question open, one may follow either view, as long as one is consistent. פלג המנחה is also the earliest time to accept שבת and light candles.',
+    common: 'The [[gra|גר״א]] time is the one usually printed, especially for early שבת in summer. Some calendars also print the [[magen-avraham|מגן אברהם]] time.',
+    sources: ['mber41', 'ber26bp', 'ber27a', 'sa233_1', 'sa263_4', 'sa267_2'] },
 
-  { id: 'shkiah', slug: 'shkiah', tr: 'Shkiah', he: 'שקיעה', en: 'Sunset', ops: [
-    ['k_sea', 'Sea level', 'Sunset at sea level', c => c.ss, 'f', ''],
-    ['k_elev', 'Elevation adjusted', 'Sunset seen from your elevation', c => c.ssE, 'f', 'Later when you are high up.']
+  { id: 'shkiah', slug: 'shkiah', he: 'שקיעה', ops: [
+    ['k_sea', 'Sea level', 'Sunset over a flat, sea-level horizon', c => c.ss, 'f',
+      'When the sun disappears below a level horizon. Nearly all communities treat this as the start of [[bein-hashmashot|בין השמשות]] for the restrictions of שבת, following the [[geonim|גאונים]] and the [[gra|גר״א]] ([[mishnah-berurah|משנה ברורה]] 261:23).'],
+    ['k_elev', 'Elevation adjusted', 'Sunset as seen from your elevation', c => c.ssE, 'f',
+      'Later on high ground, where the sun stays visible longer. Some calendars for hill towns use the visible sunset; most halachic calendars use sea level.']
   ],
-    brief: 'Sunset. [[bein-hashmashot|Bein hashmashot]] begins, and with it the restrictions of Shabbat and [[yom-tov|Yom Tov]].',
-    about: 'Shkiah is sunset. It begins [[bein-hashmashot|bein hashmashot]], twilight of uncertain status. The restrictions of Shabbat and [[yom-tov|Yom Tov]] apply from sunset, and [[mincha|Mincha]] should ideally be finished before it. The [[gemara|Gemara]] describes two stages of sunset. The [[geonim|Geonim]] and the [[gra|GRA]] treat our visible sunset as the start of twilight. [[rabbeinu-tam|Rabbeinu Tam]] places twilight much later.',
-    common: 'Almost all communities treat visible sunset as the start of Shabbat restrictions, whichever view they follow for when Shabbat ends.',
-    sources: [GM('Shabbat', '34b'), GM('Shabbat', '35a'), SA(261, 1), SA(261, 2), MB(261)] },
+    brief: 'Sunset. [[bein-hashmashot|בין השמשות]] begins, and with it the restrictions of שבת and [[yom-tov|יום טוב]].',
+    about: 'שקיעה is sunset. It begins [[bein-hashmashot|בין השמשות]], twilight of doubtful status. The restrictions of שבת and [[yom-tov|יום טוב]] apply from sunset, and [[mincha|מנחה]] should ideally be finished before it. The [[gemara|גמרא]] describes two stages of sunset: the [[geonim|גאונים]] and the [[gra|גר״א]] treat our visible sunset as the start of בין השמשות, while [[rabbeinu-tam|רבינו תם]] places it much later.',
+    common: 'Almost all communities treat visible sunset as the start of שבת restrictions, whichever view they follow for when שבת ends.',
+    sources: ['shab34b', 'sa261_1', 'sa261_2', 'mb261_23'] },
 
-  { id: 'candles', slug: 'hadlakat-nerot', tr: 'Hadlakat Nerot', he: 'הדלקת נרות', en: 'Candle lighting', single: true, special: true, ops: [
-    ['c18', '18 minutes', '18 minutes before sunset', c => c.ss - 18 * MIN, 'f', 'The custom in most communities around the world.'],
-    ['c20', '20 minutes', '20 minutes before sunset', c => c.ss - 20 * MIN, 'f', ''],
-    ['c22', '22 minutes', '22 minutes before sunset', c => c.ss - 22 * MIN, 'f', ''],
-    ['c30', '30 minutes', '30 minutes before sunset', c => c.ss - 30 * MIN, 'f', 'Haifa and some other cities.'],
-    ['c40', '40 minutes', '40 minutes before sunset', c => c.ss - 40 * MIN, 'f', 'The longstanding custom of Jerusalem.']
+  { id: 'candles', slug: 'hadlakat-nerot', he: 'הדלקת נרות', single: true, special: true, ops: [
+    ['c18', '18 minutes', '18 minutes before sunset', c => c.ss - 18 * MIN, 'f',
+      'The widespread custom. It is commonly explained as one [[mil|מיל]] (18 minutes) of [[tosefet-shabbat|תוספת שבת]], ensuring the candles are lit well before [[bein-hashmashot|בין השמשות]].'],
+    ['c20', '20 minutes', '20 minutes before sunset', c => c.ss - 20 * MIN, 'f', 'A local custom in some cities.'],
+    ['c22', '22 minutes', '22 minutes before sunset', c => c.ss - 22 * MIN, 'f', 'A local custom in some cities.'],
+    ['c30', '30 minutes', '30 minutes before sunset', c => c.ss - 30 * MIN, 'f', 'The custom of Haifa and some other cities.'],
+    ['c40', '40 minutes', '40 minutes before sunset', c => c.ss - 40 * MIN, 'f',
+      'The long-standing custom of Jerusalem, usually explained as extra caution and generous [[tosefet-shabbat|תוספת שבת]].']
   ],
-    brief: 'Shabbat and [[yom-tov|Yom Tov]] candles are lit before sunset, adding [[tosefet-shabbat|tosefet Shabbat]]. How early depends on your city’s custom.',
-    about: 'Shabbat candles are lit before sunset. Adding time to Shabbat ([[tosefet-shabbat|tosefet Shabbat]]) is a [[mitzvah]], and lighting early keeps people well away from desecrating Shabbat at the last minute. On the second night of [[yom-tov|Yom Tov]], or when Yom Tov follows Shabbat, candles are lit only after nightfall, from an existing flame.',
-    common: 'Most communities light 18 minutes before sunset. Jerusalem lights 40 minutes before, and Haifa 30. Follow your own city’s custom. Times here use sea-level sunset.',
-    sources: [GM('Yoma', '81b'), SA(261, 2), SA(263), MB(261)] },
+    brief: 'שבת and [[yom-tov|יום טוב]] candles are lit before sunset, adding [[tosefet-shabbat|תוספת שבת]]. How early depends on your city’s custom.',
+    about: 'שבת candles are lit before sunset. Adding time to שבת ([[tosefet-shabbat|תוספת שבת]]) is a [[mitzvah|מצוה]], and lighting early keeps people well away from desecrating שבת at the last minute. On the second night of [[yom-tov|יום טוב]], or when יום טוב follows שבת, candles are lit only after nightfall, from an existing flame.',
+    common: 'Most communities light 18 minutes before sunset; Jerusalem lights 40 minutes before, and Haifa 30. Follow your own city’s custom. Times here use sea-level sunset.',
+    sources: ['yoma81b', 'sa261_2', 'sa263_4', 'mb261_23'] },
 
-  { id: 'tzeis', slug: 'tzeit-hakochavim', tr: 'Tzeit HaKochavim', he: 'צאת הכוכבים', en: 'Nightfall', ops: [
-    ['t13_5', 'Geonim · 13.5 min', '¾ mil (13.5 minutes) after sunset', c => c.ss + 13.5 * MIN, 'c', 'The earliest view. Generally relied on only for rabbinic matters.'],
-    ['t13_5z', 'Geonim · 13.5 zmaniyot', '13.5 proportional minutes after sunset', c => c.ss + 0.225 * c.hGra, 'c', 'Rav Ovadia Yosef’s nightfall for most purposes.'],
-    ['t6', '6°', 'Sun 6° below the horizon', c => c.dusk(6), 'c', '[[baal-hatanya|Ba’al HaTanya]] / Chabad nightfall.'],
-    ['t7_083', '7.083°', 'Sun 7.083° (7°5′) below the horizon', c => c.dusk(7.083), 'c', 'Three medium stars. Common in American calendars.'],
-    ['t8_5', '8.5°', 'Sun 8.5° below the horizon', c => c.dusk(8.5), 'c', 'Three small stars (Ohr Meir). Widely used in Israel and Europe.'],
-    ['t42', '42 minutes', '42 fixed minutes after sunset', c => c.ss + 42 * MIN, 'c', ''],
-    ['t50', '50 minutes', '50 fixed minutes after sunset', c => c.ss + 50 * MIN, 'c', 'Rav Moshe Feinstein’s ruling for New York.'],
-    ['t72', 'Rabbeinu Tam · 72 min', '72 fixed minutes after sunset', c => c.ss + 72 * MIN, 'c', '4 [[mil]] after sunset.'],
-    ['t72z', 'Rabbeinu Tam · 72 zmaniyot', '72 proportional minutes after sunset', c => c.ss + 1.2 * c.hGra, 'c', ''],
-    ['t16_1', 'Rabbeinu Tam · 16.1°', 'Sun 16.1° below the horizon', c => c.dusk(16.1), 'c', 'Degree equivalent of 72 minutes.']
+  { id: 'tzeis', slug: 'tzeit-hakochavim', he: 'צאת הכוכבים', ops: [
+    ['t13_5', 'גאונים · 13.5 min', '¾ מיל (13.5 minutes) after sunset', c => c.ss + 13.5 * MIN, 'c',
+      'The [[geonim|גאונים]] and the [[gra|גר״א]] hold that [[bein-hashmashot|בין השמשות]] lasts ¾ [[mil|מיל]] after sunset, after which it is night ([[mishnah-berurah|משנה ברורה]] 261:23). With an 18-minute מיל that is 13½ minutes in Jerusalem at the equinox; in practice it is relied on mainly for rabbinic matters.'],
+    ['t13_5z', 'גאונים · 13.5 דקות זמניות', '13.5 proportional minutes after sunset', c => c.ss + 0.225 * c.hGra, 'c',
+      'The same ¾ מיל counted in [[zmaniyot|דקות זמניות]] — [[ovadia|הרב עובדיה יוסף]]’s צאת הכוכבים for most purposes.'],
+    ['t6', '6°', 'Sun 6° below the horizon', c => c.dusk(6), 'c',
+      'The [[baal-hatanya|בעל התניא]]’s צאת הכוכבים, used by [[chabad|חב״ד]].'],
+    ['t7_083', '7.083°', 'Sun 7.083° (7°5′) below the horizon', c => c.dusk(7.083), 'c',
+      'A calculation of when three medium stars appear — the [[gemara|גמרא]]’s definition (שבת ל״ה ע״ב). Widely used in American calendars for weekday matters.'],
+    ['t8_5', '8.5°', 'Sun 8.5° below the horizon', c => c.dusk(8.5), 'c',
+      'When three small stars are visible, the standard the [[shulchan-aruch|שולחן ערוך]] (293:2) requires before ending שבת. Associated with the calculations of ר׳ מאיר פוזן (אור מאיר) and widely used in Israel and Europe.'],
+    ['t40', '40 minutes', '40 fixed minutes after sunset', c => c.ss + 40 * MIN, 'c',
+      'Close to the times many Israeli calendars give for the end of שבת. Used by some as a simple fixed time.'],
+    ['t42', '42 minutes', '42 fixed minutes after sunset', c => c.ss + 42 * MIN, 'c',
+      'Used by some communities as a fixed approximation of three small stars.'],
+    ['t50', '50 minutes', '50 fixed minutes after sunset', c => c.ss + 50 * MIN, 'c',
+      '[[moshe-feinstein|ר׳ משה פיינשטיין]] ruled that in New York שבת ends 50 minutes after sunset, while praising those who wait 72.'],
+    ['t72', 'רבינו תם · 72 min', '72 fixed minutes after sunset', c => c.ss + 72 * MIN, 'c',
+      '[[rabbeinu-tam|רבינו תם]] reads the [[gemara|גמרא]]’s four מילין from sunset to צאת הכוכבים (פסחים צ״ד ע״א) together with שבת ל״ד–ל״ה as two “sunsets”: [[bein-hashmashot|בין השמשות]] begins only 3¼ מילין after visible sunset, and night falls at four מילין — 72 minutes. The [[shulchan-aruch|שולחן ערוך]] (261:2) rules this way, and many [[sefardim|ספרדים]] and [[chassidim|חסידים]] wait for it before ending שבת.'],
+    ['t72z', 'רבינו תם · 72 דקות זמניות', '72 proportional minutes after sunset', c => c.ss + 1.2 * c.hGra, 'c',
+      '[[rabbeinu-tam|רבינו תם]] counted in [[zmaniyot|דקות זמניות]]; used by [[ovadia|הרב עובדיה יוסף]] for ending שבת as a [[chumra|חומרא]].'],
+    ['t16_1', 'רבינו תם · 16.1°', 'Sun 16.1° below the horizon', c => c.dusk(16.1), 'c',
+      '[[rabbeinu-tam|רבינו תם]] converted to degrees, like 16.1° for עלות השחר. Noticeably later in summer and far from Israel.']
   ],
-    brief: 'Nightfall, when three stars are visible. The new date begins, the evening [[kriat-shema|Shema]] may be said, and fasts end.',
-    about: 'Night begins when three medium stars are visible. Shabbat ends, the evening [[kriat-shema|Shema]] is said and the new date begins at nightfall. Because stars are hard to tell apart, the [[shulchan-aruch|Shulchan Aruch]] requires waiting for three small stars close together before ending Shabbat. The [[geonim|Geonim]] place nightfall a short time after sunset. [[rabbeinu-tam|Rabbeinu Tam]] holds that it is 72 minutes after sunset, four [[mil]].',
-    common: 'For everyday matters most use a degree-based time of about 7°–8.5°. Many [[chassidim|Chassidim]] and [[sefardim|Sefardim]] wait for Rabbeinu Tam’s time to end Shabbat. Others treat it as a stringency for Torah-level matters.',
-    sources: [GM('Shabbat', '35b'), GM('Pesachim', '94a'), SA(235, 1), SA(261, 2), SA(293, 2)] },
+    brief: 'Nightfall, when three stars are visible. The new date begins, the evening [[kriat-shema|קריאת שמע]] may be said, fasts end, and — with the opinion you choose for it — שבת and [[yom-tov|יום טוב]] end.',
+    about: 'Night begins when three medium stars are visible. The new date begins at צאת הכוכבים, the evening [[kriat-shema|קריאת שמע]] is said, fasts end, and שבת and [[yom-tov|יום טוב]] end ([[motzaei-shabbat|מוצאי שבת]]). Because stars are hard to tell apart, the [[shulchan-aruch|שולחן ערוך]] requires waiting for three small stars close together before ending שבת. The [[geonim|גאונים]] place nightfall a short time after sunset; [[rabbeinu-tam|רבינו תם]] holds that it is 72 minutes after sunset, four [[mil|מילין]]. Many therefore use one צאת הכוכבים for weekday matters and a later one for the end of שבת — choose that one below.',
+    common: 'For everyday matters most use a degree-based time of about 7°–8.5°. For the end of שבת, times range from about 40 minutes after sunset (Israel) to 50 minutes (New York) and 72 minutes ([[rabbeinu-tam|רבינו תם]]); many [[chassidim|חסידים]] and [[sefardim|ספרדים]] wait for רבינו תם.',
+    sources: ['shab35b', 'pes94a', 'sa235_1', 'sa293_2', 'sa261_2', 'mb261_23'] },
 
-  { id: 'havdalah', slug: 'motzaei-shabbat', tr: 'Motza’ei Shabbat', he: 'מוצאי שבת', en: 'Shabbat & Yom Tov end', single: true, special: true, ops: [
-    ['h8_5', '8.5°', 'Sun 8.5° below the horizon', c => c.dusk(8.5), 'c', 'Common in Israel and Europe.'],
-    ['h7_083', '7.083°', 'Sun 7.083° below the horizon', c => c.dusk(7.083), 'c', ''],
-    ['h40', '40 minutes', '40 minutes after sunset', c => c.ss + 40 * MIN, 'c', ''],
-    ['h42', '42 minutes', '42 minutes after sunset', c => c.ss + 42 * MIN, 'c', ''],
-    ['h50', '50 minutes', '50 minutes after sunset', c => c.ss + 50 * MIN, 'c', 'Common in New York.'],
-    ['h72', 'Rabbeinu Tam · 72 min', '72 minutes after sunset', c => c.ss + 72 * MIN, 'c', ''],
-    ['h72z', 'Rabbeinu Tam · 72 zmaniyot', '72 proportional minutes', c => c.ss + 1.2 * c.hGra, 'c', '']
+  { id: 'chanukah', slug: 'ner-chanukah', he: 'הדלקת נר חנוכה', single: true, special: true, ops: [
+    ['cn_ss', 'בשקיעה', 'At sunset', c => c.ss, 'n',
+      'Many [[rishonim|ראשונים]] read the [[gemara|גמרא]]’s “משתשקע החמה” as the beginning of sunset, and the [[gra|גר״א]] lit before [[maariv|מעריב]] ([[mishnah-berurah|משנה ברורה]] 672:1). Lighting at sunset is the common practice in Israel and of [[chabad|חב״ד]].'],
+    ['cn_tz', 'בצאת הכוכבים', 'At nightfall, by your chosen צאת הכוכבים', c => c.tzP(), 'c',
+      'The [[shulchan-aruch|שולחן ערוך]] (672:1) says to light “at the end of sunset”, which the [[mishnah-berurah|משנה ברורה]] explains as צאת הכוכבים, when people pass by and see the lights ([[pirsumei-nisa|פרסומי ניסא]]). Common among אשכנזים outside Israel.'],
+    ['cn_plag', 'מפלג המנחה', 'From פלג המנחה (גר״א), when you will be busy later', c => c.Z('GRA', 10.75), 'c',
+      'The שולחן ערוך (672:1) brings a view (“יש מי שאומר”) that one who will be busy may light from פלג המנחה, provided there is enough oil to burn until half an hour after nightfall.']
   ],
-    brief: 'Shabbat or [[yom-tov|Yom Tov]] ends at nightfall, with an added margin. After this you may do [[melachah]] and make [[havdalah|Havdalah]].',
-    about: 'Shabbat and [[yom-tov|Yom Tov]] end at nightfall. In practice everyone adds a margin, so as not to end Shabbat during uncertain twilight and to add time to Shabbat as it leaves ([[tosefet-shabbat|tosefet Shabbat]]). The time chosen here appears on Saturday nights, at the end of Yom Tov and at the end of Yom Kippur.',
-    common: 'Times range from about 40 minutes after sunset (degree-based, Israel) to 50 minutes (New York) and 72 minutes ([[rabbeinu-tam|Rabbeinu Tam]]).',
-    sources: [SA(293, 2), GM('Shabbat', '35b'), SA(261, 2)] },
+    brief: 'The [[chanukah|חנוכה]] lights are lit at nightfall or sunset, depending on custom, and should burn at least half an hour into the night. On ערב שבת they are lit before שבת candles; on [[motzaei-shabbat|מוצאי שבת]], after שבת ends.',
+    about: 'The [[gemara|גמרא]] (שבת כ״א ע״ב) says the [[mitzvah|מצוה]] is “from when the sun sets until the foot is gone from the marketplace” — about half an hour, while people are still about to see the lights ([[pirsumei-nisa|פרסומי ניסא]]). If that time passes, one may still light all night [[bedieved|בדיעבד]] while the household is awake. On [[erev|ערב]] שבת the lights are lit before the שבת candles, with enough oil to burn until half an hour after צאת הכוכבים; on [[motzaei-shabbat|מוצאי שבת]] they are lit after שבת ends (in [[beit-knesset|בית כנסת]] before [[havdalah|הבדלה]]).',
+    common: 'In Israel most light at sunset; outside Israel many אשכנזים light at צאת הכוכבים. Whatever the time, make sure the lights burn at least half an hour after צאת הכוכבים. Shown on the eight nights of [[chanukah|חנוכה]].',
+    sources: ['shab21b', 'sa672_1', 'mb672_1', 'sa672_2', 'sa679_1', 'sa681_2'] },
 
-  { id: 'chatzosL', slug: 'chatzot-halailah', tr: 'Chatzot HaLailah', he: 'חצות הלילה', en: 'Midnight', ops: [
-    ['cl', 'Midpoint of the night', 'Halfway between sunset and next sunrise', c => (c.ss + c.srNext) / 2, 'f', '']
+  { id: 'chatzosL', slug: 'chatzot-halailah', he: 'חצות הלילה', ops: [
+    ['cl', 'Midpoint of the night', 'Halfway between sunset and the next sunrise', c => (c.ss + c.srNext) / 2, 'f',
+      'Halfway between sunset and the following sunrise, matching how [[chatzot|חצות]] of the day is defined. Some use 12 hours after midday instead; the difference is small.']
   ],
-    brief: 'Midnight, halfway between sunset and sunrise. The rabbinic deadline for the evening [[kriat-shema|Shema]], and for the [[afikoman]] on Seder night.',
-    about: 'Chatzot HaLailah is midnight, halfway between sunset and sunrise. It is the rabbinic deadline for the evening [[kriat-shema|Shema]] and [[maariv|Ma’ariv]], and for eating the [[afikoman]] on Seder night. Some say [[tikkun-chatzot|Tikkun Chatzot]] after midnight.',
-    common: 'Most calendars give the midpoint between sunset and sunrise, which is almost exactly 12 hours after midday.',
-    sources: [SA(235, 3), SA(1, 2), SA(477, 1)] }
+    brief: 'Midnight, halfway between sunset and sunrise. The deadline [[lechatchilah|לכתחילה]] for the evening [[kriat-shema|קריאת שמע]], and for the [[afikoman|אפיקומן]] on ליל הסדר.',
+    about: 'חצות הלילה is midnight, halfway between sunset and sunrise. It is the deadline [[lechatchilah|לכתחילה]] for the evening [[kriat-shema|קריאת שמע]] and [[maariv|ערבית]], and for eating the [[afikoman|אפיקומן]] on ליל הסדר. Some say [[tikkun-chatzot|תיקון חצות]] after midnight.',
+    common: 'Most calendars give the midpoint between sunset and sunrise, almost exactly 12 hours after midday.',
+    sources: ['sa235_3', 'sa477_1'] }
 ];
 const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
 const BYSLUG = Object.fromEntries(CATS.map(c => [c.slug, c]));
-const OP = {}; CATS.forEach(c => c.ops.forEach(o => OP[o[0]] = { id: o[0], short: o[1], desc: o[2], fn: o[3], r: o[4], note: o[5], cat: c }));
+const OP = {}; CATS.forEach(c => c.ops.forEach(o => OP[o[0]] = { id: o[0], short: o[1], desc: o[2], fn: o[3], r: o[4], who: o[5], cat: c }));
+const CAL_SOURCES = ['rambam7_1', 'sa550_3', 'sa686_2', 'sa496_1'];
 
 const PRESETS = {
-  israel: { name: 'Common in Israel', sel: { alos: ['a16_1'], misheyakir: ['m11_5'], netz: ['n_sea'], shema: ['s_mga72', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_later'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t8_5'], chatzosL: [], havdalah: ['h8_5'] } },
-  diaspora: { name: 'Common in America / Europe', sel: { alos: ['a72'], misheyakir: ['m11'], netz: ['n_sea'], shema: ['s_mga72', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_later'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t7_083'], chatzosL: [], havdalah: ['h50'] } },
-  sefardi: { name: 'Sefardi (Yalkut Yosef style)', sel: { alos: ['a72z'], misheyakir: ['m11_5'], netz: ['n_sea'], shema: ['s_mga72z', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_gra'], minchaK: ['mk_gra'], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t13_5z'], chatzosL: [], havdalah: ['h72z'] } },
-  chabad: { name: 'Ba’al HaTanya (Chabad style)', sel: { alos: ['a16_1'], misheyakir: ['m10_2'], netz: ['n_sea'], shema: ['s_tanya'], tefillah: ['q_tanya'], chatzos: ['ch'], minchaG: ['mg_gra'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t6'], chatzosL: ['cl'], havdalah: ['h8_5'] } },
+  israel: { name: 'Common in Israel', motzash: 't8_5', sel: { alos: ['a16_1'], misheyakir: ['m11_5'], netz: ['n_sea'], shema: ['s_mga72', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_later'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t8_5'], chatzosL: [], chanukah: ['cn_ss'] } },
+  diaspora: { name: 'Common in America / Europe', motzash: 't50', sel: { alos: ['a72'], misheyakir: ['m11'], netz: ['n_sea'], shema: ['s_mga72', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_later'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t7_083'], chatzosL: [], chanukah: ['cn_tz'] } },
+  sefardi: { name: 'ספרדי (ילקוט יוסף)', motzash: 't72z', sel: { alos: ['a72z'], misheyakir: ['m11_5'], netz: ['n_sea'], shema: ['s_mga72z', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_gra'], minchaK: ['mk_gra'], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t13_5z'], chatzosL: [], chanukah: ['cn_ss'] } },
+  chabad: { name: 'בעל התניא (חב״ד)', motzash: 't8_5', sel: { alos: ['a16_1'], misheyakir: ['m10_2'], netz: ['n_sea'], shema: ['s_tanya'], tefillah: ['q_tanya'], chatzos: ['ch'], minchaG: ['mg_gra'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t6'], chatzosL: ['cl'], chanukah: ['cn_ss'] } },
   all: { name: 'Everything', sel: Object.fromEntries(CATS.filter(c => !c.single).map(c => [c.id, c.ops.map(o => o[0])])) }
 };
+const MOTZASH_MAP = { h8_5: 't8_5', h7_083: 't7_083', h40: 't40', h42: 't42', h50: 't50', h72: 't72', h72z: 't72z' };
 
-/* ===== Dictionary ===== */
+/* ===== Dictionary: [slug, Hebrew term, explanation, related zman] ===== */
 const DICT = [
-  ['afikoman', 'Afikoman', 'אפיקומן', 'The last matzah of the Seder', 'The piece of matzah eaten at the end of the Seder meal on Pesach night, ideally before [[chatzot]] of the night.'],
-  ['alot-hashachar', 'Alot HaShachar', 'עלות השחר', 'Dawn', 'Dawn: the first light in the east, and the start of the halachic day.', 'alos'],
-  ['amah', 'Amah (pl. Amot)', 'אמה', 'Cubit', 'A cubit, roughly 48–58 cm depending on the opinion. Four amot are about two metres.'],
-  ['amidah', 'Amidah', 'עמידה', 'The standing prayer', 'The central prayer of every service, said standing; also called Shemoneh Esrei. Often simply called [[tefillah]].'],
-  ['baal-hatanya', 'Ba’al HaTanya', 'בעל התניא', 'R. Shneur Zalman of Liadi', 'R. Shneur Zalman of Liadi (1745–1812), founder of Chabad and author of the Tanya and the Shulchan Aruch HaRav. Chabad calculates zmanim according to his rulings.'],
-  ['bedieved', 'Bedi’eved', 'בדיעבד', 'After the fact', 'What is acceptable once something has already been done, as opposed to [[lechatchilah]], the ideal way.'],
-  ['bein-hashmashot', 'Bein HaShmashot', 'בין השמשות', 'Twilight', 'The twilight between [[shkiah]] and [[tzeit|nightfall]], whose status as day or night is in doubt. Stringencies of both apply.'],
-  ['berachah', 'Berachah', 'ברכה', 'Blessing', 'A blessing, such as the one said before putting on [[tallit]] or [[tefillin]].'],
-  ['biur-chametz', 'Biur Chametz', 'ביעור חמץ', 'Destroying chametz', 'Destroying [[chametz]] on [[erev|Erev]] Pesach. Chametz may be eaten until the end of the fourth [[shaah-zmanit|sha’ah zmanit]] and must be destroyed by the end of the fifth, before it becomes forbidden by Torah law at [[chatzot]].'],
-  ['chagim', 'Chagim', 'חגים', 'Festivals', 'The Jewish festivals: Rosh Hashanah, Yom Kippur, Sukkot, Pesach and Shavuot, and also Chanukah and Purim in a broader sense.'],
-  ['chametz', 'Chametz', 'חמץ', 'Leavened food', 'Leavened grain products, which are forbidden on Pesach.'],
-  ['chassidim', 'Chassidim', 'חסידים', 'Chassidic Jews', 'Followers of the Chassidic movement founded by the Ba’al Shem Tov in the 18th century. Many follow [[rabbeinu-tam|Rabbeinu Tam]] for the end of Shabbat.'],
-  ['chatzot', 'Chatzot', 'חצות', 'Midday or midnight', 'The midpoint of the day or of the night.', 'chatzos'],
-  ['chol-hamoed', 'Chol HaMoed', 'חול המועד', 'Intermediate festival days', 'The intermediate days of Pesach and Sukkot, between the first and last days of [[yom-tov|Yom Tov]].'],
-  ['deoraita', 'De’oraita / Derabbanan', 'דאורייתא / דרבנן', 'Torah law / rabbinic law', 'Whether an obligation comes from the Torah itself or from the Rabbis. In cases of doubt, halachah is stricter with Torah-level obligations.'],
-  ['erev', 'Erev', 'ערב', 'Eve', 'The day before Shabbat or a festival, as in Erev Shabbat or Erev Pesach.'],
-  ['gemara', 'Gemara', 'גמרא', 'Talmud', 'The Talmud: the discussion and analysis of the [[mishnah|Mishnah]] by the Amoraim, completed around 500 CE. Zmanim are mostly discussed in tractates Berachot, Pesachim and Shabbat.'],
-  ['geonim', 'Geonim', 'גאונים', 'Babylonian sages', 'The heads of the Babylonian academies (c. 600–1040). In zmanim, “the Geonim” refers to the view that night falls shortly after sunset.'],
-  ['gra', 'GRA', 'הגר״א', 'The Vilna Gaon', 'R. Eliyahu of Vilna (1720–1797), the Vilna Gaon. In zmanim, he counts the day from sunrise to sunset.'],
-  ['hadlakat-nerot', 'Hadlakat Nerot', 'הדלקת נרות', 'Candle lighting', 'Lighting candles to welcome Shabbat or [[yom-tov|Yom Tov]].', 'candles'],
-  ['halachah', 'Halachah', 'הלכה', 'Jewish law', 'Jewish law and practice.'],
-  ['havdalah', 'Havdalah', 'הבדלה', 'Separation', 'The blessings over wine, spices and fire that mark the end of Shabbat or [[yom-tov|Yom Tov]].'],
-  ['kriat-shema', 'Kriat Shema', 'קריאת שמע', 'Reciting the Shema', 'Saying the Shema (“Hear, O Israel”), a Torah obligation every morning and evening.', 'shema'],
-  ['lechatchilah', 'Lechatchilah', 'לכתחילה', 'Ideally', 'The ideal way to do something from the outset, as opposed to [[bedieved|bedi’eved]].'],
-  ['luach', 'Luach (pl. Luchot)', 'לוח', 'Calendar', 'A printed calendar of zmanim and festivals, usually for a particular city or community.'],
-  ['maariv', 'Ma’ariv', 'מעריב', 'Evening prayer', 'The evening prayer service, also called Arvit.'],
-  ['magen-avraham', 'Magen Avraham', 'מגן אברהם', 'R. Avraham Gombiner', 'A major commentary on the Orach Chaim section of the [[shulchan-aruch|Shulchan Aruch]] by R. Avraham Gombiner (17th century, Poland). In zmanim, he counts the day from dawn to nightfall.'],
-  ['melachah', 'Melachah', 'מלאכה', 'Forbidden work', 'The categories of creative work forbidden on Shabbat and [[yom-tov|Yom Tov]].'],
-  ['mil', 'Mil', 'מיל', 'A distance, and the time to walk it', 'A distance of 2,000 [[amah|amot]]. The Gemara measures time by how long it takes to walk one: 18, 22.5 or 24 minutes, depending on the opinion.'],
-  ['mincha', 'Mincha', 'מנחה', 'Afternoon prayer', 'The afternoon prayer service, corresponding to the afternoon [[tamid]] offering.'],
-  ['mishnah', 'Mishnah', 'משנה', 'The Mishnah', 'The first written compilation of the Oral Torah, edited by R. Yehudah HaNasi around 200 CE.'],
-  ['mishnah-berurah', 'Mishnah Berurah', 'משנה ברורה', 'The Chafetz Chaim’s commentary', 'The Chafetz Chaim’s commentary on Orach Chaim (published 1884–1907), the standard reference for Ashkenazi practice.'],
-  ['misheyakir', 'Misheyakir', 'משיכיר', 'When one recognises', 'When there is enough light to recognise an acquaintance at four [[amah|amot]]: the earliest time for [[tallit]] and [[tefillin]].', 'misheyakir'],
-  ['mitzvah', 'Mitzvah (pl. Mitzvot)', 'מצוה', 'Commandment', 'A commandment of the Torah or the Rabbis.'],
-  ['molad', 'Molad', 'מולד', 'New moon', 'The calculated moment of the new moon, used to fix the start of each Hebrew month and year.'],
-  ['motzaei-shabbat', 'Motza’ei Shabbat', 'מוצאי שבת', 'Saturday night', 'The night after Shabbat ends.', 'havdalah'],
-  ['netz', 'Netz HaChamah', 'הנץ החמה', 'Sunrise', 'Sunrise: when the top of the sun appears over the horizon.', 'netz'],
-  ['omer', 'Sefirat HaOmer', 'ספירת העומר', 'Counting the Omer', 'Counting the 49 days from the second night of Pesach until Shavuot, each night after nightfall.'],
-  ['plag', 'Plag HaMincha', 'פלג המנחה', 'Half of Mincha', '1¼ [[shaah-zmanit|sha’ot zmaniyot]] before the end of the day, halfway through the Mincha Ketanah period.', 'plag'],
-  ['rabbeinu-tam', 'Rabbeinu Tam', 'רבינו תם', 'R. Yaakov ben Meir', 'R. Yaakov ben Meir (12th century, France), a grandson of Rashi. He holds that night falls 72 minutes after sunset.'],
-  ['rishonim', 'Rishonim', 'ראשונים', 'Early authorities', 'The rabbinic authorities of roughly the 11th to 15th centuries, before the [[shulchan-aruch|Shulchan Aruch]].'],
-  ['rosh-chodesh', 'Rosh Chodesh', 'ראש חודש', 'New month', 'The first day of a Hebrew month. When the previous month has 30 days, its 30th day is also Rosh Chodesh.'],
-  ['sefardim', 'Sefardim & Ashkenazim', 'ספרדים ואשכנזים', 'The two main traditions', 'Jews whose traditions come from Spain, North Africa and the Middle East (Sefardim), and from Central and Eastern Europe (Ashkenazim). Their customs for zmanim sometimes differ.'],
-  ['shaah-zmanit', 'Sha’ah Zmanit (pl. Sha’ot Zmaniyot)', 'שעה זמנית', 'Seasonal hour', 'One-twelfth of the day, whatever its length. Most daytime zmanim are counted in these hours.'],
-  ['shacharit', 'Shacharit', 'שחרית', 'Morning prayer', 'The morning prayer service.'],
-  ['shkiah', 'Shkiah', 'שקיעה', 'Sunset', 'Sunset: when the top of the sun drops below the horizon.', 'shkiah'],
-  ['shulchan-aruch', 'Shulchan Aruch', 'שולחן ערוך', 'The Code of Jewish Law', 'R. Yosef Karo’s code of Jewish law (first printed 1565), with R. Moshe Isserles’ (Rema) glosses for Ashkenazim. Orach Chaim is the section on daily life, prayer, Shabbat and festivals.'],
-  ['taanit', 'Ta’anit / Tzom', 'תענית / צום', 'Fast', 'A fast day. Minor fasts run from dawn to nightfall. Yom Kippur and Tisha B’Av run from sunset to nightfall the next day.'],
-  ['tallit', 'Tallit', 'טלית', 'Prayer shawl', 'A four-cornered garment with tzitzit, worn during morning prayers.'],
-  ['tamid', 'Tamid', 'תמיד', 'Daily offering', 'The communal offering brought in the Temple every morning and afternoon.'],
-  ['tefillah', 'Tefillah', 'תפילה', 'Prayer', 'Prayer, and specifically the [[amidah|Amidah]].', 'tefillah'],
-  ['tefillin', 'Tefillin', 'תפילין', 'Phylacteries', 'Leather boxes containing Torah passages, worn on the arm and head during weekday morning prayers.'],
-  ['tikkun-chatzot', 'Tikkun Chatzot', 'תיקון חצות', 'Midnight lament', 'Prayers mourning the destruction of the Temple, said after midnight.'],
-  ['tosefet-shabbat', 'Tosefet Shabbat', 'תוספת שבת', 'Adding to Shabbat', 'Adding time to Shabbat and [[yom-tov|Yom Tov]] by beginning before sunset and ending after nightfall.'],
-  ['tzeit', 'Tzeit HaKochavim', 'צאת הכוכבים', 'Nightfall', 'Nightfall: when three stars are visible and the next halachic date begins.', 'tzeis'],
-  ['vatikin', 'Vatikin', 'ותיקין', 'The devout', '“The devout”: those who time [[shacharit|Shacharit]] so that the [[amidah|Amidah]] begins exactly at sunrise.'],
-  ['yom-tov', 'Yom Tov', 'יום טוב', 'Festival day', 'A festival day on which [[melachah]] is forbidden as on Shabbat, except for some food preparation.'],
-  ['yom-tov-sheni', 'Yom Tov Sheni', 'יום טוב שני של גלויות', 'Second festival day', 'The second day of [[yom-tov|Yom Tov]] kept outside Israel.'],
-  ['zman', 'Zman (pl. Zmanim)', 'זמן', 'Halachic time', 'A halachic time of day that sets when a [[mitzvah]] may or must be done.'],
-  ['zmaniyot', 'Dakot Zmaniyot', 'דקות זמניות', 'Proportional minutes', 'One-sixtieth of a [[shaah-zmanit|sha’ah zmanit]]: longer than a clock minute in summer and shorter in winter.']
-].map(([slug, t, he, en, def, see]) => ({ slug, t, he, en, def, see }));
+  ['afikoman', 'אפיקומן', 'The last piece of מצה eaten at the end of the סדר meal on ליל הסדר, ideally before [[chatzot|חצות]] of the night.'],
+  ['alot-hashachar', 'עלות השחר', 'Dawn: the first light in the east, and the start of the halachic day.', 'alos'],
+  ['amah', 'אמה (אמות)', 'A cubit, roughly 48–58 cm depending on the opinion. Four אמות are about two metres.'],
+  ['amidah', 'עמידה', 'The central prayer of every service, said standing; also called שמונה עשרה, and often simply [[tefillah|תפילה]].'],
+  ['acharonim', 'אחרונים', 'The halachic authorities after the [[shulchan-aruch|שולחן ערוך]] (from the 16th century on).'],
+  ['baal-hatanya', 'בעל התניא', 'ר׳ שניאור זלמן מלאדי (1745–1812), founder of [[chabad|חב״ד]] and author of the תניא and the שולחן ערוך הרב. חב״ד calculates זמנים by his rulings.'],
+  ['bedieved', 'בדיעבד', 'After the fact: what is acceptable once something has already been done, as opposed to [[lechatchilah|לכתחילה]], the ideal way.'],
+  ['bein-hashmashot', 'בין השמשות', 'The twilight between [[shkiah|שקיעה]] and [[tzeit|צאת הכוכבים]], whose status as day or night is in doubt; the stringencies of both apply.'],
+  ['beit-knesset', 'בית כנסת', 'A synagogue.'],
+  ['berachah', 'ברכה', 'A blessing, such as the one said before putting on a [[tallit|טלית]] or [[tefillin|תפילין]].'],
+  ['biur-chametz', 'ביעור חמץ', 'Destroying [[chametz|חמץ]] on [[erev|ערב]] פסח. חמץ may be eaten until the end of the fourth [[shaah-zmanit|שעה זמנית]] and must be destroyed by the end of the fifth; from [[chatzot|חצות]] it is forbidden by תורה law.'],
+  ['chabad', 'חב״ד', 'The חסידות movement founded by the [[baal-hatanya|בעל התניא]], which follows his calculations for זמנים.'],
+  ['chagim', 'חגים', 'The festivals: ראש השנה, יום כיפור, סוכות, פסח and שבועות, and in a broader sense [[chanukah|חנוכה]] and פורים.'],
+  ['chametz', 'חמץ', 'Leavened grain products, which are forbidden on פסח.'],
+  ['chanukah', 'חנוכה', 'The eight-day festival from כ״ה כסלו commemorating the rededication of the Temple, celebrated by lighting lights each night.', 'chanukah'],
+  ['chassidim', 'חסידים', 'Followers of the חסידות movement founded by the בעל שם טוב in the 18th century. Many follow [[rabbeinu-tam|רבינו תם]] for the end of שבת.'],
+  ['chatzot', 'חצות', 'The midpoint of the day or of the night.', 'chatzos'],
+  ['chol-hamoed', 'חול המועד', 'The intermediate days of פסח and סוכות, between the first and last days of [[yom-tov|יום טוב]].'],
+  ['chumra', 'חומרא', 'A stringency: following a stricter view than the law requires, to satisfy more opinions.'],
+  ['deoraita', 'דאורייתא / דרבנן', 'Whether an obligation comes from the תורה itself (דאורייתא) or from the Rabbis (דרבנן). In cases of doubt, הלכה is stricter with תורה-level obligations.'],
+  ['erev', 'ערב', 'The day before שבת or a festival, as in ערב שבת or ערב פסח.'],
+  ['gemara', 'גמרא', 'The Talmud: the discussion of the [[mishnah|משנה]] by the אמוראים, completed around 500 CE. זמנים are mostly discussed in מסכתות ברכות, פסחים and שבת.'],
+  ['geonim', 'גאונים', 'The heads of the Babylonian academies (c. 600–1040). In זמנים, “the גאונים” refers to the view that night falls shortly after sunset.'],
+  ['gra', 'גר״א', 'The גאון of Vilna, ר׳ אליהו מווילנא (1720–1797). In זמנים, he counts the day from sunrise to sunset.'],
+  ['hadlakat-nerot', 'הדלקת נרות', 'Lighting candles to welcome שבת or [[yom-tov|יום טוב]].', 'candles'],
+  ['halachah', 'הלכה', 'Jewish law and practice.'],
+  ['havdalah', 'הבדלה', 'The blessings over wine, spices and fire that mark the end of שבת or [[yom-tov|יום טוב]].'],
+  ['kriat-shema', 'קריאת שמע', 'Saying the שמע (“Hear, O Israel”), a תורה obligation every morning and evening.', 'shema'],
+  ['lechatchilah', 'לכתחילה', 'The ideal way to do something from the outset, as opposed to [[bedieved|בדיעבד]].'],
+  ['levush', 'לבוש', 'The halachic code of ר׳ מרדכי יפה (16th century). In זמנים he agrees with the [[gra|גר״א]] that the day runs from sunrise to sunset.'],
+  ['luach', 'לוח (לוחות)', 'A printed calendar of זמנים and festivals, usually for a particular city or community.'],
+  ['maariv', 'מעריב / ערבית', 'The evening prayer service.'],
+  ['magen-avraham', 'מגן אברהם', 'A major commentary on the אורח חיים section of the [[shulchan-aruch|שולחן ערוך]] by ר׳ אברהם גומבינר (17th century, Poland). In זמנים, he counts the day from עלות השחר to צאת הכוכבים.'],
+  ['melachah', 'מלאכה', 'The categories of creative work forbidden on שבת and [[yom-tov|יום טוב]].'],
+  ['mil', 'מיל (מילין)', 'A distance of 2,000 [[amah|אמות]]. The [[gemara|גמרא]] measures time by how long it takes to walk one: 18, 22.5 or 24 minutes, depending on the opinion.'],
+  ['mincha', 'מנחה', 'The afternoon prayer service, corresponding to the afternoon [[tamid|תמיד]] offering.'],
+  ['mishnah', 'משנה', 'The first written compilation of the תורה שבעל פה, edited by ר׳ יהודה הנשיא around 200 CE.'],
+  ['mishnah-berurah', 'משנה ברורה', 'The חפץ חיים’s commentary on אורח חיים (published 1884–1907), the standard reference for אשכנזי practice.'],
+  ['misheyakir', 'משיכיר', 'When there is enough light to recognise an acquaintance at four [[amah|אמות]]: the earliest time for [[tallit|טלית]] and [[tefillin|תפילין]].', 'misheyakir'],
+  ['mitzvah', 'מצוה (מצוות)', 'A commandment of the תורה or the Rabbis.'],
+  ['molad', 'מולד', 'The calculated moment of the new moon, used to fix the start of each Hebrew month and year.'],
+  ['moshe-feinstein', 'ר׳ משה פיינשטיין', 'A leading פוסק in America (1895–1986), author of אגרות משה.'],
+  ['motzaei-shabbat', 'מוצאי שבת', 'The night after שבת ends. Its time is the צאת הכוכבים you choose for the end of שבת and [[yom-tov|יום טוב]].', 'tzeis'],
+  ['netz', 'הנץ החמה', 'Sunrise: when the top of the sun appears over the horizon.', 'netz'],
+  ['omer', 'ספירת העומר', 'Counting the 49 days from the second night of פסח until שבועות, each night after nightfall.'],
+  ['ovadia', 'הרב עובדיה יוסף', 'ספרדי Chief Rabbi of Israel (1920–2013), whose rulings are collected in ילקוט יוסף. He calculates many זמנים in [[zmaniyot|דקות זמניות]].'],
+  ['parsah', 'פרסה (פרסאות)', 'A distance of four [[mil|מילין]]. The [[gemara|גמרא]] says an average person walks ten פרסאות in a day.'],
+  ['pirsumei-nisa', 'פרסומי ניסא', 'Publicising the miracle: the reason [[chanukah|חנוכה]] lights are lit where and when people will see them.'],
+  ['plag', 'פלג המנחה', '1¼ [[shaah-zmanit|שעות זמניות]] before the end of the day, halfway through the מנחה קטנה period.', 'plag'],
+  ['poskim', 'פוסקים', 'Halachic decisors: the authorities whose rulings determine practice.'],
+  ['rabbeinu-tam', 'רבינו תם', 'ר׳ יעקב בן מאיר (12th century, France), a grandson of רש״י. He holds that night falls 72 minutes after sunset.'],
+  ['rambam', 'רמב״ם', 'ר׳ משה בן מימון (1138–1204), author of the משנה תורה, which includes the rules of the fixed calendar.'],
+  ['rema', 'רמ״א', 'ר׳ משה איסרליש (16th century, Kraków), whose glosses on the [[shulchan-aruch|שולחן ערוך]] record אשכנזי practice.'],
+  ['rishonim', 'ראשונים', 'The rabbinic authorities of roughly the 11th to 15th centuries, before the [[shulchan-aruch|שולחן ערוך]].'],
+  ['rosh-chodesh', 'ראש חודש', 'The first day of a Hebrew month. When the previous month has 30 days, its 30th day is also ראש חודש.'],
+  ['sefardim', 'ספרדים ואשכנזים', 'Jews whose traditions come from Spain, North Africa and the Middle East (ספרדים), and from Central and Eastern Europe (אשכנזים). Their customs for זמנים sometimes differ.'],
+  ['shaah-zmanit', 'שעה זמנית (שעות זמניות)', 'A twelfth of the day, whatever its length. Most daytime זמנים are counted in these hours.'],
+  ['shacharit', 'שחרית', 'The morning prayer service.'],
+  ['shkiah', 'שקיעה', 'Sunset: when the top of the sun drops below the horizon.', 'shkiah'],
+  ['shulchan-aruch', 'שולחן ערוך', 'ר׳ יוסף קארו’s code of Jewish law (first printed 1565), with the [[rema|רמ״א]]’s glosses for אשכנזים. אורח חיים is the section on daily life, prayer, שבת and festivals.'],
+  ['taanit', 'תענית / צום', 'A fast day. Minor fasts run from עלות השחר to צאת הכוכבים; יום כיפור and תשעה באב run from sunset to צאת הכוכבים the next day.'],
+  ['tallit', 'טלית / ציצית', 'A four-cornered garment with ציצית, worn during morning prayers.'],
+  ['tamid', 'תמיד', 'The communal offering brought in the Temple every morning and afternoon.'],
+  ['tefillah', 'תפילה', 'Prayer, and specifically the [[amidah|עמידה]].', 'tefillah'],
+  ['tefillin', 'תפילין', 'Leather boxes containing תורה passages, worn on the arm and head during weekday morning prayers.'],
+  ['tikkun-chatzot', 'תיקון חצות', 'Prayers mourning the destruction of the Temple, said after midnight.'],
+  ['tosefet-shabbat', 'תוספת שבת', 'Adding time to שבת and [[yom-tov|יום טוב]] by beginning before sunset and ending after nightfall.'],
+  ['tzeit', 'צאת הכוכבים', 'Nightfall: when three stars are visible and the next halachic date begins. It also marks the end of שבת and [[yom-tov|יום טוב]].', 'tzeis'],
+  ['vatikin', 'ותיקין', '“The devout”: those who time [[shacharit|שחרית]] so that the [[amidah|עמידה]] begins exactly at sunrise.'],
+  ['yom-tov', 'יום טוב', 'A festival day on which [[melachah|מלאכה]] is forbidden as on שבת, except for some food preparation.'],
+  ['yom-tov-sheni', 'יום טוב שני של גלויות', 'The second day of [[yom-tov|יום טוב]] kept outside Israel.'],
+  ['zman', 'זמן (זמנים)', 'A halachic time of day that sets when a [[mitzvah|מצוה]] may or must be done.'],
+  ['zmaniyot', 'דקות זמניות', 'Proportional minutes: a sixtieth of a [[shaah-zmanit|שעה זמנית]], longer than a clock minute in summer and shorter in winter.']
+].map(([slug, he, def, see]) => ({ slug, he, def, see }));
 const DICTMAP = Object.fromEntries(DICT.map(d => [d.slug, d]));
 
 const $ = s => document.querySelector(s);
@@ -689,16 +1046,23 @@ const KEY = 'zmanim.prefs.v1';
 const clone = o => JSON.parse(JSON.stringify(o));
 const TERM = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
 
-/* ---------- linked Hebrew terms ---------- */
-const LC = new Set(['afikoman', 'amah', 'berachah', 'chametz', 'halachah', 'lechatchilah', 'luach', 'melachah', 'mil', 'mitzvah', 'molad', 'tallit', 'tamid', 'tefillah', 'tefillin', 'zman', 'zmaniyot']);
-const label0 = slug => { const d = DICTMAP[slug]; if (!d) return slug; const t = d.t.replace(/ \(pl\..*\)$/, '').split(' / ')[0]; return LC.has(slug) ? t.toLowerCase() : t; };
+/* ---------- Hebrew inside English text ---------- */
+// Wrap runs of Hebrew in <bdi> so they keep their own direction inside English sentences (input must already be escaped)
+const HE_RUN = /[֐-׿יִ-ﭏ](?:[֐-׿יִ-ﭏ׳״\-–־]|\s(?=[֐-׿]))*/g;
+const heWrap = h => h.replace(HE_RUN, m => `<bdi class="hw">${m}</bdi>`);
+const txt = s => heWrap(esc(s == null ? '' : s));
+const label0 = slug => { const d = DICTMAP[slug]; return d ? d.he.replace(/ \(.*\)$/, '').split(' / ')[0] : slug; };
 const plain = s => String(s || '').replace(TERM, (m, slug, label) => label || label0(slug));
 const firstSentence = s => { const t = plain(s), i = t.indexOf('. '); return i > 0 ? t.slice(0, i + 1) : t; };
 function rich(s) {
-  return esc(s || '').replace(TERM, (m, slug, label) => {
-    const d = DICTMAP[slug], l = label || esc(label0(slug));
-    return d ? `<a class="term" href="#dict-${slug}" title="${esc(firstSentence(d.def))}">${l}</a>` : l;
-  });
+  const src = String(s || ''), re = new RegExp(TERM.source, 'g'); let out = '', last = 0, m;
+  while ((m = re.exec(src))) {
+    out += txt(src.slice(last, m.index));
+    const d = DICTMAP[m[1]], l = txt(m[2] || label0(m[1]));
+    out += d ? `<a class="term" href="#dict-${m[1]}" title="${esc(firstSentence(d.def))}">${l}</a>` : l;
+    last = re.lastIndex;
+  }
+  return out + txt(src.slice(last));
 }
 
 /* ---------- preferences ---------- */
@@ -708,24 +1072,32 @@ function guessCity() {
   return CITIES.find(c => c.tz === tz) || CITIES[0];
 }
 function defaults() {
-  const c = guessCity(), sel = clone(PRESETS[c.il ? 'israel' : 'diaspora'].sel);
+  const c = guessCity(), pr = PRESETS[c.il ? 'israel' : 'diaspora'], sel = clone(pr.sel);
   sel.candles = ['c' + c.candles];
-  return { loc: { name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, israel: c.il, h24: c.country !== 'USA', sel,
-    cal: { cand: true, fast: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], scheme: 'techelet', mode: 'auto' };
+  return { loc: { name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, israel: c.il, h24: c.country !== 'USA', sel, motzash: pr.motzash,
+    cal: { cand: true, chan: true, fast: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], scheme: 'techelet', mode: 'auto' };
 }
 const validTz = tz => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch (e) { return false; } };
 let P = defaults();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.loc && s.sel) P = Object.assign(P, s); } catch (e) {}
-if (!validTz(P.loc.tz)) P.loc = defaults().loc;
-if (!Array.isArray(P.places)) P.places = [];
-for (const c of CATS) { P.sel[c.id] = (P.sel[c.id] || []).filter(id => OP[id]); if (c.single && !P.sel[c.id].length) P.sel[c.id] = [c.ops[0][0]]; }
+function normalise() {
+  const d = defaults();
+  if (!validTz(P.loc.tz)) P.loc = d.loc;
+  if (!Array.isArray(P.places)) P.places = [];
+  P.cal = Object.assign({}, d.cal, P.cal || {});
+  if (P.sel.havdalah) { P.motzash = MOTZASH_MAP[P.sel.havdalah[0]] || P.motzash; delete P.sel.havdalah; }
+  if (!OP[P.motzash] || OP[P.motzash].cat.id !== 'tzeis') P.motzash = d.motzash;
+  for (const c of CATS) { P.sel[c.id] = (P.sel[c.id] || d.sel[c.id] || []).filter(id => OP[id] && OP[id].cat === c); if (c.single && !P.sel[c.id].length) P.sel[c.id] = (d.sel[c.id] || [c.ops[0][0]]).slice(); }
+}
+normalise();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+save();
 
 /* ---------- appearance ---------- */
 const SCHEMES = [
-  { id: 'techelet', name: 'Techelet', field: '#1b4aa0', fieldD: '#13285c', bg: '#ffffff', accent: '#1b4aa0', red: '#c22d2d', ink: '#141a2e' },
+  { id: 'techelet', name: 'תכלת', field: '#1b4aa0', fieldD: '#13285c', bg: '#ffffff', accent: '#1b4aa0', red: '#c22d2d', ink: '#141a2e' },
   { id: 'stone', name: 'Jerusalem stone', field: '#4b5a26', fieldD: '#2a3118', bg: '#f4f0e8', accent: '#55691f', red: '#b0352a', ink: '#2a261f' },
-  { id: 'kinneret', name: 'Kinneret', field: '#0b5a6a', fieldD: '#0a3640', bg: '#ffffff', accent: '#0b6d80', red: '#c22d2d', ink: '#0f2328' },
+  { id: 'kinneret', name: 'כנרת', field: '#0b5a6a', fieldD: '#0a3640', bg: '#ffffff', accent: '#0b6d80', red: '#c22d2d', ink: '#0f2328' },
   { id: 'dusk', name: 'Dusk', field: '#4a2353', fieldD: '#2a1330', bg: '#fdf9fc', accent: '#86358a', red: '#c4392a', ink: '#24152a' },
   { id: 'mono', name: 'Black & white', field: '#000000', fieldD: '#161616', bg: '#ffffff', accent: '#000000', red: '#c00000', ink: '#000000' }
 ];
@@ -755,8 +1127,8 @@ function todayRd() {
   return rdFromG(y, m, d);
 }
 const gDate = (rd, o) => { const g = gFromRd(rd); return new Date(Date.UTC(g.y, g.m - 1, g.d)).toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, o)); };
-const hebStr = rd => { const h = hebFromRd(rd); return h.d + ' ' + monthName(h.y, h.m) + ' ' + h.y; };
-const hebStrHe = rd => { const h = hebFromRd(rd); return gematria(h.d) + ' ' + monthName(h.y, h.m, true) + ' ' + gematria(h.y); };
+const hebDM = rd => { const h = hebFromRd(rd); return gematria(h.d) + ' ' + monthName(h.y, h.m, true); };
+const hebFull = rd => hebDM(rd) + ' ' + gematria(hebFromRd(rd).y);
 const dur = ms => isFinite(ms) ? Math.floor(ms / MIN) + ' min ' + Math.round((ms % MIN) / 1000) + ' s' : '—';
 
 function dayCtx(rd) {
@@ -773,7 +1145,8 @@ function dayCtx(rd) {
     get hGra() { return (c.ss - c.sr) / 12; },
     get srNext() { return m('srN', () => S(90.833, true, gFromRd(rd + 1))); },
     dawn: d => m('d' + d, () => S(90 + d, true)),
-    dusk: d => m('k' + d, () => S(90 + d, false))
+    dusk: d => m('k' + d, () => S(90 + d, false)),
+    tzP: () => m('tzP', () => OP[P.sel.tzeis[0] || 't8_5'].fn(c))
   };
   const D = { GRA: () => [c.sr, c.ss], M72: () => [c.sr - 72 * MIN, c.ss + 72 * MIN], M72Z: () => [c.sr - 1.2 * c.hGra, c.ss + 1.2 * c.hGra],
     M16: () => [c.dawn(16.1), c.dusk(16.1)], M90: () => [c.sr - 90 * MIN, c.ss + 90 * MIN], TANYA: () => [c.dawn(1.583), c.dusk(1.583)] };
@@ -781,71 +1154,82 @@ function dayCtx(rd) {
   return c;
 }
 
-/* ---------- rows for a day ---------- */
-function specialRows(rd, c) {
+/* ---------- the day's special times ----------
+   Most special times coincide with a regular זמן (e.g. מוצאי שבת is the chosen צאת הכוכבים), so they are shown as
+   tags on that זמן's row; only candle lighting, נר חנוכה and ביעור חמץ get rows of their own. */
+const FAST_BRIEF = 'A minor [[taanit|תענית]] begins at [[alot-hashachar|עלות השחר]] and ends at [[tzeit|צאת הכוכבים]]. Eating before dawn is allowed only if you planned to before going to sleep.';
+const MAJOR_BRIEF = 'יום כיפור and תשעה באב begin at [[shkiah|שקיעה]] the evening before and last until [[tzeit|צאת הכוכבים]] the next day.';
+function specialEvents(rd, c) {
   const il = P.israel, H = r => isHoly(r, il), out = [];
-  const cand = OP[P.sel.candles[0]], hav = OP[P.sel.havdalah[0]];
   const ev = eventsFor(rd, il), evN = eventsFor(rd + 1, il);
-  const alos = OP[(P.sel.alos || [])[0] || 'a72'], tz = OP[(P.sel.tzeis || [])[0] || 't8_5'];
-  const R = o => out.push(Object.assign({ spec: 1 }, o));
+  const cand = OP[P.sel.candles[0]], mz = OP[P.motzash];
+  const alosId = P.sel.alos[0] || 'a72', tzId = P.sel.tzeis[0] || 't8_5';
+  const tag = (op, label, kind, brief, href) => out.push({ op, label, kind, brief, href, t: OP[op].fn(c), r: OP[op].r });
+  const row = o => out.push(Object.assign({ standalone: true }, o));
   if (H(rd + 1)) {
-    if (!H(rd) || dow(rd + 1) === 6) R({ nm: 'Hadlakat Nerot', he: 'הדלקת נרות', en: 'Candle lighting', op: cand.short + ' before sunset', desc: cand.desc, cat: 'candles', t: cand.fn(c), r: 'f', kind: 'cand' });
-    else R({ nm: 'Hadlakat Nerot', he: 'הדלקת נרות', en: 'Candle lighting, after nightfall', op: 'not before ' + hav.short, desc: 'From an existing flame, after nightfall (' + hav.desc + ')', cat: 'candles', t: hav.fn(c), r: 'c', kind: 'cand',
-      brief: 'When [[yom-tov|Yom Tov]] follows Shabbat or another Yom Tov day, candles are lit only after nightfall, from a flame that was already burning.' });
+    if (!H(rd) || dow(rd + 1) === 6) row({ kind: 'cand', cat: 'candles', nm: 'הדלקת נרות', op: cand.short + ' before sunset', desc: cand.desc, t: cand.fn(c), r: 'f' });
+    else tag(P.motzash, 'הדלקת נרות', 'cand', 'When [[yom-tov|יום טוב]] follows שבת or another יום טוב day, candles are lit only after צאת הכוכבים, from a flame that was already burning.');
   }
   if (H(rd) && !H(rd + 1)) {
     const yk = ev.some(e => e.majorFast), yt = ev.some(e => e.type === 'yt'), sh = dow(rd) === 6;
-    const [nm, he, en] = yk ? ['Motza’ei Yom Kippur', 'מוצאי יום כיפור', 'Yom Kippur ends'] : sh && yt ? ['Motza’ei Shabbat & Yom Tov', 'מוצאי שבת ויום טוב', 'Shabbat & Yom Tov end'] : sh ? ['Motza’ei Shabbat', 'מוצאי שבת', 'Shabbat ends'] : ['Motza’ei Yom Tov', 'מוצאי יום טוב', 'Yom Tov ends'];
-    R({ nm, he, en, op: hav.short, desc: hav.desc, cat: 'havdalah', t: hav.fn(c), r: 'c', kind: 'cand' });
+    tag(P.motzash, yk ? 'מוצאי יום כיפור' : sh && yt ? 'מוצאי שבת ויום טוב' : sh ? 'מוצאי שבת' : 'מוצאי יום טוב', 'end',
+      'שבת and [[yom-tov|יום טוב]] end at the צאת הכוכבים you chose for [[motzaei-shabbat|מוצאי שבת]]. After it, [[melachah|מלאכה]] is permitted once [[havdalah|הבדלה]] has been said.');
   }
-  const fastBrief = 'A minor [[taanit|ta’anit]] begins at [[alot-hashachar|Alot HaShachar]] and ends at [[tzeit|Tzeit HaKochavim]]. Eating before dawn is allowed if you planned to before going to sleep.';
   const fast = ev.find(e => e.type === 'fast');
-  if (fast) {
-    R({ nm: 'Techilat HaTzom', he: 'תחילת הצום', en: 'Fast begins · ' + fast.name, op: 'dawn, ' + alos.short, desc: alos.desc, cat: 'alos', t: alos.fn(c), r: 'n', kind: 'fast', brief: fastBrief, href: '#dict-taanit' });
-    R({ nm: 'Sof HaTzom', he: 'סוף הצום', en: 'Fast ends', op: 'nightfall, ' + tz.short, desc: tz.desc, cat: 'tzeis', t: tz.fn(c), r: 'c', kind: 'fast', brief: fastBrief, href: '#dict-taanit' });
+  if (fast) { tag(alosId, 'תחילת הצום', 'fast', FAST_BRIEF, '#dict-taanit'); tag(tzId, 'סוף הצום', 'fast', FAST_BRIEF, '#dict-taanit'); }
+  if (ev.some(e => e.fastEve)) tag('k_sea', 'תחילת הצום', 'fast', MAJOR_BRIEF, '#dict-taanit');
+  if (ev.some(e => e.type === 'major')) tag(tzId, 'סוף הצום', 'fast', MAJOR_BRIEF, '#dict-taanit');
+  if (ev.some(e => e.chametz)) {
+    const eat = 'On [[erev|ערב]] פסח, [[chametz|חמץ]] may be eaten until the end of the fourth [[shaah-zmanit|שעה זמנית]] — the same time as סוף זמן תפילה.';
+    tag('q_mga72', 'סוף זמן אכילת חמץ', 'chametz', eat, '#dict-biur-chametz'); tag('q_gra', 'סוף זמן אכילת חמץ', 'chametz', eat, '#dict-biur-chametz');
+    for (const [s, l] of [['M72', 'מגן אברהם · 72 min'], ['GRA', 'גר״א']])
+      row({ kind: 'chametz', cat: 'tefillah', nm: 'סוף זמן ביעור חמץ', op: l, desc: 'End of the fifth שעה זמנית', t: c.Z(s, 5), r: 'f', href: '#dict-biur-chametz',
+        brief: '[[chametz|חמץ]] must be burned or otherwise destroyed ([[biur-chametz|ביעור חמץ]]) by the end of the fifth [[shaah-zmanit|שעה זמנית]]; from [[chatzot|חצות]] it is forbidden by תורה law.' });
   }
-  const majBrief = 'Yom Kippur and Tisha B’Av begin at [[shkiah]] the evening before and last until [[tzeit|nightfall]] the next day.';
-  if (ev.some(e => e.fastEve)) R({ nm: 'Techilat HaTzom', he: 'תחילת הצום', en: 'Fast begins · ' + (evN.some(e => e.majorFast) ? 'Yom Kippur' : 'Tisha B’Av'), op: 'at sunset', desc: 'Sea-level sunset', cat: 'shkiah', t: c.ss, r: 'f', kind: 'fast', brief: majBrief, href: '#dict-taanit' });
-  if (ev.some(e => e.type === 'major')) R({ nm: 'Sof HaTzom', he: 'סוף הצום', en: 'Fast ends', op: 'nightfall, ' + tz.short, desc: tz.desc, cat: 'tzeis', t: tz.fn(c), r: 'c', kind: 'fast', brief: majBrief, href: '#dict-taanit' });
-  if (ev.some(e => e.chametz)) for (const [s, l] of [['M72', 'Magen Avraham'], ['GRA', 'GRA']]) {
-    R({ nm: 'Sof Zman Achilat Chametz', he: 'סוף זמן אכילת חמץ', en: 'Stop eating chametz', op: l, desc: 'End of the 4th sha’ah zmanit (' + l + ')', cat: 'tefillah', t: c.Z(s, 4), r: 'f', kind: 'chametz',
-      brief: 'On [[erev|Erev]] Pesach, [[chametz]] may be eaten until the end of the fourth [[shaah-zmanit|sha’ah zmanit]].', href: '#dict-biur-chametz' });
-    R({ nm: 'Sof Zman Biur Chametz', he: 'סוף זמן ביעור חמץ', en: 'Destroy chametz by', op: l, desc: 'End of the 5th sha’ah zmanit (' + l + ')', cat: 'tefillah', t: c.Z(s, 5), r: 'f', kind: 'chametz',
-      brief: '[[chametz|Chametz]] must be burned or otherwise destroyed ([[biur-chametz|biur chametz]]) by the end of the fifth [[shaah-zmanit|sha’ah zmanit]], before it becomes forbidden at [[chatzot]].', href: '#dict-biur-chametz' });
+  const eve = ev.find(e => e.chanukahEve), day = ev.find(e => e.chanukahDay && e.chanukahDay < 8);
+  const n = eve ? 1 : day ? day.chanukahDay + 1 : 0;
+  if (n) {
+    const co = OP[P.sel.chanukah[0] || 'cn_ss'], latest = c.tzP() + 30 * MIN;
+    let t = co.fn(c), when = co.short, r = co.r, how = co.desc;
+    if (dow(rd) === 5) { t = cand.fn(c); when = 'before שבת candles'; r = 'f'; how = 'On ערב שבת, light before the שבת candles (by ' + fmtT(cand.fn(c), 'f') + '), with enough oil to burn until half an hour after צאת הכוכבים'; }
+    else if (dow(rd) === 6) { t = mz.fn(c); when = 'after שבת ends'; r = 'c'; how = 'On מוצאי שבת, light after שבת ends (' + mz.short + ')'; }
+    row({ kind: 'chanukah', cat: 'chanukah', nm: 'הדלקת נר חנוכה', op: 'נר ' + gematria(n) + ' · ' + when, desc: how, t, r,
+      brief: CAT.chanukah.brief + ' Tonight the lights should burn until at least ' + fmtT(latest, 'c') + ' (half an hour after צאת הכוכבים).' });
   }
   return out;
 }
 function rowsFor(rd, all) {
-  const c = dayCtx(rd), rows = [];
-  for (const cat of CATS) {
-    if (cat.special) continue;
-    for (const id of all ? cat.ops.map(o => o[0]) : P.sel[cat.id]) { const o = OP[id]; rows.push({ nm: cat.tr, he: cat.he, en: cat.en, op: o.short, desc: o.desc, cat: cat.id, t: o.fn(c), r: o.r }); }
+  const c = dayCtx(rd), rows = [], byOp = {};
+  const mk = id => { const o = OP[id], r = { nm: o.cat.he, op: o.short, desc: o.desc, cat: o.cat.id, opId: id, t: o.fn(c), r: o.r, tags: [] }; rows.push(r); byOp[id] = r; return r; };
+  for (const cat of CATS) { if (cat.special) continue; for (const id of all ? cat.ops.map(o => o[0]) : P.sel[cat.id]) mk(id); }
+  for (const e of specialEvents(rd, c)) {
+    if (e.standalone) rows.push(Object.assign({ tags: [], spec: 1 }, e));
+    else (byOp[e.op] || mk(e.op)).tags.push(e);
   }
-  rows.push(...specialRows(rd, c));
   return rows.sort((a, b) => (isFinite(a.t) ? a.t : 9e15) - (isFinite(b.t) ? b.t : 9e15));
 }
 const LISTS = {};
 function rowsHtml(rows, now, key) {
   LISTS[key] = rows;
   const ni = now ? rows.findIndex(r => r.t > now) : -1;
-  return '<ul class="list">' + rows.map((r, i) => `<li><button class="row${r.spec ? ' spec' : ''}${now && r.t <= now ? ' past' : ''}${i === ni ? ' next' : ''}" data-list="${key}" data-i="${i}">
-    <span class="nm">${esc(r.nm)}<span class="he">${r.he}</span></span>
-    <span class="op">${esc(r.en)} · ${esc(r.op)}</span>
+  return '<ul class="list">' + rows.map((r, i) => `<li><button class="row${r.spec || r.tags.length ? ' spec' : ''}${now && r.t <= now ? ' past' : ''}${i === ni ? ' next' : ''}" data-list="${key}" data-i="${i}">
+    <span class="nm">${txt(r.nm)}</span>
+    <span class="op">${txt(r.op)}${r.tags.map(t => ` <span class="tag">${txt(t.label)}</span>`).join('')}</span>
     <span class="tm">${fmtT(r.t, r.r)}</span></button></li>`).join('') + '</ul>';
 }
 function evChips(rd) {
   const ev = eventsFor(rd, P.israel), out = [];
-  if (dow(rd) === 6) out.push('<span class="chip red">Shabbat</span>');
-  ev.forEach(e => out.push(`<span class="chip${['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? ' red' : ''}">${esc(e.name)}</span>`));
-  if (ev.omer) out.push(`<span class="chip">Omer tonight: day ${ev.omer}</span>`);
+  if (dow(rd) === 6) out.push('<span class="chip red">' + txt('שבת') + '</span>');
+  ev.forEach(e => out.push(`<span class="chip${['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? ' red' : ''}">${txt(e.he)}</span>`));
+  if (ev.omer) out.push(`<span class="chip">${txt('ספירת העומר הלילה')}: ${ev.omer}</span>`);
   return out.join('');
 }
 
-/* ---------- sheet ---------- */
+/* ---------- sheet (pop-up) ---------- */
 let sheetReturn = null;
 function openSheet(html) {
   sheetReturn = document.activeElement;
-  $('#sheet').innerHTML = html; $('#sheetBg').hidden = false;
+  $('#sheet').innerHTML = html; $('#sheetBg').hidden = false; $('#sheet').scrollTop = 0;
   const f = $('#sheet [data-close]'); if (f) f.focus();
 }
 function closeSheet() {
@@ -853,17 +1237,27 @@ function closeSheet() {
   $('#sheetBg').hidden = true; $('#sheet').innerHTML = '';
   if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus();
 }
+const closeX = '<button class="x" data-close aria-label="Close">×</button>';
 function openZmanSheet(r) {
   const k = CAT[r.cat], href = r.href || '#learn-' + k.slug;
-  const more = r.href ? 'Learn more' : 'Learn more about ' + k.tr;
-  openSheet(`<div class="sh-h"><div><h2 id="sheetT">${esc(r.nm)}</h2><div class="he">${r.he}</div><div class="mute">${esc(r.en)}</div></div><button class="x" data-close aria-label="Close">×</button></div>
-    <div class="sh-time"><span class="big">${fmtT(r.t, r.r)}</span><span><b>${esc(r.op)}</b><br><span class="small mute">${rich(r.desc)}</span></span></div>
+  openSheet(`<div class="sh-h"><div><h2 id="sheetT">${txt(r.nm)}</h2></div>${closeX}</div>
+    <div class="sh-time"><span class="big">${fmtT(r.t, r.r)}</span><span><b>${txt(r.op)}</b><br><span class="small mute">${rich(r.desc)}</span></span></div>
+    ${r.tags.map(t => `<div class="sh-tag"><span class="tag">${txt(t.label)}</span><p>${rich(t.brief)}</p></div>`).join('')}
     <p>${rich(r.brief || k.brief)}</p>
-    <div class="sh-act"><a class="btn pri" href="${href}">${esc(more)} →</a><button class="btn" data-close>Close</button></div>`);
+    <div class="sh-act"><a class="btn pri" href="${href}">${r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a><button class="btn" data-close>Close</button></div>`);
 }
+function openSourceSheet(key) {
+  const s = SOURCES[key]; if (!s) return;
+  openSheet(`<div class="sh-h"><div><h2 id="sheetT"><bdi>${esc(s.n)}</bdi></h2></div>${closeX}</div>
+    <blockquote class="src-he" dir="rtl" lang="he">${esc(s.he)}</blockquote>
+    <h3 class="sub">Translation</h3><p class="src-en">${txt(s.en)}</p>
+    <p class="small mute">Hebrew text from Sefaria’s public-domain editions. Translation by this site.</p>
+    <div class="sh-act"><a class="btn pri" href="${s.u}" target="_blank" rel="noopener">Read in full on Sefaria ↗</a><button class="btn" data-close>Close</button></div>`);
+}
+const srcChips = keys => `<div class="srcs">${keys.map(k => SOURCES[k] ? `<button class="srcbtn" data-src="${k}"><bdi>${esc(SOURCES[k].n)}</bdi></button>` : '').join('')}</div>`;
 function openLocSheet() {
   const on = P.useGeo;
-  openSheet(`<div class="sh-h"><div><h2 id="sheetT">Location</h2><div class="mute">${esc(P.loc.name)}</div></div><button class="x" data-close aria-label="Close">×</button></div>
+  openSheet(`<div class="sh-h"><div><h2 id="sheetT">Location</h2><div class="mute">${esc(P.loc.name)}</div></div>${closeX}</div>
     ${on ? '<p><b>Using your current location.</b> Your saved places are unavailable while this is on.</p><button class="btn" data-geooff>Stop using current location</button>' : ''}
     <div class="sh-places${on ? ' off' : ''}">${P.places.length ? P.places.map((p, i) => `<button class="btn" data-place="${i}" aria-pressed="${isActive(p)}" ${on ? 'disabled' : ''}>${esc(p.name)}</button>`).join('') : '<p class="mute">No saved places yet. Save places in Learn → Location.</p>'}</div>
     <div class="sh-act"><button class="btn pri" data-scrollto="loc">Manage locations →</button><button class="btn" data-close>Close</button></div>`);
@@ -872,21 +1266,20 @@ function openLocSheet() {
 /* ---------- Today ---------- */
 let viewRd = null;
 function renderToday() {
-  const t = todayRd(), rd = viewRd == null ? t : viewRd, now = rd === t ? Date.now() : 0;
-  const nh = hebFromRd(rd + 1), rows = rowsFor(rd);
+  const t = todayRd(), rd = viewRd == null ? t : viewRd, now = rd === t ? Date.now() : 0, rows = rowsFor(rd);
   $('#v-today').innerHTML = `
   <div class="daybar"><div class="dates">
     <h1>${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h1>
-    <div class="hdate">${hebStr(rd)}<span class="he">${hebStrHe(rd)}</span></div>
-    <div class="small mute">From sunset: ${nh.d} ${monthName(nh.y, nh.m)} · <button class="linkbtn" data-locsheet>${esc(P.loc.name)}</button>${P.useGeo ? ' (current location)' : ''}</div>
+    <div class="hdate"><bdi class="he">${hebFull(rd)}</bdi></div>
+    <div class="small mute">From sunset: <bdi class="hw">${hebDM(rd + 1)}</bdi> · <button class="linkbtn" data-locsheet>${esc(P.loc.name)}</button>${P.useGeo ? ' (current location)' : ''}</div>
     <div class="events">${evChips(rd)}</div></div>
     <div class="dnav"><button class="btn" data-day="-1" aria-label="Previous day">←</button><button class="btn" data-day="0">Today</button><button class="btn" data-day="1" aria-label="Next day">→</button></div>
   </div>
   <div class="skyread" id="skyread" aria-live="polite"></div>
   <div class="sky"><svg id="skysvg" tabindex="0" role="slider" aria-label="The sun through the day. Drag, or use the arrow keys; Page Up and Page Down jump between zmanim." aria-valuemin="0" aria-valuemax="1440"></svg></div>
   ${rowsHtml(rows, now, 'home')}
-  ${now && !rows.some(r => r.t > now) ? '<p><button class="btn" data-day="1">Today’s zmanim have passed. See tomorrow →</button></p>' : ''}
-  <p class="hint">Tap any zman for a short explanation. Drag across the sky to explore the day.</p>`;
+  ${now && !rows.some(r => r.t > now) ? '<p><button class="btn" data-day="1">Today’s זמנים have passed. See tomorrow →</button></p>' : ''}
+  <p class="hint">${txt('Tap any זמן for a short explanation. Drag across the sky to explore the day.')}</p>`;
   initSky(rd, now, rows);
 }
 
@@ -905,7 +1298,7 @@ function initSky(rd, now, rows) {
   const c = dayCtx(rd), a = localMidnight(rd), b = localMidnight(rd + 1), { lat, lng } = P.loc;
   const marks = rows.map((r, i) => ({ r, i })).filter(m => isFinite(m.r.t) && m.r.t >= a && m.r.t <= b);
   const S = SKY = { rd, now, marks, a, b, c, svg, scrub: null, snap: null, drag: false,
-    al: OP[P.sel.alos[0] || 'a16_1'].fn(c), tz: OP[P.sel.tzeis[0] || 't8_5'].fn(c), alt: t => sunAltitude(t, lat, lng) };
+    al: OP[P.sel.alos[0] || 'a16_1'].fn(c), tz: c.tzP(), alt: t => sunAltitude(t, lat, lng) };
   const draw = () => {
     const W = svg.clientWidth, H = svg.clientHeight; if (!W || SKY !== S) return;
     const N = Math.max(60, Math.round(W / 3)), pts = [];
@@ -930,7 +1323,7 @@ function initSky(rd, now, rows) {
       <line x1="0" x2="${W}" y1="${hy}" y2="${hy}" stroke="rgba(255,255,255,.6)" stroke-width="1"/>
       <path d="${d}" fill="none" stroke="#fff" stroke-width="2.5" clip-path="url(#skyAbove)"/>
       <path d="${d}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="3 4" clip-path="url(#skyBelow)"/>
-      ${marks.map(m => `<circle cx="${X(m.r.t).toFixed(1)}" cy="${Y(S.alt(m.r.t)).toFixed(1)}" r="3.8" fill="${m.r.spec ? '#ffb3a8' : '#fff'}" stroke="rgba(8,12,30,.65)" stroke-width="1.5"/>`).join('')}
+      ${marks.map(m => `<circle cx="${X(m.r.t).toFixed(1)}" cy="${Y(S.alt(m.r.t)).toFixed(1)}" r="3.8" fill="${m.r.spec || m.r.tags.length ? '#ffb3a8' : '#fff'}" stroke="rgba(8,12,30,.65)" stroke-width="1.5"/>`).join('')}
       ${ticks.join('')}<g id="skydyn"></g>`;
     updateSky();
   };
@@ -979,18 +1372,18 @@ function updateSky() {
   if (t == null) {
     const dl = c.ss - c.sr;
     out.innerHTML = `<span class="srt">${isFinite(dl) ? fmtDur(dl) : '—'}</span><span class="srl">of daylight</span>
-      <span class="srd">Netz ${fmtT(c.sr, 'c')} · Chatzot ${fmtT(c.noon)} · Shkiah ${fmtT(c.ss, 'f')}</span>
+      <span class="srd">${txt('הנץ')} ${fmtT(c.sr, 'c')} · ${txt('חצות')} ${fmtT(c.noon)} · ${txt('שקיעה')} ${fmtT(c.ss, 'f')}</span>
       <span class="srd">Drag across the sky to explore the day.</span>`;
   } else {
     const v = S.alt(t), next = S.marks.find(m => m.r.t > t + 1000);
-    const phase = isFinite(c.sr) && t >= c.sr && t < c.ss ? 'Sha’ah zmanit ' + (Math.floor((t - c.sr) / c.hGra) + 1) + ' of 12 (GRA)'
-      : isFinite(S.al) && t >= S.al && t < c.sr ? 'Between Alot HaShachar and Netz'
-      : isFinite(S.tz) && t >= c.ss && t < S.tz ? 'Between Shkiah and Tzeit HaKochavim' : 'Night';
+    const phase = isFinite(c.sr) && t >= c.sr && t < c.ss ? 'שעה זמנית ' + (Math.floor((t - c.sr) / c.hGra) + 1) + ' of 12 (גר״א)'
+      : isFinite(S.al) && t >= S.al && t < c.sr ? 'Between עלות השחר and הנץ החמה'
+      : isFinite(S.tz) && t >= c.ss && t < S.tz ? 'Between שקיעה and צאת הכוכבים' : 'Night';
     const label = S.snap ? S.snap.r.nm + ' · ' + S.snap.r.op : S.scrub == null ? 'Now' : '';
     const btn = S.scrub != null ? `<button class="btn srnow" data-skynow>${S.now ? 'Now' : 'Reset'}</button>` : '';
-    out.innerHTML = `<span class="srt">${fmtT(t, S.snap ? S.snap.r.r : 'n')}</span><span class="srl">${esc(label)}</span>${btn}
-      <span class="srd">Sun ${Math.abs(v).toFixed(1)}° ${v >= 0 ? 'above' : 'below'} the horizon · ${phase}</span>
-      <span class="srd">${next ? 'Next: ' + esc(next.r.nm) + ' ' + fmtT(next.r.t, next.r.r) + (S.scrub == null ? ' (in ' + fmtDur(next.r.t - t) + ')' : '') : 'No more zmanim this day'}</span>`;
+    out.innerHTML = `<span class="srt">${fmtT(t, S.snap ? S.snap.r.r : 'n')}</span><span class="srl">${txt(label)}</span>${btn}
+      <span class="srd">Sun ${Math.abs(v).toFixed(1)}° ${v >= 0 ? 'above' : 'below'} the horizon · ${txt(phase)}</span>
+      <span class="srd">${next ? 'Next: ' + txt(next.r.nm) + ' ' + fmtT(next.r.t, next.r.r) + (S.scrub == null ? ' (in ' + fmtDur(next.r.t - t) + ')' : '') : 'No more זמנים this day'.replace('זמנים', '<bdi class="hw">זמנים</bdi>')}</span>`;
   }
   S.svg.setAttribute('aria-valuenow', String(Math.round(((t == null ? c.noon : t) - S.a) / MIN)));
   S.svg.setAttribute('aria-valuetext', out.textContent.replace(/\s+/g, ' ').replace(/ (Now|Reset)$/, '').trim());
@@ -1000,18 +1393,20 @@ function updateSky() {
 
 /* ---------- Calendar ---------- */
 let cal = null, selRd = null, showAll = false;
+const SHORT = { 'מוצאי שבת': 'מוצ״ש', 'מוצאי יום טוב': 'מוצאי יו״ט', 'מוצאי שבת ויום טוב': 'מוצ״ש ויו״ט', 'מוצאי יום כיפור': 'מוצאי יוה״כ', 'הדלקת נרות': 'נרות' };
 function cellTimes(rd) {
-  const c = dayCtx(rd), sp = specialRows(rd, c), out = [], cf = P.cal;
-  if (cf.cand) sp.filter(r => r.kind === 'cand').forEach(r => out.push([r.cat === 'candles' ? 'Nerot' : 'Havdalah', fmtT(r.t, r.r)]));
-  if (cf.fast) sp.filter(r => r.kind === 'fast').forEach(r => out.push([r.nm === 'Sof HaTzom' ? 'Fast ends' : 'Fast begins', fmtT(r.t, r.r)]));
-  if (cf.sr) out.push(['Netz', fmtT(c.sr, 'c')]);
-  if (cf.shema && P.sel.shema[0]) { const o = OP[P.sel.shema[0]]; out.push(['Shema', fmtT(o.fn(c), o.r)]); }
-  if (cf.ss) out.push(['Shkiah', fmtT(c.ss, 'f')]);
-  if (cf.tz && P.sel.tzeis[0]) { const o = OP[P.sel.tzeis[0]]; out.push(['Tzeit', fmtT(o.fn(c), o.r)]); }
-  return out.map(([l, t]) => `<span class="ct">${l} ${t}</span>`).join('');
+  const c = dayCtx(rd), sp = specialEvents(rd, c), out = [], cf = P.cal;
+  if (cf.cand) sp.filter(e => e.kind === 'cand' || e.kind === 'end').forEach(e => out.push([e.standalone ? 'נרות' : SHORT[e.label] || e.label, fmtT(e.t, e.r)]));
+  if (cf.chan) sp.filter(e => e.kind === 'chanukah').forEach(e => out.push(['נר חנוכה', fmtT(e.t, e.r)]));
+  if (cf.fast) sp.filter(e => e.kind === 'fast').forEach(e => out.push([e.label, fmtT(e.t, e.r)]));
+  if (cf.sr) out.push(['הנץ', fmtT(c.sr, 'c')]);
+  if (cf.shema && P.sel.shema[0]) { const o = OP[P.sel.shema[0]]; out.push(['סוף זמן ק״ש', fmtT(o.fn(c), o.r)]); }
+  if (cf.ss) out.push(['שקיעה', fmtT(c.ss, 'f')]);
+  if (cf.tz && P.sel.tzeis[0]) { const o = OP[P.sel.tzeis[0]]; out.push(['צאה״כ', fmtT(o.fn(c), o.r)]); }
+  return out.map(([l, t]) => `<span class="ct">${txt(l)} ${t}</span>`).join('');
 }
 const evCls = t => t === 'rc' ? 'ev rc' : t === 'modern' ? 'ev mod' : (t === 'minor' || t === 'chol') ? 'ev mn' : 'ev';
-const evLines = (rd, sep) => eventsFor(rd, P.israel).map(e => `<span class="${evCls(e.type)}">${esc(e.short || e.name)}</span>`).join(sep || '');
+const evLines = (rd, sep) => eventsFor(rd, P.israel).map(e => `<span class="${evCls(e.type)}">${txt(e.heShort || e.he)}</span>`).join(sep || '');
 function renderCal() {
   const t = todayRd();
   if (!cal) { const g = gFromRd(t); cal = { y: g.y, m: g.m }; }
@@ -1019,23 +1414,23 @@ function renderCal() {
   const first = rdFromG(cal.y, cal.m, 1), last = rdFromG(cal.y + (cal.m === 12 ? 1 : 0), cal.m === 12 ? 1 : cal.m + 1, 1) - 1;
   const start = first - dow(first), end = last + (6 - dow(last)), h1 = hebFromRd(first), h2 = hebFromRd(last);
   const title = new Date(Date.UTC(cal.y, cal.m - 1, 1)).toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'long', year: 'numeric' });
-  const sub = monthName(h1.y, h1.m) + (h1.y !== h2.y ? ' ' + h1.y : '') + ' – ' + monthName(h2.y, h2.m) + ' ' + h2.y;
+  const sub = monthName(h1.y, h1.m, true) + (h1.y !== h2.y ? ' ' + gematria(h1.y) : '') + ' – ' + monthName(h2.y, h2.m, true) + ' ' + gematria(h2.y);
   let cells = '', ag = '';
   for (let rd = start; rd <= end; rd++) {
     const g = gFromRd(rd), h = hebFromRd(rd), out = rd < first || rd > last, sh = dow(rd) === 6;
     const hl = gematria(h.d) + (h.d === 1 || rd === start ? ' ' + monthName(h.y, h.m, true) : '');
     cells += `<button class="cell${out ? ' out' : ''}${sh ? ' shab' : ''}${rd === t ? ' today' : ''}${rd === selRd ? ' sel' : ''}" data-rd="${rd}">
-      <span class="tp"><span class="gd">${g.d}</span><span class="hd he">${hl}</span></span>${sh ? '<span class="ev">Shabbat</span>' : ''}${evLines(rd)}${out ? '' : cellTimes(rd)}</button>`;
+      <span class="tp"><span class="gd">${g.d}</span><bdi class="hd he">${hl}</bdi></span>${sh ? '<span class="ev">' + txt('שבת') + '</span>' : ''}${evLines(rd)}${out ? '' : cellTimes(rd)}</button>`;
     if (!out) ag += `<li class="${sh ? 'shab' : ''}${rd === selRd ? ' sel' : ''}"><button data-rd="${rd}"><span class="ad">${g.d}<small>${gDate(rd, { weekday: 'short' })}</small></span>
-      <span><span class="hd he">${gematria(h.d)} ${monthName(h.y, h.m, true)}</span> <span class="small mute">${h.d} ${monthName(h.y, h.m)}</span><br>${sh ? '<span class="ev">Shabbat</span> ' : ''}${evLines(rd, ' · ')}
+      <span><bdi class="hd he">${hebDM(rd)}</bdi><br>${sh ? '<span class="ev">' + txt('שבת') + '</span> ' : ''}${evLines(rd, ' · ')}
       <span style="display:flex;flex-wrap:wrap;gap:2px 12px">${cellTimes(rd)}</span></span></button></li>`;
   }
-  const tgl = [['cand', 'Nerot & Havdalah'], ['fast', 'Fasts (tzomot)'], ['sr', 'Netz'], ['shema', 'Sof Zman Shema'], ['ss', 'Shkiah'], ['tz', 'Tzeit HaKochavim']];
+  const tgl = [['cand', 'נרות ומוצאי שבת'], ['chan', 'נר חנוכה'], ['fast', 'צומות'], ['sr', 'הנץ החמה'], ['shema', 'סוף זמן ק״ש'], ['ss', 'שקיעה'], ['tz', 'צאת הכוכבים']];
   $('#v-calendar').innerHTML = `
-  <div class="calhead"><h2>${title}<span class="sub">${sub}</span></h2>
+  <div class="calhead"><h2>${title}<span class="sub"><bdi class="he">${sub}</bdi></span></h2>
     <button class="btn" data-mon="-1" aria-label="Previous month">←</button><button class="btn" data-mon="0">This month</button><button class="btn" data-mon="1" aria-label="Next month">→</button></div>
-  <div class="toggles" aria-label="Show in each day">${tgl.map(([k, l]) => `<label class="tg"><input type="checkbox" data-cal="${k}" ${P.cal[k] ? 'checked' : ''}>${l}</label>`).join('')}</div>
-  <div class="grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Shabbat'].map(d => `<div class="dh">${d}</div>`).join('')}${cells}</div>
+  <div class="toggles" aria-label="Show in each day">${tgl.map(([k, l]) => `<label class="tg"><input type="checkbox" data-cal="${k}" ${P.cal[k] ? 'checked' : ''}>${txt(l)}</label>`).join('')}</div>
+  <div class="grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', txt('שבת')].map(d => `<div class="dh">${d}</div>`).join('')}${cells}</div>
   <ul class="agenda">${ag}</ul>
   <div class="detail" id="detail"></div>
   <div class="years" id="years"></div>`;
@@ -1044,20 +1439,19 @@ function renderCal() {
 function renderDetail() {
   const rd = selRd, d = $('#detail'); if (!d) return;
   d.innerHTML = `<div class="daybar" style="margin-bottom:10px"><div class="dates"><h3>${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
-    <div class="hdate">${hebStr(rd)}<span class="he">${hebStrHe(rd)}</span></div><div class="events">${evChips(rd)}</div></div>
+    <div class="hdate"><bdi class="he">${hebFull(rd)}</bdi></div><div class="events">${evChips(rd)}</div></div>
     <label class="tg"><input type="checkbox" id="showAll" ${showAll ? 'checked' : ''}>Show every opinion</label></div>
     ${rowsHtml(rowsFor(rd, showAll), 0, 'detail')}`;
 }
 function renderYear(hy) {
   const items = [], a = newYear(hy), b = newYear(hy + 1);
   for (let rd = a; rd < b; rd++) for (const e of eventsFor(rd, P.israel)) {
-    if (['rc', 'chol', 'erev'].includes(e.type)) continue;
-    if ((e.short && e.short !== 'Chanukah 1') || e.name.startsWith('Erev Chanukah')) continue;
-    items.push([rd, e.short === 'Chanukah 1' ? 'Chanukah (8 days; first candle the night before)' : e.name, e.type]);
+    if (['rc', 'chol', 'erev'].includes(e.type) || e.chanukahEve || (e.chanukahDay && e.chanukahDay > 1)) continue;
+    items.push([rd, e.chanukahDay ? 'חנוכה (8 days; first light the night before)' : e.he, e.type]);
   }
-  $('#years').innerHTML = `<h2>Chagim & fasts, ${hy} · <span class="he">${gematria(hy)}</span></h2><p class="small mute">${P.israel ? 'Israel' : 'Diaspora'} schedule. Fasts that fall on Shabbat are shown on their observed day. Tap a row to open it.</p>
-  <table><thead><tr><th>Day</th><th>Date</th><th>Hebrew date</th><th>Occasion</th></tr></thead><tbody>
-  ${items.map(([rd, n, t]) => `<tr class="click" data-rd="${rd}" data-jump="1"><td>${gDate(rd, { weekday: 'short' })}</td><td class="n">${gDate(rd, { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>${hebStr(rd).replace(/ \d+$/, '')}</td><td class="${['yt', 'major', 'fast'].includes(t) ? 'ev' : ''}">${esc(n)}</td></tr>`).join('')}
+  $('#years').innerHTML = `<h2>${txt('חגים and צומות')}, <bdi class="he">${gematria(hy)}</bdi></h2><p class="small mute">${P.israel ? 'Israel' : 'Diaspora'} schedule. Fasts that fall on ${txt('שבת')} are shown on their observed day. Tap a row to open it.</p>
+  <table><thead><tr><th>Day</th><th>Date</th><th>${txt('תאריך')}</th><th>Occasion</th></tr></thead><tbody>
+  ${items.map(([rd, n, t]) => `<tr class="click" data-rd="${rd}" data-jump="1"><td>${gDate(rd, { weekday: 'short' })}</td><td class="n">${gDate(rd, { day: 'numeric', month: 'short', year: 'numeric' })}</td><td><bdi class="hw">${hebDM(rd)}</bdi></td><td class="${['yt', 'major', 'fast'].includes(t) ? 'ev' : ''}">${txt(n)}</td></tr>`).join('')}
   </tbody></table>`;
 }
 
@@ -1084,70 +1478,75 @@ function locPanel() {
         <label class="f">Time zone<input type="text" id="fTz" value="${esc(P.loc.tz)}" placeholder="e.g. Asia/Jerusalem"></label>
       </div><button class="btn" id="saveLoc" style="margin-top:10px">Use these coordinates</button></details>
     </fieldset>
-    <div class="saveplace"><label class="f">Save the current location as a place<input type="text" id="placeName" placeholder="e.g. Home, Shul, Parents"></label><button class="btn pri" id="savePlace">Save place</button></div>
+    <div class="saveplace"><label class="f">Save the current location as a place<input type="text" id="placeName" placeholder="e.g. Home, Parents"></label><button class="btn pri" id="savePlace">Save place</button></div>
   </section>`;
 }
 function renderLearnHome() {
   const c = dayCtx(todayRd());
   const card = k => {
     const s = P.sel[k.id], o = OP[s[0] || k.ops[0][0]];
+    const extra = k.id === 'tzeis' ? `<span class="zs">${txt('מוצאי שבת')}: ${txt(OP[P.motzash].short)}</span>` : '';
     return `<a class="zc" href="#learn-${k.slug}"><span class="zt${s.length ? '' : ' dim'}">${fmtT(o.fn(c), o.r)}</span>
-      <span class="zn">${esc(k.tr)}</span><span class="he">${k.he}</span><span class="ze">${esc(k.en)}</span>
-      <span class="zs">${s.length ? (k.single ? 'Your custom: ' : 'Your choice: ') + s.map(id => esc(OP[id].short)).join(', ') : 'Not on your home page'}</span></a>`;
+      <span class="zn">${txt(k.he)}</span>
+      <span class="zs">${s.length ? (k.single ? 'Your custom: ' : 'Your choice: ') + s.map(id => txt(OP[id].short)).join(', ') : 'Not on your home page'}</span>${extra}</a>`;
   };
   const ideas = [
-    ['Sha’ah zmanit', `Most daytime zmanim are counted in [[shaah-zmanit|sha’ot zmaniyot]], seasonal hours: one-twelfth of the day, whatever its length. In summer an hour may be 75 minutes and in winter 45. Today’s GRA hour in ${P.loc.name} is ${dur(c.hGra)}, and the Magen Avraham (72-minute) hour is ${dur((c.ss - c.sr + 144 * MIN) / 12)}.`],
-    ['GRA or Magen Avraham', 'The main disagreement is where the day starts and ends. The [[gra|GRA]] counts from sunrise to sunset. The [[magen-avraham|Magen Avraham]] counts from dawn to nightfall. Because his day starts earlier, his morning deadlines are earlier too.'],
-    ['Minutes or degrees', 'The [[gemara|Gemara]] measures twilight in walking time: a [[mil]] takes 18, 22.5 or 24 minutes. That fits Jerusalem around the equinox. Elsewhere and in other seasons, many authorities convert it to the sun’s depth below the horizon (72 minutes ≈ 16.1°), so the time matches the actual darkness.']
+    ['שעה זמנית', `Most daytime זמנים are counted in [[shaah-zmanit|שעות זמניות]]: a twelfth of the day, whatever its length. In summer one may be 75 minutes and in winter 45. Today’s גר״א hour in ${P.loc.name} is ${dur(c.hGra)}, and the מגן אברהם (72-minute) hour is ${dur((c.ss - c.sr + 144 * MIN) / 12)}.`],
+    ['גר״א or מגן אברהם', 'The main disagreement is where the day starts and ends. The [[gra|גר״א]] counts from sunrise to sunset; the [[magen-avraham|מגן אברהם]] counts from עלות השחר to צאת הכוכבים. Because his day starts earlier, his morning deadlines are earlier too.'],
+    ['Minutes or degrees', 'The [[gemara|גמרא]] measures twilight in walking time: a [[mil|מיל]] takes 18, 22.5 or 24 minutes. That fits Jerusalem around the equinox. Elsewhere and in other seasons, many authorities convert it to the sun’s depth below the horizon (72 minutes ≈ 16.1°), so the time matches the actual darkness.']
   ];
-  $('#v-learn').innerHTML = `<h1>Learn & set your zmanim</h1>
-    <p class="lead">${rich('Set your location here, then open any [[zman]] to read the opinions behind it, what is commonly followed and why, and the sources. Your choices there decide what the home page shows. Underlined Hebrew terms link to the')} <a href="#dictionary">dictionary</a>.</p>
+  $('#v-learn').innerHTML = `<h1>Learn & set your ${txt('זמנים')}</h1>
+    <p class="lead">${rich('Set your location here, then open any [[zman|זמן]] to read who holds each opinion and why, what is commonly followed, and the sources. Your choices there decide what the home page shows. Underlined Hebrew terms link to the')} <a href="#dictionary">dictionary</a>.</p>
     ${locPanel()}
-    <section class="panel"><h2>Calendar & display</h2><p class="small mute">${rich('Israel keeps one day of [[yom-tov|Yom Tov]]; outside Israel two are kept ([[yom-tov-sheni|Yom Tov Sheni]]).')}</p>
+    <section class="panel"><h2>Calendar & display</h2><p class="small mute">${rich('Israel keeps one day of [[yom-tov|יום טוב]]; outside Israel two are kept ([[yom-tov-sheni|יום טוב שני של גלויות]]).')}</p>
       <div class="presets"><div class="seg"><button data-il="1" aria-pressed="${P.israel}">Israel</button><button data-il="0" aria-pressed="${!P.israel}">Diaspora</button></div>
       <div class="seg"><button data-h24="1" aria-pressed="${P.h24}">24-hour</button><button data-h24="0" aria-pressed="${!P.h24}">12-hour</button></div></div></section>
     <section class="panel" id="look"><h2>Appearance</h2><p class="small mute">Choose a colour scheme. Each has a light and a dark version; Automatic follows your device.</p>
-      <div class="swatches">${SCHEMES.map(s => `<button class="sw" data-scheme="${s.id}" aria-pressed="${P.scheme === s.id}"><span class="swp" style="--a:${s.field};--b:${s.bg};--c:${s.accent};--d:${s.red};--e:${s.ink}" aria-hidden="true"><b></b><span><i></i><i></i><em></em></span></span>${esc(s.name)}</button>`).join('')}</div>
+      <div class="swatches">${SCHEMES.map(s => `<button class="sw" data-scheme="${s.id}" aria-pressed="${P.scheme === s.id}"><span class="swp" style="--a:${s.field};--b:${s.bg};--c:${s.accent};--d:${s.red};--e:${s.ink}" aria-hidden="true"><b></b><span><i></i><i></i><em></em></span></span>${txt(s.name)}</button>`).join('')}</div>
       <div class="seg" aria-label="Light or dark">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${P.mode === k}">${l}</button>`).join('')}</div></section>
-    <section class="block"><h2>The zmanim of the day</h2>
-      <p class="small mute">${rich('Start from a custom, then fine-tune each zman on its own page. These are typical starting points only: always check your own community’s [[luach]].')}</p>
-      <div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="btn" data-preset="${k}">${esc(p.name)}</button>`).join('')}<button class="linkbtn" id="reset">Restore defaults</button></div>
+    <section class="block"><h2>The ${txt('זמנים')} of the day</h2>
+      <p class="small mute">${rich('Start from a custom, then fine-tune each זמן on its own page. These are typical starting points only: always check your own community’s [[luach|לוח]].')}</p>
+      <div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="btn" data-preset="${k}">${txt(p.name)}</button>`).join('')}<button class="linkbtn" id="reset">Restore defaults</button></div>
       <div class="msg" id="presetMsg"></div>
       <div class="zgrid">${CATS.map(card).join('')}</div></section>
-    <section class="block"><h2>Key ideas</h2><div class="intro">${ideas.map(([h, p]) => `<div><h3>${esc(h)}</h3><p>${rich(p)}</p></div>`).join('')}</div></section>
-    <section class="block"><h2>The calendar</h2><p style="max-width:70ch">${rich('The fixed Hebrew calendar follows the rules set out by the Rambam: the [[molad]], the postponements of Rosh Hashanah, and the 19-year leap cycle. Outside Israel a second day of [[yom-tov|Yom Tov]] is kept ([[yom-tov-sheni|Yom Tov Sheni]]). Minor fasts that fall on Shabbat move to Sunday, except Ta’anit Esther, which moves back to Thursday. Modern Israeli days follow the Chief Rabbinate’s adjustments.')}</p>
-      <div class="srcs"><a href="${SF}Mishneh_Torah,_Sanctification_of_the_New_Month.6" target="_blank" rel="noopener">Rambam, Hilchot Kiddush HaChodesh 6–8 ↗</a>${[SA(550), SA(686), SA(496)].map(s => `<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)} ↗</a>`).join('')}</div></section>
-    <p class="foot">Times are calculated astronomically (NOAA solar algorithm), typically to within a minute. Real conditions, such as mountains, refraction and local custom, vary. Deadlines are rounded earlier and start times later. This is a learning and planning tool: for practical halachah, follow your community’s luach and your rav.</p>`;
+    <section class="block"><h2>Key ideas</h2><div class="intro">${ideas.map(([h, p]) => `<div><h3>${txt(h)}</h3><p>${rich(p)}</p></div>`).join('')}</div></section>
+    <section class="block"><h2>The calendar</h2><p style="max-width:70ch">${rich('The fixed Hebrew calendar follows the rules set out by the [[rambam|רמב״ם]]: the [[molad|מולד]], the postponements of ראש השנה, and the 19-year leap cycle. Outside Israel a second day of [[yom-tov|יום טוב]] is kept. Minor fasts that fall on שבת move to Sunday, except תענית אסתר, which moves back to Thursday. Modern Israeli days follow the Chief Rabbinate’s adjustments.')}</p>
+      ${srcChips(CAL_SOURCES)}</section>
+    <p class="foot">${txt('Times are calculated astronomically (NOAA solar algorithm), typically to within a minute. Real conditions, such as hills, refraction and local custom, vary. Deadlines are rounded earlier and start times later. This is a learning and planning tool: for practical הלכה, follow your community’s לוח and your רב.')}</p>`;
 }
 
 /* ---------- Zman page ---------- */
 function renderZman(k) {
   const c = dayCtx(todayRd()), i = CATS.indexOf(k), prev = CATS[i - 1], next = CATS[i + 1];
-  $('#v-learn').innerHTML = `<div class="zpage"><a class="back" href="#learn">← All zmanim</a>
-    <div class="zh"><h1>${esc(k.tr)}</h1><span class="he">${k.he}</span></div>
-    <p class="gloss">${esc(k.en)}</p>
+  const motz = k.id === 'tzeis' ? `<div class="panel motz"><label class="f">${txt('Time used for מוצאי שבת and the end of יום טוב')}
+      <select id="motzash">${k.ops.map(o => `<option value="${o[0]}" ${P.motzash === o[0] ? 'selected' : ''}>${esc(o[1])} — ${fmtT(o[3](c), o[4])} today</option>`).join('')}</select></label>
+      <p class="small mute">${rich('Shown on Saturday nights and at the end of [[yom-tov|יום טוב]], as a tag on this זמן. It does not have to be one of the opinions ticked above.')}</p></div>` : '';
+  $('#v-learn').innerHTML = `<div class="zpage"><a class="back" href="#learn">← All ${txt('זמנים')}</a>
+    <div class="zh"><h1>${txt(k.he)}</h1></div>
     <p class="lead">${rich(k.about)}</p>
     <div class="common"><b>What is commonly used, and why</b>${rich(k.common)}</div>
-    <h2 style="margin-top:30px">${k.single ? 'Choose your custom' : 'Choose your opinions'}</h2>
-    <p class="small mute">${k.single ? 'Choose one. It appears on your home page on the days it applies.' : 'Tick any number to show them on your home page, or none to hide this zman.'} Times are for ${esc(P.loc.name)} today.</p>
+    <h2 style="margin-top:30px">${k.single ? 'Choose your custom' : 'The opinions: who holds them and why'}</h2>
+    <p class="small mute">${k.single ? 'Choose one. It appears on your home page on the days it applies.' : 'Tick any number to show them on your home page, or none to hide this זמן.'.replace('זמן', '<bdi class="hw">זמן</bdi>')} Times are for ${esc(P.loc.name)} today.</p>
     <div class="opts">${k.ops.map(o => `<label class="opt"><input type="${k.single ? 'radio' : 'checkbox'}" name="o-${k.id}" data-cat="${k.id}" value="${o[0]}" ${P.sel[k.id].includes(o[0]) ? 'checked' : ''}>
-      <span class="ob"><b>${esc(o[1])}</b><span class="small mute">${rich(o[2])}</span>${o[5] ? `<span class="small">${rich(o[5])}</span>` : ''}</span><span class="t">${fmtT(o[3](c), o[4])}</span></label>`).join('')}</div>
+      <span class="ob"><b>${txt(o[1])}</b><span class="small mute">${rich(o[2])}</span><span class="who">${rich(o[5])}</span></span><span class="t">${fmtT(o[3](c), o[4])}</span></label>`).join('')}</div>
+    ${motz}
     <h2 style="margin-top:30px">Sources</h2>
-    <div class="srcs">${k.sources.map(s => `<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)} ↗</a>`).join('')}</div>
-    <nav class="pn" aria-label="Other zmanim">${prev ? `<a href="#learn-${prev.slug}"><small>← Previous</small>${esc(prev.tr)}</a>` : ''}${next ? `<a class="nx" href="#learn-${next.slug}"><small>Next →</small>${esc(next.tr)}</a>` : ''}</nav></div>`;
+    <p class="small mute">Tap a source to read the passage with a translation.</p>
+    ${srcChips(k.sources)}
+    <nav class="pn" aria-label="Other zmanim">${prev ? `<a href="#learn-${prev.slug}"><small>← Previous</small>${txt(prev.he)}</a>` : ''}${next ? `<a class="nx" href="#learn-${next.slug}"><small>Next →</small>${txt(next.he)}</a>` : ''}</nav></div>`;
 }
 
 /* ---------- Dictionary ---------- */
 function renderDict(hl) {
-  const list = DICT.slice().sort((a, b) => a.t.localeCompare(b.t));
-  const letters = [...new Set(list.map(d => d.t[0].toUpperCase()))];
+  const list = DICT.slice().sort((a, b) => a.he.localeCompare(b.he, 'he'));
+  const letters = [...new Set(list.map(d => d.he[0]))];
   $('#v-dict').innerHTML = `<h1>Dictionary</h1>
-    <p class="lead">The Hebrew and Aramaic terms used on this site, with links to the zmanim they describe.</p>
-    <input type="search" id="dq" class="dq" placeholder="Search terms" aria-label="Search the dictionary">
-    <div class="letters">${letters.map(l => `<a href="#dict-${list.find(d => d.t[0].toUpperCase() === l).slug}">${l}</a>`).join('')}</div>
-    <div id="dlist">${list.map(d => `<div class="de${d.slug === hl ? ' hit' : ''}" id="d-${d.slug}" data-s="${esc((d.t + ' ' + d.en + ' ' + plain(d.def) + ' ' + d.he).toLowerCase())}">
-      <h3>${esc(d.t)} <span class="he">${d.he}</span></h3><p class="en">${esc(d.en)}</p><p>${rich(d.def)}</p>
-      ${d.see ? `<a class="go" href="#learn-${CAT[d.see].slug}">${esc(CAT[d.see].tr)}: times and opinions →</a>` : ''}</div>`).join('')}</div>
+    <p class="lead">${txt('The Hebrew and Aramaic terms used on this site, in א–ב order, with links to the זמנים they describe.')}</p>
+    <input type="search" id="dq" class="dq" placeholder="Search in Hebrew or English" aria-label="Search the dictionary">
+    <div class="letters" dir="rtl">${letters.map(l => `<a href="#dict-${list.find(d => d.he[0] === l).slug}">${l}</a>`).join('')}</div>
+    <div id="dlist">${list.map(d => `<div class="de${d.slug === hl ? ' hit' : ''}" id="d-${d.slug}" data-s="${esc((d.he + ' ' + plain(d.def)).toLowerCase())}">
+      <h3><bdi class="he">${esc(d.he)}</bdi></h3><p>${rich(d.def)}</p>
+      ${d.see ? `<a class="go" href="#learn-${CAT[d.see].slug}">${txt(CAT[d.see].he)}: times and opinions →</a>` : ''}</div>`).join('')}</div>
     <p class="mute" id="dnone" hidden>No terms match.</p>`;
 }
 
@@ -1181,9 +1580,12 @@ function locate() {
   } catch (err) { fail(); }
 }
 
-/* ---------- routing & events ---------- */
-let current = () => {}, pendingScroll = null;
+/* ---------- routing, history & Back ---------- */
+let current = () => {}, pendingScroll = null, restoreY = null;
+const NAV = [{ h: location.hash.slice(1) || 'today', y: 0 }];
+let goingBack = false;
 function rerender() { current(); }
+function updateBack() { const b = $('#navBack'); if (b) b.hidden = NAV.length < 2; }
 function route() {
   closeSheet();
   const h = location.hash.slice(1);
@@ -1197,17 +1599,35 @@ function route() {
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
   document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   current = fn; fn();
-  const el = scrollTo && document.getElementById(scrollTo);
-  if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); else window.scrollTo(0, 0);
+  const y = restoreY; restoreY = null;
+  const el = y == null && scrollTo && document.getElementById(scrollTo);
+  if (y != null) setTimeout(() => window.scrollTo(0, y), 0);
+  else if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30);
+  else window.scrollTo(0, 0);
+  updateBack();
 }
 function go(h) { if (location.hash.slice(1) === h) route(); else location.hash = h; }
-addEventListener('hashchange', route);
+function goBack() {
+  if (NAV.length < 2) return;
+  NAV.pop(); const prev = NAV[NAV.length - 1];
+  goingBack = true; restoreY = prev.y;
+  if (location.hash.slice(1) === prev.h) { goingBack = false; route(); } else location.hash = prev.h;
+}
+addEventListener('hashchange', () => {
+  const h = location.hash.slice(1) || 'today';
+  if (goingBack) goingBack = false;
+  else if (NAV.length > 1 && NAV[NAV.length - 2].h === h) { NAV.pop(); restoreY = NAV[NAV.length - 1].y; } // browser Back
+  else { NAV[NAV.length - 1].y = window.scrollY; NAV.push({ h, y: 0 }); }
+  route();
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 document.addEventListener('click', e => {
   if (e.target.id === 'sheetBg') { closeSheet(); return; }
   const b = e.target.closest('button, [data-rd]'); if (!b) return;
   const ds = b.dataset;
   if ('close' in ds) closeSheet();
+  else if (b.id === 'navBack') goBack();
+  else if (ds.src) openSourceSheet(ds.src);
   else if (ds.list) openZmanSheet(LISTS[ds.list][+ds.i]);
   else if ('skynow' in ds) clearScrub();
   else if ('locsheet' in ds) openLocSheet();
@@ -1233,17 +1653,22 @@ document.addEventListener('click', e => {
   else if (ds.day != null) { const t = todayRd(); viewRd = ds.day === '0' ? null : (viewRd == null ? t : viewRd) + +ds.day; if (viewRd === t) viewRd = null; renderToday(); }
   else if (ds.mon != null) { if (ds.mon === '0') { cal = null; selRd = null; } else { let m = cal.m + +ds.mon, y = cal.y; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } cal = { y, m }; selRd = rdFromG(y, m, 1); } renderCal(); }
   else if (ds.rd) { selRd = +ds.rd; if (ds.jump) { const g = gFromRd(selRd); cal = { y: g.y, m: g.m }; } renderCal(); $('#detail').scrollIntoView({ block: ds.jump ? 'start' : 'nearest' }); }
-  else if (ds.il != null) { P.israel = ds.il === '1'; save(); rerender(); }
   else if (ds.scheme) { P.scheme = ds.scheme; save(); applyAppearance(); document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x.dataset.scheme === P.scheme)); }
   else if (ds.mode) { P.mode = ds.mode; save(); applyAppearance(); document.querySelectorAll('button[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === P.mode)); }
+  else if (ds.il != null) { P.israel = ds.il === '1'; save(); rerender(); }
   else if (ds.h24 != null) { P.h24 = ds.h24 === '1'; _f = {}; save(); rerender(); }
-  else if (ds.preset) { const keep = { candles: P.sel.candles, havdalah: P.sel.havdalah }; P.sel = Object.assign(keep, clone(PRESETS[ds.preset].sel)); save(); rerender(); $('#presetMsg').textContent = PRESETS[ds.preset].name + ' applied.'; }
-  else if (b.id === 'reset') { const keep = P.places, look = [P.scheme, P.mode]; P = defaults(); P.places = keep; [P.scheme, P.mode] = look; _f = {}; locMsg = ''; save(); rerender(); $('#presetMsg').textContent = 'Defaults restored. Your saved places were kept.'; }
+  else if (ds.preset) {
+    const pr = PRESETS[ds.preset];
+    P.sel = Object.assign({ candles: P.sel.candles, chanukah: P.sel.chanukah }, clone(pr.sel)); if (pr.motzash) P.motzash = pr.motzash;
+    normalise(); save(); rerender(); $('#presetMsg').textContent = pr.name + ' applied.';
+  }
+  else if (b.id === 'reset') { const keep = P.places, look = [P.scheme, P.mode]; P = defaults(); P.places = keep; [P.scheme, P.mode] = look; _f = {}; locMsg = ''; save(); rerender(); $('#presetMsg').textContent = 'Defaults restored. Your saved places and appearance were kept.'; }
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'useGeo') { P.useGeo = t.checked; lastDeleted = null; if (P.useGeo) { save(); rerender(); locate(); } else { locMsg = 'Current location turned off. Choose a place or city.'; save(); rerender(); } }
   else if (t.id === 'city' && t.value !== '') { const c = CITIES[+t.value]; if (setLoc({ name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, c.il, 'c' + c.candles)) locMsg = c.name + ' selected. Candle lighting set to the local custom (' + c.candles + ' min).'; lastDeleted = null; rerender(); }
+  else if (t.id === 'motzash') { P.motzash = t.value; save(); }
   else if (t.dataset.cat) { const k = CAT[t.dataset.cat]; P.sel[k.id] = k.single ? [t.value] : [...document.querySelectorAll(`input[data-cat="${k.id}"]:checked`)].map(i => i.value); save(); }
   else if (t.dataset.cal) { P.cal[t.dataset.cal] = t.checked; save(); renderCal(); }
   else if (t.id === 'showAll') { showAll = t.checked; renderDetail(); }

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zmanim & Luach</title>
+<title>זמנים</title>
 <meta name="description" content="Halachic times for your location, a Jewish calendar alongside the secular one, and the sources behind every zman.">
 <meta name="theme-color" content="#1b4aa0" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Zmanim">
+<meta name="apple-mobile-web-app-title" content="זמנים">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
@@ -48,13 +48,22 @@ h1{font-size:clamp(30px,5vw,46px);margin:0}h2{font-size:28px;margin:0 0 10px}h3{
 a{color:var(--blue)}button,select,input{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .he{font-family:"Frank Ruhl Libre",serif;direction:rtl;unicode-bidi:isolate}
+bdi.hw{font-size:1.04em}
+.tag{display:inline-block;padding:0 8px;border-radius:999px;background:var(--redT);color:var(--red);font-size:13px;font-weight:700;line-height:1.6;white-space:nowrap}
+.sh-tag{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--tint)}.sh-tag p{margin:6px 0 0}
+.src-he{margin:14px 0 6px;padding:14px 16px;border-inline-end:4px solid var(--blue);background:var(--tint);border-radius:10px 0 0 10px;font-family:"Frank Ruhl Libre",serif;font-size:19px;line-height:1.7}
+.src-en{margin-top:4px}
+.who{display:block;margin-top:6px;font-size:15px;line-height:1.5}
+.motz{max-width:820px;margin-top:14px}
 a.term{color:inherit;text-decoration:underline dotted var(--blue);text-decoration-thickness:2px;text-underline-offset:4px}
 a.term:hover{color:var(--blue)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 header{background:var(--field);color:var(--fieldInk);padding-top:env(safe-area-inset-top)}
 .top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-block:14px}
 .brand{display:flex;align-items:baseline;gap:10px;color:inherit;text-decoration:none;margin-inline-end:auto}
-.brand b{font-family:"Frank Ruhl Libre",serif;font-size:26px}.brand span{font-family:"Frank Ruhl Libre",serif;font-size:20px;opacity:.75}
+.brand b{font-family:"Frank Ruhl Libre",serif;font-size:28px}
+.navback{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px 6px 10px;min-height:40px;cursor:pointer;font-weight:700}
+.navback:hover{background:rgba(255,255,255,.22)}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:inherit;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current=page]{background:rgba(255,255,255,.18)}
@@ -70,7 +79,7 @@ nav a:hover{background:rgba(255,255,255,.1)}
 /* Today */
 .daybar{display:flex;flex-wrap:wrap;align-items:end;gap:14px 24px;margin-bottom:18px}
 .daybar .dates{margin-inline-end:auto}
-.hdate{font-size:19px;margin-top:6px}.hdate .he{font-size:22px;margin-left:12px}
+.hdate{margin-top:6px}.hdate .he{font-size:24px}
 .events{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .dnav{display:flex;gap:6px}
 .skyread{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;min-height:76px;margin-top:4px}
@@ -85,7 +94,7 @@ nav a:hover{background:rgba(255,255,255,.1)}
 .list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 .row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:13px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;border-radius:0}
 .row:hover{background:var(--tint)}
-.row .nm{font-weight:700;font-size:18px}.row .nm .he{font-weight:500;color:var(--mute);margin-left:10px;font-size:17px;display:inline-block;white-space:nowrap}
+.row .nm{font-weight:700;font-size:20px;font-family:"Frank Ruhl Libre",serif}
 .row .op{grid-column:1;font-size:14px;color:var(--mute)}
 .row .tm{grid-row:1/span 2;grid-column:2;font-family:"Frank Ruhl Libre",serif;font-size:clamp(28px,4.4vw,38px);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end}
 .row.past{opacity:.55}.row.next{background:var(--tint)}
@@ -115,15 +124,15 @@ nav a:hover{background:rgba(255,255,255,.1)}
 .tg input{width:18px;height:18px;accent-color:var(--blue)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--ink);border-left:1px solid var(--line)}
 .grid .dh{padding:8px 6px;font-weight:700;font-size:14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.cell{min-height:118px;padding:6px 7px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;background:var(--card);text-align:start;font-size:13px;display:flex;flex-direction:column;gap:2px;border-radius:0}
+.cell{direction:ltr;min-height:118px;padding:6px 7px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;background:var(--card);text-align:start;font-size:13px;display:flex;flex-direction:column;gap:2px;border-radius:0}
 .cell:hover{background:var(--tint)}.cell.out{opacity:.38}.cell.sel{outline:2px solid var(--blue);outline-offset:-2px}
 .cell.shab{background:var(--tint)}.cell.today .gd{background:var(--blue);color:var(--bg);border-radius:999px;padding:0 7px}
 .cell .tp{display:flex;justify-content:space-between;align-items:baseline}
 .gd{font-weight:700;font-size:16px}.hd{font-family:"Frank Ruhl Libre",serif;font-size:15px;color:var(--mute)}
 .ev{color:var(--red);font-weight:700;line-height:1.2}.ev.rc,.ev.mod{color:var(--blue)}.ev.mn{color:var(--mute);font-weight:600}
-.ct{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;unicode-bidi:isolate;text-align:left}
 .agenda{display:none;list-style:none;padding:0;margin:0;border-top:2px solid var(--ink)}
-.agenda li button{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
+.agenda li button{direction:ltr;width:100%;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
 .agenda .ad{font-weight:700;font-size:20px;line-height:1}.agenda .ad small{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-top:3px}
 .agenda li.shab button{background:var(--tint)}.agenda li.sel button{outline:2px solid var(--blue);outline-offset:-2px}
 .detail{margin-top:26px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
@@ -169,14 +178,14 @@ input[type=number],input[type=text],input[type=search],select{padding:9px 10px;b
 .zc:hover{border-color:var(--blue);background:var(--tint)}
 .zc .zt{font-family:"Frank Ruhl Libre",serif;font-size:30px;font-variant-numeric:tabular-nums;line-height:1.1}
 .zc .zt.dim{color:var(--mute)}
-.zc .zn{font-weight:700;font-size:18px;margin-top:6px}.zc .he{color:var(--mute);font-size:18px;align-self:flex-start}
+.zc .zn{font-weight:700;font-size:20px;margin-top:6px;font-family:"Frank Ruhl Libre",serif}
 .zc .ze{font-size:14px;color:var(--mute)}.zc .zs{font-size:14px;color:var(--blue);font-weight:600;margin-top:8px}
 .intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
 .intro div{padding:18px;background:var(--tint);border-radius:12px}.intro p{margin:0}
 section.block{margin-top:40px}
 /* Zman page */
-.back{display:inline-flex;min-height:44px;align-items:center;font-weight:600;text-decoration:none}
-.zh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}.zh .he{font-size:clamp(26px,4vw,36px);color:var(--mute)}
+.back{display:inline-flex;gap:.3em;min-height:44px;align-items:center;font-weight:600;text-decoration:none}
+.zh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px}
 .gloss{font-size:19px;color:var(--mute);margin:4px 0 18px}
 .zpage p{max-width:70ch}
 .common{border-inline-start:4px solid var(--blue);background:var(--tint);padding:12px 16px;border-radius:0 10px 10px 0;max-width:72ch;margin:18px 0}
@@ -187,8 +196,8 @@ section.block{margin-top:40px}
 .opt .ob{display:grid;gap:2px}
 .opt .t{font-family:"Frank Ruhl Libre",serif;font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
 .opt:has(input:checked){border-color:var(--blue);background:var(--tint)}
-.srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.srcs a{font-size:14px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
-.srcs a:hover{border-color:var(--blue)}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.srcbtn{font-size:15px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--blue);min-height:40px;cursor:pointer;font-family:"Frank Ruhl Libre",serif;font-weight:700}
+.srcbtn:hover{border-color:var(--blue);background:var(--tint)}
 .pn{display:flex;justify-content:space-between;gap:12px;margin-top:36px;flex-wrap:wrap}
 .pn a{display:grid;padding:12px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;min-width:200px}
 .pn a:hover{border-color:var(--blue)}.pn a small{color:var(--mute)}.pn a.nx{text-align:end;margin-inline-start:auto}
@@ -198,7 +207,7 @@ section.block{margin-top:40px}
 .letters a{min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;text-decoration:none;font-weight:700}
 .letters a:hover{background:var(--tint)}
 .de{padding:16px 10px;border-bottom:1px solid var(--line);scroll-margin-top:80px;border-radius:10px}
-.de h3{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.de h3 .he{color:var(--mute);font-weight:500}
+.de h3{font-size:24px}
 .de .en{color:var(--mute);margin:0 0 4px;font-weight:600}.de p{margin:0;max-width:72ch}
 .de.hit{background:var(--tint);box-shadow:inset 4px 0 0 var(--blue)}
 .de .go{display:inline-block;margin-top:6px;font-weight:600}
@@ -209,7 +218,8 @@ section.block{margin-top:40px}
 </head>
 <body>
 <header><div class="wrap top">
-  <a class="brand" href="#today"><b>Zmanim</b><span>זמנים</span></a>
+  <button class="navback" id="navBack" hidden aria-label="Back">‹ Back</button>
+  <a class="brand" href="#today"><b>זמנים</b></a>
   <nav>
     <a href="#today" data-v="today">Today</a>
     <a href="#calendar" data-v="calendar">Calendar</a>

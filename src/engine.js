@@ -115,15 +115,15 @@ function holidays(hy, israel) {
   else { add(rdFromHeb(hy, 7, 22), 'Shemini Atzeret', 'שמיני עצרת', 'yt'); add(rdFromHeb(hy, 7, 23), 'Simchat Torah', 'שמחת תורה', 'yt'); }
   // Chanukah
   const ch = rdFromHeb(hy, 9, 25);
-  add(ch - 1, 'Erev Chanukah — light 1st candle tonight', 'ערב חנוכה', 'minor');
-  for (let i = 0; i < 8; i++) add(ch + i, 'Chanukah: ' + (i + 1) + ' candle' + (i ? 's' : '') + ' last night' + (i < 7 ? ', ' + (i + 2) + ' tonight' : ''), 'חנוכה', 'chag', { short: 'Chanukah ' + (i + 1) });
+  add(ch - 1, 'Erev Chanukah', 'ערב חנוכה', 'minor', { chanukahEve: 1 });
+  for (let i = 0; i < 8; i++) add(ch + i, 'Chanukah ' + (i + 1), 'חנוכה – יום ' + gematria(i + 1), 'chag', { short: 'Chanukah ' + (i + 1), heShort: 'חנוכה ' + gematria(i + 1), chanukahDay: i + 1 });
   add(rdFromHeb(hy, 10, 10), 'Asara B’Tevet', 'עשרה בטבת', 'fast');
   add(rdFromHeb(hy, 11, 15), 'Tu BiShvat', 'ט״ו בשבט', 'minor');
   if (isLeap(hy)) { add(rdFromHeb(hy, 12, 14), 'Purim Katan', 'פורים קטן', 'minor'); add(rdFromHeb(hy, 12, 15), 'Shushan Purim Katan', 'שושן פורים קטן', 'minor'); }
   let te = rdFromHeb(hy, adar, 13); if (dow(te) === 6) te -= 2;
   add(te, 'Ta’anit Esther', 'תענית אסתר', 'fast');
   add(rdFromHeb(hy, adar, 14), 'Purim', 'פורים', 'chag');
-  add(rdFromHeb(hy, adar, 15), 'Shushan Purim (Jerusalem)', 'שושן פורים', 'chag');
+  add(rdFromHeb(hy, adar, 15), 'Shushan Purim (Jerusalem)', 'שושן פורים (ירושלים)', 'chag');
   // Nisan
   let tb = rdFromHeb(hy, 1, 14); if (dow(tb) === 6) tb -= 2;
   add(tb, 'Ta’anit Bechorot (firstborn)', 'תענית בכורות', 'fast', { firstborn: true });
@@ -145,7 +145,7 @@ function holidays(hy, israel) {
   add(t17, 'Shiva Asar B’Tammuz', 'שבעה עשר בתמוז', 'fast');
   let av = rdFromHeb(hy, 5, 9); if (dow(av) === 6) av++;
   add(av - 1, av - 1 === rdFromHeb(hy, 5, 9) ? 'Shabbat — Tisha B’Av postponed' : 'Erev Tisha B’Av', 'ערב תשעה באב', 'erev', { fastEve: true });
-  add(av, 'Tisha B’Av' + (av !== rdFromHeb(hy, 5, 9) ? ' (observed)' : ''), 'תשעה באב', 'major');
+  add(av, 'Tisha B’Av' + (av !== rdFromHeb(hy, 5, 9) ? ' (observed)' : ''), 'תשעה באב' + (av !== rdFromHeb(hy, 5, 9) ? ' נדחה' : ''), 'major');
   add(rdFromHeb(hy, 5, 15), 'Tu B’Av', 'ט״ו באב', 'minor');
   // Rosh Chodesh
   for (let m = 1; m <= lastMonth(hy); m++) {
@@ -154,9 +154,9 @@ function holidays(hy, israel) {
     const prev = m === 1 ? lastMonth(hy) : m - 1;
     if (monthDays(hy, prev) === 30 || m === 8) {
       // 30th of previous month (for Cheshvan, 30 Tishrei is always present)
-      add(rdFromHeb(hy, m, 1) - 1, 'Rosh Chodesh ' + nm, 'ראש חודש', 'rc');
+      add(rdFromHeb(hy, m, 1) - 1, 'Rosh Chodesh ' + nm, 'ראש חודש ' + monthName(hy, m, true), 'rc');
     }
-    add(rdFromHeb(hy, m, 1), 'Rosh Chodesh ' + nm, 'ראש חודש', 'rc');
+    add(rdFromHeb(hy, m, 1), 'Rosh Chodesh ' + nm, 'ראש חודש ' + monthName(hy, m, true), 'rc');
   }
   // Omer
   const om = rdFromHeb(hy, 1, 15);
