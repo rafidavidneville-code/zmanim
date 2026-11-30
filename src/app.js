@@ -13,22 +13,27 @@ const plain = s => String(s || '').replace(TERM, (m, slug, label) => label || la
 const firstSentence = s => { const t = plain(s), i = t.indexOf('. '); return i > 0 ? t.slice(0, i + 1) : t; };
 const firstStrong = s => { const m = plain(s).match(STRONG); return m ? (HEB.test(m[0]) ? 'rtl' : 'ltr') : null; };
 function bidiItems(src, links) {
-  const items = [], re = new RegExp(TERM.source, 'g'); let last = 0, m;
+  //  …  mark highlighted stretches (see tools/make_sources.py); each piece remembers whether it is highlighted
+  const items = [], re = new RegExp(TERM.source, 'g'); let last = 0, m, mk = false;
   const pushText = str => {
-    const r = /[֐-׿יִ-ﭏ]+/g; let i = 0, mm;
-    while ((mm = r.exec(str))) { if (mm.index > i) items.push({ k: 'x', s: str.slice(i, mm.index) }); items.push({ k: 'h', s: mm[0] }); i = r.lastIndex; }
-    if (i < str.length) items.push({ k: 'x', s: str.slice(i) });
+    for (const part of str.split(/([])/)) {
+      if (part === '') { mk = true; continue; }
+      if (part === '') { mk = false; continue; }
+      const r = /[֐-׿יִ-ﭏ]+/g; let i = 0, mm;
+      while ((mm = r.exec(part))) { if (mm.index > i) items.push({ k: 'x', s: part.slice(i, mm.index), m: mk }); items.push({ k: 'h', s: mm[0], m: mk }); i = r.lastIndex; }
+      if (i < part.length) items.push({ k: 'x', s: part.slice(i), m: mk });
+    }
   };
-  if (links) while ((m = re.exec(src))) { pushText(src.slice(last, m.index)); items.push({ k: 'l', slug: m[1], s: m[2] || label0(m[1]) }); last = re.lastIndex; }
+  if (links) while ((m = re.exec(src))) { pushText(src.slice(last, m.index)); items.push({ k: 'l', slug: m[1], s: m[2] || label0(m[1]), m: mk }); last = re.lastIndex; }
   pushText(src.slice(last));
   return items;
 }
 const isHe = it => !!it && (it.k === 'h' || (it.k === 'l' && HEB.test(it.s)));
 const isNeutral = it => !!it && it.k === 'x' && !LAT.test(it.s);
 function itemHtml(it) {
-  if (it.k !== 'l') return esc(it.s);
-  const d = DICTMAP[it.slug];
-  return d ? `<a class="term" href="#dict-${it.slug}" title="${esc(firstSentence(d.def))}">${esc(it.s)}</a>` : esc(it.s);
+  const d = it.k === 'l' && DICTMAP[it.slug];
+  const h = d ? `<a class="term" href="#dict-${it.slug}" title="${esc(firstSentence(d.def))}">${esc(it.s)}</a>` : esc(it.s);
+  return it.m ? `<mark>${h}</mark>` : h;
 }
 function bidiHtml(items) {
   let out = '';
@@ -236,9 +241,10 @@ function openZmanSheet(r) {
 function openSourceSheet(key) {
   const s = SOURCES[key]; if (!s) return;
   openSheet(`<div class="sh-h"><div><h2 id="sheetT"><bdi>${esc(s.n)}</bdi></h2></div>${closeX}</div>
-    <blockquote class="src-he" dir="rtl" lang="he">${esc(s.he)}</blockquote>
+    <blockquote class="src-he" dir="rtl" lang="he">${esc(s.he).replace(//g, '<mark>').replace(//g, '</mark>')}</blockquote>
     <h3 class="sub">Translation</h3><p class="src-en">${txt(s.en)}</p>
-    <p class="small mute">Hebrew text from Sefaria’s public-domain editions. Translation by this site.</p>
+    ${s.learn ? `<div class="learn"><b>What we learn from this</b><p>${rich(s.learn)}</p></div>` : ''}
+    <p class="small mute">Hebrew text from Sefaria’s public-domain editions. Translation, highlights and notes by this site.</p>
     <div class="sh-act"><a class="btn pri" href="${s.u}" target="_blank" rel="noopener">Read in full on Sefaria ↗</a><button class="btn" data-close>Close</button></div>`);
 }
 const srcChips = keys => `<div class="srcs">${keys.map(k => SOURCES[k] ? `<button class="srcbtn" data-src="${k}"><bdi>${esc(SOURCES[k].n)}</bdi></button>` : '').join('')}</div>`;
