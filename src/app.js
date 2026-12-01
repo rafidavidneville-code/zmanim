@@ -251,7 +251,7 @@ const srcChips = keys => `<div class="srcs">${keys.map(k => SOURCES[k] ? `<butto
 function openLocSheet() {
   const on = P.useGeo;
   openSheet(`<div class="sh-h"><div><h2 id="sheetT">Location</h2><div class="mute">${esc(P.loc.name)}</div></div>${closeX}</div>
-    ${on ? '<p><b>Using your current location.</b> Your saved places are unavailable while this is on.</p><button class="btn" data-geooff>Stop using current location</button>' : ''}
+    ${on ? `<p><b>Using your current location</b>, saved ${ago(P.geoFix && P.geoFix.t)}. Your saved places are unavailable while this is on.</p><div class="sh-act" style="margin-top:0"><button class="btn" data-geoupdate>Update location</button><button class="btn" data-geooff>Stop using current location</button></div>` : ''}
     <div class="sh-places${on ? ' off' : ''}">${P.places.length ? P.places.map((p, i) => `<button class="btn" data-place="${i}" aria-pressed="${isActive(p)}" ${on ? 'disabled' : ''}>${esc(p.name)}</button>`).join('') : '<p class="mute">No saved places yet. Save places in Learn → Location.</p>'}</div>
     <div class="sh-act"><button class="btn pri" data-scrollto="loc">Manage locations →</button><button class="btn" data-close>Close</button></div>`);
 }
@@ -457,6 +457,7 @@ function locPanel() {
   return `<section class="panel" id="loc"><h2>Location</h2>
     <p class="small mute">Now: <b>${esc(P.loc.name)}</b> · ${(+P.loc.lat).toFixed(3)}, ${(+P.loc.lng).toFixed(3)} · ${esc(P.loc.tz)} · ${P.israel ? 'Israel' : 'Diaspora'} calendar</p>
     <label class="switch"><input type="checkbox" role="switch" id="useGeo" ${on ? 'checked' : ''}><span>Use my current location</span></label>
+    ${on && P.geoFix ? `<p class="small mute geoinfo">Position saved ${ago(P.geoFix.t)}. Your browser is only asked again when you tap <button class="linkbtn" id="geoUpdate">Update location</button>.</p>` : ''}
     <div class="msg" id="locMsg">${esc(locMsg)}${lastDeleted ? ' <button class="linkbtn" id="undoDel">Undo</button>' : ''}</div>
     <fieldset id="pick" ${on ? 'disabled' : ''} class="${on ? 'off' : ''}"><legend class="sr">Choose a location</legend>
       <h3 class="sub">My places</h3>
@@ -557,20 +558,34 @@ function applyGeo(lat, lng) {
   setLoc({ name: close ? 'Near ' + n.c.name : 'Current location', lat, lng, elev: close ? n.c.elev : 0, tz: close ? n.c.tz : tz },
     close ? n.c.il : tz === 'Asia/Jerusalem', close ? 'c' + n.c.candles : null);
 }
-function locate() {
-  locMsg = 'Finding your location…'; const m = $('#locMsg'); if (m) m.textContent = locMsg;
+const ago = t => { if (!t) return 'a while ago'; const m = Math.round((Date.now() - t) / MIN); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
+// Ask the browser for the position. Only called when the user turns the switch on or taps "Update location",
+// or silently when the browser reports that location is already allowed (so no prompt can appear).
+function locate(silent) {
+  if (!silent) { locMsg = 'Finding your location…'; const m = $('#locMsg'); if (m) m.textContent = locMsg; }
   const fail = () => {
-    if (P.geoFix) { applyGeo(P.geoFix.lat, P.geoFix.lng); locMsg = 'Couldn’t update your location, so your last known position is used. Turn this off to choose a place instead.'; }
-    else { P.useGeo = false; locMsg = 'Your browser didn’t share a location here, so this has been turned off. Choose a place or city instead.'; }
+    if (silent) return; // keep the last known position quietly
+    if (P.geoFix) locMsg = 'Couldn’t update your location, so your last known position is still used.';
+    else { P.useGeo = false; locMsg = 'Your browser didn’t share a location, so this has been turned off. Choose a place or city instead.'; }
     save(); rerender();
   };
   try {
     navigator.geolocation.getCurrentPosition(p => {
       if (!P.useGeo) return;
       const lat = +p.coords.latitude.toFixed(4), lng = +p.coords.longitude.toFixed(4);
-      P.geoFix = { lat, lng }; applyGeo(lat, lng); locMsg = 'Using your current location.'; save(); rerender();
-    }, fail, { timeout: 12000, maximumAge: 600000 });
+      const moved = !P.geoFix || Math.abs(lat - P.geoFix.lat) > 0.005 || Math.abs(lng - P.geoFix.lng) > 0.005;
+      P.geoFix = { lat, lng, t: Date.now() };
+      if (moved) applyGeo(lat, lng);
+      if (!silent) locMsg = 'Using your current location.';
+      save(); if (moved || !silent) rerender();
+    }, fail, { timeout: 12000, maximumAge: 30 * MIN });
   } catch (err) { fail(); }
+}
+// On opening the site: never prompt. Use the saved position, and refresh it quietly only if the browser
+// already has permission and the saved position is more than 30 minutes old.
+function refreshIfAllowed() {
+  if (!P.useGeo || !P.geoFix || (P.geoFix.t && Date.now() - P.geoFix.t < 30 * MIN)) return;
+  try { navigator.permissions.query({ name: 'geolocation' }).then(s => { if (s.state === 'granted') locate(true); }, () => {}); } catch (e) {}
 }
 
 /* ---------- routing, history & Back ---------- */
@@ -624,6 +639,7 @@ document.addEventListener('click', e => {
   else if (ds.list) openZmanSheet(LISTS[ds.list][+ds.i]);
   else if ('skynow' in ds) clearScrub();
   else if ('locsheet' in ds) openLocSheet();
+  else if ('geoupdate' in ds || b.id === 'geoUpdate') { closeSheet(); locate(false); }
   else if ('geooff' in ds) { P.useGeo = false; locMsg = 'Current location turned off. Choose a place or city.'; save(); rerender(); openLocSheet(); }
   else if (ds.scrollto) { closeSheet(); pendingScroll = ds.scrollto; go('learn'); }
   else if (ds.place != null) { const p = P.places[+ds.place]; if (p && !P.useGeo) { setLoc({ name: p.name, lat: p.lat, lng: p.lng, elev: p.elev, tz: p.tz }, p.il, p.cand); locMsg = p.name + ' selected.'; lastDeleted = null; closeSheet(); rerender(); } }
@@ -674,4 +690,4 @@ document.addEventListener('input', e => {
 });
 setInterval(() => { if ($('#v-today').classList.contains('on') && viewRd == null && $('#sheetBg').hidden && !(SKY && SKY.scrub != null)) renderToday(); }, 60000);
 route();
-if (P.useGeo) locate();
+refreshIfAllowed();
