@@ -68,7 +68,7 @@ function defaults() {
   const c = guessCity(), pr = PRESETS[c.il ? 'israel' : 'diaspora'], sel = clone(pr.sel);
   sel.candles = ['c' + c.candles];
   return { loc: { name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, israel: c.il, h24: c.country !== 'USA', sel, motzash: pr.motzash,
-    cal: { cand: true, chan: true, fast: true, moed: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], scheme: 'techelet', mode: 'auto' };
+    cal: { cand: true, chan: true, fast: true, moed: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], spotNames: [], scheme: 'techelet', mode: 'auto' };
 }
 const validTz = tz => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch (e) { return false; } };
 let P = defaults();
@@ -77,6 +77,7 @@ function normalise() {
   const d = defaults();
   if (!validTz(P.loc.tz)) P.loc = d.loc;
   if (!Array.isArray(P.places)) P.places = [];
+  if (!Array.isArray(P.spotNames)) P.spotNames = [];
   P.cal = Object.assign({}, d.cal, P.cal || {});
   if (P.sel.havdalah) { P.motzash = MOTZASH_MAP[P.sel.havdalah[0]] || P.motzash; delete P.sel.havdalah; }
   if (!OP[P.motzash] || OP[P.motzash].cat.id !== 'tzeis') P.motzash = d.motzash;
@@ -309,8 +310,9 @@ function openSourceSheet(key) {
 const srcChips = keys => `<div class="srcs">${keys.map(k => SOURCES[k] ? `<button class="srcbtn" data-src="${k}"><bdi>${esc(SOURCES[k].n)}</bdi></button>` : '').join('')}</div>`;
 function openLocSheet() {
   const on = P.useGeo;
-  openSheet(`<div class="sh-h"><div><h2 id="sheetT">Location</h2><div class="mute">${esc(P.loc.name)}</div></div>${closeX}</div>
-    ${on ? `<p><b>Using your current location</b>, saved ${ago(P.geoFix && P.geoFix.t)}. Your saved places are unavailable while this is on.</p><div class="sh-act" style="margin-top:0"><button class="btn" data-geoupdate>Update location</button><button class="btn" data-geooff>Stop using current location</button></div>` : ''}
+  const pp = placeParts();
+  openSheet(`<div class="sh-h" id="shLoc"><div><h2 id="sheetT">Location</h2><div class="locbig">${L(pp.main)}</div>${pp.sub ? `<div class="loclabel">${L(pp.sub)}</div>` : ''}</div>${closeX}</div>
+    ${on ? `<p class="small mute">${geoDetails()}</p><div class="msg" id="shLocMsg" aria-live="polite">${locating ? esc(locMsg) : ''}</div><div class="sh-act" style="margin-top:6px"><button class="btn" data-geoupdate ${locating ? 'disabled' : ''}>Update location</button><button class="btn" data-geooff>Stop using current location</button></div><p class="small mute">Saved places are unavailable while current location is on.</p>` : ''}
     <div class="sh-places${on ? ' off' : ''}">${P.places.length ? P.places.map((p, i) => `<button class="btn" data-place="${i}" aria-pressed="${isActive(p)}" ${on ? 'disabled' : ''}>${esc(p.name)}</button>`).join('') : '<p class="mute">No saved places yet. Save places in Learn → Location.</p>'}</div>
     <div class="sh-act"><button class="btn pri" data-scrollto="loc">Manage locations →</button><button class="btn" data-close>Close</button></div>`);
 }
@@ -323,7 +325,7 @@ function renderToday() {
   <div class="daybar"><div class="dates">
     <h1>${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h1>
     <div class="hdate"><bdi class="he">${hebFull(rd)}</bdi></div>
-    <div class="small mute">From sunset: <bdi class="hw">${hebDM(rd + 1)}</bdi> · <button class="linkbtn" data-locsheet>${esc(P.loc.name)}</button>${P.useGeo ? ' (current location)' : ''}</div>
+    <div class="small mute">From sunset: <bdi class="hw">${hebDM(rd + 1)}</bdi> · <button class="linkbtn" data-locsheet>${L(P.loc.name)}</button>${P.useGeo ? ' (current location' + (P.geoFix && P.geoFix.acc ? ', ±' + fmtM(P.geoFix.acc) : '') + ')' : ''}</div>
     <div class="events">${evChips(rd)}</div></div>
     <div class="dnav"><button class="btn" data-day="-1" aria-label="Previous day">←</button><button class="btn" data-day="0">Today</button><button class="btn" data-day="1" aria-label="Next day">→</button></div>
   </div>
@@ -515,10 +517,10 @@ function locPanel() {
   const on = P.useGeo, il = CITIES.filter(x => x.il), wo = CITIES.filter(x => !x.il);
   const opt = x => `<option value="${CITIES.indexOf(x)}" ${x.name === P.loc.name && !on ? 'selected' : ''}>${esc(x.name)}${x.il ? '' : ', ' + esc(x.country)}</option>`;
   return `<section class="panel" id="loc"><h2>Location</h2>
-    <p class="small mute">Now: <b>${esc(P.loc.name)}</b> · ${(+P.loc.lat).toFixed(3)}, ${(+P.loc.lng).toFixed(3)} · ${esc(P.loc.tz)} · ${P.israel ? 'Israel' : 'Diaspora'} calendar</p>
+    <p class="small mute">Now: <b>${L(P.loc.name)}</b> · ${(+P.loc.lat).toFixed(on ? 5 : 3)}, ${(+P.loc.lng).toFixed(on ? 5 : 3)} · ${esc(P.loc.tz)} · ${P.israel ? 'Israel' : 'Diaspora'} calendar</p>
     <label class="switch"><input type="checkbox" role="switch" id="useGeo" ${on ? 'checked' : ''}><span>Use my current location</span></label>
-    ${on && P.geoFix ? `<p class="small mute geoinfo">Position saved ${ago(P.geoFix.t)}. Your browser is only asked again when you tap <button class="linkbtn" id="geoUpdate">Update location</button>.</p>` : ''}
-    <div class="msg" id="locMsg">${esc(locMsg)}${lastDeleted ? ' <button class="linkbtn" id="undoDel">Undo</button>' : ''}</div>
+    ${on && P.geoFix ? `<p class="small mute geoinfo">${geoDetails()} Your browser is only asked again when you tap <button class="linkbtn" id="geoUpdate" ${locating ? 'disabled' : ''}>Update location</button>.</p>${spotForm()}` : ''}
+    <div class="msg" id="locMsg" aria-live="polite">${esc(locMsg)}${lastDeleted ? ' <button class="linkbtn" id="undoDel">Undo</button>' : ''}</div>
     <fieldset id="pick" ${on ? 'disabled' : ''} class="${on ? 'off' : ''}"><legend class="sr">Choose a location</legend>
       <h3 class="sub">My places</h3>
       <div class="places">${P.places.length ? P.places.map((p, i) => `<span class="place${isActive(p) ? ' on' : ''}"><button data-place="${i}">${esc(p.name)}</button><button data-delplace="${i}" aria-label="Delete ${esc(p.name)}">×</button></span>`).join('') : '<span class="mute small">No saved places yet. Choose a city or enter coordinates, then save it below.</span>'}</div>
@@ -533,6 +535,7 @@ function locPanel() {
       </div><button class="btn" id="saveLoc" style="margin-top:10px">Use these coordinates</button></details>
     </fieldset>
     <div class="saveplace"><label class="f">Save the current location as a place<input type="text" id="placeName" placeholder="e.g. Home, Parents"></label><button class="btn pri" id="savePlace">Save place</button></div>
+    <p class="small mute" style="margin-top:14px">Place names © OpenStreetMap contributors, Who’s On First and GeoNames. Elevation from Open-Meteo.</p>
   </section>`;
 }
 function renderLearnHome() {
@@ -633,42 +636,207 @@ function setLoc(l, il, cand) {
   _f = {}; cal = null; selRd = null; viewRd = null; save(); return true;
 }
 function nearest(lat, lng) { let best = null, bd = 1e9; for (const c of CITIES) { const d = Math.hypot(c.lat - lat, (c.lng - lng) * Math.cos(lat * RAD)); if (d < bd) { bd = d; best = c; } } return { c: best, km: bd * 111 }; }
-function applyGeo(lat, lng) {
-  const n = nearest(lat, lng), close = n.km < 40;
+const ago = t => { if (!t) return 'a while ago'; const m = Math.round((Date.now() - t) / MIN); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
+
+/* ---------- Naming the current location ----------
+   1. OpenStreetMap (online): neighbourhood and town, in Hebrew in Israel. Works wherever the page may reach other sites.
+   2. The built-in lists, places-il.json and places-world.json (tools/make_places.py): used when outside requests
+      are blocked, e.g. in the Claude app. Each is loaded only when needed.
+   3. A name the user gave this spot, which always wins. */
+const PLACES = {}, placesP = {};
+const loadPlaces = key => placesP[key] || (placesP[key] = fetch(`places-${key}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(d => (PLACES[key] = d)));
+const kmBetween = (a, b, c, d) => Math.hypot(a - c, (b - d) * Math.cos((a + c) / 2 * RAD)) * 111.2;
+const inIsrael = (lat, lng) => lat > 29.4 && lat < 33.4 && lng > 34.2 && lng < 35.95;
+const reach = pop => Math.max(0.8, 0.011 * Math.sqrt(pop || 400)); // rough radius of a town in km, from its population
+function inRing(lat, lng, r) { // r is a flat [lat, lng, lat, lng, …] outline
+  let ins = false;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const yi = r[i], xi = r[i + 1], yj = r[j], xj = r[j + 1];
+    if ((yi > lat) !== (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) ins = !ins;
+  }
+  return ins;
+}
+function builtinPlace(lat, lng) {
+  const sc = (la, ln, pop, f) => kmBetween(lat, lng, la, ln) / Math.max(0.8, f * Math.sqrt(pop || 400));
+  if (inIsrael(lat, lng)) {
+    const D = PLACES.il; if (!D) return null;
+    // neighbourhood: inside a mapped boundary, or within 350 m of a listed one
+    let hood = null, hd = 1e9;
+    for (const h of D.hood) {
+      if (Math.abs(h[2] - lat) > 0.06) continue;
+      if (h[4].some(r => inRing(lat, lng, r))) { hood = h; hd = 0; break; }
+      const d = kmBetween(lat, lng, h[2], h[3]); if (d < hd) { hd = d; hood = h; }
+    }
+    if (hd > 0.35) hood = null;
+    // the city or council whose boundary the spot is in
+    // (a regional council's outline can surround a town it doesn't include, so a town's boundary wins)
+    let muni = null;
+    for (const m of D.muni) {
+      const bx = m[2]; if (lat < bx[0] || lat > bx[2] || lng < bx[1] || lng > bx[3]) continue;
+      if (m[3].some(r => inRing(lat, lng, r)) && (!muni || muni[1] && !m[1])) muni = m;
+    }
+    // the nearest town, measured against its rough extent (from its population); also the nearest known elevation
+    let town = null, best = 1e9, elev = null, ed = 1e9;
+    for (const t of D.il) {
+      if (Math.abs(t[2] - lat) > 0.4) continue;
+      const d = kmBetween(lat, lng, t[2], t[3]), s = sc(t[2], t[3], t[4], 0.013);
+      if (t[5] > -999 && d < ed) { ed = d; elev = t[5]; }
+      if (s < best) { best = s; town = t; }
+    }
+    const tName = town ? town[1] || town[0] : '';
+    // a city or local council names the spot; in a regional council the village does, if the spot is in one
+    const city = muni && !muni[1] ? muni[0] : town && best <= 1.6 ? tName : muni ? muni[0] : tName;
+    if (!city) return null;
+    // elevation: the neighbourhood's, else the named town's, else the nearest town's within 3 km
+    const el = hood && hood[5] > -999 ? hood[5] : muni && !muni[1] && muni[4] > -999 ? muni[4] : ed < 3 ? elev : null;
+    return { hood: hood ? hood[1] || hood[0] : '', city, near: !muni && !hood && best > 1.6 ? kmBetween(lat, lng, town[2], town[3]) : 0, elevTown: el };
+  }
+  const W = PLACES.world; if (!W) return null;
+  // elsewhere: the local place (a suburb or town) and, if it lies inside a big city, that city too
+  let place = null, ps = 1e9, cont = null, cr = 1e9, any = null, as = 1e9;
+  const near = W.w.filter(w => Math.abs(w[1] - lat) < 1);
+  for (const w of near) { const s = sc(w[1], w[2], w[3], 0.011); if (s < as) { as = s; any = w; } if (s <= 1 && w[3] < 300000 && s < ps) { ps = s; place = w; } }
+  if (!any) return null;
+  if (!place) { place = any; ps = as; }
+  for (const w of near) { // the big city that best covers the spot
+    if (w === place || w[3] < 300000 || w[3] < 3 * place[3]) continue;
+    const s = sc(w[1], w[2], w[3], 0.011); if (s <= 1 && s < cr) { cr = s; cont = w; }
+  }
+  return { hood: cont && ps <= 1 ? place[0] : '', city: cont && ps <= 1 ? cont[0] : place[0], near: ps > 1.6 ? kmBetween(lat, lng, place[1], place[2]) : 0, elevTown: place[4] > -999 && ps <= 1.6 ? place[4] : null };
+}
+const timeout = (pr, ms) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+async function osmPlace(lat, lng) {
+  const he = inIsrael(lat, lng);
+  const r = await timeout(fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&addressdetails=1&lat=${lat}&lon=${lng}&accept-language=${he ? 'he' : 'en'}`), 7000);
+  const a = (await r.json()).address || {};
+  const city = (a.city === 'New York' || a.city === 'City of New York') && a.borough ? a.borough : a.city || a.town || a.village || a.municipality || a.hamlet || a.county || '';
+  let hood = a.neighbourhood || a.suburb || a.quarter || a.city_district || a.residential || '';
+  if (hood === city) hood = '';
+  return hood || city ? { hood, city } : null;
+}
+async function mapElevation(lat, lng) {
+  const r = await timeout(fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lng}`), 6000);
+  const e = (await r.json()).elevation; return Array.isArray(e) && isFinite(e[0]) ? Math.round(e[0]) : null;
+}
+async function describePlace(lat, lng) {
+  const key = inIsrael(lat, lng) ? 'il' : 'world', got = await loadPlaces(key);
+  const b = builtinPlace(lat, lng) || {};
+  const pl = { hood: b.hood || '', city: b.city || '', near: b.near || 0, src: got ? 'builtin' : '', elevTown: b.elevTown == null ? null : b.elevTown, elevMap: null };
+  const [o, e] = await Promise.allSettled([osmPlace(lat, lng), mapElevation(lat, lng)]);
+  if (o.status === 'fulfilled' && o.value) Object.assign(pl, o.value, { near: 0, src: 'osm' });
+  if (e.status === 'fulfilled' && e.value != null) pl.elevMap = e.value;
+  return pl;
+}
+const spotName = g => { const s = (P.spotNames || []).find(x => kmBetween(x.lat, x.lng, g.lat, g.lng) < 0.2); return s ? s.name : ''; };
+const fmtKm = d => d < 10 ? d.toFixed(1) + ' km' : Math.round(d) + ' km';
+const fmtM = m => m >= 1000 ? (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' km' : Math.round(m) + ' m';
+// The neighbourhood on its own line and the town under it, when both are known well enough
+function placeParts() {
+  const g = P.geoFix;
+  if (!P.useGeo || !g || spotName(g) || !g.place || !g.place.hood || g.acc > 500) return { main: P.loc.name, sub: '' };
+  return { main: g.place.hood, sub: g.place.city };
+}
+function placeLabel(g) {
+  const own = spotName(g); if (own) return own;
+  const pl = g.place; if (!pl || !pl.city) return 'Current location';
+  if (g.acc > 1500) return 'Around ' + pl.city;                     // too rough to name a neighbourhood
+  if (pl.hood && !(g.acc > 500)) return pl.hood + ', ' + pl.city;
+  if (pl.near) return 'Near ' + pl.city + ' (' + fmtKm(pl.near) + ')';
+  return pl.city;
+}
+// Elevation, best first: GPS altitude when the device reports it well, then a terrain map, then the nearest town.
+function geoElev(g, n) {
+  if (g.alt != null && g.altAcc != null && g.altAcc <= 25) return { m: g.alt, src: 'from your device’s GPS' };
+  const pl = g.place || {};
+  if (pl.elevMap != null) return { m: pl.elevMap, src: 'from a terrain map' };
+  if (pl.elevTown != null) return { m: pl.elevTown, src: 'the town’s height (no exact reading here)' };
+  if (n && n.km < 15) return { m: n.c.elev, src: 'of ' + n.c.name };
+  return { m: 0, src: 'unknown, so sea level is used' };
+}
+function applyGeo() {
+  const g = P.geoFix; if (!g) return;
+  const n = nearest(g.lat, g.lng), close = n.km < 40;
   let tz = 'UTC'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) {}
   if (tz === 'Asia/Hebron' || tz === 'Asia/Gaza') tz = 'Asia/Jerusalem';
-  setLoc({ name: close ? 'Near ' + n.c.name : 'Current location', lat, lng, elev: close ? n.c.elev : 0, tz: close ? n.c.tz : tz },
-    close ? n.c.il : tz === 'Asia/Jerusalem', close ? 'c' + n.c.candles : null);
+  // the city's usual candle-lighting time is applied only on arriving near a different city, never on a refresh
+  const newCity = g.city !== n.c.name; g.city = n.c.name;
+  setLoc({ name: placeLabel(g), lat: g.lat, lng: g.lng, elev: geoElev(g, n).m, tz: close ? n.c.tz : tz },
+    close ? n.c.il : tz === 'Asia/Jerusalem', close && newCity ? 'c' + n.c.candles : null);
 }
-const ago = t => { if (!t) return 'a while ago'; const m = Math.round((Date.now() - t) / MIN); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
+// One precise reading: watch the GPS for up to `ms`, keep the most accurate fix, stop early once it is within 15 m.
+function getFix(ms, progress) {
+  return new Promise((resolve, reject) => {
+    let best = null, id = null, done = false, tm = null, tick = null, improved = 0;
+    const t0 = Date.now();
+    const end = err => { if (done) return; done = true; clearTimeout(tm); clearInterval(tick); try { navigator.geolocation.clearWatch(id); } catch (e) {} best ? resolve(best) : reject(err || new Error('no position')); };
+    // stop once the reading stops improving: after 5 s, if it hasn't got better for 3 s
+    tick = setInterval(() => { if (best && Date.now() - t0 > 5000 && Date.now() - improved > 3000) end(); }, 500);
+    try {
+      id = navigator.geolocation.watchPosition(p => {
+        const c = p.coords, f = { lat: +c.latitude.toFixed(6), lng: +c.longitude.toFixed(6), acc: Math.max(1, Math.round(c.accuracy || 0)),
+          alt: c.altitude == null ? null : Math.round(c.altitude), altAcc: c.altitudeAccuracy == null ? null : Math.round(c.altitudeAccuracy) };
+        if (!best || f.acc < best.acc - 2) improved = Date.now();
+        if (!best || f.acc <= best.acc) best = f;
+        if (progress) progress(best);
+        if (best.acc <= 15) end();
+      }, e => { if (e.code === 1 || e.code === 3) end(e); }, { enableHighAccuracy: true, maximumAge: 0, timeout: ms });
+      tm = setTimeout(end, ms);
+    } catch (e) { end(e); }
+  });
+}
+let locating = false;
+const showLocMsg = () => { for (const id of ['#locMsg', '#shLocMsg']) { const m = $(id); if (m) m.textContent = locMsg; } };
 // Ask the browser for the position. Only called when the user turns the switch on or taps "Update location",
 // or silently when the browser reports that location is already allowed (so no prompt can appear).
 function locate(silent) {
-  if (!silent) { locMsg = 'Finding your location…'; const m = $('#locMsg'); if (m) m.textContent = locMsg; }
-  const fail = () => {
-    if (silent) return; // keep the last known position quietly
-    if (P.geoFix) locMsg = 'Couldn’t update your location, so your last known position is still used.';
-    else { P.useGeo = false; locMsg = 'Your browser didn’t share a location, so this has been turned off. Choose a place or city instead.'; }
-    save(); rerender();
-  };
-  try {
-    navigator.geolocation.getCurrentPosition(p => {
+  if (locating) return; locating = true;
+  if (!silent) { locMsg = 'Finding your location…'; showLocMsg(); }
+  getFix(silent ? 8000 : 12000, silent ? null : f => { locMsg = 'Finding your location… accurate to ' + fmtM(f.acc) + (f.acc > 15 ? ' so far' : ''); showLocMsg(); })
+    .then(f => {
+      locating = false;
       if (!P.useGeo) return;
-      const lat = +p.coords.latitude.toFixed(4), lng = +p.coords.longitude.toFixed(4);
-      const moved = !P.geoFix || Math.abs(lat - P.geoFix.lat) > 0.005 || Math.abs(lng - P.geoFix.lng) > 0.005;
-      P.geoFix = { lat, lng, t: Date.now() };
-      if (moved) applyGeo(lat, lng);
-      if (!silent) locMsg = 'Using your current location.';
-      save(); if (moved || !silent) rerender();
-    }, fail, { timeout: 12000, maximumAge: 30 * MIN });
-  } catch (err) { fail(); }
+      const old = P.geoFix, moved = !old || kmBetween(f.lat, f.lng, old.lat, old.lng) > 0.04;
+      P.geoFix = Object.assign({}, f, { t: Date.now(), place: moved ? null : old.place, city: old && old.city });
+      applyGeo();
+      locMsg = f.acc > 1500 ? 'Your device gave only a rough position (accurate to ' + fmtM(f.acc) + '). Turn on precise location for this browser to see your neighbourhood.' : silent ? locMsg : 'Using your current location.';
+      save(); rerender(); refreshSheet();
+      if (moved || !old.place || old.place.src !== 'osm') describePlace(f.lat, f.lng).then(pl => {
+        if (!P.useGeo || !P.geoFix || P.geoFix.lat !== f.lat || P.geoFix.lng !== f.lng) return;
+        P.geoFix.place = pl; applyGeo(); save(); rerender(); refreshSheet();
+      });
+    }, () => {
+      locating = false;
+      if (silent) return; // keep the last known position quietly
+      if (P.geoFix) locMsg = 'Couldn’t update your location, so your last known position is still used.';
+      else { P.useGeo = false; locMsg = 'Your browser didn’t share a location, so this has been turned off. Choose a place or city instead.'; }
+      save(); rerender(); refreshSheet();
+    });
 }
 // On opening the site: never prompt. Use the saved position, and refresh it quietly only if the browser
 // already has permission and the saved position is more than 30 minutes old.
 function refreshIfAllowed() {
-  if (!P.useGeo || !P.geoFix || (P.geoFix.t && Date.now() - P.geoFix.t < 30 * MIN)) return;
+  if (!P.useGeo || !P.geoFix) return;
+  if (!P.geoFix.place) describePlace(P.geoFix.lat, P.geoFix.lng).then(pl => { if (P.useGeo && P.geoFix && !P.geoFix.place) { P.geoFix.place = pl; applyGeo(); save(); rerender(); } });
+  if (P.geoFix.t && Date.now() - P.geoFix.t < 30 * MIN) return;
   try { navigator.permissions.query({ name: 'geolocation' }).then(s => { if (s.state === 'granted') locate(true); }, () => {}); } catch (e) {}
 }
+// What the site knows about the current position, for the location panel and pop-up
+function geoDetails() {
+  const g = P.geoFix; if (!P.useGeo || !g) return '';
+  const el = geoElev(g, nearest(g.lat, g.lng)), pl = g.place, own = spotName(g);
+  const src = own ? 'You named this spot.' : !pl ? 'Looking up the name…' : pl.src === 'osm' ? 'Name from OpenStreetMap.'
+    : pl.src === 'builtin' ? 'Name from the built-in list of towns and neighbourhoods (this page can’t reach online maps here).' : 'No place names available here.';
+  return `${g.acc ? 'Accurate to ' + fmtM(g.acc) + ' · ' : ''}${el.m} m above sea level, ${el.src} · updated ${ago(g.t)}. ${src}`;
+}
+const spotForm = () => {
+  const g = P.geoFix; if (!P.useGeo || !g) return '';
+  const own = spotName(g);
+  return `<details class="spot"><summary>${own ? 'Change your name for this spot' : 'Not the right name? Name this spot'}</summary>
+    <div class="saveplace"><label class="f">Name for this spot<input type="text" id="spotName" value="${esc(own)}" placeholder="e.g. Home, or your neighbourhood"></label><button class="btn pri" id="saveSpot">Save name</button>${own ? '<button class="btn" id="delSpot">Use the map’s name</button>' : ''}</div>
+    <p class="small mute">Used whenever you’re within 200 m of here.</p></details>`;
+};
+function refreshSheet() { if ($('#shLoc')) openLocSheet(); }
+window.zmanimPlaces = { loadPlaces, builtinPlace, placeLabel }; // for tools/check_places.py
 
 /* ---------- routing, history & Back ---------- */
 let current = () => {}, pendingScroll = null, restoreY = null;
@@ -723,7 +891,14 @@ document.addEventListener('click', e => {
   else if (ds.list) openZmanSheet(LISTS[ds.list][+ds.i]);
   else if ('skynow' in ds) clearScrub();
   else if ('locsheet' in ds) openLocSheet();
-  else if ('geoupdate' in ds || b.id === 'geoUpdate') { closeSheet(); locate(false); }
+  else if ('geoupdate' in ds || b.id === 'geoUpdate') { locate(false); refreshSheet(); }
+  else if (b.id === 'saveSpot' && P.geoFix) {
+    const name = $('#spotName').value.trim().slice(0, 40), g = P.geoFix;
+    P.spotNames = (P.spotNames || []).filter(x => kmBetween(x.lat, x.lng, g.lat, g.lng) >= 0.2);
+    if (name) P.spotNames.push({ lat: g.lat, lng: g.lng, name });
+    P.spotNames = P.spotNames.slice(-50); applyGeo(); locMsg = name ? 'This spot is now called ' + name + '.' : 'Name removed.'; save(); rerender();
+  }
+  else if (b.id === 'delSpot' && P.geoFix) { const g = P.geoFix; P.spotNames = (P.spotNames || []).filter(x => kmBetween(x.lat, x.lng, g.lat, g.lng) >= 0.2); applyGeo(); locMsg = 'Using the map’s name again.'; save(); rerender(); }
   else if ('geooff' in ds) { P.useGeo = false; locMsg = 'Current location turned off. Choose a place or city.'; save(); rerender(); openLocSheet(); }
   else if (ds.scrollto) { closeSheet(); pendingScroll = ds.scrollto; go('learn'); }
   else if (ds.place != null) { const p = P.places[+ds.place]; if (p && !P.useGeo) { setLoc({ name: p.name, lat: p.lat, lng: p.lng, elev: p.elev, tz: p.tz }, p.il, p.cand); locMsg = p.name + ' selected.'; lastDeleted = null; closeSheet(); rerender(); } }

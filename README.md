@@ -21,6 +21,20 @@ Open `index.html` in a browser. No build step or server is needed.
 
 Checks (Playwright with Chrome): `python3 tools/check_sources.py` opens every source pop-up and checks highlights, notes and Hebrew word order; `python3 tools/check_hebrew_order.py` checks Hebrew word order across the pages. To host it, enable GitHub Pages on this repository (Settings → Pages → deploy from the `main` branch, root folder).
 
+## Location
+
+With “Use my current location” on, the site takes one precise reading: it watches the device’s GPS for up to 12 seconds and keeps the most accurate fix, stopping as soon as it is within 15 m or stops improving. It shows how accurate the fix is (for example “±8 m”) and names the spot by neighbourhood and town, in Hebrew in Israel:
+
+1. **OpenStreetMap** (Nominatim reverse geocoding), wherever the page may contact other sites, for example on GitHub Pages.
+2. **Built-in lists** (`places-il.json`, `places-world.json`), wherever outside requests are blocked, for example inside the Claude app. In Israel and Judea and Samaria the town comes from municipal boundaries and the neighbourhood from Who’s On First, which knows a few hundred neighbourhoods (most in Jerusalem, Tel Aviv and Haifa). Elsewhere names come from GeoNames, including neighbourhoods of the main communities (Borough Park, Stamford Hill and so on). Rebuild them with `tools/make_places.py`.
+3. **Your own name for a spot**, which always wins within 200 m.
+
+Elevation, used by the elevation-adjusted sunrise and sunset, comes from the GPS altitude when the device reports it accurately, otherwise from Open-Meteo’s terrain data, otherwise from the town’s height in the built-in list.
+
+`python3 tools/check_location.py` checks the built-in names for well-known neighbourhoods and runs the whole flow with a simulated GPS.
+
+Data credits: © OpenStreetMap contributors (ODbL; also the source of the municipal boundaries in [israel-municipalities-polygons](https://github.com/idoivri/israel-municipalities-polygons), so `places-il.json` is available under the ODbL), [Who’s On First](https://whosonfirst.org) (CC BY 4.0), [GeoNames](https://www.geonames.org) (CC BY 4.0), [Open-Meteo](https://open-meteo.com) elevation (Copernicus DEM).
+
 ## Source layout
 `index.html` is the built page. Its parts are kept in `src/`:
 - `shell.html`: markup and styles
