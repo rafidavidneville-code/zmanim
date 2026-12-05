@@ -2,9 +2,10 @@
 
 A single-page website for halachic times (zmanim) and a Jewish calendar alongside the secular calendar.
 
-- **Today**: your chosen zmanim for your location, in time order, with candle lighting, Shabbat/Yom Tov end, fast and Erev Pesach times on the right days. Tap any zman for a short explanation and a link to its page.
+- **Today**: your chosen zmanim for your location, in time order. On the right days it adds candle lighting, the end of Shabbat and Yom Tov, fast start and end, ner Chanukah (including Erev Shabbat and Motzaei Shabbat), bedikat and biur chametz, the seder and afikoman, the Omer count, shofar, lulav, sukkah, megillah and Tisha B'Av chatzot. Tap any zman for a short explanation and a link to its page.
 - **Calendar**: secular month grid with Hebrew dates, chagim, Shabbatot, fasts, Rosh Chodesh and Omer; tap any day for its zmanim.
 - **Learn**: the settings hub (location, saved places, current location, Israel/Diaspora, 12/24-hour, presets) and a card for each zman. Each zman has its own page (`#learn-<name>`) explaining the opinions, what is commonly followed and why, with Sefaria sources, where you choose your opinions.
+- **צומות וחגים** (`#moadim`, `#moed-<name>`): what times matter on each fast and festival and why, with sources. Fast start and end use the opinions chosen on the alot and tzeit pages.
 - **Dictionary**: the Hebrew and Aramaic terms used on the site. Terms in the text link to their entries (`#dict-<term>`).
 
 - **Sun chart**: a 24-hour chart of the sun's height above or below the horizon, with your zmanim marked on it. Drag or hover across it (or use the arrow keys, and Page Up/Page Down to jump between zmanim) to see the time, the sun's angle, the sha'ah zmanit and the next zman.
@@ -16,7 +17,9 @@ Settings are saved in the browser.
 `manifest.json` and the files in `icons/` let the site be installed as an app. Open the hosted site (for example on GitHub Pages) in Safari and choose Share → Add to Home Screen, or use Install app in Chrome. The PNG icons are rendered from `icons/icon.svg` (`icon-maskable.svg` keeps the artwork in Android's safe zone).
 
 ## Running it
-Open `index.html` in a browser. No build step or server is needed. To host it, enable GitHub Pages on this repository (Settings → Pages → deploy from the `main` branch, root folder).
+Open `index.html` in a browser. No build step or server is needed.
+
+Checks (Playwright with Chrome): `python3 tools/check_sources.py` opens every source pop-up and checks highlights, notes and Hebrew word order; `python3 tools/check_hebrew_order.py` checks Hebrew word order across the pages. To host it, enable GitHub Pages on this repository (Settings → Pages → deploy from the `main` branch, root folder).
 
 ## Source layout
 `index.html` is the built page. Its parts are kept in `src/`:
@@ -35,4 +38,4 @@ python3 build.py
 ```
 
 ## Disclaimer
-Times are astronomical calculations, normally accurate to about a minute. Follow your community's luach and your rav for practical halachah.
+Times are astronomical calculations, normally accurate to about a minute. A spot check against chabad.org's Tel Aviv times for 4 December 2026 agreed to within a minute on every zman. Follow your community's luach and your rav for practical halachah.

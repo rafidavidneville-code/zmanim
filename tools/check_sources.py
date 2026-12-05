@@ -13,7 +13,7 @@ async def main():
         for w in (1100,390):
             ctx=await b.new_context(viewport={'width':w,'height':900},timezone_id='Asia/Hebron'); pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
             await pg.goto(U+'#learn'); await pg.wait_for_timeout(400)
-            pages=['#learn']+await pg.evaluate("[...document.querySelectorAll('a.zc')].map(a=>a.getAttribute('href'))")
+            pages=['#learn','#moadim']+await pg.evaluate("[...document.querySelectorAll('a.zc')].map(a=>a.getAttribute('href'))")
             seen={}; problems=[]; wrong=0
             for pgh in pages:
                 await pg.goto(U+pgh); await pg.wait_for_timeout(200)

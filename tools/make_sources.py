@@ -169,6 +169,33 @@ S = dict([
                    'en': 'By this calculation, ראש חודש תשרי is never fixed on Sunday, Wednesday or Friday; the sign for them is אד״ו.'}),
 ])
 
+# ---- fasts and festivals ----
+S.update(dict([
+    sa('sa431_1', 431, 1, 'At the start of the night of the fourteenth of ניסן we search for חמץ by the light of a candle, in holes and cracks, in every place where חמץ is usually brought.'),
+    sa('sa470_1', 470, 1, 'The firstborn fast on ערב פסח, whether firstborn of the father or of the mother.', None, 'בין בכור מאם.'),
+    sa('sa471_1', 471, 1, 'It is forbidden to eat bread from the tenth hour onward, so that one will eat the מצה with appetite.', None, 'כדי שיאכל מצה לתאבון'),
+    sa('sa472_1', 472, 1, 'His table should be set while it is still day, so that he can eat as soon as it is dark … but he should not say קידוש until it is dark.'),
+    sa('sa489_1', 489, 1, 'On the second night, after ערבית, we begin counting the עומר; if one forgot to count at the start of the night, he may go on counting all night.', None, 'הולך וסופר כל הלילה'),
+    sa('sa489_2', 489, 2, 'If on a cloudy day they erred and said the ברכה and counted, they count again when it is dark. The meticulous do not count until צאת הכוכבים, and that is proper.'),
+    mb('mb494_1', 494, 1, 'We delay ערבית on the night שבועות begins until צאת הכוכבים, so that the days of the count are forty-nine complete days (תמימות).', None, 'מ"ט יום תמימות'),
+    sa('sa553_2', 553, 2, 'תשעה באב: its night is like its day in every respect. One eats only while it is still day, and its בין השמשות is forbidden, as on יום כיפור.', None, 'אסור כיום הכפורים'),
+    sa('sa555_1', 555, 1, 'The custom is not to put on תפילין or טלית at שחרית on תשעה באב … and at מנחה we put on ציצית and תפילין and say the ברכות over them.'),
+    sa('sa556_1', 556, 1, 'When the night of תשעה באב falls on Saturday night, on seeing a flame one says בורא מאורי האש, without the ברכה over spices. On the night after תשעה באב one makes הבדלה over a cup, without a flame or spices.'),
+    sa('sa559_3', 559, 3, 'On the night and day of תשעה באב we sit on the ground in the בית כנסת until מנחה. רמ״א: Today the custom is to sit on benches as soon as we leave the בית כנסת after שחרית, and to draw out the קינות until a little before חצות.', None, 'עד מעט קדם חצות.'),
+    mb('mb559_12', 559, 12, '…and with this, the time extends until חצות, when one may sit on a bench.'),
+    sa('sa588_1', 588, 1, 'The time for blowing the שופר is by day, not by night. Its mitzvah is from הנץ החמה onward; if one blew from when עמוד השחר rose, he has fulfilled his obligation.', None, 'ואם תקע משעלה עמוד השחר יצא'),
+    sa('sa608_1', 608, 1, 'We eat and stop before בין השמשות, because one must add from the weekday onto the holy day; this addition has no fixed measure, but before בין השמשות — 1,500 אמות before night — one must add something, a little or a lot.'),
+    sa('sa639_3', 639, 3, 'Eating in the סוכה on the first night of יום טוב is an obligation; even a כזית of bread fulfils it. … רמ״א: He should not eat on the first night until it is definitely night, and should eat before midnight.', None, 'ויאכל קדם חצות לילה'),
+    sa('sa652_1', 652, 1, 'The mitzvah of לולב is by day, not by night, and the whole day is valid … Its time is from הנץ החמה, and its main mitzvah is at the time of הלל; one who must set out early on a journey may take it from when עמוד השחר rises.', None, 'נוטלו משעלה עמוד השחר.'),
+    mb('mb679_2', 679, 2, '“While it is still broad day” — but only after פלג המנחה, an hour and a quarter before night, as in 672. And the אחרונים write that one must put in enough oil to burn half an hour after צאת הכוכבים (and the same with candles) … and that לכתחילה one should pray מנחה first and then light.'),
+    sa('sa681_1', 681, 1, 'On מוצאי שבת we do not make הבדלה over the נר חנוכה, since one may not benefit from its light, and one does not say the ברכה over a flame until one benefits from its light.'),
+    mb('mb681_2', 681, 2, '“Before הבדלה” — although הבדלה is the more frequent mitzvah, whatever lets us delay leaving שבת is better, and the lighting also publicises the miracle. If one forgot אתה חוננתנו, he says המבדיל בין קודש לחול and then lights.', None, 'ואח"כ ידליק'),
+    mb('mb681_3', 681, 3, 'Know that the ט״ז and several אחרונים who follow him disagree with the שולחן ערוך and רמ״א, holding that הבדלה comes before נר חנוכה because it is more frequent. … So in the בית כנסת one should not change the custom of lighting first and then making הבדלה; and at home, one may follow either view.', 'ודע דט"ז'),
+    sa('sa687_1', 687, 1, 'One must read the מגילה at night and read it again by day. The night reading may be done all night; the day reading all day, from הנץ החמה until the end of the day; and if one read it from when עמוד השחר rose, he has fulfilled his obligation.'),
+    sa('sa688_1', 688, 1, 'Cities surrounded by a wall since the days of יהושע בן נון, even if no longer walled, read on the fifteenth.', None, 'קורין בט"ו'),
+    sa('sa692_4', 692, 4, 'Someone under some pressure, who cannot go to the בית כנסת and would have to wait until after the congregation has read, and for whom fasting so long is hard, may hear the reading while it is still day, from פלג המנחה onward. רמ״א: But he may not eat before hearing the מגילה, even if the fast is hard for him.'),
+]))
+
 # ---- highlights and "what we learn" notes ----
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from source_notes import NOTES

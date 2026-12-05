@@ -59,7 +59,7 @@ const CATS = [
       'Five מילין of 24 minutes, the longest common estimate of a [[mil|מיל]]. A strong [[chumra|חומרא]], used by few, mostly for when a fast begins.']
   ],
     brief: 'The first light on the eastern horizon and the start of the halachic day. A daytime [[mitzvah|מצוה]] done from now counts [[bedieved|בדיעבד]], and minor fasts begin.',
-    about: 'עלות השחר is the first light on the eastern horizon. The [[gemara|גמרא]] (פסחים צ״ג ע״ב–צ״ד ע״א) records two views of how long it is before sunrise — five [[mil|מילין]] or four — and concludes with four. In [[halachah|הלכה]] it starts the day: a daytime [[mitzvah|מצוה]] done after it counts, at least [[bedieved|בדיעבד]], and a minor [[taanit|תענית]] begins then.',
+    about: 'עלות השחר is the first light on the eastern horizon. The [[gemara|גמרא]] (פסחים צ״ג ע״ב–צ״ד ע״א) records two views of how long it is before sunrise — five [[mil|מילין]] or four — and concludes with four. In [[halachah|הלכה]] it starts the day: a daytime [[mitzvah|מצוה]] done after it counts, at least [[bedieved|בדיעבד]], and a minor [[taanit|תענית]] begins then. You can choose a separate עלות השחר for the start of fasts below.',
     common: 'Most calendars print 72 minutes or its degree equivalent, 16.1°. Degrees follow how dark the sky actually is, so they are generally preferred far from Jerusalem’s latitude and in summer. For fasts, some stop eating at the earlier 90-minute or 19.8° time as a [[chumra|חומרא]]; for daytime mitzvot done early, the later time is the stringent one.',
     sources: ['pes94a', 'pes93b', 'ma89_2', 'sa459_2', 'mb459_15', 'sa89_1', 'mb89_2', 'sa564_1'] },
 
@@ -223,7 +223,7 @@ const CATS = [
       '[[rabbeinu-tam|רבינו תם]] converted to degrees, like 16.1° for עלות השחר. Noticeably later in summer and far from Israel.']
   ],
     brief: 'Nightfall, when three stars are visible. The new date begins, the evening [[kriat-shema|קריאת שמע]] may be said, fasts end, and — with the opinion you choose for it — שבת and [[yom-tov|יום טוב]] end.',
-    about: 'Night begins when three medium stars are visible. The new date begins at צאת הכוכבים, the evening [[kriat-shema|קריאת שמע]] is said, fasts end, and שבת and [[yom-tov|יום טוב]] end ([[motzaei-shabbat|מוצאי שבת]]). Because stars are hard to tell apart, the [[shulchan-aruch|שולחן ערוך]] requires waiting for three small stars close together before ending שבת. The [[geonim|גאונים]] place nightfall a short time after sunset; [[rabbeinu-tam|רבינו תם]] holds that it is 72 minutes after sunset, four [[mil|מילין]]. Many therefore use one צאת הכוכבים for weekday matters and a later one for the end of שבת — choose that one below.',
+    about: 'Night begins when three medium stars are visible. The new date begins at צאת הכוכבים, the evening [[kriat-shema|קריאת שמע]] is said, fasts end, and שבת and [[yom-tov|יום טוב]] end ([[motzaei-shabbat|מוצאי שבת]]). Because stars are hard to tell apart, the [[shulchan-aruch|שולחן ערוך]] requires waiting for three small stars close together before ending שבת. The [[geonim|גאונים]] place nightfall a short time after sunset; [[rabbeinu-tam|רבינו תם]] holds that it is 72 minutes after sunset, four [[mil|מילין]]. Many therefore use one צאת הכוכבים for weekday matters and a later one for the end of שבת, and some use an earlier one for the end of fasts — choose those below.',
     common: 'For everyday matters most use a degree-based time of about 7°–8.5°. For the end of שבת, times range from about 40 minutes after sunset (Israel) to 50 minutes (New York) and 72 minutes ([[rabbeinu-tam|רבינו תם]]); many [[chassidim|חסידים]] and [[sefardim|ספרדים]] wait for רבינו תם.',
     sources: ['shab35b', 'pes94a', 'sa235_1', 'sa293_2', 'sa261_2', 'mb261_23'] },
 
@@ -236,9 +236,9 @@ const CATS = [
       'The שולחן ערוך (672:1) brings a view (“יש מי שאומר”) that one who will be busy may light from פלג המנחה, provided there is enough oil to burn until half an hour after nightfall.']
   ],
     brief: 'The [[chanukah|חנוכה]] lights are lit at nightfall or sunset, depending on custom, and should burn at least half an hour into the night. On ערב שבת they are lit before שבת candles; on [[motzaei-shabbat|מוצאי שבת]], after שבת ends.',
-    about: 'The [[gemara|גמרא]] (שבת כ״א ע״ב) says the [[mitzvah|מצוה]] is “from when the sun sets until the foot is gone from the marketplace” — about half an hour, while people are still about to see the lights ([[pirsumei-nisa|פרסומי ניסא]]). If that time passes, one may still light all night [[bedieved|בדיעבד]] while the household is awake. On [[erev|ערב]] שבת the lights are lit before the שבת candles, with enough oil to burn until half an hour after צאת הכוכבים; on [[motzaei-shabbat|מוצאי שבת]] they are lit after שבת ends (in [[beit-knesset|בית כנסת]] before [[havdalah|הבדלה]]).',
+    about: 'The [[gemara|גמרא]] (שבת כ״א ע״ב) says the [[mitzvah|מצוה]] is “from when the sun sets until the foot is gone from the marketplace” — about half an hour, while people are still about to see the lights ([[pirsumei-nisa|פרסומי ניסא]]). If that time passes, one may still light all night [[bedieved|בדיעבד]] while the household is awake. On [[erev|ערב]] שבת the lights are lit before the שבת candles, with enough oil to burn until half an hour after צאת הכוכבים; on [[motzaei-shabbat|מוצאי שבת]] they are lit after שבת ends (in [[beit-knesset|בית כנסת]] before [[havdalah|הבדלה]]). On ערב שבת they may not be lit before [[plag|פלג המנחה]], and it is best to pray מנחה first. On מוצאי שבת, say אתה חוננתנו in ערבית, or ברוך המבדיל בין קודש לחול, before lighting; at home some light before [[havdalah|הבדלה]] and some after, and both are accepted.',
     common: 'In Israel most light at sunset; outside Israel many אשכנזים light at צאת הכוכבים. Whatever the time, make sure the lights burn at least half an hour after צאת הכוכבים. Shown on the eight nights of [[chanukah|חנוכה]].',
-    sources: ['shab21b', 'sa672_1', 'mb672_1', 'sa672_2', 'sa679_1', 'sa681_2'] },
+    sources: ['shab21b', 'sa672_1', 'mb672_1', 'sa672_2', 'sa679_1', 'mb679_2', 'sa681_1', 'sa681_2', 'mb681_2', 'mb681_3'] },
 
   { id: 'chatzosL', slug: 'chatzot-halailah', he: 'חצות הלילה', ops: [
     ['cl', 'Midpoint of the night', 'Halfway between sunset and the next sunrise', c => (c.ss + c.srNext) / 2, 'f',
@@ -274,6 +274,7 @@ const DICT = [
   ['bedieved', 'בדיעבד', 'After the fact: what is acceptable once something has already been done, as opposed to [[lechatchilah|לכתחילה]], the ideal way.'],
   ['bein-hashmashot', 'בין השמשות', 'The twilight between [[shkiah|שקיעה]] and [[tzeit|צאת הכוכבים]], whose status as day or night is in doubt; the stringencies of both apply.'],
   ['beit-knesset', 'בית כנסת', 'A synagogue.'],
+  ['bedikat-chametz', 'בדיקת חמץ', 'The search for [[chametz|חמץ]] by candlelight at the start of the night of י״ד ניסן, right after צאת הכוכבים.'],
   ['berachah', 'ברכה', 'A blessing, such as the one said before putting on a [[tallit|טלית]] or [[tefillin|תפילין]].'],
   ['biur-chametz', 'ביעור חמץ', 'Destroying [[chametz|חמץ]] on [[erev|ערב]] פסח. חמץ may be eaten until the end of the fourth [[shaah-zmanit|שעה זמנית]] and must be destroyed by the end of the fifth; from [[chatzot|חצות]] it is forbidden by תורה law.'],
   ['chabad', 'חב״ד', 'The חסידות movement founded by the [[baal-hatanya|בעל התניא]], which follows his calculations for זמנים.'],
@@ -295,6 +296,8 @@ const DICT = [
   ['kriat-shema', 'קריאת שמע', 'Saying the שמע (“Hear, O Israel”), a תורה obligation every morning and evening.', 'shema'],
   ['lechatchilah', 'לכתחילה', 'The ideal way to do something from the outset, as opposed to [[bedieved|בדיעבד]].'],
   ['levush', 'לבוש', 'The halachic code of ר׳ מרדכי יפה (16th century). In זמנים he agrees with the [[gra|גר״א]] that the day runs from sunrise to sunset.'],
+  ['lulav', 'לולב (ארבעה מינים)', 'The palm branch, taken with the אתרוג, הדסים and ערבות each day of סוכות except שבת — by day, from הנץ החמה.'],
+  ['megillah', 'מגילה', 'מגילת אסתר, read on פורים at night and again by day.'],
   ['luach', 'לוח (לוחות)', 'A printed calendar of זמנים and festivals, usually for a particular city or community.'],
   ['maariv', 'מעריב / ערבית', 'The evening prayer service.'],
   ['magen-avraham', 'מגן אברהם', 'A major commentary on the אורח חיים section of the [[shulchan-aruch|שולחן ערוך]] by ר׳ אברהם גומבינר (17th century, Poland). In זמנים, he counts the day from עלות השחר to צאת הכוכבים.'],
@@ -323,11 +326,14 @@ const DICT = [
   ['sefardim', 'ספרדים ואשכנזים', 'Jews whose traditions come from Spain, North Africa and the Middle East (ספרדים), and from Central and Eastern Europe (אשכנזים). Their customs for זמנים sometimes differ.'],
   ['shaah-zmanit', 'שעה זמנית (שעות זמניות)', 'A twelfth of the day, whatever its length. Most daytime זמנים are counted in these hours.'],
   ['shacharit', 'שחרית', 'The morning prayer service.'],
+  ['shofar', 'שופר', 'The ram’s horn blown on ראש השנה — a daytime mitzvah, from הנץ החמה.'],
   ['shkiah', 'שקיעה', 'Sunset: when the top of the sun drops below the horizon.', 'shkiah'],
   ['shulchan-aruch', 'שולחן ערוך', 'ר׳ יוסף קארו’s code of Jewish law (first printed 1565), with the [[rema|רמ״א]]’s glosses for אשכנזים. אורח חיים is the section on daily life, prayer, שבת and festivals.'],
+  ['sukkah', 'סוכה', 'The temporary booth lived in during סוכות. On the first night, eating in it is an obligation, after צאת הכוכבים.'],
   ['taanit', 'תענית / צום', 'A fast day. Minor fasts run from עלות השחר to צאת הכוכבים; יום כיפור and תשעה באב run from sunset to צאת הכוכבים the next day.'],
   ['tallit', 'טלית / ציצית', 'A four-cornered garment with ציצית, worn during morning prayers.'],
   ['tamid', 'תמיד', 'The communal offering brought in the Temple every morning and afternoon.'],
+  ['temimot', 'תמימות', '“Complete”: the תורה requires seven complete weeks of [[omer|ספירת העומר]], so on the first night of שבועות the חג is not accepted before צאת הכוכבים.'],
   ['tefillah', 'תפילה', 'Prayer, and specifically the [[amidah|עמידה]].', 'tefillah'],
   ['tefillin', 'תפילין', 'Leather boxes containing תורה passages, worn on the arm and head during weekday morning prayers.'],
   ['tikkun-chatzot', 'תיקון חצות', 'Prayers mourning the destruction of the Temple, said after midnight.'],
@@ -340,3 +346,73 @@ const DICT = [
   ['zmaniyot', 'דקות זמניות', 'Proportional minutes: a sixtieth of a [[shaah-zmanit|שעה זמנית]], longer than a clock minute in summer and shorter in winter.']
 ].map(([slug, he, def, see]) => ({ slug, he, def, see }));
 const DICTMAP = Object.fromEntries(DICT.map(d => [d.slug, d]));
+
+/* ===== Fasts and festivals: which times matter, and why =====
+   slug (route #moed-<slug>), Hebrew name, the times shown on the site, explanation, sources */
+const MOADIM = [
+  { slug: 'taanit', he: 'צומות', times: [
+      'תחילת הצום — [[alot-hashachar|עלות השחר]], using the opinion you choose for fasts on the עלות השחר page',
+      'סוף הצום — [[tzeit|צאת הכוכבים]], using the opinion you choose for fasts on the צאת הכוכבים page'],
+    about: 'צום גדליה, עשרה בטבת, תענית אסתר and שבעה עשר בתמוז — and תענית בכורות on ערב פסח — begin at dawn and end at nightfall. Eating before dawn is allowed only if you have not gone to sleep for the night, or stipulated before sleeping that you would. A fast that falls on שבת moves to Sunday; תענית אסתר moves back to Thursday instead, and so does תענית בכורות when ערב פסח is שבת. עשרה בטבת can fall on Friday; it is kept until צאת הכוכבים, into שבת.',
+    sources: ['sa564_1', 'sa550_3', 'sa686_2', 'sa470_1'] },
+  { slug: 'tisha-bav', he: 'תשעה באב', times: [
+      'תחילת הצום — [[shkiah|שקיעה]] the evening before; the last meal must end before sunset',
+      '[[chatzot|חצות היום]] — the קינות end shortly before; from חצות many sit on a normal seat, and [[tallit|טלית]] and [[tefillin|תפילין]] are worn at [[mincha|מנחה]]',
+      'סוף הצום — [[tzeit|צאת הכוכבים]], using your choice for fasts'],
+    about: 'תשעה באב is a full fast from sunset to nightfall, and its [[bein-hashmashot|בין השמשות]] is already forbidden. When the ninth of אב falls on שבת, the fast is postponed to Sunday: it begins at sunset on שבת; at [[motzaei-shabbat|מוצאי שבת]] only the ברכה over the flame is said, and [[havdalah|הבדלה]] over a cup is made after the fast.',
+    sources: ['sa553_2', 'sa559_3', 'mb559_12', 'sa555_1', 'sa556_1', 'sa550_3'] },
+  { slug: 'yom-kippur', he: 'יום כיפור', times: [
+      '[[hadlakat-nerot|הדלקת נרות]] — before sunset, with your city’s custom',
+      'תחילת הצום — before [[shkiah|שקיעה]], adding [[tosefet-shabbat|תוספת]]',
+      'מוצאי יום כיפור — the צאת הכוכבים you chose for [[motzaei-shabbat|מוצאי שבת]]'],
+    about: 'The fast begins before sunset: the last meal must finish early enough to add some time to the holy day. It ends at nightfall, with the same margin as the end of שבת.',
+    sources: ['yoma81b', 'sa608_1', 'sa261_2'] },
+  { slug: 'rosh-hashanah', he: 'ראש השנה', times: [
+      '[[hadlakat-nerot|הדלקת נרות]] — first night before sunset; second night only after [[tzeit|צאת הכוכבים]], from an existing flame',
+      '[[shofar|שופר]] — by day, from [[netz|הנץ החמה]] ([[bedieved|בדיעבד]] from עלות השחר); not on שבת'],
+    about: 'ראש השנה is two days everywhere, in Israel too. Because the second day is a continuation of the first, its candles and preparations wait until the first day has ended.',
+    sources: ['sa588_1', 'sa496_1'] },
+  { slug: 'sukkot', he: 'סוכות', times: [
+      'סעודה בסוכה — on the first night only after [[tzeit|צאת הכוכבים]], ideally before [[chatzot|חצות הלילה]] (outside Israel, the second night too)',
+      '[[lulav|לולב]] — by day, from הנץ החמה (from עלות השחר if you must leave early), every day except שבת'],
+    about: 'Eating in the [[sukkah|סוכה]] on the first night is an obligation, like eating מצה on פסח, so it follows the same times: after nightfall and before midnight. The rest of סוכות, eating in the סוכה is not tied to a time.',
+    sources: ['sa639_3', 'sa652_1'] },
+  { slug: 'pesach', he: 'פסח', times: [
+      '[[bedikat-chametz|בדיקת חמץ]] — at צאת הכוכבים on the night before ערב פסח (Thursday night when ערב פסח is שבת)',
+      'תענית בכורות — from עלות השחר on ערב פסח',
+      'סוף זמן אכילת חמץ — end of the fourth [[shaah-zmanit|שעה זמנית]] (מגן אברהם and גר״א)',
+      'סוף זמן ביעור חמץ — end of the fifth שעה זמנית',
+      'סוף זמן אכילת פת — from the tenth שעה זמנית, no bread or full meal',
+      'קידוש and the סדר — only after [[tzeit|צאת הכוכבים]]',
+      '[[afikoman|אפיקומן]] — before [[chatzot|חצות הלילה]]'],
+    about: 'When ערב פסח falls on שבת the order changes: the search is on Thursday night, חמץ is burned on Friday morning, and on שבת only a little חמץ is eaten, finishing before the end of the fourth hour. Ask your רב for the details of that year.',
+    sources: ['sa431_1', 'sa470_1', 'sa443_1', 'sa471_1', 'sa472_1', 'sa477_1'] },
+  { slug: 'omer', he: 'ספירת העומר', times: [
+      '[[omer|ספירת העומר]] — each night after [[tzeit|צאת הכוכבים]], from the second night of פסח until the night before שבועות'],
+    about: 'Count at the start of the night, after nightfall; if you forgot, you may still count with a ברכה all night. If you forgot the whole night, count the next day without a ברכה, and continue on the following nights with a ברכה.',
+    sources: ['sa489_1', 'sa489_2'] },
+  { slug: 'shavuot', he: 'שבועות', times: [
+      'ערבית and קידוש — on the first night, only after [[tzeit|צאת הכוכבים]]',
+      '[[hadlakat-nerot|הדלקת נרות]] — before sunset as usual (some light after צאת הכוכבים, from an existing flame); outside Israel, the second night after צאת הכוכבים'],
+    about: 'So that the 49 days of the עומר are complete ([[temimot|תמימות]]), the חג is not accepted early on the first night. Many also stay up learning all night.',
+    sources: ['mb494_1'] },
+  { slug: 'chanukah', he: 'חנוכה', times: [
+      'הדלקת נר חנוכה — at sunset or at צאת הכוכבים, by your custom, burning at least half an hour into the night',
+      'ערב שבת — before the שבת candles, not before [[plag|פלג המנחה]], ideally after מנחה, with oil to last until half an hour after צאת הכוכבים',
+      'מוצאי שבת — after שבת ends (after אתה חוננתנו or ברוך המבדיל); in [[beit-knesset|בית כנסת]] before הבדלה, at home in either order'],
+    about: 'The times and opinions are explained in full on the הדלקת נר חנוכה page. The sources below cover ערב שבת and מוצאי שבת in particular.',
+    sources: ['shab21b', 'sa672_1', 'sa672_2', 'sa679_1', 'mb679_2', 'sa681_1', 'sa681_2', 'mb681_2', 'mb681_3'] },
+  { slug: 'purim', he: 'פורים', times: [
+      '[[megillah|מגילה]] at night — from [[tzeit|צאת הכוכבים]] (when the fast ends), all night',
+      'מגילה by day — from [[netz|הנץ החמה]] ([[bedieved|בדיעבד]] from עלות השחר) until sunset',
+      'Jerusalem and other walled cities — on the fifteenth (שושן פורים), with the same times'],
+    about: 'After תענית אסתר, one may not eat before hearing the מגילה; someone weak who cannot wait may hear it from [[plag|פלג המנחה]]. When the fifteenth falls on שבת (פורים המשולש), Jerusalem reads the מגילה on Friday — check your community’s schedule.',
+    sources: ['sa687_1', 'sa692_4', 'sa688_1', 'sa686_2'] },
+  { slug: 'yom-tov', he: 'יום טוב', times: [
+      '[[hadlakat-nerot|הדלקת נרות]] — before sunset on ערב יום טוב',
+      'Second night, or יום טוב after שבת — only after [[tzeit|צאת הכוכבים]], from an existing flame',
+      'מוצאי יום טוב — the צאת הכוכבים you chose for [[motzaei-shabbat|מוצאי שבת]]'],
+    about: 'Outside Israel the second day of [[yom-tov|יום טוב]] has the full status of the first, so nothing may be prepared for it until the first day has ended.',
+    sources: ['sa496_1', 'yoma81b'] }
+];
+const MOEDMAP = Object.fromEntries(MOADIM.map(m => [m.slug, m]));

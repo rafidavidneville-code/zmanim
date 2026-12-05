@@ -194,4 +194,98 @@ NOTES = {
         ['''לא באחד בשבת ולא ברביעי בשבת ולא בערב שבת''', '''סימן להם אד"ו'''],
         ['never fixed on Sunday, Wednesday or Friday', 'the sign for them is אד״ו'],
         'ראש השנה never falls on Sunday, Wednesday or Friday (לא אד״ו ראש). This rule, with the [[molad|מולד]] and the other postponements, is built into the calendar on this site.'),
+
+    # ---- fasts and festivals ----
+    'sa431_1': (
+        ['''בתחלת ליל י"ד בניסן בודקים את החמץ לאור הנר'''],
+        ['At the start of the night of the fourteenth of ניסן we search for חמץ by the light of a candle'],
+        '[[bedikat-chametz|בדיקת חמץ]] is done at the very start of the night of י״ד ניסן — right after [[tzeit|צאת הכוכבים]] on the evening before ערב פסח. When ערב פסח falls on שבת, the search is brought forward to Thursday night.'),
+    'sa470_1': (
+        ['''הבכורות מתענין בערב פסח'''],
+        ['The firstborn fast on ערב פסח'],
+        '[[taanit|תענית]] בכורות is a minor fast for firstborn on ערב פסח, from עלות השחר. Most firstborn today are exempted by taking part in a סיום. When ערב פסח is on שבת, it is moved back to Thursday.'),
+    'sa471_1': (
+        ['''אסור לאכל פת משעה עשירית ולמעלה'''],
+        ['It is forbidden to eat bread from the tenth hour onward'],
+        'On ערב פסח, no bread-based meal from the start of the tenth [[shaah-zmanit|שעה זמנית]] (after nine hours, about three before sunset), so the מצה at the סדר is eaten with appetite.'),
+    'sa472_1': (
+        ['''כדי לאכל מיד כשתחשך''', '''אבל לא יאמר קדוש עד שתחשך'''],
+        ['so that he can eat as soon as it is dark', 'he should not say קידוש until it is dark'],
+        'The סדר may not begin before night: קידוש is said only after [[tzeit|צאת הכוכבים]], because the מצה and the four cups belong to the night of פסח.'),
+    'sa489_1': (
+        ['''בליל שני אחר תפלת ערבית מתחילין לספר העמר''', '''הולך וסופר כל הלילה'''],
+        ['On the second night, after ערבית, we begin counting the עומר', 'he may go on counting all night'],
+        '[[omer|ספירת העומר]] is counted at night, from the second night of פסח. The best time is the start of the night; if you forgot, you may still count with a ברכה all night.'),
+    'sa489_2': (
+        ['''והמדקדקים אינם סופרים עד צאת הכוכבים, וכן ראוי לעשות'''],
+        ['The meticulous do not count until צאת הכוכבים, and that is proper'],
+        'Count after [[tzeit|צאת הכוכבים]], not during [[bein-hashmashot|בין השמשות]]. The [[mishnah-berurah|משנה ברורה]] explains that one who counted during בין השמשות has fulfilled the mitzvah, but it is proper to wait.'),
+    'mb494_1': (
+        ['''ומאחרין להתפלל ערבית בכניסת שבועות בצאת הכוכבים כדי שיהיו ימי הספירה מ"ט יום תמימות'''],
+        ['We delay ערבית on the night שבועות begins until צאת הכוכבים'],
+        'On the first night of שבועות, ערבית (and so קידוש) is delayed until [[tzeit|צאת הכוכבים]], so that the 49 days of the עומר are “complete” ([[temimot|תמימות]]) before the חג is accepted.'),
+    'sa553_2': (
+        ['''ואין אוכלים אלא מבעוד יום''', '''ובין השמשות שלו אסור כיום הכפורים'''],
+        ['One eats only while it is still day', 'its בין השמשות is forbidden, as on יום כיפור'],
+        'תשעה באב begins at [[shkiah|שקיעה]] the evening before: the last meal must be finished before sunset, and [[bein-hashmashot|בין השמשות]] is already part of the fast.'),
+    'sa555_1': (
+        ['''ובמנחה מניחים ציצית ותפלין'''],
+        ['at מנחה we put on ציצית and תפילין'],
+        'On תשעה באב, [[tallit|טלית]] and [[tefillin|תפילין]] are worn only at [[mincha|מנחה]], after the most intense mourning of the morning.'),
+    'sa556_1': (
+        ['''כשרואה הנר אומר: בורא מאורי האש''', '''ובליל מוצאי תשעה באב מבדיל על הכוס'''],
+        ['on seeing a flame one says בורא מאורי האש', 'On the night after תשעה באב one makes הבדלה over a cup'],
+        'When תשעה באב is postponed to Sunday, the fast begins at sunset on שבת. At [[motzaei-shabbat|מוצאי שבת]] only the ברכה over the flame is said; [[havdalah|הבדלה]] over wine waits until the fast ends.'),
+    'sa559_3': (
+        ['''יושבים בבית הכנסת לארץ עד תפלת מנחה''', '''ומאריכין עם הקינות עד מעט קדם חצות'''],
+        ['we sit on the ground in the בית כנסת until מנחה', 'to draw out the קינות until a little before חצות'],
+        'The deepest mourning of תשעה באב lasts until [[chatzot|חצות]]: the קינות are said until shortly before midday, and the custom is to sit low until then.'),
+    'mb559_12': (
+        ['''דאז רשאי לישב על הספסל'''],
+        ['when one may sit on a bench'],
+        'From [[chatzot|חצות היום]] on תשעה באב one may sit on a normal seat — the practical reason חצות matters on this day.'),
+    'sa588_1': (
+        ['''זמן תקיעת שופר ביום ולא בלילה''', '''ומצותה משעת הנץ החמה ואילך''', '''ואם תקע משעלה עמוד השחר יצא'''],
+        ['The time for blowing the שופר is by day, not by night', 'Its mitzvah is from הנץ החמה onward', 'if one blew from when עמוד השחר rose, he has fulfilled his obligation'],
+        '[[shofar|שופר]] on ראש השנה is a daytime mitzvah: ideally from [[netz|הנץ החמה]], [[bedieved|בדיעבד]] from [[alot-hashachar|עלות השחר]]. It is not blown on שבת.'),
+    'sa608_1': (
+        ['''אוכלים ומפסיקים קדם בין השמשות שצריך להוסיף מחל על הקדש'''],
+        ['We eat and stop before בין השמשות, because one must add from the weekday onto the holy day'],
+        'On ערב יום כיפור, eating must stop before sunset, adding some time ([[tosefet-shabbat|תוספת]]). The fast — and candle lighting — come before [[shkiah|שקיעה]].'),
+    'sa639_3': (
+        ['''אכילה בסכה בליל יום טוב הראשון, חובה''', '''ולא יאכל בלילה הראשונה עד שיהא ודאי לילה''', '''ויאכל קדם חצות לילה'''],
+        ['Eating in the סוכה on the first night of יום טוב is an obligation', 'He should not eat on the first night until it is definitely night', 'should eat before midnight'],
+        'On the first night of סוכות, the [[sukkah|סוכה]] meal begins only after [[tzeit|צאת הכוכבים]] and should be eaten before [[chatzot|חצות הלילה]] — like the מצה on פסח.'),
+    'sa652_1': (
+        ['''מצות לולב ביום ולא בלילה''', '''וזמנו הוא משתנץ החמה''', '''נוטלו משעלה עמוד השחר'''],
+        ['The mitzvah of לולב is by day, not by night', 'Its time is from הנץ החמה', 'may take it from when עמוד השחר rises'],
+        '[[lulav|לולב]] is taken by day, from [[netz|הנץ החמה]] (from [[alot-hashachar|עלות השחר]] if you must leave early), on every day of סוכות except שבת.'),
+    'mb679_2': (
+        ['''ודוקא אחר פלג המנחה''', '''דצריך ליתן בה שמן עד שידלק חצי שעה אחר צאת הכוכבים''', '''דנכון לכתחלה שיתפלל מנחה תחלה ואח"כ ידליק'''],
+        ['but only after פלג המנחה', 'one must put in enough oil to burn half an hour after צאת הכוכבים', 'one should pray מנחה first and then light'],
+        'On ערב שבת, the [[chanukah|חנוכה]] lights are lit between [[plag|פלג המנחה]] and the שבת candles, with enough oil (or long enough candles) to burn until half an hour after צאת הכוכבים. If possible, pray מנחה first.'),
+    'sa681_1': (
+        ['''במוצאי שבת אין מבדילין בנר חנכה'''],
+        ['On מוצאי שבת we do not make הבדלה over the נר חנוכה'],
+        'The [[chanukah|חנוכה]] lights may not be used for anything — not even for the [[havdalah|הבדלה]] flame — so a separate flame is used for הבדלה.'),
+    'mb681_2': (
+        ['''כל מה דנוכל לאחר לצאת מן השבת עדיף טפי''', '''ואם שכח אתה חוננתנו יאמר המבדיל בין קודש לחול ואח"כ ידליק'''],
+        ['whatever lets us delay leaving שבת is better', 'If one forgot אתה חוננתנו, he says המבדיל בין קודש לחול and then lights'],
+        'On [[motzaei-shabbat|מוצאי שבת]] the חנוכה lights are lit only after שבת ends: having said אתה חוננתנו in ערבית, or else ברוך המבדיל בין קודש לחול, before lighting.'),
+    'mb681_3': (
+        ['''ס"ל דמצות הבדלה קודמת לנר חנוכה משום דהיא תדירה''', '''ובבית דעביד כמר עביד ודעביד כמר עביד'''],
+        ['holding that הבדלה comes before נר חנוכה because it is more frequent', 'at home, one may follow either view'],
+        'At home, some light [[chanukah|חנוכה]] first and then make [[havdalah|הבדלה]] (שולחן ערוך, רמ״א); others make הבדלה first (ט״ז). The משנה ברורה says either is acceptable — follow your family’s custom.'),
+    'sa687_1': (
+        ['''ושל לילה, זמנה כל הלילה''', '''ושל יום, זמנה כל היום מהנץ החמה עד סוף היום''', '''ואם קראה משעלה עמוד השחר, יצא'''],
+        ['The night reading may be done all night', 'the day reading all day, from הנץ החמה until the end of the day', 'if one read it from when עמוד השחר rose, he has fulfilled his obligation'],
+        'The [[megillah|מגילה]] is read twice: at night, from [[tzeit|צאת הכוכבים]] all night; and by day, from [[netz|הנץ החמה]] ([[bedieved|בדיעבד]] from עלות השחר) until sunset.'),
+    'sa688_1': (
+        ['''כרכים המקפים חומה מימות יהושע בן נון''', '''קורין בט"ו'''],
+        ['Cities surrounded by a wall since the days of יהושע בן נון', 'read on the fifteenth'],
+        'In walled cities — in practice Jerusalem — the מגילה is read on the fifteenth, שושן פורים, with the same times.'),
+    'sa692_4': (
+        ['''יכול לשמע קריאתה מבעוד יום מפלג המנחה ולמעלה'''],
+        ['may hear the reading while it is still day, from פלג המנחה onward'],
+        'In real need — for example someone weak who cannot wait to break the fast of תענית אסתר — the night reading of the [[megillah|מגילה]] may be heard from [[plag|פלג המנחה]].'),
 }

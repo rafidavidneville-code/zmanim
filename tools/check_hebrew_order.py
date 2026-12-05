@@ -63,6 +63,7 @@ async def main():
             n = await pg.locator('.srcbtn').count()
             for i in range(n):
                 await pg.locator('.srcbtn').nth(i).click(); await pg.wait_for_timeout(150); await check(pg, 'source sheet %d' % i); await pg.keyboard.press('Escape')
+            await pg.goto(U+'#moadim'); await pg.wait_for_timeout(400); await check(pg,'צומות וחגים')
             await pg.goto(U+'#dictionary'); await pg.wait_for_timeout(400); await check(pg,'dictionary')
             print('errors', errs)
             await ctx.close()

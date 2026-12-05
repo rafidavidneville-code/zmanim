@@ -106,8 +106,8 @@ function holidays(hy, israel) {
   add(g, 'Tzom Gedaliah', 'צום גדליה', 'fast');
   add(rdFromHeb(hy, 7, 9), 'Erev Yom Kippur', 'ערב יום כיפור', 'erev', { fastEve: true });
   add(rdFromHeb(hy, 7, 10), 'Yom Kippur', 'יום כיפור', 'yt', { majorFast: true });
-  add(rdFromHeb(hy, 7, 14), 'Erev Sukkot', 'ערב סוכות', 'erev');
-  add(rdFromHeb(hy, 7, 15), 'Sukkot I', 'סוכות א׳', 'yt');
+  add(rdFromHeb(hy, 7, 14), 'Erev Sukkot', 'ערב סוכות', 'erev', { sukkahNight: 1 });
+  add(rdFromHeb(hy, 7, 15), 'Sukkot I', 'סוכות א׳', 'yt', israel ? {} : { sukkahNight: 2 });
   if (israel) for (let d = 16; d <= 20; d++) add(rdFromHeb(hy, 7, d), 'Chol HaMoed Sukkot', 'חול המועד סוכות', 'chol');
   else { add(rdFromHeb(hy, 7, 16), 'Sukkot II', 'סוכות ב׳', 'yt'); for (let d = 17; d <= 20; d++) add(rdFromHeb(hy, 7, d), 'Chol HaMoed Sukkot', 'חול המועד סוכות', 'chol'); }
   add(rdFromHeb(hy, 7, 21), 'Hoshana Rabbah', 'הושענא רבה', 'chol');
@@ -122,13 +122,15 @@ function holidays(hy, israel) {
   if (isLeap(hy)) { add(rdFromHeb(hy, 12, 14), 'Purim Katan', 'פורים קטן', 'minor'); add(rdFromHeb(hy, 12, 15), 'Shushan Purim Katan', 'שושן פורים קטן', 'minor'); }
   let te = rdFromHeb(hy, adar, 13); if (dow(te) === 6) te -= 2;
   add(te, 'Ta’anit Esther', 'תענית אסתר', 'fast');
-  add(rdFromHeb(hy, adar, 14), 'Purim', 'פורים', 'chag');
-  add(rdFromHeb(hy, adar, 15), 'Shushan Purim (Jerusalem)', 'שושן פורים (ירושלים)', 'chag');
+  add(rdFromHeb(hy, adar, 14), 'Purim', 'פורים', 'chag', { purim: 14 });
+  add(rdFromHeb(hy, adar, 15), 'Shushan Purim (Jerusalem)', 'שושן פורים (ירושלים)', 'chag', { purim: 15 });
   // Nisan
   let tb = rdFromHeb(hy, 1, 14); if (dow(tb) === 6) tb -= 2;
   add(tb, 'Ta’anit Bechorot (firstborn)', 'תענית בכורות', 'fast', { firstborn: true });
-  add(rdFromHeb(hy, 1, 14), 'Erev Pesach', 'ערב פסח', 'erev', { chametz: true });
-  add(rdFromHeb(hy, 1, 15), 'Pesach I', 'פסח א׳', 'yt');
+  const ep = rdFromHeb(hy, 1, 14);
+  add(ep - (dow(ep) === 6 ? 2 : 1), 'Bedikat Chametz (tonight)', 'בדיקת חמץ', 'minor', { bedika: 1 });
+  add(ep, 'Erev Pesach', 'ערב פסח', 'erev', { chametz: true, seder: 1 });
+  add(rdFromHeb(hy, 1, 15), 'Pesach I', 'פסח א׳', 'yt', israel ? {} : { seder: 2 });
   if (israel) { for (let d = 16; d <= 20; d++) add(rdFromHeb(hy, 1, d), 'Chol HaMoed Pesach', 'חול המועד פסח', 'chol'); add(rdFromHeb(hy, 1, 21), 'Pesach VII', 'שביעי של פסח', 'yt'); }
   else { add(rdFromHeb(hy, 1, 16), 'Pesach II', 'פסח ב׳', 'yt'); for (let d = 17; d <= 20; d++) add(rdFromHeb(hy, 1, d), 'Chol HaMoed Pesach', 'חול המועד פסח', 'chol'); add(rdFromHeb(hy, 1, 21), 'Pesach VII', 'שביעי של פסח', 'yt'); add(rdFromHeb(hy, 1, 22), 'Pesach VIII', 'אחרון של פסח', 'yt'); }
   let ys = rdFromHeb(hy, 1, 27); if (dow(ys) === 5) ys--; else if (dow(ys) === 0) ys++;
@@ -138,7 +140,7 @@ function holidays(hy, israel) {
   add(rdFromHeb(hy, 2, 14), 'Pesach Sheni', 'פסח שני', 'minor');
   add(rdFromHeb(hy, 2, 18), 'Lag BaOmer', 'ל״ג בעומר', 'chag');
   add(rdFromHeb(hy, 2, 28), 'Yom Yerushalayim', 'יום ירושלים', 'modern');
-  add(rdFromHeb(hy, 3, 5), 'Erev Shavuot', 'ערב שבועות', 'erev');
+  add(rdFromHeb(hy, 3, 5), 'Erev Shavuot', 'ערב שבועות', 'erev', { shavuotEve: 1 });
   add(rdFromHeb(hy, 3, 6), israel ? 'Shavuot' : 'Shavuot I', 'שבועות', 'yt');
   if (!israel) add(rdFromHeb(hy, 3, 7), 'Shavuot II', 'שבועות ב׳', 'yt');
   let t17 = rdFromHeb(hy, 4, 17); if (dow(t17) === 6) t17++;

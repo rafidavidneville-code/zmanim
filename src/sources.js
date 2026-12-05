@@ -328,5 +328,166 @@ const SOURCES = {
 "he": "אין קובעין לעולם ראש חדש תשרי לפי חשבון זה לא באחד בשבת ולא ברביעי בשבת ולא בערב שבת. סימן להם אד\"ו",
 "en": "By this calculation, ראש חודש תשרי is never fixed on Sunday, Wednesday or Friday; the sign for them is אד״ו.",
 "learn": "ראש השנה never falls on Sunday, Wednesday or Friday (לא אד״ו ראש). This rule, with the [[molad|מולד]] and the other postponements, is built into the calendar on this site."
+},
+"sa431_1": {
+"n": "שולחן ערוך, אורח חיים תל״א:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.431.1",
+"he": "בתחלת ליל י\"ד בניסן בודקים את החמץ לאור הנר, בחרין ובסדקין, בכל המקומות שדרך להכניס שם חמץ.",
+"en": "At the start of the night of the fourteenth of ניסן we search for חמץ by the light of a candle, in holes and cracks, in every place where חמץ is usually brought.",
+"learn": "[[bedikat-chametz|בדיקת חמץ]] is done at the very start of the night of י״ד ניסן — right after [[tzeit|צאת הכוכבים]] on the evening before ערב פסח. When ערב פסח falls on שבת, the search is brought forward to Thursday night."
+},
+"sa470_1": {
+"n": "שולחן ערוך, אורח חיים ת״ע:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.470.1",
+"he": "הבכורות מתענין בערב פסח, בין בכור מאב בין בכור מאם.",
+"en": "The firstborn fast on ערב פסח, whether firstborn of the father or of the mother.",
+"learn": "[[taanit|תענית]] בכורות is a minor fast for firstborn on ערב פסח, from עלות השחר. Most firstborn today are exempted by taking part in a סיום. When ערב פסח is on שבת, it is moved back to Thursday."
+},
+"sa471_1": {
+"n": "שולחן ערוך, אורח חיים תע״א:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.471.1",
+"he": "אסור לאכל פת משעה עשירית ולמעלה, כדי שיאכל מצה לתאבון",
+"en": "It is forbidden to eat bread from the tenth hour onward, so that one will eat the מצה with appetite.",
+"learn": "On ערב פסח, no bread-based meal from the start of the tenth [[shaah-zmanit|שעה זמנית]] (after nine hours, about three before sunset), so the מצה at the סדר is eaten with appetite."
+},
+"sa472_1": {
+"n": "שולחן ערוך, אורח חיים תע״ב:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.472.1",
+"he": "יהיה שלחנו ערוך מבעוד יום, כדי לאכל מיד כשתחשך; ואף אם הוא בבית המדרש, יקום מפני שמצוה למהר ולאכל בשביל התינוקות שלא יישנו, אבל לא יאמר קדוש עד שתחשך.",
+"en": "His table should be set while it is still day, so that he can eat as soon as it is dark … but he should not say קידוש until it is dark.",
+"learn": "The סדר may not begin before night: קידוש is said only after [[tzeit|צאת הכוכבים]], because the מצה and the four cups belong to the night of פסח."
+},
+"sa489_1": {
+"n": "שולחן ערוך, אורח חיים תפ״ט:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.489.1",
+"he": "בליל שני אחר תפלת ערבית מתחילין לספר העמר, ואם שכח לספר בתחלת הלילה הולך וסופר כל הלילה",
+"en": "On the second night, after ערבית, we begin counting the עומר; if one forgot to count at the start of the night, he may go on counting all night.",
+"learn": "[[omer|ספירת העומר]] is counted at night, from the second night of פסח. The best time is the start of the night; if you forgot, you may still count with a ברכה all night."
+},
+"sa489_2": {
+"n": "שולחן ערוך, אורח חיים תפ״ט:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.489.2",
+"he": "אם טעו ביום המענן וברכו על ספירת העמר, חוזרים לספר כשתחשך. והמדקדקים אינם סופרים עד צאת הכוכבים, וכן ראוי לעשות.",
+"en": "If on a cloudy day they erred and said the ברכה and counted, they count again when it is dark. The meticulous do not count until צאת הכוכבים, and that is proper.",
+"learn": "Count after [[tzeit|צאת הכוכבים]], not during [[bein-hashmashot|בין השמשות]]. The [[mishnah-berurah|משנה ברורה]] explains that one who counted during בין השמשות has fulfilled the mitzvah, but it is proper to wait."
+},
+"mb494_1": {
+"n": "משנה ברורה תצ״ד:א׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.494.1",
+"he": "{א} ביום נ' לספירת העומר וכו' - ומאחרין להתפלל ערבית בכניסת שבועות בצאת הכוכבים כדי שיהיו ימי הספירה מ\"ט יום תמימות",
+"en": "We delay ערבית on the night שבועות begins until צאת הכוכבים, so that the days of the count are forty-nine complete days (תמימות).",
+"learn": "On the first night of שבועות, ערבית (and so קידוש) is delayed until [[tzeit|צאת הכוכבים]], so that the 49 days of the עומר are “complete” ([[temimot|תמימות]]) before the חג is accepted."
+},
+"sa553_2": {
+"n": "שולחן ערוך, אורח חיים תקנ״ג:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.553.2",
+"he": "תשעה באב, לילו כיומו לכל דבר; ואין אוכלים אלא מבעוד יום, ובין השמשות שלו אסור כיום הכפורים",
+"en": "תשעה באב: its night is like its day in every respect. One eats only while it is still day, and its בין השמשות is forbidden, as on יום כיפור.",
+"learn": "תשעה באב begins at [[shkiah|שקיעה]] the evening before: the last meal must be finished before sunset, and [[bein-hashmashot|בין השמשות]] is already part of the fast."
+},
+"sa555_1": {
+"n": "שולחן ערוך, אורח חיים תקנ״ה:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.555.1",
+"he": "נוהגים שלא להניח תפלין בתשעה באב שחרית, ולא טלית, אלא לובשים טלית קטן תחת בגדיו בלא ברכה; ובמנחה מניחים ציצית ותפלין, ומברכים עליהם.",
+"en": "The custom is not to put on תפילין or טלית at שחרית on תשעה באב … and at מנחה we put on ציצית and תפילין and say the ברכות over them.",
+"learn": "On תשעה באב, [[tallit|טלית]] and [[tefillin|תפילין]] are worn only at [[mincha|מנחה]], after the most intense mourning of the morning."
+},
+"sa556_1": {
+"n": "שולחן ערוך, אורח חיים תקנ״ו:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.556.1",
+"he": "ליל תשעה באב שחל באחד בשבת, כשרואה הנר אומר: בורא מאורי האש; ואין מברך על הבשמים. ובליל מוצאי תשעה באב מבדיל על הכוס ואינו מברך, לא על הנר ולא על הבשמים.",
+"en": "When the night of תשעה באב falls on Saturday night, on seeing a flame one says בורא מאורי האש, without the ברכה over spices. On the night after תשעה באב one makes הבדלה over a cup, without a flame or spices.",
+"learn": "When תשעה באב is postponed to Sunday, the fast begins at sunset on שבת. At [[motzaei-shabbat|מוצאי שבת]] only the ברכה over the flame is said; [[havdalah|הבדלה]] over wine waits until the fast ends."
+},
+"sa559_3": {
+"n": "שולחן ערוך, אורח חיים תקנ״ט:ג׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.559.3",
+"he": "ליל תשעה באב ויומו, יושבים בבית הכנסת לארץ עד תפלת מנחה ועכשו נהגו לישב על ספסליהם מיד אחר שיצאו מבית הכנסת שחרית, ומאריכין עם הקינות עד מעט קדם חצות.",
+"en": "On the night and day of תשעה באב we sit on the ground in the בית כנסת until מנחה. רמ״א: Today the custom is to sit on benches as soon as we leave the בית כנסת after שחרית, and to draw out the קינות until a little before חצות.",
+"learn": "The deepest mourning of תשעה באב lasts until [[chatzot|חצות]]: the קינות are said until shortly before midday, and the custom is to sit low until then."
+},
+"mb559_12": {
+"n": "משנה ברורה תקנ״ט:י״ב",
+"u": "https://www.sefaria.org/Mishnah_Berurah.559.12",
+"he": "(יב) מיד אחר שיצאו מביהכ\"נ וכו' - ר\"ל דהולכין אח\"כ לבית הקברות כמו שכתבו בסוף הסימן ועם שיעור זה ימשך עד חצות דאז רשאי לישב על הספסל:",
+"en": "…and with this, the time extends until חצות, when one may sit on a bench.",
+"learn": "From [[chatzot|חצות היום]] on תשעה באב one may sit on a normal seat — the practical reason חצות matters on this day."
+},
+"sa588_1": {
+"n": "שולחן ערוך, אורח חיים תקפ״ח:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.588.1",
+"he": "זמן תקיעת שופר ביום ולא בלילה; ומצותה משעת הנץ החמה ואילך, ואם תקע משעלה עמוד השחר יצא",
+"en": "The time for blowing the שופר is by day, not by night. Its mitzvah is from הנץ החמה onward; if one blew from when עמוד השחר rose, he has fulfilled his obligation.",
+"learn": "[[shofar|שופר]] on ראש השנה is a daytime mitzvah: ideally from [[netz|הנץ החמה]], [[bedieved|בדיעבד]] from [[alot-hashachar|עלות השחר]]. It is not blown on שבת."
+},
+"sa608_1": {
+"n": "שולחן ערוך, אורח חיים תר״ח:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.608.1",
+"he": "אוכלים ומפסיקים קדם בין השמשות שצריך להוסיף מחל על הקדש; ותוספת זה אין לו שעור, אלא קדם בין השמשות, שזמנו אלף ות\"ק אמה קדם הלילה, צריך להוסיף מחל על הקדש מעט או הרבה.",
+"en": "We eat and stop before בין השמשות, because one must add from the weekday onto the holy day; this addition has no fixed measure, but before בין השמשות — 1,500 אמות before night — one must add something, a little or a lot.",
+"learn": "On ערב יום כיפור, eating must stop before sunset, adding some time ([[tosefet-shabbat|תוספת]]). The fast — and candle lighting — come before [[shkiah|שקיעה]]."
+},
+"sa639_3": {
+"n": "שולחן ערוך, אורח חיים תרל״ט:ג׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.639.3",
+"he": "אכילה בסכה בליל יום טוב הראשון, חובה; אפלו אכל כזית פת יצא ידי חובה; מכאן ואילך רשות; רצה לאכל סעדה, סועד בסכה; רצה אינו אוכל כל ז' אלא פרות וקליות חוץ לסכה אוכל כדין אכילת מצה בפסח. הגה: ולא יאכל בלילה הראשונה עד שיהא ודאי לילה (בית יוסף בשם א\"ח), ויאכל קדם חצות לילה",
+"en": "Eating in the סוכה on the first night of יום טוב is an obligation; even a כזית of bread fulfils it. … רמ״א: He should not eat on the first night until it is definitely night, and should eat before midnight.",
+"learn": "On the first night of סוכות, the [[sukkah|סוכה]] meal begins only after [[tzeit|צאת הכוכבים]] and should be eaten before [[chatzot|חצות הלילה]] — like the מצה on פסח."
+},
+"sa652_1": {
+"n": "שולחן ערוך, אורח חיים תרנ״ב:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.652.1",
+"he": "מצות לולב ביום ולא בלילה; וכל היום כשר לנטילת לולב, שאם לא נטל שחרית, יטלנו אחר כך. ומכל מקום זריזים מקדימים למצות ונוטלים אותו בבקר; וזמנו הוא משתנץ החמה, ועקר מצותו בשעת ההלל, ואם צריך להשכים לצאת לדרך, נוטלו משעלה עמוד השחר.",
+"en": "The mitzvah of לולב is by day, not by night, and the whole day is valid … Its time is from הנץ החמה, and its main mitzvah is at the time of הלל; one who must set out early on a journey may take it from when עמוד השחר rises.",
+"learn": "[[lulav|לולב]] is taken by day, from [[netz|הנץ החמה]] (from [[alot-hashachar|עלות השחר]] if you must leave early), on every day of סוכות except שבת."
+},
+"mb679_2": {
+"n": "משנה ברורה תרע״ט:ב׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.679.2",
+"he": "(ב) בעוד היום גדול - ודוקא אחר פלג המנחה שהוא שעה ורביע קודם הלילה כמ\"ש בריש סי' תרע\"ב. וכבר כתבנו בשם האחרונים דצריך ליתן בה שמן עד שידלק חצי שעה אחר צאת הכוכבים וכן במדליק נרות ואם אין לו כ\"כ שמן ונרות גדולות יראה עכ\"פ אחת מהן שיהיה דולקת השיעור הזה וכתבו האחרונים דנכון לכתחלה שיתפלל מנחה תחלה ואח\"כ ידליק:",
+"en": "“While it is still broad day” — but only after פלג המנחה, an hour and a quarter before night, as in 672. And the אחרונים write that one must put in enough oil to burn half an hour after צאת הכוכבים (and the same with candles) … and that לכתחילה one should pray מנחה first and then light.",
+"learn": "On ערב שבת, the [[chanukah|חנוכה]] lights are lit between [[plag|פלג המנחה]] and the שבת candles, with enough oil (or long enough candles) to burn until half an hour after צאת הכוכבים. If possible, pray מנחה first."
+},
+"sa681_1": {
+"n": "שולחן ערוך, אורח חיים תרפ״א:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.681.1",
+"he": "במוצאי שבת אין מבדילין בנר חנכה, שאין נהנים לאורו ואין מברכין על הנר עד שיאותו לאורו.",
+"en": "On מוצאי שבת we do not make הבדלה over the נר חנוכה, since one may not benefit from its light, and one does not say the ברכה over a flame until one benefits from its light.",
+"learn": "The [[chanukah|חנוכה]] lights may not be used for anything — not even for the [[havdalah|הבדלה]] flame — so a separate flame is used for הבדלה."
+},
+"mb681_2": {
+"n": "משנה ברורה תרפ״א:ב׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.681.2",
+"he": "(ב) קודם ההבדלה - דאף דמצות הבדלה תדירה מ\"מ כל מה דנוכל לאחר לצאת מן השבת עדיף טפי וגם בהדלקה יש פרסומי ניסא ואם שכח אתה חוננתנו יאמר המבדיל בין קודש לחול ואח\"כ ידליק",
+"en": "“Before הבדלה” — although הבדלה is the more frequent mitzvah, whatever lets us delay leaving שבת is better, and the lighting also publicises the miracle. If one forgot אתה חוננתנו, he says המבדיל בין קודש לחול and then lights.",
+"learn": "On [[motzaei-shabbat|מוצאי שבת]] the חנוכה lights are lit only after שבת ends: having said אתה חוננתנו in ערבית, or else ברוך המבדיל בין קודש לחול, before lighting."
+},
+"mb681_3": {
+"n": "משנה ברורה תרפ״א:ג׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.681.3",
+"he": "ודע דט\"ז ועוד כמה אחרונים שעומדים בשיטתו פליגי על עיקר דינו של המחבר ורמ\"א וס\"ל דמצות הבדלה קודמת לנר חנוכה משום דהיא תדירה. ועיין בבה\"ל שהבאנו דיש בזה דיעות בין הראשונים וע\"כ בבהכ\"נ אין לשנות המנהג שנהגו בישראל להדליק מקודם ואח\"כ להבדיל ובבית דעביד כמר עביד ודעביד כמר עביד:",
+"en": "Know that the ט״ז and several אחרונים who follow him disagree with the שולחן ערוך and רמ״א, holding that הבדלה comes before נר חנוכה because it is more frequent. … So in the בית כנסת one should not change the custom of lighting first and then making הבדלה; and at home, one may follow either view.",
+"learn": "At home, some light [[chanukah|חנוכה]] first and then make [[havdalah|הבדלה]] (שולחן ערוך, רמ״א); others make הבדלה first (ט״ז). The משנה ברורה says either is acceptable — follow your family’s custom."
+},
+"sa687_1": {
+"n": "שולחן ערוך, אורח חיים תרפ״ז:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.687.1",
+"he": "חיב אדם לקרות המגלה בלילה ולחזר ולשנותה ביום. ושל לילה, זמנה כל הלילה; ושל יום, זמנה כל היום מהנץ החמה עד סוף היום; ואם קראה משעלה עמוד השחר, יצא.",
+"en": "One must read the מגילה at night and read it again by day. The night reading may be done all night; the day reading all day, from הנץ החמה until the end of the day; and if one read it from when עמוד השחר rose, he has fulfilled his obligation.",
+"learn": "The [[megillah|מגילה]] is read twice: at night, from [[tzeit|צאת הכוכבים]] all night; and by day, from [[netz|הנץ החמה]] ([[bedieved|בדיעבד]] from עלות השחר) until sunset."
+},
+"sa688_1": {
+"n": "שולחן ערוך, אורח חיים תרפ״ח:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.688.1",
+"he": "כרכים המקפים חומה מימות יהושע בן נון, אפלו אינן מקפין עכשו, קורין בט\"ו",
+"en": "Cities surrounded by a wall since the days of יהושע בן נון, even if no longer walled, read on the fifteenth.",
+"learn": "In walled cities — in practice Jerusalem — the מגילה is read on the fifteenth, שושן פורים, with the same times."
+},
+"sa692_4": {
+"n": "שולחן ערוך, אורח חיים תרצ״ב:ד׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.692.4",
+"he": "מי שהוא אנוס קצת ואינו יכול לילך לבית הכנסת וצריך להמתין עד אחר שקראו הקהל, וקשה עליו לישב בתענית כל כך, יכול לשמע קריאתה מבעוד יום מפלג המנחה ולמעלה. הגה: אבל אסור לאכל קדם שישמע קריאת המגלה, אפלו התענית קשה עליו (תרומת הדשן סימן ק\"ט).",
+"en": "Someone under some pressure, who cannot go to the בית כנסת and would have to wait until after the congregation has read, and for whom fasting so long is hard, may hear the reading while it is still day, from פלג המנחה onward. רמ״א: But he may not eat before hearing the מגילה, even if the fast is hard for him.",
+"learn": "In real need — for example someone weak who cannot wait to break the fast of תענית אסתר — the night reading of the [[megillah|מגילה]] may be heard from [[plag|פלג המנחה]]."
 }
 };
