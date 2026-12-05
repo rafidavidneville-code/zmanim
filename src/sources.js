@@ -54,7 +54,7 @@ const SOURCES = {
 "u": "https://www.sefaria.org/Berakhot.26b.12",
 "he": "ואיזו היא מנחה גדולה משש שעות ומחצה ולמעלה ואיזו היא מנחה קטנה מתשע שעות ומחצה ולמעלה",
 "en": "Which is מנחה גדולה? From six and a half hours onward. Which is מנחה קטנה? From nine and a half hours onward.",
-"learn": "The two times for מנחה: מנחה גדולה at 6½ hours and מנחה קטנה at 9½ hours into the day — counted, like all the Sages’ hours, in [[shaah-zmanit|שעות זמניות]]."
+"learn": "The two times for מנחה are מנחה גדולה, at 6½ hours, and מנחה קטנה, at 9½ hours into the day — counted, like all the Sages’ hours, in [[shaah-zmanit|שעות זמניות]]."
 },
 "ber26bp": {
 "n": "גמרא ברכות כ״ו ע״ב",
@@ -124,7 +124,7 @@ const SOURCES = {
 "u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.89.1",
 "he": "זמן תפלת השחר, מצותה שיתחיל עם הנץ החמה, כדכתיב יראוך עם שמש, ואם התפלל משעלה עמוד השחר והאיר פני המזרח, יצא. ונמשך זמנה עד סוף ד' שעות, שהוא שליש היום. ואם טעה או עבר והתפלל אחר ד' שעות עד חצות, אף על פי שאין לו שכר כתפלה בזמנה, שכר תפלה מיהא אכא",
 "en": "The time of the morning תפילה: its mitzvah is to begin with הנץ החמה, as it says “they will fear You with the sun”; and if one prayed from when עמוד השחר rose and lit up the east, he has fulfilled his obligation. Its time lasts until the end of four hours, a third of the day. If one erred or transgressed and prayed after four hours, until midday, although he does not get the reward of praying on time, he does get the reward of prayer.",
-"learn": "The whole morning schedule for שחרית: ideally from [[netz|הנץ החמה]]; [[bedieved|בדיעבד]] from [[alot-hashachar|עלות השחר]]; until the end of four [[shaah-zmanit|שעות זמניות]] (סוף זמן תפילה); and after that, until [[chatzot|חצות]], still rewarded as prayer."
+"learn": "The whole morning schedule for שחרית: ideally from [[netz|הנץ החמה]], but [[bedieved|בדיעבד]] from [[alot-hashachar|עלות השחר]]; until the end of four [[shaah-zmanit|שעות זמניות]] (סוף זמן תפילה); and after that, until [[chatzot|חצות]], still rewarded as prayer."
 },
 "sa233_1": {
 "n": "שולחן ערוך, אורח חיים רל״ג:א׳",
@@ -145,7 +145,7 @@ const SOURCES = {
 "u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.235.3",
 "he": "לכתחלה צריך לקרות קריאת שמע מיד בצאת הכוכבים, וזמנה עד חצי הלילה; ואם עבר ואחר וקרא עד שלא עלה עמוד השחר, יצא ידי חובתו.",
 "en": "לכתחילה one should recite קריאת שמע immediately at צאת הכוכבים, and its time lasts until midnight; if he delayed and recited it before עמוד השחר rose, he has fulfilled his obligation.",
-"learn": "[[chatzot|חצות הלילה]] is the deadline [[lechatchilah|לכתחילה]] for the evening קריאת שמע; [[bedieved|בדיעבד]] it may be said until [[alot-hashachar|עלות השחר]]."
+"learn": "[[chatzot|חצות הלילה]] is the deadline [[lechatchilah|לכתחילה]] for the evening קריאת שמע, though [[bedieved|בדיעבד]] it may be said until [[alot-hashachar|עלות השחר]]."
 },
 "sa261_1": {
 "n": "שולחן ערוך, אורח חיים רס״א:א׳",
@@ -285,7 +285,7 @@ const SOURCES = {
 "u": "https://www.sefaria.org/Mishnah_Berurah.261.23",
 "he": "(כג) ג' רבעי מיל - והוא לערך רבע שעה. והנה השו\"ע הזכיר בסעיף זה דעת ר\"ת וסייעתו אבל הרבה מהראשונים ס\"ל וגם הגר\"א הסכים לשיטתם דבה\"ש מתחיל תיכף אחר תחלת השקיעה היינו משעה שהחמה נתכסה מעינינו ונמשך זמנו כדי ג' רבעי מיל ואח\"כ בסמוך לו יוצאין הג' כוכבים בינונים והוא לילה מה\"ת לכל דבר. ולפ\"ז יש ליזהר מאד שלא לעשות מלאכה אחר שהחמה נתכסה מעינינו ואפילו מלאכת מצוה כגון הדלקת הנרות לסעודת שבת ג\"כ יזהר מאד לגמור הדלקתם קודם שתשקע החמה דלאח\"כ הוא בכלל בה\"ש ועיין לעיל בסק\"ו. ולכתחלה אין להמתין עד הרגע האחרון רק יקדים הדלקתם משעה שהשמש בראשי האילנות כדלקמן ומי שמחמיר על עצמו ופורש עצמו ממלאכה חצי שעה או עכ\"פ שליש שעה קודם שקיעה אשרי לו דהוא יוצא בזה ידי שיטת כל הראשונים",
 "en": "“Three quarters of a מיל” — about a quarter of an hour. The שולחן ערוך here brings the view of רבינו תם and his followers, but many ראשונים — and the גר״א agrees with them — hold that בין השמשות begins immediately after sunset, from when the sun is hidden from our eyes, and lasts three quarters of a מיל; then the three medium stars come out, and it is night by Torah law for all purposes. One must therefore be very careful not to do מלאכה once the sun has been hidden … One who is strict and stops מלאכה half an hour, or at least a third of an hour, before sunset is praiseworthy, for he satisfies all the ראשונים.",
-"learn": "Against the שולחן ערוך’s [[rabbeinu-tam|רבינו תם]], the משנה ברורה brings the many [[rishonim|ראשונים]] and the [[gra|גר״א]]: [[bein-hashmashot|בין השמשות]] begins at visible sunset and night comes about a quarter of an hour later. So in practice שבת restrictions start at [[shkiah|שקיעה]] — and stopping 20–30 minutes before sunset satisfies every view."
+"learn": "Against the שולחן ערוך’s [[rabbeinu-tam|רבינו תם]], the משנה ברורה brings the many [[rishonim|ראשונים]] and the [[gra|גר״א]], who hold that [[bein-hashmashot|בין השמשות]] begins at visible sunset and night comes about a quarter of an hour later. So in practice שבת restrictions start at [[shkiah|שקיעה]] — and stopping 20–30 minutes before sunset satisfies every view."
 },
 "mb459_15": {
 "n": "משנה ברורה תנ״ט:ט״ו",
@@ -299,7 +299,7 @@ const SOURCES = {
 "u": "https://www.sefaria.org/Mishnah_Berurah.672.1",
 "he": "(א) עם סוף שקיעתה - היינו צאת הכוכבים שאז העם עוברין ושבין ורואין בביתו ואיכא פרסומי ניסא. אכן בע\"ש מקדימין וכדלקמן בסי' תרע\"ט והנה המחבר סתם כדעת הטור וסייעתו דס\"ל דמה שאמר הגמרא דזמן הדלקת נר חנוכה הוא משתשקע החמה היינו סוף שקיעה אבל באמת יש הרבה ראשונים דס\"ל דכונת הגמרא הוא על תחלת שקיעה שניה והוא בערך רבע שעה מקודם ועיין בביאור הלכה שביארנו דלאותן האנשים הנוהגין להתפלל מעריב בזמנו דהיינו אחר צאת הכוכבים נכון לנהוג כן לכתחלה להדליק קודם מעריב וכ\"כ במור וקציעה וכן נהג הגר\"א [אכן יטיל בה כ\"כ שמן שידלוק חצי שעה אחר צאת הכוכבים]",
 "en": "“At the end of its setting” — that is, צאת הכוכבים, when people are passing and see the lights in his home, and the miracle is publicised. On ערב שבת we light earlier, as below in 679. The שולחן ערוך follows the טור, who understands the גמרא’s “from when the sun sets” as the end of sunset; but in truth many ראשונים hold the גמרא means the beginning of the second sunset, about a quarter of an hour earlier. See the ביאור הלכה, where we explain that those who pray מעריב on time (after צאת הכוכבים) should לכתחילה light before מעריב — and so did the גר״א [but he should put in enough oil to burn half an hour after צאת הכוכבים].",
-"learn": "Two times for [[chanukah|נר חנוכה]]: צאת הכוכבים (the שולחן ערוך as explained here), or about a quarter of an hour earlier, as the [[gra|גר״א]] practised. Either way the lights must last until half an hour after צאת הכוכבים."
+"learn": "Two times for [[chanukah|נר חנוכה]] — either at צאת הכוכבים (the שולחן ערוך as explained here), or about a quarter of an hour earlier, as the [[gra|גר״א]] practised. Either way the lights must last until half an hour after צאת הכוכבים."
 },
 "ma58_1": {
 "n": "מגן אברהם נ״ח:א׳",
@@ -474,7 +474,7 @@ const SOURCES = {
 "u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.687.1",
 "he": "חיב אדם לקרות המגלה בלילה ולחזר ולשנותה ביום. ושל לילה, זמנה כל הלילה; ושל יום, זמנה כל היום מהנץ החמה עד סוף היום; ואם קראה משעלה עמוד השחר, יצא.",
 "en": "One must read the מגילה at night and read it again by day. The night reading may be done all night; the day reading all day, from הנץ החמה until the end of the day; and if one read it from when עמוד השחר rose, he has fulfilled his obligation.",
-"learn": "The [[megillah|מגילה]] is read twice: at night, from [[tzeit|צאת הכוכבים]] all night; and by day, from [[netz|הנץ החמה]] ([[bedieved|בדיעבד]] from עלות השחר) until sunset."
+"learn": "The [[megillah|מגילה]] is read twice: at night, from [[tzeit|צאת הכוכבים]] all night; and by day, from [[netz|הנץ החמה]] (or [[bedieved|בדיעבד]] from עלות השחר) until sunset."
 },
 "sa688_1": {
 "n": "שולחן ערוך, אורח חיים תרפ״ח:א׳",

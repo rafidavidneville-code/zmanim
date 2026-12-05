@@ -1,4 +1,6 @@
 # Checks that neighbouring Hebrew words appear right-to-left on screen on every page.
+# Words in different sentences or clauses, or either side of an opening bracket, are not neighbours:
+# in English text they follow the sentence order, left to right.
 # Needs Playwright and Chrome: python3 tools/check_hebrew_order.py
 import asyncio, json
 from playwright.async_api import async_playwright
@@ -17,9 +19,10 @@ CHECK = r"""
     while((n=w.nextNode())) {
       if (!n.parentElement.offsetParent && getComputedStyle(n.parentElement).position!=='fixed') continue;
       if (n.parentElement.closest('option,select,script,style,svg,blockquote')) continue;
-      const re=/[֐-׿]+|[A-Za-z]+/g; let m;
+      // a clause break (". ", ": ", "; ") or an opening bracket separates words: they are not neighbours
+      const re=/[֐-׿]+|[A-Za-z]+|[.:;!?](?=\s|$)|\(/g; let m;
       while((m=re.exec(n.data))) {
-        if (LAT.test(m[0])) { toks.push({lat:true, blk:blockOf(n)}); continue; }
+        if (!HEB.test(m[0])) { toks.push({lat:true, blk:blockOf(n)}); continue; }
         const r=document.createRange(); r.setStart(n,m.index); r.setEnd(n,m.index+m[0].length);
         const b=r.getBoundingClientRect(); if(!b.width) continue;
         toks.push({w:m[0], x:b.left, y:Math.round(b.top), blk:blockOf(n)});
@@ -33,6 +36,10 @@ CHECK = r"""
     if (a.lat||b.lat||a.blk!==b.blk||Math.abs(a.y-b.y)>4) continue;
     pairs++;
     if (!(a.x > b.x)) bad.push(a.w+' → '+b.w);
+  }
+  // a right-to-left group must not swallow a clause break or half a bracket, or the sentence around it is reordered
+  for (const root of roots) for (const g of root.querySelectorAll('bdi.hw')) {
+    const t=g.textContent; if ((t.match(/\(/g)||[]).length!==(t.match(/\)/g)||[]).length || /[.:;!?]\s/.test(t)) bad.push('group: '+t);
   }
   return {pairs, bad: bad.slice(0,12), nbad: bad.length};
 }

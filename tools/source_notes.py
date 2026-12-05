@@ -37,7 +37,7 @@ NOTES = {
     'ber26bm': (
         ['''מנחה גדולה משש שעות ומחצה ולמעלה''', '''מנחה קטנה מתשע שעות ומחצה ולמעלה'''],
         ['From six and a half hours onward', 'From nine and a half hours onward'],
-        'The two times for מנחה: מנחה גדולה at 6½ hours and מנחה קטנה at 9½ hours into the day — counted, like all the Sages’ hours, in [[shaah-zmanit|שעות זמניות]].'),
+        'The two times for מנחה are מנחה גדולה, at 6½ hours, and מנחה קטנה, at 9½ hours into the day — counted, like all the Sages’ hours, in [[shaah-zmanit|שעות זמניות]].'),
     'ber26bp': (
         ['''פלג המנחה אחרונה אמרו והיא י"א שעות חסר רביע'''],
         ['they meant the last half, which is eleven hours less a quarter'],
@@ -77,7 +77,7 @@ NOTES = {
     'sa89_1': (
         ['''מצותה שיתחיל עם הנץ החמה''', '''ואם התפלל משעלה עמוד השחר והאיר פני המזרח, יצא''', '''ונמשך זמנה עד סוף ד' שעות, שהוא שליש היום''', '''שכר תפלה מיהא אכא'''],
         ['its mitzvah is to begin with הנץ החמה', 'if one prayed from when עמוד השחר rose and lit up the east, he has fulfilled his obligation', 'Its time lasts until the end of four hours, a third of the day', 'he does get the reward of prayer'],
-        'The whole morning schedule for שחרית: ideally from [[netz|הנץ החמה]]; [[bedieved|בדיעבד]] from [[alot-hashachar|עלות השחר]]; until the end of four [[shaah-zmanit|שעות זמניות]] (סוף זמן תפילה); and after that, until [[chatzot|חצות]], still rewarded as prayer.'),
+        'The whole morning schedule for שחרית: ideally from [[netz|הנץ החמה]], but [[bedieved|בדיעבד]] from [[alot-hashachar|עלות השחר]]; until the end of four [[shaah-zmanit|שעות זמניות]] (סוף זמן תפילה); and after that, until [[chatzot|חצות]], still rewarded as prayer.'),
     'sa233_1': (
         ['''לאחר ו' שעות ומחצה ולמעלה, יצא''', '''ועקר זמנה מט' שעות ומחצה ולמעלה''', '''ולרבי יהודה עד פלג המנחה''', '''והם נקראים שעות זמניות'''],
         ['from six and a half hours onward has fulfilled his obligation', 'Its main time is from nine and a half hours onward', 'according to ר׳ יהודה until פלג המנחה', 'called שעות זמניות'],
@@ -89,7 +89,7 @@ NOTES = {
     'sa235_3': (
         ['''מיד בצאת הכוכבים''', '''וזמנה עד חצי הלילה''', '''עד שלא עלה עמוד השחר, יצא ידי חובתו'''],
         ['immediately at צאת הכוכבים', 'its time lasts until midnight', 'before עמוד השחר rose, he has fulfilled his obligation'],
-        '[[chatzot|חצות הלילה]] is the deadline [[lechatchilah|לכתחילה]] for the evening קריאת שמע; [[bedieved|בדיעבד]] it may be said until [[alot-hashachar|עלות השחר]].'),
+        '[[chatzot|חצות הלילה]] is the deadline [[lechatchilah|לכתחילה]] for the evening קריאת שמע, though [[bedieved|בדיעבד]] it may be said until [[alot-hashachar|עלות השחר]].'),
     'sa261_1': (
         ['''כדי שעור הלוך ג' רביעי מיל אחר שקיעת החמה''', '''ושעור מיל הוא שליש שעה פחות חלק ל\''''],
         ['the time to walk three quarters of a מיל after sunset', 'a מיל is a third of an hour less a thirtieth'],
@@ -169,7 +169,7 @@ NOTES = {
     'mb261_23': (
         ['''והוא לערך רבע שעה''', '''וגם הגר"א הסכים לשיטתם דבה"ש מתחיל תיכף אחר תחלת השקיעה''', '''יש ליזהר מאד שלא לעשות מלאכה אחר שהחמה נתכסה מעינינו''', '''חצי שעה או עכ"פ שליש שעה קודם שקיעה'''],
         ['about a quarter of an hour', 'the גר״א agrees with them — hold that בין השמשות begins immediately after sunset', 'One must therefore be very careful not to do מלאכה once the sun has been hidden', 'half an hour, or at least a third of an hour, before sunset'],
-        'Against the שולחן ערוך’s [[rabbeinu-tam|רבינו תם]], the משנה ברורה brings the many [[rishonim|ראשונים]] and the [[gra|גר״א]]: [[bein-hashmashot|בין השמשות]] begins at visible sunset and night comes about a quarter of an hour later. So in practice שבת restrictions start at [[shkiah|שקיעה]] — and stopping 20–30 minutes before sunset satisfies every view.'),
+        'Against the שולחן ערוך’s [[rabbeinu-tam|רבינו תם]], the משנה ברורה brings the many [[rishonim|ראשונים]] and the [[gra|גר״א]], who hold that [[bein-hashmashot|בין השמשות]] begins at visible sunset and night comes about a quarter of an hour later. So in practice שבת restrictions start at [[shkiah|שקיעה]] — and stopping 20–30 minutes before sunset satisfies every view.'),
     'mb459_15': (
         ['''והוא י"ח מינוטין בס"ה'''],
         ['that is 18 minutes in all'],
@@ -177,7 +177,7 @@ NOTES = {
     'mb672_1': (
         ['''היינו צאת הכוכבים שאז העם עוברין ושבין''', '''דכונת הגמרא הוא על תחלת שקיעה שניה והוא בערך רבע שעה מקודם''', '''וכן נהג הגר"א''', '''שידלוק חצי שעה אחר צאת הכוכבים'''],
         ['that is, צאת הכוכבים, when people are passing', 'many ראשונים hold the גמרא means the beginning of the second sunset, about a quarter of an hour earlier', 'and so did the גר״א', 'enough oil to burn half an hour after צאת הכוכבים'],
-        'Two times for [[chanukah|נר חנוכה]]: צאת הכוכבים (the שולחן ערוך as explained here), or about a quarter of an hour earlier, as the [[gra|גר״א]] practised. Either way the lights must last until half an hour after צאת הכוכבים.'),
+        'Two times for [[chanukah|נר חנוכה]] — either at צאת הכוכבים (the שולחן ערוך as explained here), or about a quarter of an hour earlier, as the [[gra|גר״א]] practised. Either way the lights must last until half an hour after צאת הכוכבים.'),
     'ma58_1': (
         ['''נ"ל דהכא לכ"ע מנינן מעלות השחר'''],
         ['here everyone agrees we count from עלות השחר'],
@@ -279,7 +279,7 @@ NOTES = {
     'sa687_1': (
         ['''ושל לילה, זמנה כל הלילה''', '''ושל יום, זמנה כל היום מהנץ החמה עד סוף היום''', '''ואם קראה משעלה עמוד השחר, יצא'''],
         ['The night reading may be done all night', 'the day reading all day, from הנץ החמה until the end of the day', 'if one read it from when עמוד השחר rose, he has fulfilled his obligation'],
-        'The [[megillah|מגילה]] is read twice: at night, from [[tzeit|צאת הכוכבים]] all night; and by day, from [[netz|הנץ החמה]] ([[bedieved|בדיעבד]] from עלות השחר) until sunset.'),
+        'The [[megillah|מגילה]] is read twice: at night, from [[tzeit|צאת הכוכבים]] all night; and by day, from [[netz|הנץ החמה]] (or [[bedieved|בדיעבד]] from עלות השחר) until sunset.'),
     'sa688_1': (
         ['''כרכים המקפים חומה מימות יהושע בן נון''', '''קורין בט"ו'''],
         ['Cities surrounded by a wall since the days of יהושע בן נון', 'read on the fifteenth'],

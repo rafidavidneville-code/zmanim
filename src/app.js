@@ -39,10 +39,16 @@ function bidiHtml(items) {
   let out = '';
   for (let i = 0; i < items.length; i++) {
     if (!isHe(items[i])) { out += itemHtml(items[i]); continue; }
-    let j = i, g = itemHtml(items[i]), gt = items[i].s;
-    while (isNeutral(items[j + 1]) && isHe(items[j + 2])) { g += itemHtml(items[j + 1]) + itemHtml(items[j + 2]); gt += items[j + 1].s + items[j + 2].s; j += 2; }
-    const open = (gt.match(/\(/g) || []).length - (gt.match(/\)/g) || []).length; // keep brackets inside the group balanced
-    if (open > 0 && items[j + 1] && items[j + 1].k === 'x' && items[j + 1].s.startsWith(')')) { g += ')'; items[j + 1] = { k: 'x', s: items[j + 1].s.slice(1) }; }
+    // join Hebrew pieces with the neutral text between them, but not across a clause break (". ", ": ", "; ")
+    let j = i;
+    while (isNeutral(items[j + 1]) && !/[.:;!?]\s/.test(items[j + 1].s) && isHe(items[j + 2])) j += 2;
+    const opens = k => { let n = 0; for (let q = i; q <= k; q++) n += (items[q].s.match(/\(/g) || []).length - (items[q].s.match(/\)/g) || []).length; return n; };
+    const closes = items[j + 1] && items[j + 1].k === 'x' && items[j + 1].s.startsWith(')');
+    // keep brackets inside the group balanced: take the closing bracket in, or stop the group before the unclosed one
+    if (opens(j) > 0 && !closes) while (j > i && opens(j) > 0) j -= 2;
+    let g = '';
+    for (let q = i; q <= j; q++) g += itemHtml(items[q]);
+    if (opens(j) > 0 && closes) { g += ')'; items[j + 1] = { k: 'x', s: items[j + 1].s.slice(1) }; }
     out += `<bdi dir="rtl" class="hw">${g}</bdi>`; i = j;
   }
   return out;
@@ -135,7 +141,10 @@ function dayCtx(rd) {
     get srNext() { return m('srN', () => S(90.833, true, gFromRd(rd + 1))); },
     dawn: d => m('d' + d, () => S(90 + d, true)),
     dusk: d => m('k' + d, () => S(90 + d, false)),
-    tzP: () => m('tzP', () => OP[P.sel.tzeis[0] || 't8_5'].fn(c))
+    tzP: () => m('tzP', () => OP[P.sel.tzeis[0] || 't8_5'].fn(c)),
+    cand: () => m('cand', () => OP[P.sel.candles[0] || 'c18'].fn(c)),
+    plagP: () => m('plagP', () => OP[P.sel.plag[0] || 'p_gra'].fn(c)),
+    mz: () => m('mz', () => OP[P.motzash].fn(c))
   };
   const D = { GRA: () => [c.sr, c.ss], M72: () => [c.sr - 72 * MIN, c.ss + 72 * MIN], M72Z: () => [c.sr - 1.2 * c.hGra, c.ss + 1.2 * c.hGra],
     M16: () => [c.dawn(16.1), c.dusk(16.1)], M90: () => [c.sr - 90 * MIN, c.ss + 90 * MIN], TANYA: () => [c.dawn(1.583), c.dusk(1.583)] };
@@ -209,24 +218,29 @@ function specialEvents(rd, c) {
   const pn = evN.find(e => e.purim), pd = ev.find(e => e.purim);
   if (pn) tag(d === 6 ? P.motzash : fastEndId(), 'מגילה בלילה' + (pn.purim === 15 ? ' (ירושלים)' : ''), 'moed', 'The [[megillah|מגילה]] is read at night, from [[tzeit|צאת הכוכבים]] and all night' + (pn.purim === 15 ? ' — in Jerusalem and other walled cities, on the night of the fifteenth.' : '.'), '#moed-purim');
   if (pd) {
-    tag('n_sea', 'מגילה ביום' + (pd.purim === 15 ? ' (ירושלים)' : ''), 'moed', 'The day reading of the [[megillah|מגילה]] is from [[netz|הנץ החמה]] ([[bedieved|בדיעבד]] from עלות השחר) until sunset.', '#moed-purim');
+    tag('n_sea', 'מגילה ביום' + (pd.purim === 15 ? ' (ירושלים)' : ''), 'moed', 'The day reading of the [[megillah|מגילה]] is from [[netz|הנץ החמה]] (or [[bedieved|בדיעבד]] from עלות השחר) until sunset.', '#moed-purim');
     tag('k_sea', 'סוף זמן קריאת המגילה' + (pd.purim === 15 ? ' (ירושלים)' : ''), 'moed', 'The day reading of the [[megillah|מגילה]] must be finished by sunset.', '#moed-purim');
   }
   // חנוכה
   const eve = ev.find(e => e.chanukahEve), day = ev.find(e => e.chanukahDay && e.chanukahDay < 8);
   const n = eve ? 1 : day ? day.chanukahDay + 1 : 0;
   if (n) {
-    const co = OP[P.sel.chanukah[0] || 'cn_ss'], latest = c.tzP() + 30 * MIN, first = n === 1 ? ' Tonight is the first light: three ברכות, including שהחיינו.' : '';
-    let t = co.fn(c), when = co.short, r = co.r, how = co.desc, brief;
+    const latest = c.tzP() + 30 * MIN, first = n === 1 ? ' Tonight is the first light: three ברכות, including שהחיינו.' : '';
+    const plagT = fmtT(c.plagP(), 'c'), candT = fmtT(c.cand(), 'f');
+    let cat = 'chanukah', nm = 'הדלקת נר חנוכה', co, how, brief;
     if (d === 5) {
-      t = cand.fn(c); when = 'לפני הדלקת נרות שבת'; r = 'f';
-      how = 'From פלג המנחה (' + fmtT(c.Z('GRA', 10.75), 'c') + ') until the שבת candles (' + fmtT(cand.fn(c), 'f') + ')';
-      brief = 'On [[erev|ערב]] שבת the [[chanukah|חנוכה]] lights are lit before the שבת candles — not before [[plag|פלג המנחה]] (' + fmtT(c.Z('GRA', 10.75), 'c') + '), and if possible after מנחה. Use enough oil, or long enough candles, to burn until at least ' + fmtT(latest, 'c') + ' (half an hour after צאת הכוכבים).' + first;
+      cat = 'chanukahFri'; nm = 'נר חנוכה בערב שבת'; co = OP[P.sel.chanukahFri[0] || 'cf_cand'];
+      how = 'Between פלג המנחה (' + plagT + ') and the שבת candles (' + candT + ')';
+      brief = CAT.chanukahFri.brief + ' Today: from ' + plagT + ', and by ' + candT + '; the lights must burn until at least ' + fmtT(latest, 'c') + '.' + first;
     } else if (d === 6) {
-      t = mz.fn(c); when = 'במוצאי שבת'; r = 'c'; how = 'After שבת ends (' + mz.short + ')';
-      brief = 'On [[motzaei-shabbat|מוצאי שבת]] the [[chanukah|חנוכה]] lights are lit only after שבת ends — after אתה חוננתנו in ערבית, or after saying ברוך המבדיל בין קודש לחול. In [[beit-knesset|בית כנסת]] they are lit before [[havdalah|הבדלה]]; at home some light first and some make הבדלה first, and both are accepted. A separate flame is used for הבדלה. The lights should burn for at least half an hour.' + first;
-    } else brief = CAT.chanukah.brief + ' Tonight the lights should burn until at least ' + fmtT(latest, 'c') + ' (half an hour after צאת הכוכבים).' + first;
-    row({ kind: 'chanukah', cat: 'chanukah', nm: 'הדלקת נר חנוכה', op: 'נר ' + gematria(n) + ' · ' + when, desc: how, t, r, brief });
+      cat = 'chanukahSat'; nm = 'נר חנוכה במוצאי שבת'; co = OP[P.sel.chanukahSat[0] || 'cs_first'];
+      how = 'After שבת ends (' + mz.short + '), ' + (co.id === 'cs_havdala' ? 'after הבדלה' : 'before הבדלה');
+      brief = CAT.chanukahSat.brief + (co.id === 'cs_havdala' ? ' Your custom: הבדלה first, then the חנוכה lights.' : ' Your custom: the חנוכה lights first, then הבדלה.') + first;
+    } else {
+      co = OP[P.sel.chanukah[0] || 'cn_ss']; how = co.desc;
+      brief = CAT.chanukah.brief + ' Tonight the lights should burn until at least ' + fmtT(latest, 'c') + ' (half an hour after צאת הכוכבים).' + first;
+    }
+    row({ kind: 'chanukah', cat, nm, op: 'נר ' + gematria(n) + ' · ' + co.short, desc: how, t: co.fn(c), r: co.r, brief });
   }
   return out;
 }
@@ -281,7 +295,7 @@ function openZmanSheet(r) {
     <div class="sh-time"><span class="big">${fmtT(r.t, r.r)}</span><span><b>${L(r.op)}</b><br><span class="small mute">${rich(r.desc)}</span></span></div>
     ${r.tags.map(t => `<div class="sh-tag"><span class="tag">${L(t.label)}</span><p>${rich(t.brief)}</p>${t.href ? `<a class="small" href="${t.href}">More about this →</a>` : ''}</div>`).join('')}
     <p>${rich(r.brief || k.brief)}</p>
-    <div class="sh-act"><a class="btn pri" href="${href}">${r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a>${r.cat === 'chanukah' ? `<a class="btn" href="#moed-chanukah">${txt('חנוכה')} times →</a>` : ''}<button class="btn" data-close>Close</button></div>`);
+    <div class="sh-act"><a class="btn pri" href="${href}">${r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a>${/^chanukah/.test(r.cat || '') ? `<a class="btn" href="#moed-chanukah">${txt('חנוכה')} times →</a>` : ''}<button class="btn" data-close>Close</button></div>`);
 }
 function openSourceSheet(key) {
   const s = SOURCES[key]; if (!s) return;
@@ -557,6 +571,9 @@ function renderLearnHome() {
 }
 
 /* ---------- Zman page ---------- */
+const CHAN_PAGES = [['chanukah', 'Weekday nights'], ['chanukahFri', 'Friday'], ['chanukahSat', 'Saturday night']];
+const chanLinks = skip => CHAN_PAGES.filter(([id]) => id !== skip).map(([id, l]) => `<a class="zc" href="#learn-${CAT[id].slug}"><span class="zn">${txt(CAT[id].he)}</span><span class="zs">${l} →</span></a>`).join('');
+const chanRel = k => /^chanukah/.test(k.id) ? `<h2 style="margin-top:30px">${txt('נר חנוכה')} on other nights</h2><div class="zgrid">${chanLinks(k.id)}</div>` : '';
 function renderZman(k) {
   const c = dayCtx(todayRd()), i = CATS.indexOf(k), prev = CATS[i - 1], next = CATS[i + 1];
   const fastSel = (id, cur, label) => `<label class="f" style="margin-top:12px">${txt(label)}
@@ -576,7 +593,7 @@ function renderZman(k) {
     <p class="small mute">${k.single ? 'Choose one. It appears on your home page on the days it applies.' : txt('Tick any number to show them on your home page, or none to hide this זמן.')} Times are for ${esc(P.loc.name)} today.</p>
     <div class="opts">${k.ops.map(o => `<label class="opt"><input type="${k.single ? 'radio' : 'checkbox'}" name="o-${k.id}" data-cat="${k.id}" value="${o[0]}" ${P.sel[k.id].includes(o[0]) ? 'checked' : ''}>
       <span class="ob"><b>${L(o[1])}</b><span class="small mute">${rich(o[2])}</span><span class="who">${rich(o[5])}</span></span><span class="t">${fmtT(o[3](c), o[4])}</span></label>`).join('')}</div>
-    ${motz}${fastStartPanel}
+    ${motz}${fastStartPanel}${chanRel(k)}
     <h2 style="margin-top:30px">Sources</h2>
     <p class="small mute">Tap a source to read the passage with a translation.</p>
     ${srcChips(k.sources)}
@@ -591,7 +608,7 @@ function renderMoadim(hl) {
     <nav class="mnav" aria-label="Fasts and festivals">${MOADIM.map(m => `<a href="#moed-${m.slug}">${txt(m.he)}</a>`).join('')}</nav>
     ${MOADIM.map(m => `<section class="art moed${m.slug === hl ? ' hit' : ''}" id="moed-${m.slug}"><h2>${txt(m.he)}</h2>
       <ul class="mtimes">${m.times.map(t => `<li>${rich(t)}</li>`).join('')}</ul>
-      <p>${rich(m.about)}</p>${m.slug === 'chanukah' ? `<p><a href="#learn-ner-chanukah">${txt('הדלקת נר חנוכה')}: opinions and times →</a></p>` : ''}
+      <p>${rich(m.about)}</p>${m.slug === 'chanukah' ? `<div class="zgrid">${chanLinks()}</div>` : ''}
       ${srcChips(m.sources)}</section>`).join('')}</div>`;
 }
 
@@ -735,7 +752,7 @@ document.addEventListener('click', e => {
   else if (ds.h24 != null) { P.h24 = ds.h24 === '1'; _f = {}; save(); rerender(); }
   else if (ds.preset) {
     const pr = PRESETS[ds.preset];
-    P.sel = Object.assign({ candles: P.sel.candles, chanukah: P.sel.chanukah }, clone(pr.sel)); if (pr.motzash) P.motzash = pr.motzash;
+    P.sel = Object.assign({ candles: P.sel.candles, chanukah: P.sel.chanukah, chanukahFri: P.sel.chanukahFri, chanukahSat: P.sel.chanukahSat }, clone(pr.sel)); if (pr.motzash) P.motzash = pr.motzash;
     normalise(); save(); rerender(); $('#presetMsg').textContent = pr.name + ' applied.';
   }
   else if (b.id === 'reset') { const keep = P.places, look = [P.scheme, P.mode]; P = defaults(); P.places = keep; [P.scheme, P.mode] = look; _f = {}; locMsg = ''; save(); rerender(); $('#presetMsg').textContent = 'Defaults restored. Your saved places and appearance were kept.'; }

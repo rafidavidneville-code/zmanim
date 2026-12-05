@@ -2,7 +2,7 @@
 
 A single-page website for halachic times (zmanim) and a Jewish calendar alongside the secular calendar.
 
-- **Today**: your chosen zmanim for your location, in time order. On the right days it adds candle lighting, the end of Shabbat and Yom Tov, fast start and end, ner Chanukah (including Erev Shabbat and Motzaei Shabbat), bedikat and biur chametz, the seder and afikoman, the Omer count, shofar, lulav, sukkah, megillah and Tisha B'Av chatzot. Tap any zman for a short explanation and a link to its page.
+- **Today**: your chosen zmanim for your location, in time order. On the right days it adds candle lighting, the end of Shabbat and Yom Tov, fast start and end, ner Chanukah (weekday nights, Erev Shabbat and Motzaei Shabbat each have their own page and choices), bedikat and biur chametz, the seder and afikoman, the Omer count, shofar, lulav, sukkah, megillah and Tisha B'Av chatzot. Tap any zman for a short explanation and a link to its page.
 - **Calendar**: secular month grid with Hebrew dates, chagim, Shabbatot, fasts, Rosh Chodesh and Omer; tap any day for its zmanim.
 - **Learn**: the settings hub (location, saved places, current location, Israel/Diaspora, 12/24-hour, presets) and a card for each zman. Each zman has its own page (`#learn-<name>`) explaining the opinions, what is commonly followed and why, with Sefaria sources, where you choose your opinions.
 - **צומות וחגים** (`#moadim`, `#moed-<name>`): what times matter on each fast and festival and why, with sources. Fast start and end use the opinions chosen on the alot and tzeit pages.
