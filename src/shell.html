@@ -51,6 +51,8 @@ a{color:var(--blue)}button,select,input{font:inherit;font-size:16px;color:inheri
 bdi.hw{font-size:1.04em}
 .tag{display:inline-block;padding:0 8px;border-radius:999px;background:var(--redT);color:var(--red);font-size:13px;font-weight:700;line-height:1.6;white-space:nowrap}
 .sh-tag{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--tint)}.sh-tag p{margin:6px 0 0}
+.sh-names{display:flex;flex-direction:column;gap:2px}
+.sh-sec{margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}.sh-sec h3{margin:0 0 4px;font-size:20px;font-family:"Frank Ruhl Libre",serif}.sh-sec p{margin:6px 0}
 .src-he{margin:14px 0 6px;padding:14px 16px;border-inline-end:4px solid var(--blue);background:var(--tint);border-radius:10px 0 0 10px;font-family:"Frank Ruhl Libre",serif;font-size:19px;line-height:1.7}
 .src-en{margin-top:4px}
 mark{background:light-dark(#ffe58a,#6b5415);color:inherit;border-radius:2px;padding:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -113,11 +115,13 @@ nav a:hover{background:rgba(255,255,255,.1)}
 .list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 .row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:13px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;border-radius:0}
 .row:hover{background:var(--tint)}
+.row .its{grid-column:1;display:flex;flex-direction:column;gap:10px;min-width:0}.row .it{display:flex;flex-direction:column;gap:2px;min-width:0}
+.row.multi .it+.it{padding-top:10px;border-top:1px dashed var(--line)}
 .row .nm{font-weight:700;font-size:20px;font-family:"Frank Ruhl Libre",serif}
-.row .op{grid-column:1;font-size:14px;color:var(--mute)}
-.row .tm{grid-row:1/span 2;grid-column:2;font-family:"Frank Ruhl Libre",serif;font-size:clamp(28px,4.4vw,38px);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end}
+.row .op{font-size:14px;color:var(--mute)}
+.row .tm{grid-row:1;grid-column:2;font-family:"Frank Ruhl Libre",serif;font-size:clamp(28px,4.4vw,38px);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end}
 .row.past{opacity:.55}.row.next{background:var(--tint)}
-.row.next .tm{color:var(--blue)}.row.spec .nm{color:var(--red)}
+.row.next .tm{color:var(--blue)}.row .it.spec .nm{color:var(--red)}
 .hint{margin-top:14px;font-size:14px;color:var(--mute)}
 /* Sheet */
 .sheet-bg{position:fixed;inset:0;background:rgba(8,12,28,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50}

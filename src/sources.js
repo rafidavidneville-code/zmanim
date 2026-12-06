@@ -727,5 +727,19 @@ const SOURCES = {
 "he": "ירושלמי במ\"ש אין מבדילין בנר של חנוכה שאין נהנין לאורו ואין מברכין על הנר עד שיאותו לאורו:",
 "en": "The ירושלמי: on מוצאי שבת we do not make הבדלה over the חנוכה lamp, since one may not benefit from its light, and one does not say the ברכה over a flame until one benefits from its light.",
 "learn": "The ברכה over fire in [[havdalah|הבדלה]] needs a flame one may use; the חנוכה lights are only to be seen. So a separate candle is needed."
+},
+"yoma81b2": {
+"n": "גמרא יומא פ״א ע״ב",
+"u": "https://www.sefaria.org/Yoma.81b.3",
+"he": "ואין לי אלא בכניסתו ביציאתו מנין ת\"ל (ויקרא כג, לב) מערב עד ערב ואין לי אלא יוה\"כ (ימים טובים) מניין ת\"ל (ויקרא כג, לב) תשבתו אין לי אלא (ימים טובים שבתות) מנין ת\"ל (ויקרא כג, לב) שבתכם הא כיצד כל מקום שנאמר שבות (מכאן שמוסיפין) מחול על הקודש",
+"en": "This teaches only its beginning; how do we know its end? The verse says “from evening to evening”. This teaches only יום כיפור; how do we know ימים טובים? The verse says “you shall rest”. How do we know שבתות? The verse says “your rest”. How so? Wherever rest is commanded, we add from the weekday onto the holy day.",
+"learn": "The other half of [[tosefet-shabbat|תוספת שבת]]: time is added at the end of a holy day as well as at its start, and this applies to every שבת and [[yom-tov|יום טוב]]. It is one reason many wait a little after nightfall before ending שבת."
+},
+"sa293_1": {
+"n": "שולחן ערוך, אורח חיים רצ״ג:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.293.1",
+"he": "מאחרין תפלת ערבית, כדי להוסיף מחל על הקדש.",
+"en": "ערבית [on מוצאי שבת] is said late, so as to add from the weekday onto the holy day.",
+"learn": "Adding to שבת at its end is a practical rule: ערבית on Saturday night is not rushed. So the end of שבת is usually given a little later than the weekday צאת הכוכבים."
 }
 };

@@ -2,10 +2,10 @@
 
 A single-page website for halachic times (zmanim) and a Jewish calendar alongside the secular calendar.
 
-- **Today**: your chosen zmanim for your location, in time order. On the right days it adds candle lighting, the end of Shabbat and Yom Tov, fast start and end, ner Chanukah (weekday nights, Erev Shabbat and Motzaei Shabbat each have their own page and choices), bedikat and biur chametz, the seder and afikoman, the Omer count, shofar, lulav, sukkah, megillah and Tisha B'Av chatzot. Tap any zman for a short explanation and a link to its page.
+- **Today**: your chosen zmanim for your location, in time order. Zmanim that fall at the same minute share one box. On the right days it adds candle lighting, the end of Shabbat and Yom Tov, fast start and end, ner Chanukah (weekday nights, Erev Shabbat and Motzaei Shabbat each have their own page and choices), bedikat and biur chametz, the seder and afikoman, the Omer count, shofar, lulav, sukkah, megillah and Tisha B'Av chatzot. Tap any zman for a short explanation and a link to its page.
 - **Calendar**: secular month grid with Hebrew dates, chagim, Shabbatot, fasts, Rosh Chodesh and Omer; tap any day for its zmanim.
 - **Learn**: the settings hub (location, saved places, current location, Israel/Diaspora, 12/24-hour, presets) and a card for each zman. Each zman has its own page (`#learn-<name>`): a full explanation, what is commonly followed and why, each opinion with who holds it, where you choose your opinions, and a **source sheet** — the sources in order, from the משנה and גמרא through the ראשונים to the שולחן ערוך and later authorities, each introduced by the question the previous source raised, the Hebrew, our translation (key phrases highlighted) and what we learn from it. A switch shows both languages, Hebrew only or English only.
-- **צומות וחגים** (`#moadim`, `#moed-<name>`): what times matter on each fast and festival and why, each with its own source sheet. Fast start and end use the opinions chosen on the alot and tzeit pages.
+- **צומות וחגים** (`#moadim`, `#moed-<name>`): what times matter on each fast and festival and why, each with its own source sheet. Fast start and end use the opinions chosen on the alot and tzeit pages; the end of Shabbat, Yom Tov and Yom Kippur uses the Motzaei Shabbat page (`#learn-motzaei-shabbat`), which has its own opinions, separate from tzeit hakochavim.
 - **Dictionary**: the Hebrew and Aramaic terms used on the site. Terms in the text link to their entries (`#dict-<term>`).
 
 - **Sun chart**: a 24-hour chart of the sun's height above or below the horizon, with your zmanim marked on it. Drag or hover across it (or use the arrow keys, and Page Up/Page Down to jump between zmanim) to see the time, the sun's angle, the sha'ah zmanit and the next zman.
@@ -19,7 +19,7 @@ Settings are saved in the browser.
 ## Running it
 Open `index.html` in a browser. No build step or server is needed.
 
-Checks (Playwright with Chrome): `python3 tools/check_sources.py` checks every source sheet (highlights, notes, a lead-in for each source, every source used) and Hebrew word order; `python3 tools/check_hebrew_order.py` checks Hebrew word order across the pages. To host it, enable GitHub Pages on this repository (Settings → Pages → deploy from the `main` branch, root folder).
+Checks (Playwright with Chrome): `python3 tools/check_times.py` compares every opinion it can, to the second, with Hebcal's published times for Jerusalem (sea level and 786 m), London, New York, Los Angeles and Melbourne in summer and winter (`tools/hebcal_reference.json`; all agree within a few seconds); `python3 tools/check_sources.py` checks every source sheet (highlights, notes, a lead-in for each source, every source used) and Hebrew word order; `python3 tools/check_hebrew_order.py` checks Hebrew word order across the pages. To host it, enable GitHub Pages on this repository (Settings → Pages → deploy from the `main` branch, root folder).
 
 ## Location
 

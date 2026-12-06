@@ -74,7 +74,15 @@ Candles may be lit as early as [[plag|פלג המנחה]], but only if שבת is
 
 The [[mishnah|משנה]] starts the evening [[kriat-shema|קריאת שמע]] when the כהנים could eat תרומה, and the [[gemara|גמרא]] links that moment to the coming out of the stars. Because stars are hard to tell apart, the [[shulchan-aruch|שולחן ערוך]] requires three small stars close together before ending שבת.
 
-How long after sunset that is depends on the dispute over twilight (see שקיעה). The [[geonim|גאונים]], the [[rambam|רמב״ם]] and the [[gra|גר״א]] put nightfall a short time after sunset. [[rabbeinu-tam|רבינו תם]] puts it 72 minutes after sunset, four [[mil|מילין]] later. So many use one צאת הכוכבים for weekday matters and a later one for the end of שבת. Some also use an earlier one for the end of fasts. You can choose each of these below.''',
+How long after sunset that is depends on the dispute over twilight (see שקיעה). The [[geonim|גאונים]], the [[rambam|רמב״ם]] and the [[gra|גר״א]] put nightfall a short time after sunset. [[rabbeinu-tam|רבינו תם]] puts it 72 minutes after sunset, four [[mil|מילין]] later. So many use one צאת הכוכבים for weekday matters and a later one for the end of שבת, which has its own page: מוצאי שבת. Some also use an earlier one for the end of fasts, which you can choose below.''',
+
+"motzash": '''שבת ends at nightfall, when three small stars can be seen close together. Until then it may still be שבת, so [[melachah|מלאכה]] waits, and [[havdalah|הבדלה]] is said after it. The same time ends [[yom-tov|יום טוב]] and יום כיפור.
+
+Why is it a separate time from צאת הכוכבים? For the end of שבת the [[shulchan-aruch|שולחן ערוך]] asks for more than usual: three small stars, not medium ones, and close together. There is also a [[mitzvah|מצוה]] to add to שבת at its end as well as at its start ([[tosefet-shabbat|תוספת שבת]]). So many communities wait longer on Saturday night than they do for the evening שמע on a weekday.
+
+The biggest question is the dispute about twilight (see שקיעה). For the [[geonim|גאונים]] and the [[gra|גר״א]], night comes a short time after sunset. Calendars turn the three small stars into a depth of the sun, such as 8.5°, or into fixed minutes, from about 40 in Israel to 50 in New York. For [[rabbeinu-tam|רבינו תם]], night comes 72 minutes after sunset. Many [[chassidim|חסידים]] and [[sefardim|ספרדים]] wait until then, and others do so as a [[chumra|חומרא]] when they can.
+
+You can tick more than one opinion, and each appears on your home page on Saturday night. Below you can choose which one the site uses for whatever waits for the end of שבת or יום טוב: the end of יום כיפור, candles for a second day of יום טוב, and נר חנוכה on מוצאי שבת.''',
 
 "chanukah": '''The [[gemara|גמרא]] gives the time for lighting in one line: from sunset until the last people have left the marketplace. That is while there is still someone in the street to see the lights, so the miracle is publicised ([[pirsumei-nisa|פרסומי ניסא]]). Each end of that window raises a question.
 
@@ -92,7 +100,7 @@ How early? Not before [[plag|פלג המנחה]], an hour and a quarter of [[sha
 
 Because they are lit so early, the lights need much more oil than on a weekday: lights that go out before dark publicise nothing. They must burn until at least half an hour after צאת הכוכבים. The usual small candles often do not last that long, so use larger candles or more oil, or at least make sure that one light lasts.''',
 
-"chanukahSat": '''No fire may be lit until שבת is over. So on [[motzaei-shabbat|מוצאי שבת]] the [[chanukah|חנוכה]] lights wait for the end of שבת, at the time you chose on the צאת הכוכבים page. Before lighting, say אתה חוננתנו in ערבית, or the words ברוך המבדיל בין קודש לחול.
+"chanukahSat": '''No fire may be lit until שבת is over. So on [[motzaei-shabbat|מוצאי שבת]] the [[chanukah|חנוכה]] lights wait for the end of שבת, at the time you chose on the מוצאי שבת page. Before lighting, say אתה חוננתנו in ערבית, or the words ברוך המבדיל בין קודש לחול.
 
 Then comes the question of order, where two rules pull in opposite directions. The more frequent [[mitzvah|מצוה]] comes first, which favours [[havdalah|הבדלה]], said every week. But we see שבת out as late as we can, which favours lighting first and making הבדלה afterwards.
 

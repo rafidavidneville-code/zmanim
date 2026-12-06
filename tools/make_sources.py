@@ -292,6 +292,12 @@ S.update(dict([
     tur('tur681', 681, 'The ירושלמי: on מוצאי שבת we do not make הבדלה over the חנוכה lamp, since one may not benefit from its light, and one does not say the ברכה over a flame until one benefits from its light.'),
 ]))
 
+S.update(dict([
+    talmud('yoma81b2', 'Yoma', '81b', [2],
+           'This teaches only its beginning; how do we know its end? The verse says “from evening to evening”. This teaches only יום כיפור; how do we know ימים טובים? The verse says “you shall rest”. How do we know שבתות? The verse says “your rest”. How so? Wherever rest is commanded, we add from the weekday onto the holy day.'),
+    sa('sa293_1', 293, 1, 'ערבית [on מוצאי שבת] is said late, so as to add from the weekday onto the holy day.'),
+]))
+
 # ---- highlights and "what we learn" notes ----
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from source_notes import NOTES

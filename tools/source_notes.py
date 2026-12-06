@@ -62,6 +62,14 @@ NOTES = {
         ['''מתחיל ומתענה מבעוד יום''', '''מכאן שמוסיפין מחול על הקודש'''],
         ['One begins fasting while it is still day', 'we add from the weekday onto the holy day'],
         'The source of [[tosefet-shabbat|תוספת שבת]]: we add time to holy days, starting before sunset and ending after nightfall. Lighting candles before [[shkiah|שקיעה]], and waiting after צאת הכוכבים before ending שבת, both come from here.'),
+    'yoma81b2': (
+        ['ביציאתו מנין', 'מערב עד ערב', 'כל מקום שנאמר שבות'],
+        ['how do we know its end?', '“from evening to evening”', 'Wherever rest is commanded'],
+        'The other half of [[tosefet-shabbat|תוספת שבת]]: time is added at the end of a holy day as well as at its start, and this applies to every שבת and [[yom-tov|יום טוב]]. It is one reason many wait a little after nightfall before ending שבת.'),
+    'sa293_1': (
+        ['כדי להוסיף מחל על הקדש'],
+        ['so as to add from the weekday onto the holy day'],
+        'Adding to שבת at its end is a practical rule: ערבית on Saturday night is not rushed. So the end of שבת is usually given a little later than the weekday צאת הכוכבים.'),
     'sa18_3': (
         ['''משיכיר בין תכלת שבה ללבן שבה'''],
         ['From when one can tell its תכלת from its white'],

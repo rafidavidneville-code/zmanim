@@ -7,6 +7,7 @@
 from about import ABOUT  # the explanation at the top of each page
 
 COMMON = {
+    'motzash': 'In Israel most calendars end שבת at about 8.5°, roughly 35 to 40 minutes after sunset. In America and Europe 42 or 50 minutes is common. Many [[chassidim|חסידים]] and [[sefardim|ספרדים]] wait for [[rabbeinu-tam|רבינו תם]], 72 minutes, and others do so when they can.',
 'tefillah': 'Most people work to the [[gra|גר״א]] time, and some are strict for the [[magen-avraham|מגן אברהם]]. The deadline for תפילה is rabbinic, so the later count is relied on more widely here than for קריאת שמע.',
 }
 
