@@ -68,7 +68,7 @@ function defaults() {
   const c = guessCity(), pr = PRESETS[c.il ? 'israel' : 'diaspora'], sel = clone(pr.sel);
   sel.candles = ['c' + c.candles];
   return { loc: { name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, israel: c.il, h24: c.country !== 'USA', sel, motzash: pr.motzash,
-    cal: { cand: true, chan: true, fast: true, moed: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], spotNames: [], scheme: 'techelet', mode: 'auto' };
+    cal: { cand: true, chan: true, fast: true, moed: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], spotNames: [], sheetLang: 'both', scheme: 'techelet', mode: 'auto' };
 }
 const validTz = tz => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch (e) { return false; } };
 let P = defaults();
@@ -78,6 +78,7 @@ function normalise() {
   if (!validTz(P.loc.tz)) P.loc = d.loc;
   if (!Array.isArray(P.places)) P.places = [];
   if (!Array.isArray(P.spotNames)) P.spotNames = [];
+  if (!['both', 'he', 'en'].includes(P.sheetLang)) P.sheetLang = 'both';
   P.cal = Object.assign({}, d.cal, P.cal || {});
   if (P.sel.havdalah) { P.motzash = MOTZASH_MAP[P.sel.havdalah[0]] || P.motzash; delete P.sel.havdalah; }
   if (!OP[P.motzash] || OP[P.motzash].cat.id !== 'tzeis') P.motzash = d.motzash;
@@ -306,6 +307,23 @@ function openSourceSheet(key) {
     ${s.learn ? `<div class="learn"><b>What we learn from this</b><p>${rich(s.learn)}</p></div>` : ''}
     <p class="small mute">Hebrew text from Sefaria’s public-domain editions. Translation, highlights and notes by this site.</p>
     <div class="sh-act"><a class="btn pri" href="${s.u}" target="_blank" rel="noopener">Read in full on Sefaria ↗</a><button class="btn" data-close>Close</button></div>`);
+}
+// A source sheet: the sources in order, each introduced by a line saying why it comes next, then the
+// Hebrew, our translation (both with the key phrases highlighted) and what we learn from it.
+const marks = h => h.replace(/\uE000/g, '<mark>').replace(/\uE001/g, '</mark>');
+const SHEET_LANGS = [['both', 'Both'], ['he', 'עברית'], ['en', 'English']];
+function sheetHtml(steps) {
+  let n = 0;
+  const cards = steps.map(([k, lead]) => {
+    if (k === '#') return `<h3 class="ss-h">${txt(lead)}</h3>`;
+    const s = SOURCES[k]; if (!s) return '';
+    return `<article class="ss" data-src="${k}"><p class="ss-lead"><span class="num" aria-hidden="true">${++n}</span><span>${rich(lead)}</span></p>
+      <div class="ss-card"><div class="ss-top"><bdi class="ss-title" dir="rtl">${esc(s.n)}</bdi><a class="small" href="${s.u}" target="_blank" rel="noopener">Sefaria ↗</a></div>
+        <div class="ss-texts"><blockquote class="src-he" dir="rtl" lang="he">${marks(esc(s.he))}</blockquote><p class="src-en">${marks(txt(s.en))}</p></div>
+        ${s.learn ? `<div class="learn"><b>What we learn</b><p>${rich(s.learn)}</p></div>` : ''}</div></article>`;
+  }).join('');
+  return `<div class="ssheet" data-lang="${P.sheetLang}"><div class="ss-tools"><span class="small mute">Show</span><div class="seg" role="group" aria-label="Languages">${SHEET_LANGS.map(([v, l]) => `<button data-sheetlang="${v}" aria-pressed="${P.sheetLang === v}">${L(l)}</button>`).join('')}</div></div>${cards}
+    <p class="small mute ss-foot">Hebrew from Sefaria’s public-domain editions. Translations, highlights and notes by this site.</p></div>`;
 }
 const srcChips = keys => `<div class="srcs">${keys.map(k => SOURCES[k] ? `<button class="srcbtn" data-src="${k}"><bdi>${esc(SOURCES[k].n)}</bdi></button>` : '').join('')}</div>`;
 function openLocSheet() {
@@ -597,9 +615,9 @@ function renderZman(k) {
     <div class="opts">${k.ops.map(o => `<label class="opt"><input type="${k.single ? 'radio' : 'checkbox'}" name="o-${k.id}" data-cat="${k.id}" value="${o[0]}" ${P.sel[k.id].includes(o[0]) ? 'checked' : ''}>
       <span class="ob"><b>${L(o[1])}</b><span class="small mute">${rich(o[2])}</span><span class="who">${rich(o[5])}</span></span><span class="t">${fmtT(o[3](c), o[4])}</span></label>`).join('')}</div>
     ${motz}${fastStartPanel}${chanRel(k)}
-    <h2 style="margin-top:30px">Sources</h2>
-    <p class="small mute">Tap a source to read the passage with a translation.</p>
-    ${srcChips(k.sources)}
+    <h2 style="margin-top:34px">Source sheet</h2>
+    <p class="small mute">${rich('The sources in order, from the משנה and גמרא through the ראשונים to the שולחן ערוך and later authorities.')}</p>
+    ${sheetHtml(k.sheet)}
     <nav class="pn" aria-label="Other zmanim">${prev ? `<a href="#learn-${prev.slug}"><small>← Previous</small>${txt(prev.he)}</a>` : ''}${next ? `<a class="nx" href="#learn-${next.slug}"><small>Next →</small>${txt(next.he)}</a>` : ''}</nav></div>`;
 }
 
@@ -612,7 +630,7 @@ function renderMoadim(hl) {
     ${MOADIM.map(m => `<section class="art moed${m.slug === hl ? ' hit' : ''}" id="moed-${m.slug}"><h2>${txt(m.he)}</h2>
       <ul class="mtimes">${m.times.map(t => `<li>${rich(t)}</li>`).join('')}</ul>
       <p>${rich(m.about)}</p>${m.slug === 'chanukah' ? `<div class="zgrid">${chanLinks()}</div>` : ''}
-      ${srcChips(m.sources)}</section>`).join('')}</div>`;
+      <details class="ssd"><summary>Source sheet · ${m.sheet.filter(x => x[0] !== '#').length} source${m.sheet.length > 1 ? 's' : ''}</summary>${sheetHtml(m.sheet)}</details></section>`).join('')}</div>`;
 }
 
 /* ---------- Dictionary ---------- */
@@ -925,6 +943,11 @@ document.addEventListener('click', e => {
   else if (ds.mode) { P.mode = ds.mode; save(); applyAppearance(); document.querySelectorAll('button[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === P.mode)); }
   else if (ds.il != null) { P.israel = ds.il === '1'; save(); rerender(); }
   else if (ds.h24 != null) { P.h24 = ds.h24 === '1'; _f = {}; save(); rerender(); }
+  else if (ds.sheetlang) { // switch languages in place, keeping the reader's position
+    P.sheetLang = ds.sheetlang; save();
+    for (const sh of document.querySelectorAll('.ssheet')) sh.dataset.lang = P.sheetLang;
+    for (const x of document.querySelectorAll('[data-sheetlang]')) x.setAttribute('aria-pressed', x.dataset.sheetlang === P.sheetLang);
+  }
   else if (ds.preset) {
     const pr = PRESETS[ds.preset];
     P.sel = Object.assign({ candles: P.sel.candles, chanukah: P.sel.chanukah, chanukahFri: P.sel.chanukahFri, chanukahSat: P.sel.chanukahSat }, clone(pr.sel)); if (pr.motzash) P.motzash = pr.motzash;

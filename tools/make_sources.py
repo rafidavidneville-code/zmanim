@@ -8,7 +8,8 @@ import json, re, sys
 from pathlib import Path
 
 D = Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/sf')
-FILES = {'sa': 'sa.json', 'mb': 'mbm.json', 'ma': 'ma.json', 'gra': 'gra.json', 'mish': 'mish.json', 'rambam': 'rambam.json'}
+FILES = {'sa': 'sa.json', 'mb': 'mbm.json', 'ma': 'ma.json', 'gra': 'gra.json', 'mish': 'mish.json', 'rambam': 'rambam.json',
+         'mishpes': 'mish_pes.json', 'ks': 'rmb_ks.json', 'tef': 'rmb_tef.json', 'rshab': 'rmb_shab.json', 'tos_shab': 'tos_shab.json'}
 _cache = {}
 
 
@@ -58,7 +59,7 @@ def gem(n):
 
 
 SF = 'https://www.sefaria.org/'
-TR_HE = {'Pesachim': 'פסחים', 'Berakhot': 'ברכות', 'Shabbat': 'שבת', 'Yoma': 'יומא'}
+TR_HE = {'Pesachim': 'פסחים', 'Berakhot': 'ברכות', 'Shabbat': 'שבת', 'Yoma': 'יומא', 'Megillah': 'מגילה'}
 
 
 def talmud(key, tr, d, segs, en, start=None, end=None):
@@ -195,6 +196,54 @@ S.update(dict([
     sa('sa688_1', 688, 1, 'Cities surrounded by a wall since the days of יהושע בן נון, even if no longer walled, read on the fifteenth.', None, 'קורין בט"ו'),
     sa('sa692_4', 692, 4, 'Someone under some pressure, who cannot go to the בית כנסת and would have to wait until after the congregation has read, and for whom fasting so long is hard, may hear the reading while it is still day, from פלג המנחה onward. רמ״א: But he may not eat before hearing the מגילה, even if the fast is hard for him.'),
 ]))
+
+# ---- added for the source sheets (Dec 2026) ----
+def rambam(key, kind, book_he, book_en, ch, hal, en, start=None, end=None, parts=None):
+    he = ' … '.join(cut(seg(kind, ch, h), a, b) for h, a, b in parts) if parts else cut(seg(kind, ch, hal), start, end)
+    return key, {'n': f'רמב״ם, הלכות {book_he} {gem(ch)}:{gem(hal)}', 'u': f'{SF}Mishneh_Torah,_{book_en}.{ch}.{hal}', 'he': he, 'en': en}
+
+
+S.update(dict([
+    multi('mber11', 'משנה ברכות א׳:א׳', SF + 'Mishnah_Berakhot.1.1',
+          [cut(seg('mish', 1, 1), None, 'עד שיעלה עמוד השחר.'), cut(seg('mish', 1, 1), 'אם כן למה אמרו', 'מן העבירה')],
+          'From when may one recite שמע in the evening? From the time the כהנים go in to eat their תרומה, until the end of the first watch — so says ר׳ אליעזר. The חכמים say: until midnight. רבן גמליאל says: until עמוד השחר rises. … If so, why did the חכמים say “until midnight”? To keep a person far from transgression.'),
+    talmud('ber2b', 'Berakhot', '2b', [3],
+           'Then they resolved it from a ברייתא, which teaches: “the sign of the matter is צאת הכוכבים.” Learn from this that [“and the sun sets”] means the setting of the sun itself, and “and he is pure” means the day has cleared away.'),
+    talmud('ber26a', 'Berakhot', '26a', [15],
+           'Does one go on praying [שחרית] all day? Until midday he is given the reward of prayer in its time; from then on he is given the reward of prayer, but not the reward of prayer in its time.'),
+    talmud('ber26b', 'Berakhot', '26b', [7, 8],
+           'It was taught in support of ר׳ יהושע בן לוי: why did they say the morning תפילה may be said until midday? Because the morning תמיד could be offered until midday. ר׳ יהודה says until four hours, because the morning תמיד could be offered until four hours. And why did they say the מנחה prayer may be said until evening? Because the afternoon תמיד could be offered until evening. ר׳ יהודה says until פלג המנחה, because the afternoon תמיד could be offered until פלג המנחה.'),
+    talmud('meg20a', 'Megillah', '20a', [6],
+           'MISHNAH: We do not read the מגילה, circumcise, immerse, or sprinkle [purifying water] — and a woman keeping a day for a day does not immerse — until הנץ החמה. But all of them, if done from when עמוד השחר rose, are valid.'),
+    talmud('meg20b', 'Megillah', '20b', [1],
+           '“All of them, if done from when עמוד השחר rose, are valid.” From where do we know this? רבא said: the verse says “And God called the light day” — what grows ever lighter He called “day”.'),
+    ('mpes51', {'n': 'משנה פסחים ה׳:א׳', 'u': SF + 'Mishnah_Pesachim.5.1', 'he': seg('mishpes', 5, 1),
+                'en': 'The תמיד was slaughtered at eight and a half [hours] and offered at nine and a half. On ערב פסח it was slaughtered at seven and a half and offered at eight and a half, whether on a weekday or on שבת. When ערב פסח fell on ערב שבת, it was slaughtered at six and a half and offered at seven and a half, and the פסח after it.'}),
+    rambam('rmb_ks1_9', 'ks', 'קריאת שמע', 'Reading_the_Shema', 1, 9,
+           'What is the time for the night קריאת שמע? Its mitzvah is from when the stars come out until midnight. If one delayed and recited it before עמוד השחר rose, he has fulfilled his obligation, for they said “until midnight” only to keep a person far from negligence.'),
+    rambam('rmb_ks1_11', 'ks', 'קריאת שמע', 'Reading_the_Shema', 1, 11,
+           'And what is its time by day? Its mitzvah is to begin reading before הנץ החמה, so as to finish reading and say the last ברכה with הנץ החמה — about a tenth of an hour before the sun rises. If one delayed and read קריאת שמע after the sun rose, he has fulfilled his obligation, for its time lasts until the end of three hours of the day, for one who delayed.'),
+    rambam('rmb_tef3_1', 'tef', 'תפילה', 'Prayer_and_the_Priestly_Blessing', 3, 1,
+           'The morning תפילה: its mitzvah is to begin praying with הנץ החמה, and its time lasts until the end of the fourth hour, which is a third of the day. If one transgressed or erred and prayed after four hours, until midday, he has fulfilled the obligation of prayer, but not the obligation of prayer in its time. For just as prayer is a mitzvah from the תורה, so it is a mitzvah from the words of the Sages to pray it in its time, as the Sages and prophets instituted.'),
+    rambam('rmb_tef3_2', 'tef', 'תפילה', 'Prayer_and_the_Priestly_Blessing', 3, 2,
+           'We have already said that the time of מנחה was fixed to correspond to the afternoon תמיד. Because the תמיד was offered every day at nine and a half hours, they fixed its time from nine and a half hours, and this is called מנחה קטנה. And because on an ערב פסח that fell on ערב שבת they slaughtered the תמיד at six and a half hours, they said that one who prays after six and a half hours has fulfilled his obligation; from that time its obligation begins, and this is called מנחה גדולה. … So you have learned that the time of מנחה גדולה is from six and a half hours until nine and a half, and the time of מנחה קטנה from nine and a half hours until an hour and a quarter of the day remains; and one may pray it until the sun sets.',
+           parts=[(2, None, None), (4, None, None)]),
+    rambam('rmb_shab5_4', 'rshab', 'שבת', 'Sabbath', 5, 4,
+           'From when the sun sets until three medium stars are seen is the time called בין השמשות everywhere. It is a doubt — perhaps day, perhaps night — and we rule strictly in every case; therefore one may not light [the שבת lamp] then. … These stars are not the large ones seen by day, nor the small ones seen only at night, but medium ones. Once these three medium stars are seen, it is definitely night.',
+           parts=[(4, None, 'ולפיכך אין מדליקין בו.'), (4, 'וכוכבים אלו', 'הרי זה לילה ודאי')]),
+    ('tos35a', {'n': 'תוספות שבת ל״ה ע״א, ד״ה תרי תילתי מיל', 'u': SF + 'Tosafot_on_Shabbat.35a.1.1',
+                'he': ' … '.join([cut(clean(load('tos_shab.json')[68][0][0]), None, 'ארבע מילין'),
+                                  cut(clean(load('tos_shab.json')[68][0][0]), 'ואומר ר"ת', 'בעובי הרקיע')]),
+                'en': '“Two thirds of a מיל” — this is difficult: here it implies that from sunset until night is only three quarters of a מיל, yet ר׳ יהודה himself holds in פסחים (94a) that from sunset until צאת הכוכבים is four מילין. … And רבינו תם says: there it speaks of the beginning of sunset, and here “from when the sun has set” means the end of sunset, after the sun has entered the thickness of the sky.'}),
+    sa('sa58_4', 58, 4, 'If one read it from when עמוד השחר rose, even if he was not under pressure, he has fulfilled his obligation בדיעבד.', None, 'יצא בדיעבד:'),
+    sa('sa58_6', 58, 6, 'Although its time lasts until the end of the third hour, if the third hour passed and he has not read it, he reads it with its ברכות throughout the fourth hour, a third of the day, but he does not get the reward of reading it in its time. If the fourth hour has passed and he has not read it, he reads it without its ברכות all day.'),
+    multi('sa263_10', 'שולחן ערוך, אורח חיים רס״ג:י׳', SF + 'Shulchan_Arukh,_Orach_Chayim.263.10',
+          [cut(seg('sa', 263, 10), None, 'ונאסר במלאכה.'), cut(seg('sa', 263, 10), 'הגה: והמנהג', 'מקבלת שבת בהדלקה')],
+          'According to the בה״ג, once one has lit the שבת lamp, שבת has begun for him and he is forbidden to do מלאכה. … רמ״א: The custom is that the woman who lights accepts שבת with the lighting.'),
+    mb('mb89_1', 89, 1, '“With הנץ” — that is the moment the sun begins to shine on the mountaintops. It is right and proper to be careful about this לכתחילה, even in the days of סליחות and in winter, when people rise early and come to the בית כנסת early in the morning: they should wait to pray until הנץ.', None, 'ימתינו מלהתפלל עד הנץ'),
+    mb('mb233_6', 233, 6, '“Always like one of them” — that is, he should not act one way one time and the other way another time, because that is self-contradictory (תרתי דסתרי), even on the next day; and all the more so he should not, on one day, pray מנחה after פלג like the Sages and ערבית before צאת הכוכבים.'),
+]))
+S['rmb_tef3_2']['n'] = 'רמב״ם, הלכות תפילה ג׳:ב׳, ד׳'
 
 # ---- highlights and "what we learn" notes ----
 sys.path.insert(0, str(Path(__file__).resolve().parent))

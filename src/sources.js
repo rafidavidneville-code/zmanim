@@ -489,5 +489,131 @@ const SOURCES = {
 "he": "מי שהוא אנוס קצת ואינו יכול לילך לבית הכנסת וצריך להמתין עד אחר שקראו הקהל, וקשה עליו לישב בתענית כל כך, יכול לשמע קריאתה מבעוד יום מפלג המנחה ולמעלה. הגה: אבל אסור לאכל קדם שישמע קריאת המגלה, אפלו התענית קשה עליו (תרומת הדשן סימן ק\"ט).",
 "en": "Someone under some pressure, who cannot go to the בית כנסת and would have to wait until after the congregation has read, and for whom fasting so long is hard, may hear the reading while it is still day, from פלג המנחה onward. רמ״א: But he may not eat before hearing the מגילה, even if the fast is hard for him.",
 "learn": "In real need — for example someone weak who cannot wait to break the fast of תענית אסתר — the night reading of the [[megillah|מגילה]] may be heard from [[plag|פלג המנחה]]."
+},
+"mber11": {
+"n": "משנה ברכות א׳:א׳",
+"u": "https://www.sefaria.org/Mishnah_Berakhot.1.1",
+"he": "מאימתי קורין את שמע בערבית. משעה שהכהנים נכנסים לאכול בתרומתן. עד סוף האשמורה הראשונה דברי ר' אליעזר. וחכמים אומרים עד חצות. רבן גמליאל אומר עד שיעלה עמוד השחר. … אם כן למה אמרו חכמים עד חצות כדי להרחיק אדם מן העבירה",
+"en": "From when may one recite שמע in the evening? From the time the כהנים go in to eat their תרומה, until the end of the first watch — so says ר׳ אליעזר. The חכמים say: until midnight. רבן גמליאל says: until עמוד השחר rises. … If so, why did the חכמים say “until midnight”? To keep a person far from transgression.",
+"learn": "Night begins when כהנים who had immersed may eat תרומה — the גמרא shows this means [[tzeit|צאת הכוכבים]]. The חכמים then set midnight as a fence, although by the letter of the law the time lasts until dawn. This mishnah is the source both for nightfall as the start of the night and for [[chatzot|חצות]] הלילה as a deadline."
+},
+"ber2b": {
+"n": "גמרא ברכות ב׳ ע״ב",
+"u": "https://www.sefaria.org/Berakhot.2b.4",
+"he": "והדר פשטו לה מברייתא מדקתני בברייתא סימן לדבר צאת הכוכבים שמע מינה ביאת שמשו הוא ומאי וטהר טהר יומא:",
+"en": "Then they resolved it from a ברייתא, which teaches: “the sign of the matter is צאת הכוכבים.” Learn from this that [“and the sun sets”] means the setting of the sun itself, and “and he is pure” means the day has cleared away.",
+"learn": "The day is fully over — and night has begun — when the stars come out. So halachic night, for the evening [[kriat-shema|קריאת שמע]], the end of שבת and fasts, and the new date, is marked by the stars, not by sunset."
+},
+"ber26a": {
+"n": "גמרא ברכות כ״ו ע״א",
+"u": "https://www.sefaria.org/Berakhot.26a.16",
+"he": "כולי יומא מצלי ואזיל עד חצות יהבי ליה שכר תפלה בזמנה מכאן ואילך שכר תפלה יהבי ליה שכר תפלה בזמנה לא יהבי ליה",
+"en": "Does one go on praying [שחרית] all day? Until midday he is given the reward of prayer in its time; from then on he is given the reward of prayer, but not the reward of prayer in its time.",
+"learn": "Praying on time and praying at all are two different things. The later [[poskim|פוסקים]] draw the lines more tightly: full reward only until four hours, the reward of prayer until midday, and after midday שחרית can only be made up in [[mincha|מנחה]]."
+},
+"ber26b": {
+"n": "גמרא ברכות כ״ו ע״ב",
+"u": "https://www.sefaria.org/Berakhot.26b.8-9",
+"he": "ותניא כוותיה דר' יהושע בן לוי מפני מה אמרו תפלת השחר עד חצות שהרי תמיד של שחר קרב והולך עד חצות ורבי יהודה אומר עד ארבע שעות שהרי תמיד של שחר קרב והולך עד ארבע שעות ומפני מה אמרו תפלת המנחה עד הערב שהרי תמיד של בין הערבים קרב והולך עד הערב רבי יהודה אומר עד פלג המנחה שהרי תמיד של בין הערבים קרב והולך עד פלג המנחה",
+"en": "It was taught in support of ר׳ יהושע בן לוי: why did they say the morning תפילה may be said until midday? Because the morning תמיד could be offered until midday. ר׳ יהודה says until four hours, because the morning תמיד could be offered until four hours. And why did they say the מנחה prayer may be said until evening? Because the afternoon תמיד could be offered until evening. ר׳ יהודה says until פלג המנחה, because the afternoon תמיד could be offered until פלג המנחה.",
+"learn": "Each prayer’s time is borrowed from the [[tamid|תמיד]] it replaces. ר׳ יהודה and the חכמים disagree about how late each תמיד could be brought, and that is why they disagree about the deadlines for שחרית and [[mincha|מנחה]]."
+},
+"meg20a": {
+"n": "גמרא מגילה כ׳ ע״א",
+"u": "https://www.sefaria.org/Megillah.20a.7",
+"he": "מתני׳ אין קורין את המגילה, ולא מלין, ולא טובלין, ולא מזין, וכן שומרת יום כנגד יום — לא תטבול עד שתנץ החמה. וכולן שעשו משעלה עמוד השחר — כשר.",
+"en": "MISHNAH: We do not read the מגילה, circumcise, immerse, or sprinkle [purifying water] — and a woman keeping a day for a day does not immerse — until הנץ החמה. But all of them, if done from when עמוד השחר rose, are valid.",
+"learn": "Daytime [[mitzvah|מצוות]] are done [[lechatchilah|לכתחילה]] from sunrise, but count [[bedieved|בדיעבד]] from dawn. That is why [[netz|הנץ החמה]] is the proper start of the day for שופר, לולב, מגילה and ברית מילה, and [[alot-hashachar|עלות השחר]] the start in case of need."
+},
+"meg20b": {
+"n": "גמרא מגילה כ׳ ע״ב",
+"u": "https://www.sefaria.org/Megillah.20b.2",
+"he": "וכולן שעשו משעלה עמוד השחר כשר. מנהני מילי? אמר רבא: דאמר קרא: ״ויקרא אלהים לאור יום״, למאיר ובא קראו ״יום״.",
+"en": "“All of them, if done from when עמוד השחר rose, are valid.” From where do we know this? רבא said: the verse says “And God called the light day” — what grows ever lighter He called “day”.",
+"learn": "Once the sky has begun to brighten it is already “day”. That is why the strict start of the day is [[alot-hashachar|עלות השחר]], not sunrise — a fast begins then, and a daytime mitzvah done after it counts."
+},
+"mpes51": {
+"n": "משנה פסחים ה׳:א׳",
+"u": "https://www.sefaria.org/Mishnah_Pesachim.5.1",
+"he": "תמיד נשחט בשמנה ומחצה וקרב בתשע ומחצה. בערבי פסחים נשחט בשבע ומחצה וקרב בשמנה ומחצה, בין בחל בין בשבת. חל ערב פסח להיות בערב שבת, נשחט בשש ומחצה וקרב בשבע ומחצה, והפסח אחריו:",
+"en": "The תמיד was slaughtered at eight and a half [hours] and offered at nine and a half. On ערב פסח it was slaughtered at seven and a half and offered at eight and a half, whether on a weekday or on שבת. When ערב פסח fell on ערב שבת, it was slaughtered at six and a half and offered at seven and a half, and the פסח after it.",
+"learn": "The afternoon [[tamid|תמיד]] had a usual time and an earliest time. Its usual offering, at nine and a half hours, is the origin of מנחה קטנה; the earliest it was ever slaughtered, at six and a half hours, is the origin of מנחה גדולה."
+},
+"rmb_ks1_9": {
+"n": "רמב״ם, הלכות קריאת שמע א׳:ט׳",
+"u": "https://www.sefaria.org/Mishneh_Torah,_Reading_the_Shema.1.9",
+"he": "איזה הוא זמן קריאת שמע בלילה. מצותה משעת יציאת הכוכבים עד חצי הלילה. ואם עבר ואחר וקרא עד שלא עלה עמוד השחר יצא ידי חובתו שלא אמרו עד חצות אלא כדי להרחיק אדם מן הפשיעה:",
+"en": "What is the time for the night קריאת שמע? Its mitzvah is from when the stars come out until midnight. If one delayed and recited it before עמוד השחר rose, he has fulfilled his obligation, for they said “until midnight” only to keep a person far from negligence.",
+"learn": "The [[rambam|רמב״ם]] fixes both ends of the night’s שמע: it begins with the stars and should be said by midnight, though בדיעבד it may be said until dawn."
+},
+"rmb_ks1_11": {
+"n": "רמב״ם, הלכות קריאת שמע א׳:י״א",
+"u": "https://www.sefaria.org/Mishneh_Torah,_Reading_the_Shema.1.11",
+"he": "ואי זה הוא זמנה ביום. מצותה שיתחיל לקרות קדם הנץ החמה כדי שיגמר לקרות ולברך ברכה אחרונה עם הנץ החמה. ושעור זה כמו [עשור] שעה קדם שתעלה השמש. ואם אחר וקרא קריאת שמע אחר שתעלה השמש יצא ידי חובתו שעונתה עד סוף שלש שעות ביום למי שעבר ואחר:",
+"en": "And what is its time by day? Its mitzvah is to begin reading before הנץ החמה, so as to finish reading and say the last ברכה with הנץ החמה — about a tenth of an hour before the sun rises. If one delayed and read קריאת שמע after the sun rose, he has fulfilled his obligation, for its time lasts until the end of three hours of the day, for one who delayed.",
+"learn": "The ideal is the [[vatikin|ותיקין]]’ timing: finish שמע and its ברכות as the sun rises. The deadline is the end of the third hour; the [[rambam|רמב״ם]] does not say here from when the hours are counted, which is exactly where the [[magen-avraham|מגן אברהם]] and the [[gra|גר״א]] later differ."
+},
+"rmb_tef3_1": {
+"n": "רמב״ם, הלכות תפילה ג׳:א׳",
+"u": "https://www.sefaria.org/Mishneh_Torah,_Prayer_and_the_Priestly_Blessing.3.1",
+"he": "תפלת השחר מצותה שיתחיל להתפלל עם הנץ החמה וזמנה עד סוף שעה רביעית שהיא שלישית היום. ואם עבר או טעה והתפלל אחר ארבע עד חצות היום יצא ידי חובת תפלה. אבל לא יצא ידי חובת תפלה בזמנה. שכשם שתפלה מצוה מן התורה כך מצוה מדבריהם להתפלל אותה בזמנה כמו שתקנו לנו חכמים ונביאים:",
+"en": "The morning תפילה: its mitzvah is to begin praying with הנץ החמה, and its time lasts until the end of the fourth hour, which is a third of the day. If one transgressed or erred and prayed after four hours, until midday, he has fulfilled the obligation of prayer, but not the obligation of prayer in its time. For just as prayer is a mitzvah from the תורה, so it is a mitzvah from the words of the Sages to pray it in its time, as the Sages and prophets instituted.",
+"learn": "The [[rambam|רמב״ם]] rules like ר׳ יהודה: four hours. After that, until midday, the prayer still counts, but the separate rabbinic mitzvah of praying on time has been lost."
+},
+"rmb_tef3_2": {
+"n": "רמב״ם, הלכות תפילה ג׳:ב׳, ד׳",
+"u": "https://www.sefaria.org/Mishneh_Torah,_Prayer_and_the_Priestly_Blessing.3.2",
+"he": "כבר אמרנו שתפלת המנחה כנגד תמיד של בין הערבים תקנו זמנה. ולפי שהיה התמיד קרב בכל יום בתשע שעות ומחצה תקנו זמנה מתשע שעות ומחצה והיא הנקראת מנחה קטנה. ולפי שבערב הפסח שחל להיות בערב שבת היו שוחטין את התמיד בשש שעות ומחצה, אמרו שהמתפלל מאחר שש שעות ומחצה יצא. ומשהגיע זמן זה הגיע זמן חיובה וזו היא הנקראת מנחה גדולה: … הא למדת שזמן מנחה גדולה משש שעות ומחצה עד תשע שעות ומחצה. וזמן מנחה קטנה מתשע שעות ומחצה עד שישאר מן היום שעה ורביע. ויש לו להתפלל אותה עד שתשקע החמה:",
+"en": "We have already said that the time of מנחה was fixed to correspond to the afternoon תמיד. Because the תמיד was offered every day at nine and a half hours, they fixed its time from nine and a half hours, and this is called מנחה קטנה. And because on an ערב פסח that fell on ערב שבת they slaughtered the תמיד at six and a half hours, they said that one who prays after six and a half hours has fulfilled his obligation; from that time its obligation begins, and this is called מנחה גדולה. … So you have learned that the time of מנחה גדולה is from six and a half hours until nine and a half, and the time of מנחה קטנה from nine and a half hours until an hour and a quarter of the day remains; and one may pray it until the sun sets.",
+"learn": "The [[rambam|רמב״ם]] derives both names from the [[tamid|תמיד]]: מנחה קטנה from its usual time, מנחה גדולה from the earliest it was ever brought. מנחה ideally ends at [[plag|פלג המנחה]], yet may be said until the sun sets — sunset, not nightfall."
+},
+"rmb_shab5_4": {
+"n": "רמב״ם, הלכות שבת ה׳:ד׳",
+"u": "https://www.sefaria.org/Mishneh_Torah,_Sabbath.5.4",
+"he": "משתשקע החמה עד שיראו שלשה כוכבים בינונים הוא הזמן הנקרא בין השמשות בכל מקום. והוא ספק מן היום ספק מן הלילה ודנין בו להחמיר בכל מקום. ולפיכך אין מדליקין בו. … וכוכבים אלו לא גדולים הנראים ביום ולא קטנים שאין נראין אלא בלילה אלא בינונים. ומשיראו שלשה כוכבים אלו הבינונים הרי זה לילה ודאי",
+"en": "From when the sun sets until three medium stars are seen is the time called בין השמשות everywhere. It is a doubt — perhaps day, perhaps night — and we rule strictly in every case; therefore one may not light [the שבת lamp] then. … These stars are not the large ones seen by day, nor the small ones seen only at night, but medium ones. Once these three medium stars are seen, it is definitely night.",
+"learn": "The [[rambam|רמב״ם]] agrees with the [[geonim|גאונים]]: [[bein-hashmashot|בין השמשות]] starts at the visible sunset and ends with three medium stars. This is the view behind most calendars’ צאת הכוכבים, as against [[rabbeinu-tam|רבינו תם]]."
+},
+"tos35a": {
+"n": "תוספות שבת ל״ה ע״א, ד״ה תרי תילתי מיל",
+"u": "https://www.sefaria.org/Tosafot_on_Shabbat.35a.1.1",
+"he": "תרי תילתי מיל - קשה דהכא משמע דמשקיעת החמה עד הלילה ליכא אלא תלתא ריבעי מיל ור' יהודה גופיה בפסחים בפרק מי שהיה טמא (פסחים דף צד. ושם) סבר דמשקיעת החמה עד צאת הכוכבים ארבע מילין … ואומר ר\"ת דהתם מיירי בתחילת שקיעה והכא משתשקע מסוף שקיעה אחר שנכנסה חמה בעובי הרקיע",
+"en": "“Two thirds of a מיל” — this is difficult: here it implies that from sunset until night is only three quarters of a מיל, yet ר׳ יהודה himself holds in פסחים (94a) that from sunset until צאת הכוכבים is four מילין. … And רבינו תם says: there it speaks of the beginning of sunset, and here “from when the sun has set” means the end of sunset, after the sun has entered the thickness of the sky.",
+"learn": "This is [[rabbeinu-tam|רבינו תם]]’s answer: there are two “sunsets”. The visible sunset is only the beginning; בין השמשות starts at the end of sunset, 3¼ מילין later, and lasts ¾ מיל, so night falls four מילין (72 minutes) after the visible sunset. The [[shulchan-aruch|שולחן ערוך]] (261:2) rules this way; the גאונים, the רמב״ם and the [[gra|גר״א]] disagree."
+},
+"sa58_4": {
+"n": "שולחן ערוך, אורח חיים נ״ח:ד׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.58.4",
+"he": "אם קראה משעלה עמוד השחר אף על פי שלא היה אנוס, יצא בדיעבד:",
+"en": "If one read it from when עמוד השחר rose, even if he was not under pressure, he has fulfilled his obligation בדיעבד.",
+"learn": "The morning שמע said after [[alot-hashachar|עלות השחר]] counts after the fact, even without a pressing reason — dawn is already “when you rise”."
+},
+"sa58_6": {
+"n": "שולחן ערוך, אורח חיים נ״ח:ו׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.58.6",
+"he": "אף על פי שזמנה נמשך עד סוף השעה הג', אם עברה שעה ג' ולא קראה, קורא אותה בברכותיה כל שעה ד' שהוא שליש היום, ואין לו שכר כקורא בזמנה. ואם עברה שעה ד' ולא קראה, קוראה בלא ברכותיה כל היום.",
+"en": "Although its time lasts until the end of the third hour, if the third hour passed and he has not read it, he reads it with its ברכות throughout the fourth hour, a third of the day, but he does not get the reward of reading it in its time. If the fourth hour has passed and he has not read it, he reads it without its ברכות all day.",
+"learn": "Missing the third hour does not end everything: the ברכות of שמע may still be said until the end of the fourth hour, and שמע itself may be read all day — though not as the mitzvah of reading it in its time."
+},
+"sa263_10": {
+"n": "שולחן ערוך, אורח חיים רס״ג:י׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.263.10",
+"he": "לבה \"ג, כיון שהדליק נר של שבת חל עליו שבת ונאסר במלאכה. … הגה: והמנהג שאותה אשה המדלקת מקבלת שבת בהדלקה",
+"en": "According to the בה״ג, once one has lit the שבת lamp, שבת has begun for him and he is forbidden to do מלאכה. … רמ״א: The custom is that the woman who lights accepts שבת with the lighting.",
+"learn": "Lighting the candles is not just a preparation: the woman who lights accepts שבת then, unless she stipulated otherwise. So the candle-lighting time is, in practice, when שבת begins for her."
+},
+"mb89_1": {
+"n": "משנה ברורה פ״ט:א׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.89.1",
+"he": "(א) עם הנץ - היא השעה שהחמה מתחלת לזרוח בראשי ההרים. וראוי ונכון ליזהר בזה לכתחלה אף בימי הסליחות וכן בחורף כשמשכימים ובאים לבהכ\"נ בבוקר השכם ימתינו מלהתפלל עד הנץ",
+"en": "“With הנץ” — that is the moment the sun begins to shine on the mountaintops. It is right and proper to be careful about this לכתחילה, even in the days of סליחות and in winter, when people rise early and come to the בית כנסת early in the morning: they should wait to pray until הנץ.",
+"learn": "The [[mishnah-berurah|משנה ברורה]] defines [[netz|הנץ]] by the first light on the mountaintops, and asks people who come to the בית כנסת early to wait for it before the [[amidah|עמידה]], unless they must leave early."
+},
+"mb233_6": {
+"n": "משנה ברורה רל״ג:ו׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.233.6",
+"he": "(ו) לעולם כחד - פ' שלא ינהוג פעם כך ופעם כך משום דהוה תרתי דסתרי אפילו למחר ומכ\"ש שלא יתפלל ביום אחד מנחה אחר פלג כרבנן וערבית קודם צה\"כ:",
+"en": "“Always like one of them” — that is, he should not act one way one time and the other way another time, because that is self-contradictory (תרתי דסתרי), even on the next day; and all the more so he should not, on one day, pray מנחה after פלג like the Sages and ערבית before צאת הכוכבים.",
+"learn": "Whichever view of [[plag|פלג המנחה]] you follow, follow it consistently: treating the same time as day for מנחה and as night for ערבית is a contradiction — certainly on the same day."
 }
 };
