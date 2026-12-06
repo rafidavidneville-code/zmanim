@@ -4,7 +4,7 @@ A single-page website for halachic times (zmanim) and a Jewish calendar alongsid
 
 - **Today**: your chosen zmanim for your location, in time order. On the right days it adds candle lighting, the end of Shabbat and Yom Tov, fast start and end, ner Chanukah (weekday nights, Erev Shabbat and Motzaei Shabbat each have their own page and choices), bedikat and biur chametz, the seder and afikoman, the Omer count, shofar, lulav, sukkah, megillah and Tisha B'Av chatzot. Tap any zman for a short explanation and a link to its page.
 - **Calendar**: secular month grid with Hebrew dates, chagim, Shabbatot, fasts, Rosh Chodesh and Omer; tap any day for its zmanim.
-- **Learn**: the settings hub (location, saved places, current location, Israel/Diaspora, 12/24-hour, presets) and a card for each zman. Each zman has its own page (`#learn-<name>`): a full explanation, what is commonly followed and why, each opinion with who holds it, where you choose your opinions, and a **source sheet** — the sources in order, from the משנה and גמרא through the ראשונים to the שולחן ערוך and later authorities, each with a line saying why it comes next, the Hebrew, our translation (key phrases highlighted) and what we learn from it. A switch shows both languages, Hebrew only or English only.
+- **Learn**: the settings hub (location, saved places, current location, Israel/Diaspora, 12/24-hour, presets) and a card for each zman. Each zman has its own page (`#learn-<name>`): a full explanation, what is commonly followed and why, each opinion with who holds it, where you choose your opinions, and a **source sheet** — the sources in order, from the משנה and גמרא through the ראשונים to the שולחן ערוך and later authorities, each introduced by the question the previous source raised, the Hebrew, our translation (key phrases highlighted) and what we learn from it. A switch shows both languages, Hebrew only or English only.
 - **צומות וחגים** (`#moadim`, `#moed-<name>`): what times matter on each fast and festival and why, each with its own source sheet. Fast start and end use the opinions chosen on the alot and tzeit pages.
 - **Dictionary**: the Hebrew and Aramaic terms used on the site. Terms in the text link to their entries (`#dict-<term>`).
 
@@ -45,7 +45,7 @@ Data credits: © OpenStreetMap contributors (ODbL; also the source of the munici
 
 The explanations and source sheets (the order of the sources and the line introducing each) are written in `tools/sheets.py` and copied into `src/data.js` by `python3 tools/apply_sheets.py`.
 
-To regenerate `sources.js` (88 sources), download the Sefaria JSON files named in `tools/make_sources.py` into a folder and run `python3 tools/make_sources.py <folder>`.
+To regenerate `sources.js` (104 sources), download the Sefaria JSON files named in `tools/make_sources.py` into a folder and run `python3 tools/make_sources.py <folder>`.
 
 Rebuild `index.html` after editing `src/`:
 

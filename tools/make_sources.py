@@ -9,7 +9,7 @@ from pathlib import Path
 
 D = Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/sf')
 FILES = {'sa': 'sa.json', 'mb': 'mbm.json', 'ma': 'ma.json', 'gra': 'gra.json', 'mish': 'mish.json', 'rambam': 'rambam.json',
-         'mishpes': 'mish_pes.json', 'ks': 'rmb_ks.json', 'tef': 'rmb_tef.json', 'rshab': 'rmb_shab.json', 'tos_shab': 'tos_shab.json'}
+         'mishpes': 'mish_pes.json', 'ks': 'rmb_ks.json', 'chan': 'rmb_chan.json', 'taz': 'taz.json', 'zev': 'mish_zev.json', 'tef': 'rmb_tef.json', 'rshab': 'rmb_shab.json', 'tos_shab': 'tos_shab.json'}
 _cache = {}
 
 
@@ -104,9 +104,9 @@ S = dict([
     talmud('ber27a', 'Berakhot', '27a', [13],
            'Now that the halachah has not been stated either way, one who acts like this master has acted properly, and one who acts like that master has acted properly.',
            'השתא דלא אתמר הלכתא'),
-    talmud('shab21b', 'Shabbat', '21b', [2, 3],
-           'Its mitzvah is from when the sun sets until the foot is gone from the marketplace. … Until when? רבה בר בר חנה said in the name of ר׳ יוחנן: until the feet of the תרמודאי [the last traders to leave] are gone.',
-           'מצותה משתשקע החמה'),
+    talmud('shab21b', 'Shabbat', '21b', [2],
+           'Its mitzvah is from when the sun sets until the foot is gone from the marketplace.',
+           'מצותה משתשקע החמה', 'עד שתכלה רגל מן השוק'),
     talmud('shab34b', 'Shabbat', '34b', [5],
            'How long is בין השמשות? רבה said in the name of רב יהודה in the name of שמואל: three parts of a מיל. What are three parts? If three halves, let it say a מיל and a half; if three thirds, let it say a מיל. Rather, three quarters of a מיל.',
            'שיעור ביה"ש בכמה', 'אלא תלתא ריבעי מילא'),
@@ -143,8 +143,9 @@ S = dict([
     sa('sa686_2', 686, 2, 'We fast on the thirteenth of אדר; if פורים falls on Sunday, we fast early, on Thursday.', None, 'ביום חמישי'),
     sa('sa496_1', 496, 1, 'In the Diaspora, where two days of יום טוב are kept because of doubt, whatever is forbidden on the first day is forbidden on the second.', None, 'אסור בשני'),
     sa('sa672_1', 672, 1, 'We do not light the נר חנוכה before the sun sets, but at the end of its setting — neither later nor earlier. Some say that if one is busy he may light from פלג המנחה onward, provided he puts in oil to last until the foot is gone from the marketplace.'),
-    sa('sa672_2', 672, 2, 'If one forgot, or deliberately did not light at sunset, he goes on lighting until the foot is gone from the marketplace — about half an hour, when people are coming and going and the miracle is publicised (פרסומי ניסא).',
-       None, 'ואכא פרסומי נסא'),
+    multi('sa672_2', 'שולחן ערוך, אורח חיים תרע״ב:ב׳', SF + 'Shulchan_Arukh,_Orach_Chayim.672.2',
+          [cut(seg('sa', 672, 2), None, 'הלכך צריך לתן בה שמן כזה השעור'), cut(seg('sa', 672, 2), 'הגה: יש אומרים', 'אין לו תשלומין')],
+          'If one forgot, or deliberately did not light at sunset, he goes on lighting until the foot is gone from the marketplace — about half an hour, when people are coming and going and the miracle is publicised (פרסומי ניסא); therefore he must put in oil for this length of time. … רמ״א: Some say that nowadays, when we light indoors, one need not be careful to light before the marketplace empties; still, it is good to be careful today too. But that is לכתחילה: if this time passed and he has not lit, he goes on lighting all night; and if the whole night passed without lighting, there is no making it up.'),
     sa('sa679_1', 679, 1, 'On ערב שבת we light the נר חנוכה first and then the שבת candle. רמ״א: and one says the ברכות as on a weekday, even though lighting while it is still broad day.'),
     sa('sa681_2', 681, 2, 'The נר חנוכה is lit in the בית כנסת before הבדלה. רמ״א: and all the more so at home, one lights and then makes הבדלה, since he already heard הבדלה in the בית כנסת.'),
     mb('mb58_4', 58, 4, '“Three hours” — that is when princes rise, so it is still called “when you rise up”. These three hours are counted from עמוד השחר — so wrote the מגן אברהם; the view of the גר״א is from הנץ החמה. לכתחילה it makes no difference, since one may not delay in any case.'),
@@ -244,6 +245,52 @@ S.update(dict([
     mb('mb233_6', 233, 6, '“Always like one of them” — that is, he should not act one way one time and the other way another time, because that is self-contradictory (תרתי דסתרי), even on the next day; and all the more so he should not, on one day, pray מנחה after פלג like the Sages and ערבית before צאת הכוכבים.'),
 ]))
 S['rmb_tef3_2']['n'] = 'רמב״ם, הלכות תפילה ג׳:ב׳, ד׳'
+
+# ---- נר חנוכה, ערב שבת and מוצאי שבת (Dec 2026) ----
+TUR = None
+def tur(key, siman, en, parts=((None, None),)):
+    global TUR
+    if TUR is None: TUR = json.load(open(D / 'tur.json'))['text']['Orach Chayim']['']
+    text = clean(TUR[siman - 1] if isinstance(TUR[siman - 1], str) else ' '.join(TUR[siman - 1]))
+    return key, {'n': f'טור, אורח חיים {gem(siman)}', 'u': f'{SF}Tur,_Orach_Chayim.{siman}', 'he': ' … '.join(cut(text, a, b) for a, b in parts), 'en': en}
+
+
+S.update(dict([
+    talmud('shab21b2', 'Shabbat', '21b', [3],
+           '“Until the foot is gone from the marketplace” — until when is that? רבה בר בר חנה said in the name of ר׳ יוחנן: until the feet of the תרמודאי [the last traders to leave] are gone.'),
+    talmud('shab21b3', 'Shabbat', '21b', [2],
+           'Does this not mean that if it went out, he must light it again? No — it means that if he has not yet lit, he may still light; or else, it gives the measure [of oil].',
+           'מאי לאו', 'לשיעורה'),
+    rambam('rmb_chan4_5', 'chan', 'מגילה וחנוכה', 'Scroll_of_Esther_and_Hanukkah', 4, 5,
+           'The חנוכה lights are not lit before the sun sets, but at its setting — neither later nor earlier. If one forgot, or deliberately did not light at sunset, he goes on lighting until the foot is gone from the marketplace. How long is that? About half an hour, or more. Once that time has passed, he does not light. And he must put enough oil in the lamp for it to go on burning until the foot is gone from the marketplace.',
+           parts=[(5, None, 'עבר זמן זה אינו מדליק.'), (5, 'וצריך שיתן שמן', 'דולקת והולכת עד שתכלה רגל מן השוק')]),
+    ('tos21b', {'n': 'תוספות שבת כ״א ע״ב, ד״ה דאי לא אדליק מדליק', 'u': SF + 'Tosafot_on_Shabbat.21b.3.1',
+                'he': clean(load('tos_shab.json')[41][2][0]),
+                'en': '“If he has not lit, he may light” — but after that the time has passed. ר׳ יוסף פורת says one should be careful to light at nightfall straight away, without delaying too long; still, if he was late he should light because of the doubt, since the גמרא gave another answer. And it seems to ר״י that nowadays there is no concern about when one lights, for our only recognition is for the household, since we light indoors.'}),
+    tur('tur672', 672, 'Its mitzvah is from the end of sunset until half an hour into the night, when people are coming and going and see [the lights] in their homes and the miracle is publicised; therefore one must put in oil for this length of time. … Even so, its time still lasts all night — unlike the רמב״ם. … And תוספות wrote that we need not be precise about the time the Sages gave, since they gave it only for those who lit outside … but we, who light in the house, where the recognition is only for the household, need not be particular about the time. … Still, it is right to light while the household is awake.',
+        [(None, 'צריך ליתן בה שמן כזה השיעור'), ('ומ"מ עדיין זמנה כל הלילה', 'ודלא כהרמב"ם ז"ל'),
+         ('והתוספות כתבו', 'אלא להם שהיו מדליקין בחוץ'), ('אבל אנו שמדליקין בבית', 'אין להקפיד על הזמן'),
+         ('ומ"מ נכון להדליק', 'בעוד בני הבית נעורין')]),
+    mb('mb672_3', 672, 3, '“From פלג המנחה” — that is an hour and a quarter before צאת הכוכבים, and we reckon the hour by the shortness of the day, that is, in שעות זמניות. He may also say the ברכה.'),
+    mb('mb672_4', 672, 4, '“He must put in oil until…” — for if it does not burn into the night, there is no publicising of the miracle. If he put in oil only for half an hour, as usual every day, he should add oil and light it again, but not say the ברכה again.'),
+    mb('mb672_5', 672, 5, '“Therefore he must put in…” — this implies that if he lit some time after sunset, he need only put in oil until the marketplace empties. But that is by the law of the תלמוד, when the recognition was for passers-by; nowadays, when the recognition is only for the household, the known measure [half an hour] is always needed — and even one who lights after the marketplace has emptied needs this measure.'),
+    mb('mb672_10', 672, 10, '“He need not” — and he should light when the household is gathered together. From when its time has come it is forbidden even to learn, and all the more so to eat or sleep; and if he began, he stops.'),
+    mb('mb672_11', 672, 11, '“All night” — until עמוד השחר, and with a ברכה; but only if the household is awake. If they are asleep, he should not say the ברכה over it but light without one … If he comes home before dawn and finds the household asleep, it is proper to wake them so that he can light with a ברכה.'),
+    tur('tur679', 679, 'The בה״ג wrote: with the שבת lamp and the חנוכה lamp, one lights the חנוכה lamp first; for if he lit the שבת lamp first, he would be forbidden to light the חנוכה lamp, having accepted שבת. And תוספות wrote that accepting שבת does not depend on the lighting, and one may light the שבת lamp first and then the חנוכה lamp, as long as he has not accepted שבת.'),
+    mb('mb679_1', 679, 1, '“The נר חנוכה first” — to satisfy the view that if he lit the שבת candle first he has accepted שבת and is forbidden to do מלאכה. But most פוסקים disagree, holding that accepting שבת does not depend on lighting; so if he lit the שבת candle without accepting שבת in his mind, he may light afterwards. All this is for a man who lights; but a woman who lights — since the custom is that she accepts שבת with her lighting — should not then light the חנוכה lights, but ask someone else to light them.',
+       None, 'אלא תאמר לאחר להדליק'),
+    ('zev10_1', {'n': 'משנה זבחים י׳:א׳', 'u': SF + 'Mishnah_Zevachim.10.1', 'he': cut(seg('zev', 10, 1), None, 'מוספי שבת קודמין למוספי ראש חדש'),
+                 'en': 'Whatever is more frequent than another comes before the other: the daily offerings come before the מוספין; the מוספין of שבת before the מוספין of ראש חודש.'}),
+    talmud('pes105b', 'Pesachim', '105b', [2],
+           'We distinguish between bringing in the day and taking out the day: bringing in the day, the earlier we can, the better, and we show it love; taking out the day, we delay it, so that it should not seem a burden to us.',
+           'שאני לן', 'כטונא'),
+    ('taz681', {'n': 'ט״ז, אורח חיים תרפ״א:א׳', 'u': SF + 'Turei_Zahav_on_Shulchan_Arukh,_Orach_Chayim.681.1',
+                'he': ' … '.join([cut(clean(load('taz.json')[680][0]), 'ואני שמעתי', 'להבדיל קודם'),
+                                  cut(clean(load('taz.json')[680][0]), 'דשפיר יש למיעבד כן', 'קודם לאינו תדיר'),
+                                  cut(clean(load('taz.json')[680][0]), 'הגם כי כבר נהגו', 'והדר להדליק נ"ח')]),
+                'en': 'I have heard that the מהר״ל of Prague ruled in practice like the second view, to make הבדלה first. … It is right to do so and put הבדלה before the נר חנוכה, for the משנה (זבחים, כל התדיר) teaches that the more frequent comes before the less frequent. … Although the custom in בתי כנסת is already to light the חנוכה lights first, whoever grasps the matter properly should, at home, make הבדלה first and then light the נר חנוכה.'}),
+    tur('tur681', 681, 'The ירושלמי: on מוצאי שבת we do not make הבדלה over the חנוכה lamp, since one may not benefit from its light, and one does not say the ברכה over a flame until one benefits from its light.'),
+]))
 
 # ---- highlights and "what we learn" notes ----
 sys.path.insert(0, str(Path(__file__).resolve().parent))

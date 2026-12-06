@@ -47,9 +47,9 @@ NOTES = {
         ['one who acts like this master has acted properly, and one who acts like that master has acted properly'],
         'The dispute over [[plag|פלג המנחה]] was never decided, so one may follow either view: pray מנחה until evening, or pray מעריב from פלג המנחה. The [[poskim|פוסקים]] add that one should not follow both views on the same day.'),
     'shab21b': (
-        ['''מצותה משתשקע החמה עד שתכלה רגל מן השוק''', '''עד דכליא ריגלא דתרמודאי'''],
-        ['Its mitzvah is from when the sun sets until the foot is gone from the marketplace', 'until the feet of the תרמודאי'],
-        'The time for [[chanukah|נר חנוכה]] begins at sunset and lasts while people are still in the street to see it — about half an hour ([[pirsumei-nisa|פרסומי ניסא]]). This is why the lights must burn at least half an hour, and why lighting at [[shkiah|שקיעה]] or at צאת הכוכבים both have a basis.'),
+        ["מצותה משתשקע החמה עד שתכלה רגל מן השוק"],
+        ['Its mitzvah is from when the sun sets until the foot is gone from the marketplace'],
+        'One sentence sets both ends of the time for [[chanukah|נר חנוכה]]: it begins at sunset and lasts while people are still in the street to see the lights ([[pirsumei-nisa|פרסומי ניסא]]). Everything after this asks what each end means.'),
     'shab34b': (
         ['''אלא תלתא ריבעי מילא'''],
         ['three quarters of a מיל'],
@@ -143,9 +143,9 @@ NOTES = {
         ['but at the end of its setting — neither later nor earlier', 'if one is busy he may light from פלג המנחה onward', 'provided he puts in oil to last until the foot is gone from the marketplace'],
         'The main time for [[chanukah|נר חנוכה]] is “the end of sunset” — read as צאת הכוכבים or as sunset (see the משנה ברורה). One who will be busy may light from [[plag|פלג המנחה]] if the lights will last until half an hour after nightfall. These are the three options on the נר חנוכה page.'),
     'sa672_2': (
-        ['''מדליק והולך עד שתכלה רגל מן השוק''', '''שהוא כמו חצי שעה'''],
-        ['he goes on lighting until the foot is gone from the marketplace', 'about half an hour'],
-        'The window for lighting with full [[pirsumei-nisa|פרסומי ניסא]] is about half an hour, so the lights must burn at least that long — the time shown in the נר חנוכה pop-up.'),
+        ["מדליק והולך עד שתכלה רגל מן השוק", "שהוא כמו חצי שעה", "מדליק והולך כל הלילה", "אין לו תשלומין"],
+        ['he goes on lighting until the foot is gone from the marketplace', 'about half an hour', 'he goes on lighting all night', 'there is no making it up'],
+        'The window with full [[pirsumei-nisa|פרסומי ניסא]] is about half an hour, so the lights must burn at least that long. Missed it? The [[rema|רמ״א]] allows lighting all night; but a night with no lighting at all cannot be made up.'),
     'sa679_1': (
         ['''מדליקין נר חנכה תחלה ואחר כך נר שבת'''],
         ['we light the נר חנוכה first and then the שבת candle'],
@@ -361,4 +361,69 @@ NOTES = {
         ["תרתי דסתרי", 'מנחה אחר פלג כרבנן וערבית קודם צה"כ'],
         ['self-contradictory (תרתי דסתרי)', 'pray מנחה after פלג like the Sages and ערבית before צאת הכוכבים'],
         'Whichever view of [[plag|פלג המנחה]] you follow, follow it consistently: treating the same time as day for מנחה and as night for ערבית is a contradiction — certainly on the same day.'),
+    # ---- נר חנוכה, ערב שבת and מוצאי שבת (Dec 2026) ----
+    'shab21b2': (
+        ["עד דכליא ריגלא דתרמודאי"],
+        ['until the feet of the תרמודאי'],
+        'The end of the time is set by people, not by the sun: the last traders leaving the market. Later authorities put this at about half an hour after nightfall.'),
+    'shab21b3': (
+        ["דאי לא אדליק מדליק", 'וא"נ לשיעורה'],
+        ['if he has not yet lit, he may still light', 'or else, it gives the measure [of oil]'],
+        'The גמרא leaves two readings of “until the marketplace empties”: the last time one may still light, or how long the lights must burn. The ראשונים divide over which to follow, and the halachah ends up using both.'),
+    'rmb_chan4_5': (
+        ["אלא עם שקיעתה לא מאחרין ולא מקדימין", "וכמה הוא זמן זה כמו חצי שעה או יתר", "עבר זמן זה אינו מדליק"],
+        ['but at its setting — neither later nor earlier', 'About half an hour, or more', 'Once that time has passed, he does not light'],
+        'The [[rambam|רמב״ם]] reads the גמרא strictly: the time is sunset, the window lasts about half an hour, and after that the chance to light is gone. Whichever way one reads it, the oil must last that half hour.'),
+    'tos21b': (
+        ["ולר\"י נראה דעתה אין לחוש מתי ידליק", "שהרי מדליקין מבפנים"],
+        ['it seems to ר״י that nowadays there is no concern about when one lights', 'since we light indoors'],
+        'Once the lights moved indoors, the half hour of passers-by no longer decides the time. This is the source for lighting later in the evening, when the family is home.'),
+    'tur672': (
+        ["מצותה מסוף שקיעת החמה עד חצי שעה מן הלילה", 'ומ"מ עדיין זמנה כל הלילה', "ומ\"מ נכון להדליק"],
+        ['Its mitzvah is from the end of sunset until half an hour into the night', 'its time still lasts all night', 'it is right to light'],
+        'The טור joins the readings: the main mitzvah is the half hour after the end of sunset; בדיעבד the time lasts all night; and since the lights are seen by the household, light while they are awake. He also introduces the phrase “the end of sunset”, which raises the next question.'),
+    'mb672_3': (
+        ["הוא שעה ורביע קודם צה\"כ", "ויכול לברך ג\"כ"],
+        ['an hour and a quarter before צאת הכוכבים', 'He may also say the ברכה'],
+        'פלג המנחה here is counted back from nightfall in [[shaah-zmanit|שעות זמניות]], and lighting that early is a full mitzvah, with its ברכה.'),
+    'mb672_4': (
+        ["דאם לא ידלוק בלילה ליכא פרסומי ניסא", "יחזור ויתן בה שמן וידליק"],
+        ['for if it does not burn into the night, there is no publicising of the miracle', 'he should add oil and light it again'],
+        'Lighting early only works if the lights are still burning when it is dark. If there was not enough oil, top it up and relight — without a second ברכה.'),
+    'mb672_5': (
+        ["לעולם בעי שיעור הידוע"],
+        ['the known measure [half an hour] is always needed'],
+        'Today the lights must always burn at least half an hour, whenever they are lit — even late at night.'),
+    'mb672_10': (
+        ["וידליק כשבני הבית מקובצים יחד", "ואפילו ללמוד אסור משהגיע זמנה"],
+        ['he should light when the household is gathered together', 'From when its time has come it is forbidden even to learn'],
+        'Lighting later is not a licence to put it off: light when the family is together, and once the time has come, do not start learning, eating or sleeping first.'),
+    'mb672_11': (
+        ["והיינו דוקא אם בני הבית נעורים", "מן הנכון שיקיצם"],
+        ['but only if the household is awake', 'it is proper to wake them'],
+        'The ברכה depends on someone seeing the lights. Late at night, with everyone asleep, one lights without a ברכה — so it is better to wake the family.'),
+    'tur679': (
+        ["ידליק של חנוכה ברישא", "שאין הקבלה תלויה בהדלקה"],
+        ['one lights the חנוכה lamp first', 'accepting שבת does not depend on the lighting'],
+        'Why the order matters: according to the בה״ג, lighting the שבת candles is accepting שבת, after which no fire may be lit. תוספות disagree, but the חנוכה lights come first to satisfy both.'),
+    'mb679_1': (
+        ["אבל אשה המדלקת", "אלא תאמר לאחר להדליק"],
+        ['but a woman who lights', 'but ask someone else to light them'],
+        'For a man the order is a precaution; for a woman who has lit the שבת candles it is decisive, since she has accepted שבת. If she lit them first, someone else lights the חנוכה lights.'),
+    'zev10_1': (
+        ["כל התדיר מחברו, קודם את חברו"],
+        ['Whatever is more frequent than another comes before the other'],
+        'The rule of frequency (תדיר ושאינו תדיר): [[havdalah|הבדלה]] comes every week, חנוכה once a year — so on its own, this rule puts הבדלה first.'),
+    'pes105b': (
+        ["אפוקי יומא מאחרינן ליה"],
+        ['taking out the day, we delay it'],
+        'The opposite pull: שבת is seen out as late as possible. Lighting the חנוכה lights before [[havdalah|הבדלה]] keeps שבת a little longer — which is why the שולחן ערוך puts them first.'),
+    'taz681': (
+        ["להבדיל קודם", "דתדיר קודם לאינו תדיר", "ראוי לו להבדיל בביתו ברישא"],
+        ['to make הבדלה first', 'the more frequent comes before the less frequent', 'should, at home, make הבדלה first'],
+        'The ט״ז follows the rule of frequency, as the מהר״ל did in practice: in בית כנסת keep the custom of lighting first, but at home make [[havdalah|הבדלה]] first.'),
+    'tur681': (
+        ["אין מבדילין בנר של חנוכה שאין נהנין לאורו"],
+        ['we do not make הבדלה over the חנוכה lamp, since one may not benefit from its light'],
+        'The ברכה over fire in [[havdalah|הבדלה]] needs a flame one may use; the חנוכה lights are only to be seen. So a separate candle is needed.'),
 }

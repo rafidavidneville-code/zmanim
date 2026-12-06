@@ -72,10 +72,10 @@ const SOURCES = {
 },
 "shab21b": {
 "n": "גמרא שבת כ״א ע״ב",
-"u": "https://www.sefaria.org/Shabbat.21b.3-4",
-"he": "מצותה משתשקע החמה עד שתכלה רגל מן השוק מאי לאו דאי כבתה הדר מדליק לה לא דאי לא אדליק מדליק וא\"נ לשיעורה: עד שתכלה רגל מן השוק ועד כמה אמר רבה בר בר חנה אמר ר' יוחנן עד דכליא ריגלא דתרמודאי:",
-"en": "Its mitzvah is from when the sun sets until the foot is gone from the marketplace. … Until when? רבה בר בר חנה said in the name of ר׳ יוחנן: until the feet of the תרמודאי [the last traders to leave] are gone.",
-"learn": "The time for [[chanukah|נר חנוכה]] begins at sunset and lasts while people are still in the street to see it — about half an hour ([[pirsumei-nisa|פרסומי ניסא]]). This is why the lights must burn at least half an hour, and why lighting at [[shkiah|שקיעה]] or at צאת הכוכבים both have a basis."
+"u": "https://www.sefaria.org/Shabbat.21b.3",
+"he": "מצותה משתשקע החמה עד שתכלה רגל מן השוק",
+"en": "Its mitzvah is from when the sun sets until the foot is gone from the marketplace.",
+"learn": "One sentence sets both ends of the time for [[chanukah|נר חנוכה]]: it begins at sunset and lasts while people are still in the street to see the lights ([[pirsumei-nisa|פרסומי ניסא]]). Everything after this asks what each end means."
 },
 "shab34b": {
 "n": "גמרא שבת ל״ד ע״ב",
@@ -241,9 +241,9 @@ const SOURCES = {
 "sa672_2": {
 "n": "שולחן ערוך, אורח חיים תרע״ב:ב׳",
 "u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.672.2",
-"he": "שכח או הזיד ולא הדליק עם שקיעת החמה, מדליק והולך עד שתכלה רגל מן השוק, שהוא כמו חצי שעה שאז העם עוברים ושבים ואכא פרסומי נסא",
-"en": "If one forgot, or deliberately did not light at sunset, he goes on lighting until the foot is gone from the marketplace — about half an hour, when people are coming and going and the miracle is publicised (פרסומי ניסא).",
-"learn": "The window for lighting with full [[pirsumei-nisa|פרסומי ניסא]] is about half an hour, so the lights must burn at least that long — the time shown in the נר חנוכה pop-up."
+"he": "שכח או הזיד ולא הדליק עם שקיעת החמה, מדליק והולך עד שתכלה רגל מן השוק, שהוא כמו חצי שעה שאז העם עוברים ושבים ואכא פרסומי נסא; הלכך צריך לתן בה שמן כזה השעור … הגה: יש אומרים שבזמן הזה שמדליקין בפנים אינו צריך לזהר להדליק קדם שתכלה רגל מן השוק (דברי עצמו וטור בשם תוספות), ומכל מקום טוב לזהר גם בזמן הזה; ומיהו הני מלי לכתחלה, אבל אם עבר זה הזמן ולא הדליק, מדליק והולך כל הלילה; ואם עבר כל הלילה ולא הדליק, אין לו תשלומין",
+"en": "If one forgot, or deliberately did not light at sunset, he goes on lighting until the foot is gone from the marketplace — about half an hour, when people are coming and going and the miracle is publicised (פרסומי ניסא); therefore he must put in oil for this length of time. … רמ״א: Some say that nowadays, when we light indoors, one need not be careful to light before the marketplace empties; still, it is good to be careful today too. But that is לכתחילה: if this time passed and he has not lit, he goes on lighting all night; and if the whole night passed without lighting, there is no making it up.",
+"learn": "The window with full [[pirsumei-nisa|פרסומי ניסא]] is about half an hour, so the lights must burn at least that long. Missed it? The [[rema|רמ״א]] allows lighting all night; but a night with no lighting at all cannot be made up."
 },
 "sa679_1": {
 "n": "שולחן ערוך, אורח חיים תרע״ט:א׳",
@@ -615,5 +615,117 @@ const SOURCES = {
 "he": "(ו) לעולם כחד - פ' שלא ינהוג פעם כך ופעם כך משום דהוה תרתי דסתרי אפילו למחר ומכ\"ש שלא יתפלל ביום אחד מנחה אחר פלג כרבנן וערבית קודם צה\"כ:",
 "en": "“Always like one of them” — that is, he should not act one way one time and the other way another time, because that is self-contradictory (תרתי דסתרי), even on the next day; and all the more so he should not, on one day, pray מנחה after פלג like the Sages and ערבית before צאת הכוכבים.",
 "learn": "Whichever view of [[plag|פלג המנחה]] you follow, follow it consistently: treating the same time as day for מנחה and as night for ערבית is a contradiction — certainly on the same day."
+},
+"shab21b2": {
+"n": "גמרא שבת כ״א ע״ב",
+"u": "https://www.sefaria.org/Shabbat.21b.4",
+"he": "עד שתכלה רגל מן השוק ועד כמה אמר רבה בר בר חנה אמר ר' יוחנן עד דכליא ריגלא דתרמודאי:",
+"en": "“Until the foot is gone from the marketplace” — until when is that? רבה בר בר חנה said in the name of ר׳ יוחנן: until the feet of the תרמודאי [the last traders to leave] are gone.",
+"learn": "The end of the time is set by people, not by the sun: the last traders leaving the market. Later authorities put this at about half an hour after nightfall."
+},
+"shab21b3": {
+"n": "גמרא שבת כ״א ע״ב",
+"u": "https://www.sefaria.org/Shabbat.21b.3",
+"he": "מאי לאו דאי כבתה הדר מדליק לה לא דאי לא אדליק מדליק וא\"נ לשיעורה",
+"en": "Does this not mean that if it went out, he must light it again? No — it means that if he has not yet lit, he may still light; or else, it gives the measure [of oil].",
+"learn": "The גמרא leaves two readings of “until the marketplace empties”: the last time one may still light, or how long the lights must burn. The ראשונים divide over which to follow, and the halachah ends up using both."
+},
+"rmb_chan4_5": {
+"n": "רמב״ם, הלכות מגילה וחנוכה ד׳:ה׳",
+"u": "https://www.sefaria.org/Mishneh_Torah,_Scroll_of_Esther_and_Hanukkah.4.5",
+"he": "אין מדליקין נרות חנכה קדם שתשקע החמה אלא עם שקיעתה לא מאחרין ולא מקדימין. שכח או הזיד ולא הדליק עם שקיעת החמה מדליק והולך עד שתכלה רגל מן השוק. וכמה הוא זמן זה כמו חצי שעה או יתר. עבר זמן זה אינו מדליק. … וצריך שיתן שמן בנר כדי שתהיה דולקת והולכת עד שתכלה רגל מן השוק",
+"en": "The חנוכה lights are not lit before the sun sets, but at its setting — neither later nor earlier. If one forgot, or deliberately did not light at sunset, he goes on lighting until the foot is gone from the marketplace. How long is that? About half an hour, or more. Once that time has passed, he does not light. And he must put enough oil in the lamp for it to go on burning until the foot is gone from the marketplace.",
+"learn": "The [[rambam|רמב״ם]] reads the גמרא strictly: the time is sunset, the window lasts about half an hour, and after that the chance to light is gone. Whichever way one reads it, the oil must last that half hour."
+},
+"tos21b": {
+"n": "תוספות שבת כ״א ע״ב, ד״ה דאי לא אדליק מדליק",
+"u": "https://www.sefaria.org/Tosafot_on_Shabbat.21b.3.1",
+"he": "דאי לא אדליק מדליק - אבל מכאן ואילך עבר הזמן אומר הר\"י פורת דיש ליזהר ולהדליק בלילה מיד שלא יאחר יותר מדאי ומ\"מ אם איחר ידליק מספק דהא משני שינויי אחרינא ולר\"י נראה דעתה אין לחוש מתי ידליק דאנו אין לנו היכרא אלא לבני הבית שהרי מדליקין מבפנים:",
+"en": "“If he has not lit, he may light” — but after that the time has passed. ר׳ יוסף פורת says one should be careful to light at nightfall straight away, without delaying too long; still, if he was late he should light because of the doubt, since the גמרא gave another answer. And it seems to ר״י that nowadays there is no concern about when one lights, for our only recognition is for the household, since we light indoors.",
+"learn": "Once the lights moved indoors, the half hour of passers-by no longer decides the time. This is the source for lighting later in the evening, when the family is home."
+},
+"tur672": {
+"n": "טור, אורח חיים תרע״ב",
+"u": "https://www.sefaria.org/Tur,_Orach_Chayim.672",
+"he": "מצותה מסוף שקיעת החמה עד חצי שעה מן הלילה שאז העם עוברין ושבין ורואין בביתם ואיכא פירסומי ניסא הילכך צריך ליתן בה שמן כזה השיעור … ומ\"מ עדיין זמנה כל הלילה ודלא כהרמב\"ם ז\"ל … והתוספות כתבו דלדידן א\"צ לדקדק בזמן שנתנו חז\"ל שיעור שלא נתנוהו אלא להם שהיו מדליקין בחוץ … אבל אנו שמדליקין בבית ואין היכירא אלא לבני הבית אין להקפיד על הזמן … ומ\"מ נכון להדליק בעוד בני הבית נעורין",
+"en": "Its mitzvah is from the end of sunset until half an hour into the night, when people are coming and going and see [the lights] in their homes and the miracle is publicised; therefore one must put in oil for this length of time. … Even so, its time still lasts all night — unlike the רמב״ם. … And תוספות wrote that we need not be precise about the time the Sages gave, since they gave it only for those who lit outside … but we, who light in the house, where the recognition is only for the household, need not be particular about the time. … Still, it is right to light while the household is awake.",
+"learn": "The טור joins the readings: the main mitzvah is the half hour after the end of sunset; בדיעבד the time lasts all night; and since the lights are seen by the household, light while they are awake. He also introduces the phrase “the end of sunset”, which raises the next question."
+},
+"mb672_3": {
+"n": "משנה ברורה תרע״ב:ג׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.672.3",
+"he": "(ג) מפלג המנחה - הוא שעה ורביע קודם צה\"כ וחשבינן השעה לפי קוצר היום דהיינו שעות זמניות. ויכול לברך ג\"כ:",
+"en": "“From פלג המנחה” — that is an hour and a quarter before צאת הכוכבים, and we reckon the hour by the shortness of the day, that is, in שעות זמניות. He may also say the ברכה.",
+"learn": "פלג המנחה here is counted back from nightfall in [[shaah-zmanit|שעות זמניות]], and lighting that early is a full mitzvah, with its ברכה."
+},
+"mb672_4": {
+"n": "משנה ברורה תרע״ב:ד׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.672.4",
+"he": "(ד) שיתן בה שמן עד וכו' - דאם לא ידלוק בלילה ליכא פרסומי ניסא. ואם לא נתן בה שמן רק כשיעור חצי שעה כנהוג בכל יום יחזור ויתן בה שמן וידליק ומ\"מ לא יחזור ויברך:",
+"en": "“He must put in oil until…” — for if it does not burn into the night, there is no publicising of the miracle. If he put in oil only for half an hour, as usual every day, he should add oil and light it again, but not say the ברכה again.",
+"learn": "Lighting early only works if the lights are still burning when it is dark. If there was not enough oil, top it up and relight — without a second ברכה."
+},
+"mb672_5": {
+"n": "משנה ברורה תרע״ב:ה׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.672.5",
+"he": "(ה) הלכך צריך ליתן וכו' כזה וכו' - משמע דאם הדליק זמן מה אחר שקיעת החמה א\"צ ליתן שמן כ\"כ רק עד שתכלה רגל מן השוק אכן כ\"ז הוא לדין התלמוד שהיה ההיכר לעוברים ושבים אבל האידנא דההיכר הוא רק לב\"ב לעולם בעי שיעור הידוע [פר\"ח] ואף מדליק אחר שכלה הרגל משוק בעי זה השיעור [פמ\"ג]:",
+"en": "“Therefore he must put in…” — this implies that if he lit some time after sunset, he need only put in oil until the marketplace empties. But that is by the law of the תלמוד, when the recognition was for passers-by; nowadays, when the recognition is only for the household, the known measure [half an hour] is always needed — and even one who lights after the marketplace has emptied needs this measure.",
+"learn": "Today the lights must always burn at least half an hour, whenever they are lit — even late at night."
+},
+"mb672_10": {
+"n": "משנה ברורה תרע״ב:י׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.672.10",
+"he": "(י) אינו צריך - וידליק כשבני הבית מקובצים יחד. ואפילו ללמוד אסור משהגיע זמנה וכ\"ש אכילה וש\"ד ואפילו התחיל פוסק:",
+"en": "“He need not” — and he should light when the household is gathered together. From when its time has come it is forbidden even to learn, and all the more so to eat or sleep; and if he began, he stops.",
+"learn": "Lighting later is not a licence to put it off: light when the family is together, and once the time has come, do not start learning, eating or sleeping first."
+},
+"mb672_11": {
+"n": "משנה ברורה תרע״ב:י״א",
+"u": "https://www.sefaria.org/Mishnah_Berurah.672.11",
+"he": "(יא) כל הלילה - עד עמוד השחר ובברכה והיינו דוקא אם בני הבית נעורים אבל אם ישנים אין לברך עליהם אלא ידליק בלא ברכה דכמו דלדידהו לא היה מברך אלא בזמן פרסום הנס ה\"נ לדידן. ואם בא לביתו קודם עה\"ש ומצא ב\"ב ישנים מן הנכון שיקיצם כדי שיוכל להדליק בברכה:",
+"en": "“All night” — until עמוד השחר, and with a ברכה; but only if the household is awake. If they are asleep, he should not say the ברכה over it but light without one … If he comes home before dawn and finds the household asleep, it is proper to wake them so that he can light with a ברכה.",
+"learn": "The ברכה depends on someone seeing the lights. Late at night, with everyone asleep, one lights without a ברכה — so it is better to wake the family."
+},
+"tur679": {
+"n": "טור, אורח חיים תרע״ט",
+"u": "https://www.sefaria.org/Tur,_Orach_Chayim.679",
+"he": "כתב בה\"ג נר של שבת ושל חנוכה ידליק של חנוכה ברישא דאי מדליק של שבת ברישא איתסר ליה לאדלוקי של חנוכה דהא קבליה לשבת והתוספות כתבו שאין הקבלה תלויה בהדלקה ויכול להדליק של שבת תחלה ואח\"כ של חנוכה כל זמן שלא קבלו לשבת:",
+"en": "The בה״ג wrote: with the שבת lamp and the חנוכה lamp, one lights the חנוכה lamp first; for if he lit the שבת lamp first, he would be forbidden to light the חנוכה lamp, having accepted שבת. And תוספות wrote that accepting שבת does not depend on the lighting, and one may light the שבת lamp first and then the חנוכה lamp, as long as he has not accepted שבת.",
+"learn": "Why the order matters: according to the בה״ג, lighting the שבת candles is accepting שבת, after which no fire may be lit. תוספות disagree, but the חנוכה lights come first to satisfy both."
+},
+"mb679_1": {
+"n": "משנה ברורה תרע״ט:א׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.679.1",
+"he": "(א) נר חנוכה תחלה - כדי לצאת דעת הי\"א דס\"ל דאי ידליק של שבת תחלה קבליה לשבת ואיתסר עליה מלאכה אבל רוב פוסקים חולקים ע\"ז וס\"ל דלא תליא קבלת שבת בהדלקת הנר וע\"כ אם הדליק של שבת ולא קיבל שבת במחשבתו יכול להדליק אח\"כ וכ\"ז באיש המדליק אבל אשה המדלקת כיון שהמנהג שמסתמא מקבלת שבת בהדלקתה א\"כ לא תדליק שוב של חנוכה אלא תאמר לאחר להדליק",
+"en": "“The נר חנוכה first” — to satisfy the view that if he lit the שבת candle first he has accepted שבת and is forbidden to do מלאכה. But most פוסקים disagree, holding that accepting שבת does not depend on lighting; so if he lit the שבת candle without accepting שבת in his mind, he may light afterwards. All this is for a man who lights; but a woman who lights — since the custom is that she accepts שבת with her lighting — should not then light the חנוכה lights, but ask someone else to light them.",
+"learn": "For a man the order is a precaution; for a woman who has lit the שבת candles it is decisive, since she has accepted שבת. If she lit them first, someone else lights the חנוכה lights."
+},
+"zev10_1": {
+"n": "משנה זבחים י׳:א׳",
+"u": "https://www.sefaria.org/Mishnah_Zevachim.10.1",
+"he": "כל התדיר מחברו, קודם את חברו. התמידים קודמים למוספין, מוספי שבת קודמין למוספי ראש חדש",
+"en": "Whatever is more frequent than another comes before the other: the daily offerings come before the מוספין; the מוספין of שבת before the מוספין of ראש חודש.",
+"learn": "The rule of frequency (תדיר ושאינו תדיר): [[havdalah|הבדלה]] comes every week, חנוכה once a year — so on its own, this rule puts הבדלה first."
+},
+"pes105b": {
+"n": "גמרא פסחים ק״ה ע״ב",
+"u": "https://www.sefaria.org/Pesachim.105b.3",
+"he": "שאני לן בין עיולי יומא לאפוקי יומא עיולי יומא כל כמה דמקדמינן ליה עדיף ומחבבינן ליה אפוקי יומא מאחרינן ליה כי היכי דלא ליהוי עלן כטונא",
+"en": "We distinguish between bringing in the day and taking out the day: bringing in the day, the earlier we can, the better, and we show it love; taking out the day, we delay it, so that it should not seem a burden to us.",
+"learn": "The opposite pull: שבת is seen out as late as possible. Lighting the חנוכה lights before [[havdalah|הבדלה]] keeps שבת a little longer — which is why the שולחן ערוך puts them first."
+},
+"taz681": {
+"n": "ט״ז, אורח חיים תרפ״א:א׳",
+"u": "https://www.sefaria.org/Turei_Zahav_on_Shulchan_Arukh,_Orach_Chayim.681.1",
+"he": "ואני שמעתי שהרב מהר\"ל מפראג עשה הלכה למעשה כדעת השני להבדיל קודם … דשפיר יש למיעבד כן ולהקדי' ההבדל' לנ\"ח דאי' במשנ' בפ' כל התדיר דתדיר קודם לאינו תדיר … הגם כי כבר נהגו בבתי כנסיות להדליק של חנוכה תחלה מ\"מ מי שישיג בדברים כהלכה ראוי לו להבדיל בביתו ברישא והדר להדליק נ\"ח",
+"en": "I have heard that the מהר״ל of Prague ruled in practice like the second view, to make הבדלה first. … It is right to do so and put הבדלה before the נר חנוכה, for the משנה (זבחים, כל התדיר) teaches that the more frequent comes before the less frequent. … Although the custom in בתי כנסת is already to light the חנוכה lights first, whoever grasps the matter properly should, at home, make הבדלה first and then light the נר חנוכה.",
+"learn": "The ט״ז follows the rule of frequency, as the מהר״ל did in practice: in בית כנסת keep the custom of lighting first, but at home make [[havdalah|הבדלה]] first."
+},
+"tur681": {
+"n": "טור, אורח חיים תרפ״א",
+"u": "https://www.sefaria.org/Tur,_Orach_Chayim.681",
+"he": "ירושלמי במ\"ש אין מבדילין בנר של חנוכה שאין נהנין לאורו ואין מברכין על הנר עד שיאותו לאורו:",
+"en": "The ירושלמי: on מוצאי שבת we do not make הבדלה over the חנוכה lamp, since one may not benefit from its light, and one does not say the ברכה over a flame until one benefits from its light.",
+"learn": "The ברכה over fire in [[havdalah|הבדלה]] needs a flame one may use; the חנוכה lights are only to be seen. So a separate candle is needed."
 }
 };
