@@ -325,6 +325,8 @@ function sheetHtml(steps) {
   return `<div class="ssheet" data-lang="${P.sheetLang}"><div class="ss-tools"><span class="small mute">Show</span><div class="seg" role="group" aria-label="Languages">${SHEET_LANGS.map(([v, l]) => `<button data-sheetlang="${v}" aria-pressed="${P.sheetLang === v}">${L(l)}</button>`).join('')}</div></div>${cards}
     <p class="small mute ss-foot">Hebrew from Sefaria’s public-domain editions. Translations, highlights and notes by this site.</p></div>`;
 }
+// Explanations may have several paragraphs, separated by a blank line
+const paras = (t, cls = '') => t.split(/\n\n+/).map((p, i) => `<p${i === 0 && cls ? ` class="${cls}"` : ''}>${rich(p)}</p>`).join('');
 const srcChips = keys => `<div class="srcs">${keys.map(k => SOURCES[k] ? `<button class="srcbtn" data-src="${k}"><bdi>${esc(SOURCES[k].n)}</bdi></button>` : '').join('')}</div>`;
 function openLocSheet() {
   const on = P.useGeo;
@@ -608,7 +610,7 @@ function renderZman(k) {
       <p class="small mute">${rich('Shown at the end of every fast day, including תשעה באב. Some end fasts at an earlier צאת הכוכבים than they use for שבת.')}</p></div>` : '';
   $('#v-learn').innerHTML = `<div class="zpage"><a class="back" href="#learn">← All ${txt('זמנים')}</a>
     <div class="zh"><h1>${txt(k.he)}</h1></div>
-    <p class="lead">${rich(k.about)}</p>
+    <div class="about">${paras(k.about, 'lead')}</div>
     <div class="common"><b>What is commonly used, and why</b>${rich(k.common)}</div>
     <h2 style="margin-top:30px">${k.single ? 'Choose your custom' : 'The opinions: who holds them and why'}</h2>
     <p class="small mute">${k.single ? 'Choose one. It appears on your home page on the days it applies.' : txt('Tick any number to show them on your home page, or none to hide this זמן.')} Times are for ${esc(P.loc.name)} today.</p>
@@ -622,6 +624,7 @@ function renderZman(k) {
 }
 
 /* ---------- Fasts and festivals ---------- */
+const srcCount = sheet => { const n = sheet.filter(x => x[0] !== '#').length; return `${n} source${n === 1 ? '' : 's'}`; };
 function renderMoadim(hl) {
   $('#v-learn').innerHTML = `<div class="zpage"><a class="back" href="#learn">← All ${txt('זמנים')}</a>
     <div class="zh"><h1>${txt('צומות וחגים')}</h1></div>
@@ -629,8 +632,8 @@ function renderMoadim(hl) {
     <nav class="mnav" aria-label="Fasts and festivals">${MOADIM.map(m => `<a href="#moed-${m.slug}">${txt(m.he)}</a>`).join('')}</nav>
     ${MOADIM.map(m => `<section class="art moed${m.slug === hl ? ' hit' : ''}" id="moed-${m.slug}"><h2>${txt(m.he)}</h2>
       <ul class="mtimes">${m.times.map(t => `<li>${rich(t)}</li>`).join('')}</ul>
-      <p>${rich(m.about)}</p>${m.slug === 'chanukah' ? `<div class="zgrid">${chanLinks()}</div>` : ''}
-      <details class="ssd"><summary>Source sheet · ${m.sheet.filter(x => x[0] !== '#').length} source${m.sheet.length > 1 ? 's' : ''}</summary>${sheetHtml(m.sheet)}</details></section>`).join('')}</div>`;
+      ${paras(m.about)}${m.slug === 'chanukah' ? `<div class="zgrid">${chanLinks()}</div>` : ''}
+      <details class="ssd"><summary>Source sheet · ${srcCount(m.sheet)}</summary>${sheetHtml(m.sheet)}</details></section>`).join('')}</div>`;
 }
 
 /* ---------- Dictionary ---------- */

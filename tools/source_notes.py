@@ -9,7 +9,7 @@ NOTES = {
     'pes93b': (
         ['''מעלות השחר ועד הנץ החמה חמשת מילין''', '''משקיעת החמה ועד צאת הכוכבים חמשת מילין'''],
         ['From עלות השחר until הנץ החמה is five מילין', 'from sunset until צאת הכוכבים is five מילין'],
-        'The first view in the [[gemara|גמרא]]: five [[mil|מילין]] from עלות השחר to sunrise. With an 18-minute מיל that is 90 minutes — one source for the 90-minute עלות השחר. The גמרא goes on to reject this view (next source), but some keep 90 minutes as a [[chumra|חומרא]].'),
+        'The first view in the [[gemara|גמרא]] puts five [[mil|מילין]] between עלות השחר and sunrise. With an 18-minute מיל that is 90 minutes, which is one source for the 90-minute עלות השחר. The גמרא goes on to reject this view (next source), but some keep 90 minutes as a [[chumra|חומרא]].'),
     'pes94a': (
         ['''ומעלות השחר עד הנץ החמה ארבעת מילין''', '''משקיעת החמה ועד צאת הכוכבים ארבעת מילין''', '''תיובתא דעולא תיובתא'''],
         ['From עלות השחר until הנץ החמה is four מילין', 'from sunset until צאת הכוכבים is four מילין', 'This refutes רבא and עולא — a refutation'],
@@ -25,7 +25,7 @@ NOTES = {
     'mber12': (
         ['''משיכיר בין תכלת ללבן''', '''רבי יהושע אומר עד שלש שעות''', '''הקורא מכאן ואילך לא הפסיד'''],
         ['From when one can tell תכלת from white', 'ר׳ יהושע says: until three hours', 'One who reads it later loses nothing'],
-        'The morning שמע may be said from first light until the end of three hours; הלכה follows ר׳ יהושע. These are [[shaah-zmanit|שעות זמניות]], so סוף זמן קריאת שמע depends on how long the day is — and on whether it is counted from עלות השחר ([[magen-avraham|מגן אברהם]]) or from sunrise ([[gra|גר״א]]).'),
+        'The morning שמע may be said from first light until the end of three hours; הלכה follows ר׳ יהושע. These are [[shaah-zmanit|שעות זמניות]], so סוף זמן קריאת שמע depends on how long the day is. It also depends on where the day starts: at עלות השחר for the [[magen-avraham|מגן אברהם]], or at sunrise for the [[gra|גר״א]].'),
     'mber41': (
         ['''רבי יהודה אומר עד ארבע שעות''', '''תפלת המנחה עד הערב''', '''רבי יהודה אומר עד פלג המנחה'''],
         ['ר׳ יהודה says, until four hours', 'The תפילה of מנחה, until evening', 'ר׳ יהודה says, until פלג המנחה'],
@@ -48,7 +48,7 @@ NOTES = {
         'The dispute over [[plag|פלג המנחה]] was never decided, so one may follow either view: pray מנחה until evening, or pray מעריב from פלג המנחה. The [[poskim|פוסקים]] add that one should not follow both views on the same day.'),
     'shab21b': (
         ["מצותה משתשקע החמה עד שתכלה רגל מן השוק"],
-        ['Its mitzvah is from when the sun sets until the foot is gone from the marketplace'],
+        ['Its mitzvah is from when the sun sets until the last people have left the marketplace'],
         'One sentence sets both ends of the time for [[chanukah|נר חנוכה]]: it begins at sunset and lasts while people are still in the street to see the lights ([[pirsumei-nisa|פרסומי ניסא]]). Everything after this asks what each end means.'),
     'shab34b': (
         ['''אלא תלתא ריבעי מילא'''],
@@ -77,7 +77,7 @@ NOTES = {
     'sa89_1': (
         ['''מצותה שיתחיל עם הנץ החמה''', '''ואם התפלל משעלה עמוד השחר והאיר פני המזרח, יצא''', '''ונמשך זמנה עד סוף ד' שעות, שהוא שליש היום''', '''שכר תפלה מיהא אכא'''],
         ['its mitzvah is to begin with הנץ החמה', 'if one prayed from when עמוד השחר rose and lit up the east, he has fulfilled his obligation', 'Its time lasts until the end of four hours, a third of the day', 'he does get the reward of prayer'],
-        'The whole morning schedule for שחרית: ideally from [[netz|הנץ החמה]], but [[bedieved|בדיעבד]] from [[alot-hashachar|עלות השחר]]; until the end of four [[shaah-zmanit|שעות זמניות]] (סוף זמן תפילה); and after that, until [[chatzot|חצות]], still rewarded as prayer.'),
+        'This sets the whole morning schedule for שחרית. It begins ideally at [[netz|הנץ החמה]], or [[bedieved|בדיעבד]] at [[alot-hashachar|עלות השחר]]. It ends after four [[shaah-zmanit|שעות זמניות]], which is the time called סוף זמן תפילה. After that, until [[chatzot|חצות]], prayer is still rewarded.'),
     'sa233_1': (
         ['''לאחר ו' שעות ומחצה ולמעלה, יצא''', '''ועקר זמנה מט' שעות ומחצה ולמעלה''', '''ולרבי יהודה עד פלג המנחה''', '''והם נקראים שעות זמניות'''],
         ['from six and a half hours onward has fulfilled his obligation', 'Its main time is from nine and a half hours onward', 'according to ר׳ יהודה until פלג המנחה', 'called שעות זמניות'],
@@ -113,7 +113,7 @@ NOTES = {
     'sa443_1': (
         ['''חמץ מו' שעות ולמעלה ביום י"ד, אסור בהנאה''', '''ואסרוהו חכמים שתי שעות קדם דהינו מתחלת שעה חמישית''', '''ומיהו כל שעה חמישית מתר בהנאה'''],
         ['from six hours onward on the fourteenth [of ניסן] is forbidden even to benefit from', 'the Sages forbade it two hours earlier, from the beginning of the fifth hour', 'throughout the fifth hour one may still benefit from it'],
-        'On [[erev|ערב]] פסח, [[chametz|חמץ]] may be eaten until the end of the fourth hour (the same as סוף זמן תפילה), must be destroyed by the end of the fifth ([[biur-chametz|ביעור חמץ]]), and from the sixth — [[chatzot|חצות]] — is forbidden by תורה law. These are [[shaah-zmanit|שעות זמניות]], so the site gives them for both the [[magen-avraham|מגן אברהם]] and the [[gra|גר״א]].'),
+        '[[chametz|חמץ]] may be eaten on [[erev|ערב]] פסח until the end of the fourth hour, the same time as סוף זמן תפילה. It must be destroyed by the end of the fifth hour ([[biur-chametz|ביעור חמץ]]), and from the sixth, which begins at [[chatzot|חצות]], it is forbidden by תורה law. These are [[shaah-zmanit|שעות זמניות]], so the site gives them for both the [[magen-avraham|מגן אברהם]] and the [[gra|גר״א]].'),
     'sa459_2': (
         ['''רביעית שעה וחלק מעשרים מן השעה'''],
         ['a quarter of an hour plus a twentieth of an hour'],
@@ -125,7 +125,7 @@ NOTES = {
     'sa564_1': (
         ['''אוכל ושותה עד שיעלה עמוד השחר''', '''והוא שלא ישן שנת קבע''', '''אלא אם כן התנה לאכל או לשתות'''],
         ['one may eat and drink until עמוד השחר rises', 'provided he did not go to sleep for the night', 'unless he had stipulated that he would'],
-        'A minor fast begins at [[alot-hashachar|עלות השחר]], not the night before. Eating before dawn is allowed only if you have not gone to sleep for the night, or stipulated before sleeping that you would eat. Which עלות השחר you follow decides when you must stop.'),
+        'A minor fast begins at [[alot-hashachar|עלות השחר]], not the night before. You may eat before dawn only if you have not gone to sleep for the night, or if you said before going to sleep that you would eat when you woke. The עלות השחר you follow decides when you must stop.'),
     'sa550_3': (
         ['''נדחין לאחר השבת'''],
         ['are postponed until after שבת'],
@@ -140,16 +140,16 @@ NOTES = {
         'Outside Israel the second day of [[yom-tov|יום טוב]] has the full status of the first. So the calendar marks both days as יום טוב, and candles on the second night are lit after צאת הכוכבים.'),
     'sa672_1': (
         ['''אלא עם סוף שקיעתה, לא מאחרים ולא מקדימים''', '''שאם הוא טרוד יכול להדליק מפלג המנחה ולמעלה''', '''ובלבד שיתן בה שמן עד שתכלה רגל מן השוק'''],
-        ['but at the end of its setting — neither later nor earlier', 'if one is busy he may light from פלג המנחה onward', 'provided he puts in oil to last until the foot is gone from the marketplace'],
+        ['but at the end of its setting — neither later nor earlier', 'if one is busy he may light from פלג המנחה onward', 'provided he puts in oil to last until the last people have left the marketplace'],
         'The main time for [[chanukah|נר חנוכה]] is “the end of sunset” — read as צאת הכוכבים or as sunset (see the משנה ברורה). One who will be busy may light from [[plag|פלג המנחה]] if the lights will last until half an hour after nightfall. These are the three options on the נר חנוכה page.'),
     'sa672_2': (
         ["מדליק והולך עד שתכלה רגל מן השוק", "שהוא כמו חצי שעה", "מדליק והולך כל הלילה", "אין לו תשלומין"],
-        ['he goes on lighting until the foot is gone from the marketplace', 'about half an hour', 'he goes on lighting all night', 'there is no making it up'],
-        'The window with full [[pirsumei-nisa|פרסומי ניסא]] is about half an hour, so the lights must burn at least that long. Missed it? The [[rema|רמ״א]] allows lighting all night; but a night with no lighting at all cannot be made up.'),
+        ['he may still light until the last people have left the marketplace', 'about half an hour', 'he may still light all night', 'it cannot be made up'],
+        'The miracle is publicised ([[pirsumei-nisa|פרסומי ניסא]]) for about half an hour, so the lights must burn at least that long. If that half hour has passed, the [[rema|רמ״א]] still allows lighting all night. But a night with no lighting at all cannot be made up.'),
     'sa679_1': (
         ['''מדליקין נר חנכה תחלה ואחר כך נר שבת'''],
         ['we light the נר חנוכה first and then the שבת candle'],
-        'On [[erev|ערב]] שבת the חנוכה lights are lit before the שבת candles — so on Friday the site shows them as “before הדלקת נרות”.'),
+        'On [[erev|ערב]] שבת the חנוכה lights are lit while it is still day, and before the שבת candles. The [[rema|רמ״א]] adds that the ברכות are said as usual.'),
     'sa681_2': (
         ['''בבית הכנסת קדם ההבדלה''', '''וכל שכן בביתו שמדליק ואחר כך מבדיל'''],
         ['in the בית כנסת before הבדלה', 'at home, one lights and then makes הבדלה'],
@@ -157,7 +157,7 @@ NOTES = {
     'mb58_4': (
         ['''ומונין אלו הג' שעות מזמן עמוד השחר כן כתב המ"א''', '''ודעת הגר"א משעת הנץ החמה'''],
         ['These three hours are counted from עמוד השחר — so wrote the מגן אברהם', 'the view of the גר״א is from הנץ החמה'],
-        'The two ways of counting the day, side by side: the [[magen-avraham|מגן אברהם]] from עלות השחר, the [[gra|גר״א]] from sunrise. This is why the site shows two סוף זמן קריאת שמע times.'),
+        'The two ways of counting the day, side by side: the [[magen-avraham|מגן אברהם]] counts from עלות השחר, and the [[gra|גר״א]] from sunrise. This is why the site shows two סוף זמן קריאת שמע times.'),
     'mb89_2': (
         ['''הוא מה שמתחיל השחר להבריק במקצתו מעט מעט''', '''דקודם האיר אף בדיעבד לא יצא'''],
         ['is when the dawn begins to shine, a little at a time', 'before the east is lit up one has not fulfilled the obligation even בדיעבד'],
@@ -165,23 +165,23 @@ NOTES = {
     'mb233_1': (
         ['''כנגד תמיד של בין הערבים תקנוה''', '''התחלתו אחר שש שעות ומחצה דהיינו חצי שעה אחר חצות היום''', '''וע"כ עיקר זמן תפלת המנחה לכתחלה הוא מט' ומחצה ולמעלה'''],
         ['מנחה was instituted to correspond to the afternoon תמיד', 'after six and a half hours — half an hour after midday', 'the main time for מנחה לכתחילה is from nine and a half hours on'],
-        'Why מנחה has two starting times: by תורה law the afternoon [[tamid|תמיד]] could be offered from half an hour after חצות (מנחה גדולה), but in practice it was offered at 9½ hours (מנחה קטנה). So מנחה is valid from מנחה גדולה, and best from מנחה קטנה.'),
+        'This is why מנחה has two starting times. By תורה law the afternoon [[tamid|תמיד]] could be offered from half an hour after חצות, the time of מנחה גדולה. In practice it was offered at 9½ hours, the time of מנחה קטנה. So מנחה is valid from מנחה גדולה, and best from מנחה קטנה.'),
     'mb261_23': (
         ['''והוא לערך רבע שעה''', '''וגם הגר"א הסכים לשיטתם דבה"ש מתחיל תיכף אחר תחלת השקיעה''', '''יש ליזהר מאד שלא לעשות מלאכה אחר שהחמה נתכסה מעינינו''', '''חצי שעה או עכ"פ שליש שעה קודם שקיעה'''],
         ['about a quarter of an hour', 'the גר״א agrees with them — hold that בין השמשות begins immediately after sunset', 'One must therefore be very careful not to do מלאכה once the sun has been hidden', 'half an hour, or at least a third of an hour, before sunset'],
-        'Against the שולחן ערוך’s [[rabbeinu-tam|רבינו תם]], the משנה ברורה brings the many [[rishonim|ראשונים]] and the [[gra|גר״א]], who hold that [[bein-hashmashot|בין השמשות]] begins at visible sunset and night comes about a quarter of an hour later. So in practice שבת restrictions start at [[shkiah|שקיעה]] — and stopping 20–30 minutes before sunset satisfies every view.'),
+        'Against the שולחן ערוך, which follows [[rabbeinu-tam|רבינו תם]], the משנה ברורה brings the many [[rishonim|ראשונים]] and the [[gra|גר״א]], who hold that [[bein-hashmashot|בין השמשות]] begins at visible sunset and night comes about a quarter of an hour later. So in practice שבת restrictions start at [[shkiah|שקיעה]] — and stopping 20–30 minutes before sunset satisfies every view.'),
     'mb459_15': (
         ['''והוא י"ח מינוטין בס"ה'''],
         ['that is 18 minutes in all'],
-        'Confirms the 18-minute [[mil|מיל]] behind the 72-minute עלות השחר and צאת הכוכבים.'),
+        'This confirms the 18-minute [[mil|מיל]] behind the 72-minute עלות השחר and צאת הכוכבים.'),
     'mb672_1': (
         ['''היינו צאת הכוכבים שאז העם עוברין ושבין''', '''דכונת הגמרא הוא על תחלת שקיעה שניה והוא בערך רבע שעה מקודם''', '''וכן נהג הגר"א''', '''שידלוק חצי שעה אחר צאת הכוכבים'''],
         ['that is, צאת הכוכבים, when people are passing', 'many ראשונים hold the גמרא means the beginning of the second sunset, about a quarter of an hour earlier', 'and so did the גר״א', 'enough oil to burn half an hour after צאת הכוכבים'],
-        'Two times for [[chanukah|נר חנוכה]] — either at צאת הכוכבים (the שולחן ערוך as explained here), or about a quarter of an hour earlier, as the [[gra|גר״א]] practised. Either way the lights must last until half an hour after צאת הכוכבים.'),
+        'This gives two times for [[chanukah|נר חנוכה]]. One is צאת הכוכבים, which is how the משנה ברורה reads the שולחן ערוך. The other is about a quarter of an hour earlier, as the [[gra|גר״א]] did. Either way the lights must last until half an hour after צאת הכוכבים.'),
     'ma58_1': (
         ['''נ"ל דהכא לכ"ע מנינן מעלות השחר'''],
         ['here everyone agrees we count from עלות השחר'],
-        'The source of the [[magen-avraham|מגן אברהם]] times: the three hours of קריאת שמע are counted from [[alot-hashachar|עלות השחר]], with the day ending at צאת הכוכבים — so his deadline is earlier than the [[gra|גר״א]]’s.'),
+        'This is the source of the [[magen-avraham|מגן אברהם]] times. The three hours of קריאת שמע are counted from [[alot-hashachar|עלות השחר]], with the day ending at צאת הכוכבים — so his deadline is earlier than the [[gra|גר״א]]’s.'),
     'ma89_2': (
         ['''קודם עלות השמש שעה וחומש שעה''', '''מע"ה עד הנץ החמה ד' מילין'''],
         ['an hour and a fifth before the sun rises', 'from עלות השחר to הנץ החמה is four מילין'],
@@ -223,7 +223,7 @@ NOTES = {
     'mb494_1': (
         ['''ומאחרין להתפלל ערבית בכניסת שבועות בצאת הכוכבים כדי שיהיו ימי הספירה מ"ט יום תמימות'''],
         ['We delay ערבית on the night שבועות begins until צאת הכוכבים'],
-        'On the first night of שבועות, ערבית (and so קידוש) is delayed until [[tzeit|צאת הכוכבים]], so that the 49 days of the עומר are “complete” ([[temimot|תמימות]]) before the חג is accepted.'),
+        'On the first night of שבועות the ערבית prayer, and so קידוש, is delayed until [[tzeit|צאת הכוכבים]], so that the 49 days of the עומר are “complete” ([[temimot|תמימות]]) before the חג is accepted.'),
     'sa553_2': (
         ['''ואין אוכלים אלא מבעוד יום''', '''ובין השמשות שלו אסור כיום הכפורים'''],
         ['One eats only while it is still day', 'its בין השמשות is forbidden, as on יום כיפור'],
@@ -231,7 +231,7 @@ NOTES = {
     'sa555_1': (
         ['''ובמנחה מניחים ציצית ותפלין'''],
         ['at מנחה we put on ציצית and תפילין'],
-        'On תשעה באב, [[tallit|טלית]] and [[tefillin|תפילין]] are worn only at [[mincha|מנחה]], after the most intense mourning of the morning.'),
+        'On תשעה באב the [[tallit|טלית]] and [[tefillin|תפילין]] are worn only at [[mincha|מנחה]], after the most intense mourning of the morning.'),
     'sa556_1': (
         ['''כשרואה הנר אומר: בורא מאורי האש''', '''ובליל מוצאי תשעה באב מבדיל על הכוס'''],
         ['on seeing a flame one says בורא מאורי האש', 'On the night after תשעה באב one makes הבדלה over a cup'],
@@ -247,7 +247,7 @@ NOTES = {
     'sa588_1': (
         ['''זמן תקיעת שופר ביום ולא בלילה''', '''ומצותה משעת הנץ החמה ואילך''', '''ואם תקע משעלה עמוד השחר יצא'''],
         ['The time for blowing the שופר is by day, not by night', 'Its mitzvah is from הנץ החמה onward', 'if one blew from when עמוד השחר rose, he has fulfilled his obligation'],
-        '[[shofar|שופר]] on ראש השנה is a daytime mitzvah: ideally from [[netz|הנץ החמה]], [[bedieved|בדיעבד]] from [[alot-hashachar|עלות השחר]]. It is not blown on שבת.'),
+        '[[shofar|שופר]] on ראש השנה is a daytime mitzvah: ideally from [[netz|הנץ החמה]], but [[bedieved|בדיעבד]] from [[alot-hashachar|עלות השחר]]. It is not blown on שבת.'),
     'sa608_1': (
         ['''אוכלים ומפסיקים קדם בין השמשות שצריך להוסיף מחל על הקדש'''],
         ['We eat and stop before בין השמשות, because one must add from the weekday onto the holy day'],
@@ -275,7 +275,7 @@ NOTES = {
     'mb681_3': (
         ['''ס"ל דמצות הבדלה קודמת לנר חנוכה משום דהיא תדירה''', '''ובבית דעביד כמר עביד ודעביד כמר עביד'''],
         ['holding that הבדלה comes before נר חנוכה because it is more frequent', 'at home, one may follow either view'],
-        'At home, some light [[chanukah|חנוכה]] first and then make [[havdalah|הבדלה]] (שולחן ערוך, רמ״א); others make הבדלה first (ט״ז). The משנה ברורה says either is acceptable — follow your family’s custom.'),
+        'At home, the שולחן ערוך and the רמ״א have the [[chanukah|חנוכה]] lights lit first and then [[havdalah|הבדלה]], while the ט״ז makes הבדלה first. The משנה ברורה says either order is acceptable, so follow your family’s custom.'),
     'sa687_1': (
         ['''ושל לילה, זמנה כל הלילה''', '''ושל יום, זמנה כל היום מהנץ החמה עד סוף היום''', '''ואם קראה משעלה עמוד השחר, יצא'''],
         ['The night reading may be done all night', 'the day reading all day, from הנץ החמה until the end of the day', 'if one read it from when עמוד השחר rose, he has fulfilled his obligation'],
@@ -332,11 +332,11 @@ NOTES = {
     'rmb_tef3_2': (
         ["והיא הנקראת מנחה קטנה", "וזו היא הנקראת מנחה גדולה", "עד שישאר מן היום שעה ורביע", "ויש לו להתפלל אותה עד שתשקע החמה"],
         ['this is called מנחה קטנה', 'this is called מנחה גדולה', 'until an hour and a quarter of the day remains', 'one may pray it until the sun sets'],
-        'The [[rambam|רמב״ם]] derives both names from the [[tamid|תמיד]]: מנחה קטנה from its usual time, מנחה גדולה from the earliest it was ever brought. מנחה ideally ends at [[plag|פלג המנחה]], yet may be said until the sun sets — sunset, not nightfall.'),
+        'The [[rambam|רמב״ם]] takes both names from the [[tamid|תמיד]]. Its usual time gives מנחה קטנה, and the earliest it was ever brought gives מנחה גדולה. מנחה ideally ends at [[plag|פלג המנחה]], but may be said until the sun sets: until sunset, not nightfall.'),
     'rmb_shab5_4': (
         ["משתשקע החמה עד שיראו שלשה כוכבים בינונים", "ספק מן היום ספק מן הלילה", "הרי זה לילה ודאי"],
         ['From when the sun sets until three medium stars are seen', 'perhaps day, perhaps night', 'it is definitely night'],
-        'The [[rambam|רמב״ם]] agrees with the [[geonim|גאונים]]: [[bein-hashmashot|בין השמשות]] starts at the visible sunset and ends with three medium stars. This is the view behind most calendars’ צאת הכוכבים, as against [[rabbeinu-tam|רבינו תם]].'),
+        'The [[rambam|רמב״ם]] agrees with the [[geonim|גאונים]] that [[bein-hashmashot|בין השמשות]] starts at the visible sunset and ends with three medium stars. This is the view behind most calendars’ צאת הכוכבים, as against [[rabbeinu-tam|רבינו תם]].'),
     'tos35a': (
         ["ארבע מילין", "דהתם מיירי בתחילת שקיעה והכא משתשקע מסוף שקיעה"],
         ['four מילין', 'there it speaks of the beginning of sunset, and here “from when the sun has set” means the end of sunset'],
@@ -364,11 +364,11 @@ NOTES = {
     # ---- נר חנוכה, ערב שבת and מוצאי שבת (Dec 2026) ----
     'shab21b2': (
         ["עד דכליא ריגלא דתרמודאי"],
-        ['until the feet of the תרמודאי'],
+        ['until the תרמודאי'],
         'The end of the time is set by people, not by the sun: the last traders leaving the market. Later authorities put this at about half an hour after nightfall.'),
     'shab21b3': (
         ["דאי לא אדליק מדליק", 'וא"נ לשיעורה'],
-        ['if he has not yet lit, he may still light', 'or else, it gives the measure [of oil]'],
+        ['if he has not yet lit, he may still light', 'or else, it tells us how much oil to put in'],
         'The גמרא leaves two readings of “until the marketplace empties”: the last time one may still light, or how long the lights must burn. The ראשונים divide over which to follow, and the halachah ends up using both.'),
     'rmb_chan4_5': (
         ["אלא עם שקיעתה לא מאחרין ולא מקדימין", "וכמה הוא זמן זה כמו חצי שעה או יתר", "עבר זמן זה אינו מדליק"],
