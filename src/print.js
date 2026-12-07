@@ -120,7 +120,7 @@ async function renderShabbat() {
   $('#pInfo').textContent = `${o.pages} page${o.pages === 1 ? '' : 's'} · ${paper === 'a4' ? 'A4' : 'Letter'} · type ${LEVELS[o.lvl][0]}pt`;
   $('#pCut').innerHTML = (o.pages > 4 ? 'Even shortened, this week’s sheet runs to ' + o.pages + ' pages. ' : '')
     + (cut.length ? txt('To fit 4 pages, left out: ' + cut.join(', ') + '.') : '')
-    + (!VA ? ' Connect the Verb Atlas in your account to add this week’s flashcards.' : !SHEET.cards.length ? ' No flashcards were studied this week.' : '');
+    + (!VA ? (!WEBSITE ? ' Open the website and sign in to add this week’s flashcards.' : !ACCT.main ? ' Sign in to add this week’s flashcards.' : ' Open the Verb Atlas while signed in to add this week’s flashcards.') : !SHEET.cards.length ? ' No flashcards were studied this week.' : '');
   $('#pPrint').disabled = false;
   let ps = $('#pgsize'); if (!ps) { ps = document.createElement('style'); ps.id = 'pgsize'; document.head.appendChild(ps); }
   ps.textContent = `@page{size:${paper === 'a4' ? 'A4' : 'letter'};margin:10mm}`;

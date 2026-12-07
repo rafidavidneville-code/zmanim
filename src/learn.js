@@ -104,10 +104,10 @@ function dailyItems(rd) {
   }
   if (ci.shab) {
     const wc = weekCards(iso);
-    items.push({ k: 'cards', he: 'חזרה על הכרטיסיות', en: 'Revise this week’s flashcards', lines: [{ en: VA ? (wc.length ? `${wc.length} card${wc.length === 1 ? '' : 's'} seen this week, on the Shabbat sheet` : 'No cards studied this week') : 'Connect the Verb Atlas in your account to list them' }], href: '#shabbat' });
+    items.push({ k: 'cards', he: 'חזרה על הכרטיסיות', en: 'Revise this week’s flashcards', lines: [{ en: VA ? (wc.length ? `${wc.length} card${wc.length === 1 ? '' : 's'} seen this week, on the Shabbat sheet` : 'No cards studied this week') : vaHint() }], href: '#shabbat' });
   } else {
     const t0 = todayRd();
-    const l = ci.none ? 'Connect the Verb Atlas in your account to see what’s due'
+    const l = ci.none ? vaHint()
       : rd !== t0 ? (rd < t0 ? 'The day’s cards in the Verb Atlas' : 'What’s due shows here on the day')
       : ci.t ? (ci.t.ready ? `${ci.t.ready} ready now · ${ci.t.studied} studied today` : ci.t.studied ? `All done: ${ci.t.studied} studied today` : 'Nothing due')
       : `${ci.dueN} due today${ci.newLeft ? ` · up to ${ci.newLeft} new` : ''}`;
@@ -139,7 +139,7 @@ function renderDaily() {
   const wk = []; const sun = rd - dow(rd);
   for (let d = sun; d < sun + 7; d++) { const its = dailyItems(d), k = its.filter(i => i.done).length; wk.push(`<button class="wkd${d === rd ? ' sel' : ''}${d === t ? ' today' : ''}" data-drd="${d}"><span>${d === sun + 6 ? txt('שבת') : gDate(d, { weekday: 'short' })}</span><b>${gFromRd(d).d}</b><i class="dots">${its.map(i => `<s class="${i.done ? 'on' : ''}"></s>`).join('')}</i><span class="sr">${k} of ${its.length} done</span></button>`); }
   const acct = !WEBSITE ? `<p class="small mute">Open the website to sign in and see your flashcards: <a href="${SITE}zmanim/#daily" target="_blank" rel="noopener">rafidavidneville-code.github.io/zmanim</a></p>`
-    : ACCT.main ? `<p class="small mute">Signed in as ${esc(ACCT.main.email || '')}${acctState === 'syncing' ? ' · syncing…' : SYNC.at ? ' · synced ' + ago(SYNC.at) : ''}${ACCT.va ? '' : ' · <button class="linkbtn" id="acctBtn2">Connect the Verb Atlas</button>'}</p>`
+    : ACCT.main ? `<p class="small mute">Signed in as ${esc(ACCT.main.email || '')}${acctState === 'syncing' ? ' · syncing…' : SYNC.at ? ' · synced ' + ago(SYNC.at) : ''}</p>`
     : `<p class="small mute"><button class="linkbtn" id="acctBtn2">Sign in</button> to keep your ticks on every device and see your Verb Atlas flashcards.</p>`;
   $('#v-daily').innerHTML = `<div class="dhead"><div><h1>${txt('לימוד יומי')}</h1>
       <div class="ddate">${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long' })} · <bdi class="he">${hebFull(rd)}</bdi>${rd === t ? ' · today' : ''}</div></div>
