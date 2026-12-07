@@ -89,7 +89,8 @@ function normalise() {
   for (const c of CATS) { P.sel[c.id] = (P.sel[c.id] || d.sel[c.id] || []).filter(id => OP[id] && OP[id].cat === c); if ((c.single || c.id === 'motzash') && !P.sel[c.id].length) P.sel[c.id] = (d.sel[c.id] || [c.ops[0][0]]).slice(); }
 }
 normalise();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+var booted = false; // set by start.js once every part of the page is ready
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} if (booted) noteSettings(true); };
 save();
 
 /* ---------- appearance ---------- */
@@ -393,7 +394,9 @@ function renderToday() {
   <div class="sky"><svg id="skysvg" tabindex="0" role="slider" aria-label="The sun through the day. Drag, or use the arrow keys; Page Up and Page Down jump between zmanim." aria-valuemin="0" aria-valuemax="1440"></svg></div>
   ${rowsHtml(rows, now, 'home')}
   ${now && !rows.some(r => r.t > now) ? '<p><button class="btn" data-day="1">Today’s זמנים have passed. See tomorrow →</button></p>' : ''}
-  <p class="hint">${txt('Tap any זמן for a short explanation. Drag across the sky to explore the day.')}</p>`;
+  <p class="hint">${txt('Tap any זמן for a short explanation. Drag across the sky to explore the day.')}</p>
+  ${eventsOn(rd).length ? `<section class="todayev"><h2>${rd === t ? 'Today' : gDate(rd, { weekday: 'long' })}</h2>${myEvList(rd)}</section>` : ''}
+  ${dailyCard(rd)}`;
   initSky(rd, now, rows);
 }
 
@@ -537,15 +540,16 @@ function renderCal() {
     const g = gFromRd(rd), h = hebFromRd(rd), out = rd < first || rd > last, sh = dow(rd) === 6;
     const hl = gematria(h.d) + (h.d === 1 || rd === start ? ' ' + monthName(h.y, h.m, true) : '');
     cells += `<button class="cell${out ? ' out' : ''}${sh ? ' shab' : ''}${rd === t ? ' today' : ''}${rd === selRd ? ' sel' : ''}" data-rd="${rd}">
-      <span class="tp"><span class="gd">${g.d}</span><bdi class="hd he">${hl}</bdi></span>${sh ? '<span class="ev">' + txt('שבת') + '</span>' : ''}${evLines(rd)}${out ? '' : cellTimes(rd)}</button>`;
+      <span class="tp"><span class="gd">${g.d}</span><bdi class="hd he">${hl}</bdi></span>${sh ? '<span class="ev">' + txt('שבת') + '</span>' : ''}${evLines(rd)}${out ? '' : myEvLines(rd, 2) + cellTimes(rd)}</button>`;
     if (!out) ag += `<li class="${sh ? 'shab' : ''}${rd === selRd ? ' sel' : ''}"><button data-rd="${rd}"><span class="ad">${g.d}<small>${gDate(rd, { weekday: 'short' })}</small></span>
       <span><bdi class="hd he">${hebDM(rd)}</bdi><br><bdi dir="rtl" class="lab">${sh ? '<span class="ev">' + txt('שבת') + '</span>' + (eventsFor(rd, P.israel).length ? ' · ' : '') : ''}${evLines(rd, ' · ')}</bdi>
-      <span style="display:flex;flex-wrap:wrap;gap:2px 12px">${cellTimes(rd)}</span></span></button></li>`;
+      ${myEvLines(rd, 3)}<span style="display:flex;flex-wrap:wrap;gap:2px 12px">${cellTimes(rd)}</span></span></button></li>`;
   }
   const tgl = [['cand', 'נרות ומוצאי שבת'], ['chan', 'נר חנוכה'], ['fast', 'צומות'], ['moed', 'זמני החג'], ['sr', 'הנץ החמה'], ['shema', 'סוף זמן ק״ש'], ['ss', 'שקיעה'], ['tz', 'צאת הכוכבים']];
   $('#v-calendar').innerHTML = `
   <div class="calhead"><h2>${title}<span class="sub"><bdi class="he">${sub}</bdi></span></h2>
-    <button class="btn" data-mon="-1" aria-label="Previous month">←</button><button class="btn" data-mon="0">This month</button><button class="btn" data-mon="1" aria-label="Next month">→</button></div>
+    <button class="btn" data-mon="-1" aria-label="Previous month">←</button><button class="btn" data-mon="0">This month</button><button class="btn" data-mon="1" aria-label="Next month">→</button><button class="btn pri" data-evnew="${selRd}">＋ Event</button></div>
+  ${upcomingHtml()}
   <div class="toggles" aria-label="Show in each day">${tgl.map(([k, l]) => `<label class="tg"><input type="checkbox" data-cal="${k}" ${P.cal[k] ? 'checked' : ''}>${txt(l)}</label>`).join('')}</div>
   <div class="grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', txt('שבת')].map(d => `<div class="dh">${d}</div>`).join('')}${cells}</div>
   <ul class="agenda">${ag}</ul>
@@ -558,7 +562,9 @@ function renderDetail() {
   d.innerHTML = `<div class="daybar" style="margin-bottom:10px"><div class="dates"><h3>${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
     <div class="hdate"><bdi class="he">${hebFull(rd)}</bdi></div><div class="events">${evChips(rd)}</div></div>
     <label class="tg"><input type="checkbox" id="showAll" ${showAll ? 'checked' : ''}>Show every opinion</label></div>
-    ${rowsHtml(rowsFor(rd, showAll), 0, 'detail')}`;
+    ${myEvList(rd)}
+    ${rowsHtml(rowsFor(rd, showAll), 0, 'detail')}
+    <p class="small"><button class="linkbtn" data-evexport>Download all your events (.ics)</button> to add them to any calendar app.</p>`;
 }
 function renderYear(hy) {
   const items = [], a = newYear(hy), b = newYear(hy + 1);
@@ -706,7 +712,7 @@ const ago = t => { if (!t) return 'a while ago'; const m = Math.round((Date.now(
       are blocked, e.g. in the Claude app. Each is loaded only when needed.
    3. A name the user gave this spot, which always wins. */
 const PLACES = {}, placesP = {};
-const loadPlaces = key => placesP[key] || (placesP[key] = fetch(`places-${key}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(d => (PLACES[key] = d)));
+const loadPlaces = key => placesP[key] || (placesP[key] = fetch(`${window.ZDAILY ? '../' : ''}places-${key}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(d => (PLACES[key] = d)));
 const kmBetween = (a, b, c, d) => Math.hypot(a - c, (b - d) * Math.cos((a + c) / 2 * RAD)) * 111.2;
 const inIsrael = (lat, lng) => lat > 29.4 && lat < 33.4 && lng > 34.2 && lng < 35.95;
 const reach = pop => Math.max(0.8, 0.011 * Math.sqrt(pop || 400)); // rough radius of a town in km, from its population
@@ -913,6 +919,8 @@ function route() {
   const h = location.hash.slice(1);
   let v = 'today', fn = renderToday, scrollTo = null;
   if (h === 'calendar') { v = 'calendar'; fn = renderCal; }
+  else if (h === 'daily' || (!h && window.ZDAILY)) { v = 'daily'; fn = renderDaily; }
+  else if (h === 'shabbat') { v = 'shabbat'; fn = renderShabbat; }
   else if (h === 'learn') { v = 'learn'; fn = renderLearnHome; }
   else if (h.startsWith('learn-') && BYSLUG[h.slice(6)]) { v = 'learn'; const k = BYSLUG[h.slice(6)]; fn = () => renderZman(k); }
   else if (h === 'moadim') { v = 'learn'; fn = () => renderMoadim(null); }
@@ -921,6 +929,7 @@ function route() {
   else if (h.startsWith('dict-') && DICTMAP[h.slice(5)]) { v = 'dict'; const s = h.slice(5); fn = () => renderDict(s); scrollTo = 'd-' + s; }
   if (v === 'learn' && pendingScroll) { scrollTo = pendingScroll; pendingScroll = null; }
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  document.documentElement.classList.toggle('psh', v === 'shabbat');
   document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   current = fn; fn();
   const y = restoreY; restoreY = null;
@@ -1022,6 +1031,3 @@ document.addEventListener('input', e => {
   document.querySelectorAll('#dlist .de').forEach(d => { const hit = !q || d.dataset.s.includes(q); d.hidden = !hit; if (hit) n++; });
   $('#dnone').hidden = n > 0;
 });
-setInterval(() => { if ($('#v-today').classList.contains('on') && viewRd == null && $('#sheetBg').hidden && !(SKY && SKY.scrub != null)) renderToday(); }, 60000);
-route();
-refreshIfAllowed();

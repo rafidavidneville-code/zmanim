@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=Noto+Serif+Hebrew:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, reverent, exact — a shul's printed luach, not an app dashboard.
    IDEA: the wall luach: one sheet of times in hanging columns, red-letter days in red; a sefer with a glossary.
@@ -245,12 +245,80 @@ section.block{margin-top:40px}
 .foot{margin-top:28px;font-size:14px;color:var(--mute);max-width:70ch}
 @media(max-width:720px){.grid{display:none}.agenda{display:block}}
 @media(max-width:600px){table{font-size:14px}nav a{padding:8px 10px}.brand span{display:none}.sky{height:140px}.skyread .srt{font-size:30px}.opt{gap:10px;padding:12px}.opt .t{font-size:20px}.pn a{min-width:0;flex:1 1 140px}}
+
+/* account */
+.brand+.acctb{order:0}.acctb{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;min-height:40px;min-width:40px;padding:0 12px;font-weight:700;cursor:pointer}
+.acctb.in{padding:0;width:40px;font-size:17px}.acctb[data-state=syncing]{opacity:.7}.acctb[data-state=error]{box-shadow:0 0 0 2px var(--red)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0}.seg button{flex:1;border:0;background:none;padding:10px;font-weight:600;cursor:pointer;color:inherit;min-height:44px}.seg button[aria-selected=true]{background:var(--blue);color:var(--bg)}
+.aform{display:grid;gap:10px;margin:10px 0}.aform label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.aform input,.evform input,.evform select,.evform textarea,.dremind input{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.amsg{margin:0;font-size:14px}.amsg.warn,.warn{color:var(--red)}.amsg.ok{color:var(--blue)}
+.arow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.ahr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.ztoast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw}.ztoast.on{opacity:1;transform:translate(-50%,0)}
+/* the daily checklist */
+.dcard{margin-top:28px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--tint)}
+.dch{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}.dch h2{margin:0;font-size:24px;margin-inline-end:auto}
+.chk{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.ci{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.chk.compact .ci{padding:10px 12px;gap:12px}
+.cbox{flex:none;width:34px;height:34px;border-radius:10px;border:2px solid var(--blue);background:var(--bg);color:var(--bg);font-size:20px;font-weight:800;cursor:pointer;display:grid;place-items:center;margin-top:2px}
+.ci.done .cbox{background:var(--blue)}.ci.done .cn{text-decoration:line-through;text-decoration-color:var(--mute)}
+.cbody{min-width:0;flex:1}.cn{font-weight:700;font-size:19px;font-family:"Frank Ruhl Libre",serif}.cen{font-family:Assistant,system-ui,sans-serif;font-size:14px;font-weight:600;color:var(--mute);margin-inline-start:6px}
+.cl{margin-top:3px;font-size:15.5px}.cl .he{font-size:17px}
+.clist{margin-top:8px}.clist summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:14px}
+.ctab{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}.ctab td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}.ctab td.he{font-size:18px;text-align:right;white-space:nowrap}
+.dhead{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px}.dhead>div:first-child{margin-inline-end:auto}.dhead h1{margin:0}.ddate{margin-top:6px;color:var(--mute);font-weight:600}.ddate .he{font-size:19px;color:var(--ink)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:18px 0 8px}
+.wkd{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 2px;display:grid;justify-items:center;gap:2px;cursor:pointer;color:inherit;font-size:12.5px;min-height:44px}
+.wkd b{font-size:17px}.wkd.sel{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.wkd.today b{color:var(--blue)}
+.dots{display:flex;gap:3px;font-style:normal}.dots s{width:7px;height:7px;border-radius:50%;background:var(--line);text-decoration:none}.dots s.on{background:var(--blue)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dprog{margin:12px 0 0;font-size:16px}
+.dshab{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:20px 0 8px}
+.dinstall{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--tint)}.dinstall p{margin:0 0 8px}
+.dremind{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.dremind summary{cursor:pointer;font-weight:600}
+/* your events */
+.myevs{margin:14px 0}.myevh{display:flex;align-items:center;gap:10px;justify-content:space-between}.myevh h4{margin:0;font-size:17px}
+.myevs ul,.upc ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.myevrow{width:100%;display:flex;gap:12px;align-items:baseline;text-align:start;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px;font:inherit}
+.myevrow .t{flex:none;font-weight:700;color:var(--blue);font-size:14px}.myevrow .n{flex:1;min-width:0}.myevrow .r{color:var(--mute)}
+.myev{display:block;font-size:12px;line-height:1.3;margin-top:2px;padding:1px 4px;border-radius:4px;background:var(--tint);text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.myev.more{background:none;color:var(--mute)}
+.agenda .myev{display:inline-block;margin:2px 6px 0 0;font-size:13px}
+.upc{margin:10px 0 16px}.upc h3{margin:0;font-size:18px}
+.todayev{margin-top:26px}.todayev h2{margin:0;font-size:22px}
+.evform{display:grid;gap:12px}.evform label{display:grid;gap:4px;font-weight:600;font-size:14px}.evform label.tg{display:flex;align-items:center;gap:8px;align-self:end;min-height:44px;border-radius:10px;padding:0 12px;flex:0 0 auto}.evform p:empty{display:none}
+.evrow{display:flex;flex-wrap:wrap;gap:12px}.evrow>label{flex:1 1 140px}
+.evphone{border-top:1px solid var(--line);padding-top:10px}
+/* the Shabbat sheet */
+.pbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}.pbar select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pwrap{overflow-x:auto;background:var(--tint);border-radius:12px;padding:14px}
+.psheet{--pb:11pt;--pr:10pt;--plh:1.35;margin:0 auto;background:#fff;color:#000;padding:10mm;box-sizing:content-box;font:var(--pb)/var(--plh) Georgia,"Times New Roman",serif;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.psheet .phe{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;font-size:calc(var(--pb) * 1.12);text-align:right;direction:rtl}
+.psheet sup{font-size:.68em;font-weight:700;color:#444}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1.2pt solid #000;padding-bottom:2mm;margin-bottom:2mm;font-size:calc(var(--pb) * .95)}
+.phead .pt{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif;font-size:calc(var(--pb) * 1.7);font-weight:700}
+.ph2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:3mm 0 1mm;padding:1mm 0;border-bottom:.6pt solid #000;font:700 calc(var(--pb) * 1.05)/1.2 Georgia,serif}
+.ph2 bdi{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif;font-size:1.1em}
+.pch{font-weight:700;font-size:calc(var(--pb) * .9);margin:1.5mm 0 .5mm;color:#333}
+.pv,.pr{display:grid;grid-template-columns:1fr 1fr;gap:0 4mm;padding:.3mm 0;break-inside:avoid}
+.prun{margin:0 0 1mm;text-align:justify;line-height:calc(var(--plh) + .05)}.prun sup{margin-inline-start:.4em}
+.pv.pv1,.pr.pr1{grid-template-columns:1fr}
+.pr{font-size:var(--pr);color:#222;padding:.2mm 0 .8mm;border-bottom:.3pt dotted #999}.pr .phe{font-size:calc(var(--pr) * 1.1)}
+.plab{font-weight:700;font-size:.85em;color:#555}
+.pcards{width:100%;border-collapse:collapse;font-size:var(--pr)}.pmeta{color:#666;font-size:.85em;white-space:nowrap}.pcards td{padding:.3mm 1.5mm;border-bottom:.3pt solid #bbb;vertical-align:top;break-inside:avoid}.pcards td.pen{width:62%}.pcards td.phe{font-size:calc(var(--pr) * 1.15)}
+@page{size:A4;margin:10mm}
+@media print{
+  html.psh body{background:#fff}html.psh header,html.psh .pbar,html.psh #pCut,.ztoast,.sheet-bg,html.psh .view:not(#v-shabbat){display:none!important}
+  html.psh main.wrap{padding:0;max-width:none}html.psh .view{padding:0}.pwrap{padding:0;background:none;overflow:visible}.psheet{padding:0;box-shadow:none;width:auto!important}
+  .pa{break-inside:avoid}.pa.psplit{break-inside:auto;orphans:2;widows:2}.ph2,.pch{break-after:avoid}
+}
 </style>
 </head>
 <body>
 <header><div class="wrap top">
   <button class="navback" id="navBack" hidden aria-label="Back">‹ Back</button>
   <a class="brand" href="#today"><b>זמנים</b></a>
+  <button class="acctb" id="acctBtn" aria-label="Sign in">Sign in</button>
   <nav>
     <a href="#today" data-v="today">Today</a>
     <a href="#calendar" data-v="calendar">Calendar</a>
@@ -263,6 +331,8 @@ section.block{margin-top:40px}
   <section class="view" id="v-calendar"></section>
   <section class="view" id="v-learn"></section>
   <section class="view" id="v-dict"></section>
+  <section class="view" id="v-daily"></section>
+  <section class="view" id="v-shabbat"></section>
 </main>
 <div class="sheet-bg" id="sheetBg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"></div></div>
 <script>
@@ -1863,6 +1933,9 @@ const MOADIM = [
 ];
 const MOEDMAP = Object.fromEntries(MOADIM.map(m => [m.slug, m]));
 
+// Built by tools/make_learn_data.py from the Tanach Reader (rafidavidneville-code/tanach) — do not edit
+const LEARN_DATA = {"parshiot":{"bereshit":["בראשית","Bereshit","genesis",1,1,6,8,[[1,1],[2,4],[2,20],[3,22],[4,19],[4,23],[5,25]]],"noach":["נח","Noach","genesis",6,9,11,32,[[6,9],[7,1],[7,17],[8,15],[9,8],[9,18],[11,1]]],"lech-lecha":["לך לך","Lech Lecha","genesis",12,1,17,27,[[12,1],[12,14],[13,5],[14,1],[14,21],[15,7],[17,7]]],"vayera":["וירא","Vayera","genesis",18,1,22,24,[[18,1],[18,15],[19,1],[19,21],[21,5],[21,22],[22,1]]],"chayei-sara":["חיי שרה","Chayei Sara","genesis",23,1,25,18,[[23,1],[23,17],[24,10],[24,27],[24,53],[25,1],[25,12]]],"toldot":["תולדות","Toldot","genesis",25,19,28,9,[[25,19],[26,6],[26,13],[26,23],[26,30],[27,28],[28,5]]],"vayetzei":["ויצא","Vayetzei","genesis",28,10,32,3,[[28,10],[29,1],[29,18],[30,14],[30,28],[31,17],[31,43]]],"vayishlach":["וישלח","Vayishlach","genesis",32,4,36,43,[[32,4],[32,14],[32,31],[33,6],[34,1],[35,12],[36,20]]],"vayeshev":["וישב","Vayeshev","genesis",37,1,40,23,[[37,1],[37,12],[37,23],[38,1],[39,1],[39,7],[40,1]]],"miketz":["מקץ","Miketz","genesis",41,1,44,17,[[41,1],[41,15],[41,39],[41,53],[42,19],[43,16],[43,30]]],"vayigash":["ויגש","Vayigash","genesis",44,18,47,27,[[44,18],[44,31],[45,8],[45,19],[45,28],[46,28],[47,11]]],"vayechi":["ויחי","Vayechi","genesis",47,28,50,26,[[47,28],[48,10],[48,17],[49,1],[49,19],[49,27],[50,21]]],"shemot":["שמות","Shemot","exodus",1,1,6,1,[[1,1],[1,18],[2,11],[3,1],[3,16],[4,18],[5,1]]],"vaera":["וארא","Vaera","exodus",6,2,9,35,[[6,2],[6,14],[6,29],[7,8],[8,7],[8,19],[9,17]]],"bo":["בא","Bo","exodus",10,1,13,16,[[10,1],[10,12],[10,24],[11,4],[12,21],[12,29],[13,1]]],"beshalach":["בשלח","Beshalach","exodus",13,17,17,16,[[13,17],[14,9],[14,15],[14,26],[15,27],[16,11],[17,1]]],"yitro":["יתרו","Yitro","exodus",18,1,20,23,[[18,1],[18,13],[18,24],[19,1],[19,7],[19,20],[20,15]]],"mishpatim":["משפטים","Mishpatim","exodus",21,1,24,18,[[21,1],[21,20],[22,4],[22,27],[23,6],[23,20],[23,26]]],"terumah":["תרומה","Terumah","exodus",25,1,27,19,[[25,1],[25,17],[26,1],[26,15],[26,31],[27,1],[27,9]]],"tetzaveh":["תצוה","Tetzaveh","exodus",27,20,30,10,[[27,20],[28,13],[28,31],[29,1],[29,19],[29,38],[30,1]]],"ki-tisa":["כי תשא","Ki Tisa","exodus",30,11,34,35,[[30,11],[31,18],[33,12],[33,17],[34,1],[34,10],[34,27]]],"vayakhel":["ויקהל","Vayakhel","exodus",35,1,38,20,[[35,1],[35,21],[35,30],[36,8],[36,20],[37,17],[38,1]]],"pekudei":["פקודי","Pekudei","exodus",38,21,40,38,[[38,21],[39,2],[39,22],[39,33],[40,1],[40,17],[40,28]]],"vayikra":["ויקרא","Vayikra","leviticus",1,1,5,26,[[1,1],[1,14],[2,7],[3,1],[4,1],[4,27],[5,11]]],"tzav":["צו","Tzav","leviticus",6,1,8,36,[[6,1],[6,12],[7,11],[8,1],[8,14],[8,22],[8,30]]],"shmini":["שמיני","Shmini","leviticus",9,1,11,47,[[9,1],[9,17],[9,24],[10,12],[10,16],[11,1],[11,33]]],"tazria":["תזריע","Tazria","leviticus",12,1,13,59,[[12,1],[13,6],[13,18],[13,24],[13,29],[13,40],[13,55]]],"metzora":["מצורע","Metzora","leviticus",14,1,15,33,[[14,1],[14,13],[14,21],[14,33],[14,54],[15,16],[15,29]]],"achrei-mot":["אחרי מות","Achrei Mot","leviticus",16,1,18,30,[[16,1],[16,18],[16,25],[17,1],[17,8],[18,6],[18,22]]],"kedoshim":["קדושים","Kedoshim","leviticus",19,1,20,27,[[19,1],[19,15],[19,23],[19,33],[20,1],[20,8],[20,23]]],"emor":["אמור","Emor","leviticus",21,1,24,23,[[21,1],[21,16],[22,17],[23,1],[23,23],[23,33],[24,1]]],"behar":["בהר","Behar","leviticus",25,1,26,2,[[25,1],[25,14],[25,19],[25,25],[25,29],[25,39],[25,47]]],"bechukotai":["בחוקתי","Bechukotai","leviticus",26,3,27,34,[[26,3],[26,6],[26,10],[27,1],[27,16],[27,22],[27,29]]],"bamidbar":["במדבר","Bamidbar","numbers",1,1,4,20,[[1,1],[1,20],[2,1],[3,1],[3,14],[3,40],[4,1]]],"nasso":["נשא","Nasso","numbers",4,21,7,89,[[4,21],[4,38],[5,1],[5,11],[7,1],[7,42],[7,72]]],"behaalotcha":["בהעלותך","Beha'alotcha","numbers",8,1,12,16,[[8,1],[8,15],[9,1],[9,15],[10,11],[10,35],[11,30]]],"shlach":["שלח","Sh'lach","numbers",13,1,15,41,[[13,1],[13,21],[14,8],[14,26],[15,8],[15,17],[15,27]]],"korach":["קרח","Korach","numbers",16,1,18,32,[[16,1],[16,14],[16,20],[17,9],[17,16],[17,25],[18,21]]],"chukat":["חקת","Chukat","numbers",19,1,22,1,[[19,1],[19,18],[20,7],[20,14],[20,22],[21,10],[21,21]]],"balak":["בלק","Balak","numbers",22,2,25,9,[[22,2],[22,13],[22,21],[22,39],[23,13],[23,27],[24,14]]],"pinchas":["פנחס","Pinchas","numbers",25,10,30,1,[[25,10],[26,5],[26,52],[27,6],[28,1],[28,16],[29,12]]],"matot":["מטות","Matot","numbers",30,2,32,42,[[30,2],[31,1],[31,13],[31,25],[31,42],[32,1],[32,20]]],"masei":["מסעי","Masei","numbers",33,1,36,13,[[33,1],[33,11],[33,50],[34,16],[35,1],[35,9],[36,1]]],"devarim":["דברים","Devarim","deuteronomy",1,1,3,22,[[1,1],[1,11],[1,22],[1,39],[2,2],[2,31],[3,15]]],"vaetchanan":["ואתחנן","Vaetchanan","deuteronomy",3,23,7,11,[[3,23],[4,5],[4,41],[5,1],[5,19],[6,4],[7,1]]],"eikev":["עקב","Eikev","deuteronomy",7,12,11,25,[[7,12],[8,11],[9,4],[10,1],[10,12],[11,10],[11,22]]],"reeh":["ראה","Re'eh","deuteronomy",11,26,16,17,[[11,26],[12,11],[12,29],[14,1],[14,22],[15,1],[15,19]]],"shoftim":["שופטים","Shoftim","deuteronomy",16,18,21,9,[[16,18],[17,14],[18,1],[18,6],[18,14],[19,14],[20,10]]],"ki-teitzei":["כי תצא","Ki Teitzei","deuteronomy",21,10,25,19,[[21,10],[21,22],[22,8],[23,8],[23,25],[24,5],[24,14]]],"ki-tavo":["כי תבוא","Ki Tavo","deuteronomy",26,1,29,8,[[26,1],[26,12],[26,16],[27,1],[27,11],[28,7],[29,1]]],"nitzavim":["נצבים","Nitzavim","deuteronomy",29,9,30,20,[[29,9],[29,12],[29,15],[30,1],[30,7],[30,11],[30,15]]],"vayeilech":["וילך","Vayeilech","deuteronomy",31,1,31,30,[[31,1],[31,4],[31,7],[31,10],[31,14],[31,20],[31,25]]],"haazinu":["האזינו","Ha'Azinu","deuteronomy",32,1,32,52,[[32,1],[32,7],[32,13],[32,19],[32,29],[32,40],[32,44]]],"vzot-haberachah":["וזאת הברכה","V'Zot HaBerachah","deuteronomy",33,1,34,12,[[33,1],[33,8],[33,13],[33,18],[33,22],[33,27],[34,1]]]},"shabbat":[["2025-09-06",["ki-teitzei"],""],["2025-09-13",["ki-tavo"],""],["2025-09-20",["nitzavim"],""],["2025-09-27",["vayeilech"],""],["2025-10-04",["haazinu"],""],["2025-10-11",0,"סכות ה׳ (חוה״מ)"],["2025-10-18",["bereshit"],""],["2025-10-25",["noach"],""],["2025-11-01",["lech-lecha"],""],["2025-11-08",["vayera"],""],["2025-11-15",["chayei-sara"],""],["2025-11-22",["toldot"],""],["2025-11-29",["vayetzei"],""],["2025-12-06",["vayishlach"],""],["2025-12-13",["vayeshev"],""],["2025-12-20",["miketz"],""],["2025-12-27",["vayigash"],""],["2026-01-03",["vayechi"],""],["2026-01-10",["shemot"],""],["2026-01-17",["vaera"],""],["2026-01-24",["bo"],""],["2026-01-31",["beshalach"],""],["2026-02-07",["yitro"],""],["2026-02-14",["mishpatim"],""],["2026-02-21",["terumah"],""],["2026-02-28",["tetzaveh"],""],["2026-03-07",["ki-tisa"],""],["2026-03-14",["vayakhel","pekudei"],""],["2026-03-21",["vayikra"],""],["2026-03-28",["tzav"],""],["2026-04-04",0,"פסח ג׳ (חוה״מ)"],["2026-04-11",["shmini"],""],["2026-04-18",["tazria","metzora"],""],["2026-04-25",["achrei-mot","kedoshim"],""],["2026-05-02",["emor"],""],["2026-05-09",["behar","bechukotai"],""],["2026-05-16",["bamidbar"],""],["2026-05-23",["nasso"],""],["2026-05-30",["behaalotcha"],""],["2026-06-06",["shlach"],""],["2026-06-13",["korach"],""],["2026-06-20",["chukat"],""],["2026-06-27",["balak"],""],["2026-07-04",["pinchas"],""],["2026-07-11",["matot","masei"],""],["2026-07-18",["devarim"],""],["2026-07-25",["vaetchanan"],""],["2026-08-01",["eikev"],""],["2026-08-08",["reeh"],""],["2026-08-15",["shoftim"],""],["2026-08-22",["ki-teitzei"],""],["2026-08-29",["ki-tavo"],""],["2026-09-05",["nitzavim","vayeilech"],""],["2026-09-12",0,"ראש השנה 5787"],["2026-09-19",["haazinu"],""],["2026-09-26",0,"סכות א׳"],["2026-10-03",0,"שמיני עצרת"],["2026-10-10",["bereshit"],""],["2026-10-17",["noach"],""],["2026-10-24",["lech-lecha"],""],["2026-10-31",["vayera"],""],["2026-11-07",["chayei-sara"],""],["2026-11-14",["toldot"],""],["2026-11-21",["vayetzei"],""],["2026-11-28",["vayishlach"],""],["2026-12-05",["vayeshev"],""],["2026-12-12",["miketz"],""],["2026-12-19",["vayigash"],""],["2026-12-26",["vayechi"],""],["2027-01-02",["shemot"],""],["2027-01-09",["vaera"],""],["2027-01-16",["bo"],""],["2027-01-23",["beshalach"],""],["2027-01-30",["yitro"],""],["2027-02-06",["mishpatim"],""],["2027-02-13",["terumah"],""],["2027-02-20",["tetzaveh"],""],["2027-02-27",["ki-tisa"],""],["2027-03-06",["vayakhel"],""],["2027-03-13",["pekudei"],""],["2027-03-20",["vayikra"],""],["2027-03-27",["tzav"],""],["2027-04-03",["shmini"],""],["2027-04-10",["tazria"],""],["2027-04-17",["metzora"],""],["2027-04-24",0,"פסח ג׳ (חוה״מ)"],["2027-05-01",["achrei-mot"],""],["2027-05-08",["kedoshim"],""],["2027-05-15",["emor"],""],["2027-05-22",["behar"],""],["2027-05-29",["bechukotai"],""],["2027-06-05",["bamidbar"],""],["2027-06-12",["nasso"],""],["2027-06-19",["behaalotcha"],""],["2027-06-26",["shlach"],""],["2027-07-03",["korach"],""],["2027-07-10",["chukat"],""],["2027-07-17",["balak"],""],["2027-07-24",["pinchas"],""],["2027-07-31",["matot","masei"],""],["2027-08-07",["devarim"],""],["2027-08-14",["vaetchanan"],""],["2027-08-21",["eikev"],""],["2027-08-28",["reeh"],""],["2027-09-04",["shoftim"],""],["2027-09-11",["ki-teitzei"],""],["2027-09-18",["ki-tavo"],""],["2027-09-25",["nitzavim","vayeilech"],""],["2027-10-02",0,"ראש השנה 5788"],["2027-10-09",["haazinu"],""],["2027-10-16",0,"סכות א׳"],["2027-10-23",0,"שמיני עצרת"],["2027-10-30",["bereshit"],""],["2027-11-06",["noach"],""],["2027-11-13",["lech-lecha"],""],["2027-11-20",["vayera"],""],["2027-11-27",["chayei-sara"],""],["2027-12-04",["toldot"],""],["2027-12-11",["vayetzei"],""],["2027-12-18",["vayishlach"],""],["2027-12-25",["vayeshev"],""],["2028-01-01",["miketz"],""],["2028-01-08",["vayigash"],""],["2028-01-15",["vayechi"],""],["2028-01-22",["shemot"],""],["2028-01-29",["vaera"],""],["2028-02-05",["bo"],""],["2028-02-12",["beshalach"],""],["2028-02-19",["yitro"],""],["2028-02-26",["mishpatim"],""],["2028-03-04",["terumah"],""],["2028-03-11",["tetzaveh"],""],["2028-03-18",["ki-tisa"],""],["2028-03-25",["vayakhel","pekudei"],""],["2028-04-01",["vayikra"],""],["2028-04-08",["tzav"],""],["2028-04-15",0,"פסח ה׳ (חוה״מ)"],["2028-04-22",["shmini"],""],["2028-04-29",["tazria","metzora"],""],["2028-05-06",["achrei-mot","kedoshim"],""],["2028-05-13",["emor"],""],["2028-05-20",["behar","bechukotai"],""],["2028-05-27",["bamidbar"],""],["2028-06-03",["nasso"],""],["2028-06-10",["behaalotcha"],""],["2028-06-17",["shlach"],""],["2028-06-24",["korach"],""],["2028-07-01",["chukat"],""],["2028-07-08",["balak"],""],["2028-07-15",["pinchas"],""],["2028-07-22",["matot","masei"],""],["2028-07-29",["devarim"],""],["2028-08-05",["vaetchanan"],""],["2028-08-12",["eikev"],""],["2028-08-19",["reeh"],""],["2028-08-26",["shoftim"],""],["2028-09-02",["ki-teitzei"],""],["2028-09-09",["ki-tavo"],""],["2028-09-16",["nitzavim","vayeilech"],""],["2028-09-23",["haazinu"],""],["2028-09-30",0,"יום כפור"],["2028-10-07",0,"סכות ג׳ (חוה״מ)"],["2028-10-14",["bereshit"],""],["2028-10-21",["noach"],""],["2028-10-28",["lech-lecha"],""],["2028-11-04",["vayera"],""],["2028-11-11",["chayei-sara"],""],["2028-11-18",["toldot"],""],["2028-11-25",["vayetzei"],""],["2028-12-02",["vayishlach"],""],["2028-12-09",["vayeshev"],""],["2028-12-16",["miketz"],""],["2028-12-23",["vayigash"],""],["2028-12-30",["vayechi"],""],["2029-01-06",["shemot"],""],["2029-01-13",["vaera"],""],["2029-01-20",["bo"],""],["2029-01-27",["beshalach"],""],["2029-02-03",["yitro"],""],["2029-02-10",["mishpatim"],""],["2029-02-17",["terumah"],""],["2029-02-24",["tetzaveh"],""],["2029-03-03",["ki-tisa"],""],["2029-03-10",["vayakhel","pekudei"],""],["2029-03-17",["vayikra"],""],["2029-03-24",["tzav"],""],["2029-03-31",0,"פסח א׳"],["2029-04-07",["shmini"],""],["2029-04-14",["tazria","metzora"],""],["2029-04-21",["achrei-mot","kedoshim"],""],["2029-04-28",["emor"],""],["2029-05-05",["behar"],""],["2029-05-12",["bechukotai"],""],["2029-05-19",["bamidbar"],""],["2029-05-26",["nasso"],""],["2029-06-02",["behaalotcha"],""],["2029-06-09",["shlach"],""],["2029-06-16",["korach"],""],["2029-06-23",["chukat"],""],["2029-06-30",["balak"],""],["2029-07-07",["pinchas"],""],["2029-07-14",["matot","masei"],""],["2029-07-21",["devarim"],""],["2029-07-28",["vaetchanan"],""],["2029-08-04",["eikev"],""],["2029-08-11",["reeh"],""],["2029-08-18",["shoftim"],""],["2029-08-25",["ki-teitzei"],""],["2029-09-01",["ki-tavo"],""],["2029-09-08",["nitzavim"],""],["2029-09-15",["vayeilech"],""],["2029-09-22",["haazinu"],""],["2029-09-29",0,"סכות ו׳ (חוה״מ)"],["2029-10-06",["bereshit"],""],["2029-10-13",["noach"],""],["2029-10-20",["lech-lecha"],""],["2029-10-27",["vayera"],""],["2029-11-03",["chayei-sara"],""],["2029-11-10",["toldot"],""],["2029-11-17",["vayetzei"],""],["2029-11-24",["vayishlach"],""],["2029-12-01",["vayeshev"],""],["2029-12-08",["miketz"],""],["2029-12-15",["vayigash"],""],["2029-12-22",["vayechi"],""],["2029-12-29",["shemot"],""],["2030-01-05",["vaera"],""],["2030-01-12",["bo"],""],["2030-01-19",["beshalach"],""],["2030-01-26",["yitro"],""],["2030-02-02",["mishpatim"],""],["2030-02-09",["terumah"],""],["2030-02-16",["tetzaveh"],""],["2030-02-23",["ki-tisa"],""],["2030-03-02",["vayakhel"],""],["2030-03-09",["pekudei"],""],["2030-03-16",["vayikra"],""],["2030-03-23",["tzav"],""],["2030-03-30",["shmini"],""],["2030-04-06",["tazria"],""],["2030-04-13",["metzora"],""],["2030-04-20",0,"פסח ג׳ (חוה״מ)"],["2030-04-27",["achrei-mot"],""],["2030-05-04",["kedoshim"],""],["2030-05-11",["emor"],""],["2030-05-18",["behar"],""],["2030-05-25",["bechukotai"],""],["2030-06-01",["bamidbar"],""],["2030-06-08",["nasso"],""],["2030-06-15",["behaalotcha"],""],["2030-06-22",["shlach"],""],["2030-06-29",["korach"],""],["2030-07-06",["chukat"],""],["2030-07-13",["balak"],""],["2030-07-20",["pinchas"],""],["2030-07-27",["matot","masei"],""],["2030-08-03",["devarim"],""],["2030-08-10",["vaetchanan"],""],["2030-08-17",["eikev"],""],["2030-08-24",["reeh"],""],["2030-08-31",["shoftim"],""],["2030-09-07",["ki-teitzei"],""],["2030-09-14",["ki-tavo"],""],["2030-09-21",["nitzavim","vayeilech"],""],["2030-09-28",0,"ראש השנה 5791"],["2030-10-05",["haazinu"],""],["2030-10-12",0,"סכות א׳"],["2030-10-19",0,"שמיני עצרת"],["2030-10-26",["bereshit"],""],["2030-11-02",["noach"],""],["2030-11-09",["lech-lecha"],""],["2030-11-16",["vayera"],""],["2030-11-23",["chayei-sara"],""],["2030-11-30",["toldot"],""],["2030-12-07",["vayetzei"],""],["2030-12-14",["vayishlach"],""],["2030-12-21",["vayeshev"],""],["2030-12-28",["miketz"],""],["2031-01-04",["vayigash"],""],["2031-01-11",["vayechi"],""],["2031-01-18",["shemot"],""],["2031-01-25",["vaera"],""],["2031-02-01",["bo"],""],["2031-02-08",["beshalach"],""],["2031-02-15",["yitro"],""],["2031-02-22",["mishpatim"],""],["2031-03-01",["terumah"],""],["2031-03-08",["tetzaveh"],""],["2031-03-15",["ki-tisa"],""],["2031-03-22",["vayakhel","pekudei"],""],["2031-03-29",["vayikra"],""],["2031-04-05",["tzav"],""],["2031-04-12",0,"פסח ה׳ (חוה״מ)"],["2031-04-19",["shmini"],""],["2031-04-26",["tazria","metzora"],""],["2031-05-03",["achrei-mot","kedoshim"],""],["2031-05-10",["emor"],""],["2031-05-17",["behar","bechukotai"],""],["2031-05-24",["bamidbar"],""],["2031-05-31",["nasso"],""],["2031-06-07",["behaalotcha"],""],["2031-06-14",["shlach"],""],["2031-06-21",["korach"],""],["2031-06-28",["chukat"],""],["2031-07-05",["balak"],""],["2031-07-12",["pinchas"],""],["2031-07-19",["matot","masei"],""],["2031-07-26",["devarim"],""],["2031-08-02",["vaetchanan"],""],["2031-08-09",["eikev"],""],["2031-08-16",["reeh"],""],["2031-08-23",["shoftim"],""],["2031-08-30",["ki-teitzei"],""],["2031-09-06",["ki-tavo"],""],["2031-09-13",["nitzavim","vayeilech"],""],["2031-09-20",["haazinu"],""],["2031-09-27",0,"יום כפור"],["2031-10-04",0,"סכות ג׳ (חוה״מ)"],["2031-10-11",["bereshit"],""],["2031-10-18",["noach"],""],["2031-10-25",["lech-lecha"],""],["2031-11-01",["vayera"],""],["2031-11-08",["chayei-sara"],""],["2031-11-15",["toldot"],""],["2031-11-22",["vayetzei"],""],["2031-11-29",["vayishlach"],""],["2031-12-06",["vayeshev"],""],["2031-12-13",["miketz"],""],["2031-12-20",["vayigash"],""],["2031-12-27",["vayechi"],""],["2032-01-03",["shemot"],""],["2032-01-10",["vaera"],""],["2032-01-17",["bo"],""],["2032-01-24",["beshalach"],""],["2032-01-31",["yitro"],""],["2032-02-07",["mishpatim"],""],["2032-02-14",["terumah"],""],["2032-02-21",["tetzaveh"],""],["2032-02-28",["ki-tisa"],""],["2032-03-06",["vayakhel","pekudei"],""],["2032-03-13",["vayikra"],""],["2032-03-20",["tzav"],""],["2032-03-27",0,"פסח א׳"],["2032-04-03",["shmini"],""],["2032-04-10",["tazria","metzora"],""],["2032-04-17",["achrei-mot","kedoshim"],""],["2032-04-24",["emor"],""],["2032-05-01",["behar"],""],["2032-05-08",["bechukotai"],""],["2032-05-15",["bamidbar"],""],["2032-05-22",["nasso"],""],["2032-05-29",["behaalotcha"],""],["2032-06-05",["shlach"],""],["2032-06-12",["korach"],""],["2032-06-19",["chukat"],""],["2032-06-26",["balak"],""],["2032-07-03",["pinchas"],""],["2032-07-10",["matot","masei"],""],["2032-07-17",["devarim"],""],["2032-07-24",["vaetchanan"],""],["2032-07-31",["eikev"],""],["2032-08-07",["reeh"],""],["2032-08-14",["shoftim"],""],["2032-08-21",["ki-teitzei"],""],["2032-08-28",["ki-tavo"],""],["2032-09-04",["nitzavim"],""],["2032-09-11",["vayeilech"],""],["2032-09-18",["haazinu"],""],["2032-09-25",0,"סכות ו׳ (חוה״מ)"],["2032-10-02",["bereshit"],""],["2032-10-09",["noach"],""],["2032-10-16",["lech-lecha"],""],["2032-10-23",["vayera"],""],["2032-10-30",["chayei-sara"],""],["2032-11-06",["toldot"],""],["2032-11-13",["vayetzei"],""],["2032-11-20",["vayishlach"],""],["2032-11-27",["vayeshev"],""],["2032-12-04",["miketz"],""],["2032-12-11",["vayigash"],""],["2032-12-18",["vayechi"],""],["2032-12-25",["shemot"],""],["2033-01-01",["vaera"],""],["2033-01-08",["bo"],""],["2033-01-15",["beshalach"],""],["2033-01-22",["yitro"],""],["2033-01-29",["mishpatim"],""],["2033-02-05",["terumah"],""],["2033-02-12",["tetzaveh"],""],["2033-02-19",["ki-tisa"],""],["2033-02-26",["vayakhel"],""],["2033-03-05",["pekudei"],""],["2033-03-12",["vayikra"],""],["2033-03-19",["tzav"],""],["2033-03-26",["shmini"],""],["2033-04-02",["tazria"],""],["2033-04-09",["metzora"],""],["2033-04-16",0,"פסח ג׳ (חוה״מ)"],["2033-04-23",["achrei-mot"],""],["2033-04-30",["kedoshim"],""],["2033-05-07",["emor"],""],["2033-05-14",["behar"],""],["2033-05-21",["bechukotai"],""],["2033-05-28",["bamidbar"],""],["2033-06-04",["nasso"],""],["2033-06-11",["behaalotcha"],""],["2033-06-18",["shlach"],""],["2033-06-25",["korach"],""],["2033-07-02",["chukat"],""],["2033-07-09",["balak"],""],["2033-07-16",["pinchas"],""],["2033-07-23",["matot","masei"],""],["2033-07-30",["devarim"],""],["2033-08-06",["vaetchanan"],""],["2033-08-13",["eikev"],""],["2033-08-20",["reeh"],""],["2033-08-27",["shoftim"],""],["2033-09-03",["ki-teitzei"],""],["2033-09-10",["ki-tavo"],""],["2033-09-17",["nitzavim","vayeilech"],""],["2033-09-24",0,"ראש השנה 5794"],["2033-10-01",["haazinu"],""],["2033-10-08",0,"סכות א׳"],["2033-10-15",0,"שמיני עצרת"],["2033-10-22",["bereshit"],""],["2033-10-29",["noach"],""],["2033-11-05",["lech-lecha"],""],["2033-11-12",["vayera"],""],["2033-11-19",["chayei-sara"],""],["2033-11-26",["toldot"],""],["2033-12-03",["vayetzei"],""],["2033-12-10",["vayishlach"],""],["2033-12-17",["vayeshev"],""],["2033-12-24",["miketz"],""],["2033-12-31",["vayigash"],""],["2034-01-07",["vayechi"],""],["2034-01-14",["shemot"],""],["2034-01-21",["vaera"],""],["2034-01-28",["bo"],""],["2034-02-04",["beshalach"],""],["2034-02-11",["yitro"],""],["2034-02-18",["mishpatim"],""],["2034-02-25",["terumah"],""],["2034-03-04",["tetzaveh"],""],["2034-03-11",["ki-tisa"],""],["2034-03-18",["vayakhel","pekudei"],""],["2034-03-25",["vayikra"],""],["2034-04-01",["tzav"],""],["2034-04-08",0,"פסח ה׳ (חוה״מ)"],["2034-04-15",["shmini"],""],["2034-04-22",["tazria","metzora"],""],["2034-04-29",["achrei-mot","kedoshim"],""],["2034-05-06",["emor"],""],["2034-05-13",["behar","bechukotai"],""],["2034-05-20",["bamidbar"],""],["2034-05-27",["nasso"],""],["2034-06-03",["behaalotcha"],""],["2034-06-10",["shlach"],""],["2034-06-17",["korach"],""],["2034-06-24",["chukat"],""],["2034-07-01",["balak"],""],["2034-07-08",["pinchas"],""],["2034-07-15",["matot","masei"],""],["2034-07-22",["devarim"],""],["2034-07-29",["vaetchanan"],""],["2034-08-05",["eikev"],""],["2034-08-12",["reeh"],""],["2034-08-19",["shoftim"],""],["2034-08-26",["ki-teitzei"],""],["2034-09-02",["ki-tavo"],""],["2034-09-09",["nitzavim","vayeilech"],""],["2034-09-16",["haazinu"],""],["2034-09-23",0,"יום כפור"],["2034-09-30",0,"סכות ג׳ (חוה״מ)"],["2034-10-07",["bereshit"],""],["2034-10-14",["noach"],""],["2034-10-21",["lech-lecha"],""],["2034-10-28",["vayera"],""],["2034-11-04",["chayei-sara"],""],["2034-11-11",["toldot"],""],["2034-11-18",["vayetzei"],""],["2034-11-25",["vayishlach"],""],["2034-12-02",["vayeshev"],""],["2034-12-09",["miketz"],""],["2034-12-16",["vayigash"],""],["2034-12-23",["vayechi"],""],["2034-12-30",["shemot"],""],["2035-01-06",["vaera"],""],["2035-01-13",["bo"],""],["2035-01-20",["beshalach"],""],["2035-01-27",["yitro"],""],["2035-02-03",["mishpatim"],""],["2035-02-10",["terumah"],""],["2035-02-17",["tetzaveh"],""],["2035-02-24",["ki-tisa"],""],["2035-03-03",["vayakhel"],""],["2035-03-10",["pekudei"],""],["2035-03-17",["vayikra"],""],["2035-03-24",["tzav"],""],["2035-03-31",["shmini"],""],["2035-04-07",["tazria"],""],["2035-04-14",["metzora"],""],["2035-04-21",["achrei-mot"],""],["2035-04-28",0,"פסח ה׳ (חוה״מ)"],["2035-05-05",["kedoshim"],""],["2035-05-12",["emor"],""],["2035-05-19",["behar"],""],["2035-05-26",["bechukotai"],""],["2035-06-02",["bamidbar"],""],["2035-06-09",["nasso"],""],["2035-06-16",["behaalotcha"],""],["2035-06-23",["shlach"],""],["2035-06-30",["korach"],""],["2035-07-07",["chukat"],""],["2035-07-14",["balak"],""],["2035-07-21",["pinchas"],""],["2035-07-28",["matot"],""],["2035-08-04",["masei"],""],["2035-08-11",["devarim"],""],["2035-08-18",["vaetchanan"],""],["2035-08-25",["eikev"],""],["2035-09-01",["reeh"],""],["2035-09-08",["shoftim"],""],["2035-09-15",["ki-teitzei"],""],["2035-09-22",["ki-tavo"],""],["2035-09-29",["nitzavim","vayeilech"],""],["2035-10-06",["haazinu"],""],["2035-10-13",0,"יום כפור"],["2035-10-20",0,"סכות ג׳ (חוה״מ)"],["2035-10-27",["bereshit"],""],["2035-11-03",["noach"],""],["2035-11-10",["lech-lecha"],""],["2035-11-17",["vayera"],""],["2035-11-24",["chayei-sara"],""],["2035-12-01",["toldot"],""],["2035-12-08",["vayetzei"],""],["2035-12-15",["vayishlach"],""],["2035-12-22",["vayeshev"],""],["2035-12-29",["miketz"],""],["2036-01-05",["vayigash"],""],["2036-01-12",["vayechi"],""],["2036-01-19",["shemot"],""],["2036-01-26",["vaera"],""],["2036-02-02",["bo"],""],["2036-02-09",["beshalach"],""],["2036-02-16",["yitro"],""],["2036-02-23",["mishpatim"],""],["2036-03-01",["terumah"],""],["2036-03-08",["tetzaveh"],""],["2036-03-15",["ki-tisa"],""],["2036-03-22",["vayakhel","pekudei"],""],["2036-03-29",["vayikra"],""],["2036-04-05",["tzav"],""],["2036-04-12",0,"פסח א׳"],["2036-04-19",["shmini"],""],["2036-04-26",["tazria","metzora"],""],["2036-05-03",["achrei-mot","kedoshim"],""],["2036-05-10",["emor"],""],["2036-05-17",["behar"],""],["2036-05-24",["bechukotai"],""],["2036-05-31",["bamidbar"],""],["2036-06-07",["nasso"],""],["2036-06-14",["behaalotcha"],""],["2036-06-21",["shlach"],""],["2036-06-28",["korach"],""],["2036-07-05",["chukat"],""],["2036-07-12",["balak"],""],["2036-07-19",["pinchas"],""],["2036-07-26",["matot","masei"],""],["2036-08-02",["devarim"],""],["2036-08-09",["vaetchanan"],""],["2036-08-16",["eikev"],""],["2036-08-23",["reeh"],""],["2036-08-30",["shoftim"],""],["2036-09-06",["ki-teitzei"],""],["2036-09-13",["ki-tavo"],""],["2036-09-20",["nitzavim"],""],["2036-09-27",["vayeilech"],""],["2036-10-04",["haazinu"],""],["2036-10-11",0,"סכות ו׳ (חוה״מ)"],["2036-10-18",["bereshit"],""],["2036-10-25",["noach"],""],["2036-11-01",["lech-lecha"],""],["2036-11-08",["vayera"],""],["2036-11-15",["chayei-sara"],""],["2036-11-22",["toldot"],""],["2036-11-29",["vayetzei"],""],["2036-12-06",["vayishlach"],""],["2036-12-13",["vayeshev"],""],["2036-12-20",["miketz"],""],["2036-12-27",["vayigash"],""],["2037-01-03",["vayechi"],""],["2037-01-10",["shemot"],""],["2037-01-17",["vaera"],""],["2037-01-24",["bo"],""],["2037-01-31",["beshalach"],""],["2037-02-07",["yitro"],""],["2037-02-14",["mishpatim"],""],["2037-02-21",["terumah"],""],["2037-02-28",["tetzaveh"],""],["2037-03-07",["ki-tisa"],""],["2037-03-14",["vayakhel","pekudei"],""],["2037-03-21",["vayikra"],""],["2037-03-28",["tzav"],""],["2037-04-04",0,"פסח ה׳ (חוה״מ)"],["2037-04-11",["shmini"],""],["2037-04-18",["tazria","metzora"],""],["2037-04-25",["achrei-mot","kedoshim"],""],["2037-05-02",["emor"],""],["2037-05-09",["behar","bechukotai"],""],["2037-05-16",["bamidbar"],""],["2037-05-23",["nasso"],""],["2037-05-30",["behaalotcha"],""],["2037-06-06",["shlach"],""],["2037-06-13",["korach"],""],["2037-06-20",["chukat"],""],["2037-06-27",["balak"],""],["2037-07-04",["pinchas"],""],["2037-07-11",["matot","masei"],""],["2037-07-18",["devarim"],""],["2037-07-25",["vaetchanan"],""],["2037-08-01",["eikev"],""],["2037-08-08",["reeh"],""],["2037-08-15",["shoftim"],""],["2037-08-22",["ki-teitzei"],""],["2037-08-29",["ki-tavo"],""],["2037-09-05",["nitzavim","vayeilech"],""],["2037-09-12",["haazinu"],""],["2037-09-19",0,"יום כפור"],["2037-09-26",0,"סכות ג׳ (חוה״מ)"],["2037-10-03",["bereshit"],""],["2037-10-10",["noach"],""],["2037-10-17",["lech-lecha"],""],["2037-10-24",["vayera"],""],["2037-10-31",["chayei-sara"],""],["2037-11-07",["toldot"],""],["2037-11-14",["vayetzei"],""],["2037-11-21",["vayishlach"],""],["2037-11-28",["vayeshev"],""],["2037-12-05",["miketz"],""],["2037-12-12",["vayigash"],""],["2037-12-19",["vayechi"],""],["2037-12-26",["shemot"],""],["2038-01-02",["vaera"],""],["2038-01-09",["bo"],""],["2038-01-16",["beshalach"],""],["2038-01-23",["yitro"],""],["2038-01-30",["mishpatim"],""],["2038-02-06",["terumah"],""],["2038-02-13",["tetzaveh"],""],["2038-02-20",["ki-tisa"],""],["2038-02-27",["vayakhel"],""],["2038-03-06",["pekudei"],""],["2038-03-13",["vayikra"],""],["2038-03-20",["tzav"],""],["2038-03-27",["shmini"],""],["2038-04-03",["tazria"],""],["2038-04-10",["metzora"],""],["2038-04-17",["achrei-mot"],""],["2038-04-24",0,"פסח ה׳ (חוה״מ)"],["2038-05-01",["kedoshim"],""],["2038-05-08",["emor"],""],["2038-05-15",["behar"],""],["2038-05-22",["bechukotai"],""],["2038-05-29",["bamidbar"],""],["2038-06-05",["nasso"],""],["2038-06-12",["behaalotcha"],""],["2038-06-19",["shlach"],""],["2038-06-26",["korach"],""],["2038-07-03",["chukat"],""],["2038-07-10",["balak"],""],["2038-07-17",["pinchas"],""],["2038-07-24",["matot"],""],["2038-07-31",["masei"],""],["2038-08-07",["devarim"],""],["2038-08-14",["vaetchanan"],""],["2038-08-21",["eikev"],""],["2038-08-28",["reeh"],""],["2038-09-04",["shoftim"],""],["2038-09-11",["ki-teitzei"],""],["2038-09-18",["ki-tavo"],""],["2038-09-25",["nitzavim","vayeilech"],""],["2038-10-02",["haazinu"],""],["2038-10-09",0,"יום כפור"],["2038-10-16",0,"סכות ג׳ (חוה״מ)"],["2038-10-23",["bereshit"],""],["2038-10-30",["noach"],""],["2038-11-06",["lech-lecha"],""],["2038-11-13",["vayera"],""],["2038-11-20",["chayei-sara"],""],["2038-11-27",["toldot"],""],["2038-12-04",["vayetzei"],""],["2038-12-11",["vayishlach"],""],["2038-12-18",["vayeshev"],""],["2038-12-25",["miketz"],""],["2039-01-01",["vayigash"],""],["2039-01-08",["vayechi"],""],["2039-01-15",["shemot"],""],["2039-01-22",["vaera"],""],["2039-01-29",["bo"],""],["2039-02-05",["beshalach"],""],["2039-02-12",["yitro"],""],["2039-02-19",["mishpatim"],""],["2039-02-26",["terumah"],""],["2039-03-05",["tetzaveh"],""],["2039-03-12",["ki-tisa"],""],["2039-03-19",["vayakhel","pekudei"],""],["2039-03-26",["vayikra"],""],["2039-04-02",["tzav"],""],["2039-04-09",0,"פסח א׳"],["2039-04-16",["shmini"],""],["2039-04-23",["tazria","metzora"],""],["2039-04-30",["achrei-mot","kedoshim"],""],["2039-05-07",["emor"],""],["2039-05-14",["behar"],""],["2039-05-21",["bechukotai"],""],["2039-05-28",["bamidbar"],""],["2039-06-04",["nasso"],""],["2039-06-11",["behaalotcha"],""],["2039-06-18",["shlach"],""],["2039-06-25",["korach"],""],["2039-07-02",["chukat"],""],["2039-07-09",["balak"],""],["2039-07-16",["pinchas"],""],["2039-07-23",["matot","masei"],""],["2039-07-30",["devarim"],""],["2039-08-06",["vaetchanan"],""],["2039-08-13",["eikev"],""],["2039-08-20",["reeh"],""],["2039-08-27",["shoftim"],""],["2039-09-03",["ki-teitzei"],""],["2039-09-10",["ki-tavo"],""],["2039-09-17",["nitzavim"],""],["2039-09-24",["vayeilech"],""],["2039-10-01",["haazinu"],""],["2039-10-08",0,"סכות ו׳ (חוה״מ)"],["2039-10-15",["bereshit"],""],["2039-10-22",["noach"],""],["2039-10-29",["lech-lecha"],""],["2039-11-05",["vayera"],""],["2039-11-12",["chayei-sara"],""],["2039-11-19",["toldot"],""],["2039-11-26",["vayetzei"],""],["2039-12-03",["vayishlach"],""],["2039-12-10",["vayeshev"],""],["2039-12-17",["miketz"],""],["2039-12-24",["vayigash"],""],["2039-12-31",["vayechi"],""],["2040-01-07",["shemot"],""],["2040-01-14",["vaera"],""],["2040-01-21",["bo"],""],["2040-01-28",["beshalach"],""],["2040-02-04",["yitro"],""],["2040-02-11",["mishpatim"],""],["2040-02-18",["terumah"],""],["2040-02-25",["tetzaveh"],""],["2040-03-03",["ki-tisa"],""],["2040-03-10",["vayakhel","pekudei"],""],["2040-03-17",["vayikra"],""],["2040-03-24",["tzav"],""],["2040-03-31",0,"פסח ג׳ (חוה״מ)"],["2040-04-07",["shmini"],""],["2040-04-14",["tazria","metzora"],""],["2040-04-21",["achrei-mot","kedoshim"],""],["2040-04-28",["emor"],""],["2040-05-05",["behar","bechukotai"],""],["2040-05-12",["bamidbar"],""],["2040-05-19",["nasso"],""],["2040-05-26",["behaalotcha"],""],["2040-06-02",["shlach"],""],["2040-06-09",["korach"],""],["2040-06-16",["chukat"],""],["2040-06-23",["balak"],""],["2040-06-30",["pinchas"],""],["2040-07-07",["matot","masei"],""],["2040-07-14",["devarim"],""],["2040-07-21",["vaetchanan"],""],["2040-07-28",["eikev"],""],["2040-08-04",["reeh"],""],["2040-08-11",["shoftim"],""],["2040-08-18",["ki-teitzei"],""],["2040-08-25",["ki-tavo"],""],["2040-09-01",["nitzavim","vayeilech"],""],["2040-09-08",0,"ראש השנה 5801"],["2040-09-15",["haazinu"],""],["2040-09-22",0,"סכות א׳"],["2040-09-29",0,"שמיני עצרת"],["2040-10-06",["bereshit"],""],["2040-10-13",["noach"],""],["2040-10-20",["lech-lecha"],""],["2040-10-27",["vayera"],""],["2040-11-03",["chayei-sara"],""],["2040-11-10",["toldot"],""],["2040-11-17",["vayetzei"],""],["2040-11-24",["vayishlach"],""],["2040-12-01",["vayeshev"],""],["2040-12-08",["miketz"],""],["2040-12-15",["vayigash"],""],["2040-12-22",["vayechi"],""],["2040-12-29",["shemot"],""],["2041-01-05",["vaera"],""],["2041-01-12",["bo"],""],["2041-01-19",["beshalach"],""],["2041-01-26",["yitro"],""],["2041-02-02",["mishpatim"],""],["2041-02-09",["terumah"],""],["2041-02-16",["tetzaveh"],""],["2041-02-23",["ki-tisa"],""],["2041-03-02",["vayakhel"],""],["2041-03-09",["pekudei"],""],["2041-03-16",["vayikra"],""],["2041-03-23",["tzav"],""],["2041-03-30",["shmini"],""],["2041-04-06",["tazria"],""],["2041-04-13",["metzora"],""],["2041-04-20",0,"פסח ה׳ (חוה״מ)"],["2041-04-27",["achrei-mot"],""],["2041-05-04",["kedoshim"],""],["2041-05-11",["emor"],""],["2041-05-18",["behar"],""],["2041-05-25",["bechukotai"],""],["2041-06-01",["bamidbar"],""],["2041-06-08",["nasso"],""],["2041-06-15",["behaalotcha"],""],["2041-06-22",["shlach"],""],["2041-06-29",["korach"],""],["2041-07-06",["chukat"],""],["2041-07-13",["balak"],""],["2041-07-20",["pinchas"],""],["2041-07-27",["matot","masei"],""],["2041-08-03",["devarim"],""],["2041-08-10",["vaetchanan"],""],["2041-08-17",["eikev"],""],["2041-08-24",["reeh"],""],["2041-08-31",["shoftim"],""],["2041-09-07",["ki-teitzei"],""],["2041-09-14",["ki-tavo"],""],["2041-09-21",["nitzavim","vayeilech"],""],["2041-09-28",["haazinu"],""],["2041-10-05",0,"יום כפור"],["2041-10-12",0,"סכות ג׳ (חוה״מ)"],["2041-10-19",["bereshit"],""],["2041-10-26",["noach"],""],["2041-11-02",["lech-lecha"],""],["2041-11-09",["vayera"],""],["2041-11-16",["chayei-sara"],""],["2041-11-23",["toldot"],""],["2041-11-30",["vayetzei"],""],["2041-12-07",["vayishlach"],""],["2041-12-14",["vayeshev"],""],["2041-12-21",["miketz"],""],["2041-12-28",["vayigash"],""],["2042-01-04",["vayechi"],""],["2042-01-11",["shemot"],""],["2042-01-18",["vaera"],""],["2042-01-25",["bo"],""],["2042-02-01",["beshalach"],""],["2042-02-08",["yitro"],""],["2042-02-15",["mishpatim"],""],["2042-02-22",["terumah"],""],["2042-03-01",["tetzaveh"],""],["2042-03-08",["ki-tisa"],""],["2042-03-15",["vayakhel","pekudei"],""],["2042-03-22",["vayikra"],""],["2042-03-29",["tzav"],""],["2042-04-05",0,"פסח א׳"],["2042-04-12",["shmini"],""],["2042-04-19",["tazria","metzora"],""],["2042-04-26",["achrei-mot","kedoshim"],""],["2042-05-03",["emor"],""],["2042-05-10",["behar"],""],["2042-05-17",["bechukotai"],""],["2042-05-24",["bamidbar"],""],["2042-05-31",["nasso"],""],["2042-06-07",["behaalotcha"],""],["2042-06-14",["shlach"],""],["2042-06-21",["korach"],""],["2042-06-28",["chukat"],""],["2042-07-05",["balak"],""],["2042-07-12",["pinchas"],""],["2042-07-19",["matot","masei"],""],["2042-07-26",["devarim"],""],["2042-08-02",["vaetchanan"],""],["2042-08-09",["eikev"],""],["2042-08-16",["reeh"],""],["2042-08-23",["shoftim"],""],["2042-08-30",["ki-teitzei"],""],["2042-09-06",["ki-tavo"],""],["2042-09-13",["nitzavim"],""],["2042-09-20",["vayeilech"],""],["2042-09-27",["haazinu"],""],["2042-10-04",0,"סכות ו׳ (חוה״מ)"],["2042-10-11",["bereshit"],""],["2042-10-18",["noach"],""],["2042-10-25",["lech-lecha"],""],["2042-11-01",["vayera"],""],["2042-11-08",["chayei-sara"],""],["2042-11-15",["toldot"],""],["2042-11-22",["vayetzei"],""],["2042-11-29",["vayishlach"],""],["2042-12-06",["vayeshev"],""],["2042-12-13",["miketz"],""],["2042-12-20",["vayigash"],""],["2042-12-27",["vayechi"],""],["2043-01-03",["shemot"],""],["2043-01-10",["vaera"],""],["2043-01-17",["bo"],""],["2043-01-24",["beshalach"],""],["2043-01-31",["yitro"],""],["2043-02-07",["mishpatim"],""],["2043-02-14",["terumah"],""],["2043-02-21",["tetzaveh"],""],["2043-02-28",["ki-tisa"],""],["2043-03-07",["vayakhel"],""],["2043-03-14",["pekudei"],""],["2043-03-21",["vayikra"],""],["2043-03-28",["tzav"],""],["2043-04-04",["shmini"],""],["2043-04-11",["tazria"],""],["2043-04-18",["metzora"],""],["2043-04-25",0,"פסח א׳"],["2043-05-02",["achrei-mot"],""],["2043-05-09",["kedoshim"],""],["2043-05-16",["emor"],""],["2043-05-23",["behar"],""],["2043-05-30",["bechukotai"],""],["2043-06-06",["bamidbar"],""],["2043-06-13",["nasso"],""],["2043-06-20",["behaalotcha"],""],["2043-06-27",["shlach"],""],["2043-07-04",["korach"],""],["2043-07-11",["chukat"],""],["2043-07-18",["balak"],""],["2043-07-25",["pinchas"],""],["2043-08-01",["matot"],""],["2043-08-08",["masei"],""],["2043-08-15",["devarim"],""],["2043-08-22",["vaetchanan"],""],["2043-08-29",["eikev"],""],["2043-09-05",["reeh"],""],["2043-09-12",["shoftim"],""],["2043-09-19",["ki-teitzei"],""],["2043-09-26",["ki-tavo"],""],["2043-10-03",["nitzavim"],""],["2043-10-10",["vayeilech"],""],["2043-10-17",["haazinu"],""],["2043-10-24",0,"סכות ו׳ (חוה״מ)"],["2043-10-31",["bereshit"],""],["2043-11-07",["noach"],""],["2043-11-14",["lech-lecha"],""],["2043-11-21",["vayera"],""],["2043-11-28",["chayei-sara"],""],["2043-12-05",["toldot"],""],["2043-12-12",["vayetzei"],""],["2043-12-19",["vayishlach"],""],["2043-12-26",["vayeshev"],""],["2044-01-02",["miketz"],""],["2044-01-09",["vayigash"],""],["2044-01-16",["vayechi"],""],["2044-01-23",["shemot"],""],["2044-01-30",["vaera"],""],["2044-02-06",["bo"],""],["2044-02-13",["beshalach"],""],["2044-02-20",["yitro"],""],["2044-02-27",["mishpatim"],""],["2044-03-05",["terumah"],""],["2044-03-12",["tetzaveh"],""],["2044-03-19",["ki-tisa"],""],["2044-03-26",["vayakhel","pekudei"],""],["2044-04-02",["vayikra"],""],["2044-04-09",["tzav"],""],["2044-04-16",0,"פסח ה׳ (חוה״מ)"],["2044-04-23",["shmini"],""],["2044-04-30",["tazria","metzora"],""],["2044-05-07",["achrei-mot","kedoshim"],""],["2044-05-14",["emor"],""],["2044-05-21",["behar","bechukotai"],""],["2044-05-28",["bamidbar"],""],["2044-06-04",["nasso"],""],["2044-06-11",["behaalotcha"],""],["2044-06-18",["shlach"],""],["2044-06-25",["korach"],""],["2044-07-02",["chukat"],""],["2044-07-09",["balak"],""],["2044-07-16",["pinchas"],""],["2044-07-23",["matot","masei"],""],["2044-07-30",["devarim"],""],["2044-08-06",["vaetchanan"],""],["2044-08-13",["eikev"],""],["2044-08-20",["reeh"],""],["2044-08-27",["shoftim"],""],["2044-09-03",["ki-teitzei"],""],["2044-09-10",["ki-tavo"],""],["2044-09-17",["nitzavim","vayeilech"],""],["2044-09-24",["haazinu"],""],["2044-10-01",0,"יום כפור"],["2044-10-08",0,"סכות ג׳ (חוה״מ)"],["2044-10-15",["bereshit"],""],["2044-10-22",["noach"],""],["2044-10-29",["lech-lecha"],""],["2044-11-05",["vayera"],""],["2044-11-12",["chayei-sara"],""],["2044-11-19",["toldot"],""],["2044-11-26",["vayetzei"],""],["2044-12-03",["vayishlach"],""],["2044-12-10",["vayeshev"],""],["2044-12-17",["miketz"],""],["2044-12-24",["vayigash"],""],["2044-12-31",["vayechi"],""],["2045-01-07",["shemot"],""],["2045-01-14",["vaera"],""],["2045-01-21",["bo"],""],["2045-01-28",["beshalach"],""],["2045-02-04",["yitro"],""],["2045-02-11",["mishpatim"],""],["2045-02-18",["terumah"],""],["2045-02-25",["tetzaveh"],""],["2045-03-04",["ki-tisa"],""],["2045-03-11",["vayakhel"],""],["2045-03-18",["pekudei"],""],["2045-03-25",["vayikra"],""],["2045-04-01",["tzav"],""],["2045-04-08",0,"פסח ז׳"],["2045-04-15",["shmini"],""],["2045-04-22",["tazria","metzora"],""],["2045-04-29",["achrei-mot","kedoshim"],""],["2045-05-06",["emor"],""],["2045-05-13",["behar","bechukotai"],""],["2045-05-20",["bamidbar"],""],["2045-05-27",["nasso"],""],["2045-06-03",["behaalotcha"],""],["2045-06-10",["shlach"],""],["2045-06-17",["korach"],""],["2045-06-24",["chukat"],""],["2045-07-01",["balak"],""],["2045-07-08",["pinchas"],""],["2045-07-15",["matot","masei"],""],["2045-07-22",["devarim"],""],["2045-07-29",["vaetchanan"],""],["2045-08-05",["eikev"],""],["2045-08-12",["reeh"],""],["2045-08-19",["shoftim"],""],["2045-08-26",["ki-teitzei"],""],["2045-09-02",["ki-tavo"],""],["2045-09-09",["nitzavim"],""],["2045-09-16",["vayeilech"],""],["2045-09-23",["haazinu"],""],["2045-09-30",0,"סכות ה׳ (חוה״מ)"],["2045-10-07",["bereshit"],""],["2045-10-14",["noach"],""],["2045-10-21",["lech-lecha"],""],["2045-10-28",["vayera"],""],["2045-11-04",["chayei-sara"],""],["2045-11-11",["toldot"],""],["2045-11-18",["vayetzei"],""],["2045-11-25",["vayishlach"],""],["2045-12-02",["vayeshev"],""],["2045-12-09",["miketz"],""],["2045-12-16",["vayigash"],""],["2045-12-23",["vayechi"],""],["2045-12-30",["shemot"],""],["2046-01-06",["vaera"],""],["2046-01-13",["bo"],""],["2046-01-20",["beshalach"],""],["2046-01-27",["yitro"],""],["2046-02-03",["mishpatim"],""],["2046-02-10",["terumah"],""],["2046-02-17",["tetzaveh"],""],["2046-02-24",["ki-tisa"],""],["2046-03-03",["vayakhel"],""],["2046-03-10",["pekudei"],""],["2046-03-17",["vayikra"],""],["2046-03-24",["tzav"],""],["2046-03-31",["shmini"],""],["2046-04-07",["tazria"],""],["2046-04-14",["metzora"],""],["2046-04-21",0,"פסח א׳"],["2046-04-28",["achrei-mot"],""],["2046-05-05",["kedoshim"],""],["2046-05-12",["emor"],""],["2046-05-19",["behar"],""],["2046-05-26",["bechukotai"],""],["2046-06-02",["bamidbar"],""],["2046-06-09",["nasso"],""],["2046-06-16",["behaalotcha"],""],["2046-06-23",["shlach"],""],["2046-06-30",["korach"],""],["2046-07-07",["chukat"],""],["2046-07-14",["balak"],""],["2046-07-21",["pinchas"],""],["2046-07-28",["matot"],""],["2046-08-04",["masei"],""],["2046-08-11",["devarim"],""],["2046-08-18",["vaetchanan"],""],["2046-08-25",["eikev"],""],["2046-09-01",["reeh"],""],["2046-09-08",["shoftim"],""],["2046-09-15",["ki-teitzei"],""],["2046-09-22",["ki-tavo"],""],["2046-09-29",["nitzavim"],""],["2046-10-06",["vayeilech"],""],["2046-10-13",["haazinu"],""],["2046-10-20",0,"סכות ו׳ (חוה״מ)"],["2046-10-27",["bereshit"],""],["2046-11-03",["noach"],""],["2046-11-10",["lech-lecha"],""],["2046-11-17",["vayera"],""],["2046-11-24",["chayei-sara"],""],["2046-12-01",["toldot"],""],["2046-12-08",["vayetzei"],""],["2046-12-15",["vayishlach"],""],["2046-12-22",["vayeshev"],""],["2046-12-29",["miketz"],""],["2047-01-05",["vayigash"],""],["2047-01-12",["vayechi"],""],["2047-01-19",["shemot"],""],["2047-01-26",["vaera"],""],["2047-02-02",["bo"],""],["2047-02-09",["beshalach"],""],["2047-02-16",["yitro"],""],["2047-02-23",["mishpatim"],""],["2047-03-02",["terumah"],""],["2047-03-09",["tetzaveh"],""],["2047-03-16",["ki-tisa"],""],["2047-03-23",["vayakhel","pekudei"],""],["2047-03-30",["vayikra"],""],["2047-04-06",["tzav"],""],["2047-04-13",0,"פסח ג׳ (חוה״מ)"],["2047-04-20",["shmini"],""],["2047-04-27",["tazria","metzora"],""],["2047-05-04",["achrei-mot","kedoshim"],""],["2047-05-11",["emor"],""],["2047-05-18",["behar","bechukotai"],""],["2047-05-25",["bamidbar"],""],["2047-06-01",["nasso"],""],["2047-06-08",["behaalotcha"],""],["2047-06-15",["shlach"],""],["2047-06-22",["korach"],""],["2047-06-29",["chukat"],""],["2047-07-06",["balak"],""],["2047-07-13",["pinchas"],""],["2047-07-20",["matot","masei"],""],["2047-07-27",["devarim"],""],["2047-08-03",["vaetchanan"],""],["2047-08-10",["eikev"],""],["2047-08-17",["reeh"],""],["2047-08-24",["shoftim"],""],["2047-08-31",["ki-teitzei"],""],["2047-09-07",["ki-tavo"],""],["2047-09-14",["nitzavim","vayeilech"],""],["2047-09-21",0,"ראש השנה 5808"],["2047-09-28",["haazinu"],""],["2047-10-05",0,"סכות א׳"],["2047-10-12",0,"שמיני עצרת"],["2047-10-19",["bereshit"],""],["2047-10-26",["noach"],""],["2047-11-02",["lech-lecha"],""],["2047-11-09",["vayera"],""],["2047-11-16",["chayei-sara"],""],["2047-11-23",["toldot"],""],["2047-11-30",["vayetzei"],""],["2047-12-07",["vayishlach"],""],["2047-12-14",["vayeshev"],""],["2047-12-21",["miketz"],""],["2047-12-28",["vayigash"],""],["2048-01-04",["vayechi"],""],["2048-01-11",["shemot"],""],["2048-01-18",["vaera"],""],["2048-01-25",["bo"],""],["2048-02-01",["beshalach"],""],["2048-02-08",["yitro"],""],["2048-02-15",["mishpatim"],""],["2048-02-22",["terumah"],""],["2048-02-29",["tetzaveh"],""],["2048-03-07",["ki-tisa"],""],["2048-03-14",["vayakhel","pekudei"],""],["2048-03-21",["vayikra"],""],["2048-03-28",["tzav"],""],["2048-04-04",0,"פסח ז׳"],["2048-04-11",["shmini"],""],["2048-04-18",["tazria","metzora"],""],["2048-04-25",["achrei-mot","kedoshim"],""],["2048-05-02",["emor"],""],["2048-05-09",["behar","bechukotai"],""],["2048-05-16",["bamidbar"],""],["2048-05-23",["nasso"],""],["2048-05-30",["behaalotcha"],""],["2048-06-06",["shlach"],""],["2048-06-13",["korach"],""],["2048-06-20",["chukat"],""],["2048-06-27",["balak"],""],["2048-07-04",["pinchas"],""],["2048-07-11",["matot","masei"],""],["2048-07-18",["devarim"],""],["2048-07-25",["vaetchanan"],""],["2048-08-01",["eikev"],""],["2048-08-08",["reeh"],""],["2048-08-15",["shoftim"],""],["2048-08-22",["ki-teitzei"],""],["2048-08-29",["ki-tavo"],""],["2048-09-05",["nitzavim"],""],["2048-09-12",["vayeilech"],""],["2048-09-19",["haazinu"],""],["2048-09-26",0,"סכות ה׳ (חוה״מ)"],["2048-10-03",["bereshit"],""],["2048-10-10",["noach"],""],["2048-10-17",["lech-lecha"],""],["2048-10-24",["vayera"],""],["2048-10-31",["chayei-sara"],""],["2048-11-07",["toldot"],""],["2048-11-14",["vayetzei"],""],["2048-11-21",["vayishlach"],""],["2048-11-28",["vayeshev"],""],["2048-12-05",["miketz"],""],["2048-12-12",["vayigash"],""],["2048-12-19",["vayechi"],""],["2048-12-26",["shemot"],""],["2049-01-02",["vaera"],""],["2049-01-09",["bo"],""],["2049-01-16",["beshalach"],""],["2049-01-23",["yitro"],""],["2049-01-30",["mishpatim"],""],["2049-02-06",["terumah"],""],["2049-02-13",["tetzaveh"],""],["2049-02-20",["ki-tisa"],""],["2049-02-27",["vayakhel"],""],["2049-03-06",["pekudei"],""],["2049-03-13",["vayikra"],""],["2049-03-20",["tzav"],""],["2049-03-27",["shmini"],""],["2049-04-03",["tazria"],""],["2049-04-10",["metzora"],""],["2049-04-17",0,"פסח א׳"],["2049-04-24",["achrei-mot"],""],["2049-05-01",["kedoshim"],""],["2049-05-08",["emor"],""],["2049-05-15",["behar"],""],["2049-05-22",["bechukotai"],""],["2049-05-29",["bamidbar"],""],["2049-06-05",["nasso"],""],["2049-06-12",["behaalotcha"],""],["2049-06-19",["shlach"],""],["2049-06-26",["korach"],""],["2049-07-03",["chukat"],""],["2049-07-10",["balak"],""],["2049-07-17",["pinchas"],""],["2049-07-24",["matot"],""],["2049-07-31",["masei"],""],["2049-08-07",["devarim"],""],["2049-08-14",["vaetchanan"],""],["2049-08-21",["eikev"],""],["2049-08-28",["reeh"],""],["2049-09-04",["shoftim"],""],["2049-09-11",["ki-teitzei"],""],["2049-09-18",["ki-tavo"],""],["2049-09-25",["nitzavim"],""],["2049-10-02",["vayeilech"],""],["2049-10-09",["haazinu"],""],["2049-10-16",0,"סכות ו׳ (חוה״מ)"],["2049-10-23",["bereshit"],""],["2049-10-30",["noach"],""],["2049-11-06",["lech-lecha"],""],["2049-11-13",["vayera"],""],["2049-11-20",["chayei-sara"],""],["2049-11-27",["toldot"],""],["2049-12-04",["vayetzei"],""],["2049-12-11",["vayishlach"],""],["2049-12-18",["vayeshev"],""],["2049-12-25",["miketz"],""],["2050-01-01",["vayigash"],""],["2050-01-08",["vayechi"],""],["2050-01-15",["shemot"],""],["2050-01-22",["vaera"],""],["2050-01-29",["bo"],""],["2050-02-05",["beshalach"],""],["2050-02-12",["yitro"],""],["2050-02-19",["mishpatim"],""],["2050-02-26",["terumah"],""],["2050-03-05",["tetzaveh"],""],["2050-03-12",["ki-tisa"],""],["2050-03-19",["vayakhel","pekudei"],""],["2050-03-26",["vayikra"],""],["2050-04-02",["tzav"],""],["2050-04-09",0,"פסח ג׳ (חוה״מ)"],["2050-04-16",["shmini"],""],["2050-04-23",["tazria","metzora"],""],["2050-04-30",["achrei-mot","kedoshim"],""],["2050-05-07",["emor"],""],["2050-05-14",["behar","bechukotai"],""],["2050-05-21",["bamidbar"],""],["2050-05-28",["nasso"],""],["2050-06-04",["behaalotcha"],""],["2050-06-11",["shlach"],""],["2050-06-18",["korach"],""],["2050-06-25",["chukat"],""],["2050-07-02",["balak"],""],["2050-07-09",["pinchas"],""],["2050-07-16",["matot","masei"],""],["2050-07-23",["devarim"],""],["2050-07-30",["vaetchanan"],""],["2050-08-06",["eikev"],""],["2050-08-13",["reeh"],""],["2050-08-20",["shoftim"],""],["2050-08-27",["ki-teitzei"],""],["2050-09-03",["ki-tavo"],""],["2050-09-10",["nitzavim","vayeilech"],""],["2050-09-17",0,"ראש השנה 5811"],["2050-09-24",["haazinu"],""],["2050-10-01",0,"סכות א׳"],["2050-10-08",0,"שמיני עצרת"],["2050-10-15",["bereshit"],""],["2050-10-22",["noach"],""],["2050-10-29",["lech-lecha"],""],["2050-11-05",["vayera"],""],["2050-11-12",["chayei-sara"],""],["2050-11-19",["toldot"],""],["2050-11-26",["vayetzei"],""],["2050-12-03",["vayishlach"],""],["2050-12-10",["vayeshev"],""],["2050-12-17",["miketz"],""],["2050-12-24",["vayigash"],""],["2050-12-31",["vayechi"],""]],"books":{"genesis":["בראשית","Bereshit",[31,25,24,26,32,22,24,22,29,32,32,20,18,24,21,16,27,33,38,18,34,24,20,67,34,35,46,22,35,43,54,33,20,31,29,43,36,30,23,23,57,38,34,34,28,34,31,22,33,26]],"exodus":["שמות","Shemot",[22,25,22,31,23,30,29,28,35,29,10,51,22,31,27,36,16,27,25,23,37,30,33,18,40,37,21,43,46,38,18,35,23,35,35,38,29,31,43,38]],"leviticus":["ויקרא","Vayikra",[17,16,17,35,26,23,38,36,24,20,47,8,59,57,33,34,16,30,37,27,24,33,44,23,55,46,34]],"numbers":["במדבר","Bamidbar",[54,34,51,49,31,27,89,26,23,36,35,16,33,45,41,35,28,32,22,29,35,41,30,25,18,65,23,31,39,17,54,42,56,29,34,13]],"deuteronomy":["דברים","Devarim",[46,37,29,49,30,25,26,20,29,22,32,31,19,29,23,22,20,22,21,20,23,29,26,22,19,19,26,69,28,20,30,52,29,12]],"joshua":["יהושע","Yehoshua",[18,24,17,24,15,27,26,35,27,43,23,24,33,15,63,10,18,28,51,9,45,34,16,33]],"judges":["שופטים","Shoftim",[36,23,31,24,31,40,25,35,57,18,40,15,25,20,20,31,13,31,30,48,25]],"i-samuel":["שמואל א","Shmuel I",[28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,42,16,23,28,23,44,25,12,25,11,31,13]],"ii-samuel":["שמואל ב","Shmuel II",[27,32,39,12,25,23,29,18,13,19,27,31,39,33,37,23,29,32,44,26,22,51,39,25]],"i-kings":["מלכים א","Melachim I",[53,46,28,20,32,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,54]],"ii-kings":["מלכים ב","Melachim II",[18,25,27,44,27,33,20,29,37,36,20,22,25,29,38,20,41,37,37,21,26,20,37,20,30]],"isaiah":["ישעיהו","Yeshayahu",[31,22,26,6,30,13,25,23,20,34,16,6,22,32,9,14,14,7,25,6,17,25,18,23,12,21,13,29,24,33,9,20,24,17,10,22,38,22,8,31,29,25,28,28,25,13,15,22,26,11,23,15,12,17,13,12,21,14,21,22,11,12,19,11,25,24]],"jeremiah":["ירמיהו","Yirmiyahu",[19,37,25,31,31,30,34,23,25,25,23,17,27,22,21,21,27,23,15,18,14,30,40,10,38,24,22,17,32,24,40,44,26,22,19,32,21,28,18,16,18,22,13,30,5,28,7,47,39,46,64,34]],"ezekiel":["יחזקאל","Yechezkel",[28,10,27,17,17,14,27,18,11,22,25,28,23,23,8,63,24,32,14,44,37,31,49,27,17,21,36,26,21,26,18,32,33,31,15,38,28,23,29,49,26,20,27,31,25,24,23,35]],"hosea":["הושע","Hoshea",[9,25,5,19,15,11,16,14,17,15,11,15,15,10]],"joel":["יואל","Yoel",[20,27,5,21]],"amos":["עמוס","Amos",[15,16,15,13,27,14,17,14,15]],"obadiah":["עובדיה","Ovadyah",[21]],"jonah":["יונה","Yonah",[16,11,10,11]],"micah":["מיכה","Michah",[16,13,12,14,14,16,20]],"nahum":["נחום","Nachum",[14,14,19]],"habakkuk":["חבקוק","Chavakuk",[17,20,19]],"zephaniah":["צפניה","Tzefanyah",[18,15,20]],"haggai":["חגי","Chaggai",[15,23]],"zechariah":["זכריה","Zecharyah",[17,17,10,14,11,15,14,23,17,12,17,14,9,21]],"malachi":["מלאכי","Malachi",[14,17,24]],"psalms":["תהילים","Tehillim",[6,12,9,9,13,11,18,10,21,18,7,9,6,7,5,11,15,51,15,10,14,32,6,10,22,12,14,9,11,13,25,11,22,23,28,13,40,23,14,18,14,12,5,27,18,12,10,15,21,23,21,11,7,9,24,14,12,12,18,14,9,13,12,11,14,20,8,36,37,6,24,20,28,23,11,13,21,72,13,20,17,8,19,13,14,17,7,19,53,17,16,16,5,23,11,13,12,9,9,5,8,29,22,35,45,48,43,14,31,7,10,10,9,8,18,19,2,29,176,7,8,9,4,8,5,6,5,6,8,8,3,18,3,3,21,26,9,8,24,14,10,8,12,15,21,10,20,14,9,6]],"proverbs":["משלי","Mishlei",[33,22,35,27,23,35,27,36,18,32,31,28,25,35,33,33,28,24,29,30,31,29,35,34,28,28,27,28,27,33,31]],"job":["איוב","Iyov",[22,13,26,21,27,30,21,22,35,22,20,25,28,22,35,22,16,21,29,29,34,30,17,25,6,14,23,28,25,31,40,22,33,37,16,33,24,41,30,32,26,17]],"song-of-songs":["שיר השירים","Shir Hashirim",[17,17,11,16,16,12,14,14]],"ruth":["רות","Rut",[22,23,18,22]],"lamentations":["איכה","Eichah",[22,22,66,22,22]],"ecclesiastes":["קהלת","Kohelet",[18,26,22,17,19,12,29,17,18,20,10,14]],"esther":["אסתר","Esther",[22,23,15,17,14,14,10,17,32,3]],"daniel":["דניאל","Daniel",[21,49,33,34,30,29,28,27,27,21,45,13]],"ezra":["עזרא","Ezra",[11,70,13,24,17,22,28,36,15,44]],"nehemiah":["נחמיה","Nechemyah",[11,20,38,17,19,19,72,18,37,40,36,47,31]],"i-chronicles":["דברי הימים א","Divrei Hayamim I",[54,55,24,43,41,66,40,40,44,14,47,41,14,17,29,43,27,17,19,8,30,19,32,31,31,32,34,21,30]],"ii-chronicles":["דברי הימים ב","Divrei Hayamim II",[18,17,17,22,14,42,22,18,31,19,23,16,23,14,19,14,19,34,11,37,20,12,21,27,28,23,9,27,36,27,21,33,25,33,27,23]]},"nach":["joshua","judges","i-samuel","ii-samuel","i-kings","ii-kings","isaiah","jeremiah","ezekiel","hosea","joel","amos","obadiah","jonah","micah","nahum","habakkuk","zephaniah","haggai","zechariah","malachi","psalms","proverbs","job","song-of-songs","ruth","lamentations","ecclesiastes","esther","daniel","ezra","nehemiah","i-chronicles","ii-chronicles"]};
+
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'zmanim.prefs.v1';
@@ -1954,7 +2027,8 @@ function normalise() {
   for (const c of CATS) { P.sel[c.id] = (P.sel[c.id] || d.sel[c.id] || []).filter(id => OP[id] && OP[id].cat === c); if ((c.single || c.id === 'motzash') && !P.sel[c.id].length) P.sel[c.id] = (d.sel[c.id] || [c.ops[0][0]]).slice(); }
 }
 normalise();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+var booted = false; // set by start.js once every part of the page is ready
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} if (booted) noteSettings(true); };
 save();
 
 /* ---------- appearance ---------- */
@@ -2258,7 +2332,9 @@ function renderToday() {
   <div class="sky"><svg id="skysvg" tabindex="0" role="slider" aria-label="The sun through the day. Drag, or use the arrow keys; Page Up and Page Down jump between zmanim." aria-valuemin="0" aria-valuemax="1440"></svg></div>
   ${rowsHtml(rows, now, 'home')}
   ${now && !rows.some(r => r.t > now) ? '<p><button class="btn" data-day="1">Today’s זמנים have passed. See tomorrow →</button></p>' : ''}
-  <p class="hint">${txt('Tap any זמן for a short explanation. Drag across the sky to explore the day.')}</p>`;
+  <p class="hint">${txt('Tap any זמן for a short explanation. Drag across the sky to explore the day.')}</p>
+  ${eventsOn(rd).length ? `<section class="todayev"><h2>${rd === t ? 'Today' : gDate(rd, { weekday: 'long' })}</h2>${myEvList(rd)}</section>` : ''}
+  ${dailyCard(rd)}`;
   initSky(rd, now, rows);
 }
 
@@ -2402,15 +2478,16 @@ function renderCal() {
     const g = gFromRd(rd), h = hebFromRd(rd), out = rd < first || rd > last, sh = dow(rd) === 6;
     const hl = gematria(h.d) + (h.d === 1 || rd === start ? ' ' + monthName(h.y, h.m, true) : '');
     cells += `<button class="cell${out ? ' out' : ''}${sh ? ' shab' : ''}${rd === t ? ' today' : ''}${rd === selRd ? ' sel' : ''}" data-rd="${rd}">
-      <span class="tp"><span class="gd">${g.d}</span><bdi class="hd he">${hl}</bdi></span>${sh ? '<span class="ev">' + txt('שבת') + '</span>' : ''}${evLines(rd)}${out ? '' : cellTimes(rd)}</button>`;
+      <span class="tp"><span class="gd">${g.d}</span><bdi class="hd he">${hl}</bdi></span>${sh ? '<span class="ev">' + txt('שבת') + '</span>' : ''}${evLines(rd)}${out ? '' : myEvLines(rd, 2) + cellTimes(rd)}</button>`;
     if (!out) ag += `<li class="${sh ? 'shab' : ''}${rd === selRd ? ' sel' : ''}"><button data-rd="${rd}"><span class="ad">${g.d}<small>${gDate(rd, { weekday: 'short' })}</small></span>
       <span><bdi class="hd he">${hebDM(rd)}</bdi><br><bdi dir="rtl" class="lab">${sh ? '<span class="ev">' + txt('שבת') + '</span>' + (eventsFor(rd, P.israel).length ? ' · ' : '') : ''}${evLines(rd, ' · ')}</bdi>
-      <span style="display:flex;flex-wrap:wrap;gap:2px 12px">${cellTimes(rd)}</span></span></button></li>`;
+      ${myEvLines(rd, 3)}<span style="display:flex;flex-wrap:wrap;gap:2px 12px">${cellTimes(rd)}</span></span></button></li>`;
   }
   const tgl = [['cand', 'נרות ומוצאי שבת'], ['chan', 'נר חנוכה'], ['fast', 'צומות'], ['moed', 'זמני החג'], ['sr', 'הנץ החמה'], ['shema', 'סוף זמן ק״ש'], ['ss', 'שקיעה'], ['tz', 'צאת הכוכבים']];
   $('#v-calendar').innerHTML = `
   <div class="calhead"><h2>${title}<span class="sub"><bdi class="he">${sub}</bdi></span></h2>
-    <button class="btn" data-mon="-1" aria-label="Previous month">←</button><button class="btn" data-mon="0">This month</button><button class="btn" data-mon="1" aria-label="Next month">→</button></div>
+    <button class="btn" data-mon="-1" aria-label="Previous month">←</button><button class="btn" data-mon="0">This month</button><button class="btn" data-mon="1" aria-label="Next month">→</button><button class="btn pri" data-evnew="${selRd}">＋ Event</button></div>
+  ${upcomingHtml()}
   <div class="toggles" aria-label="Show in each day">${tgl.map(([k, l]) => `<label class="tg"><input type="checkbox" data-cal="${k}" ${P.cal[k] ? 'checked' : ''}>${txt(l)}</label>`).join('')}</div>
   <div class="grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', txt('שבת')].map(d => `<div class="dh">${d}</div>`).join('')}${cells}</div>
   <ul class="agenda">${ag}</ul>
@@ -2423,7 +2500,9 @@ function renderDetail() {
   d.innerHTML = `<div class="daybar" style="margin-bottom:10px"><div class="dates"><h3>${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
     <div class="hdate"><bdi class="he">${hebFull(rd)}</bdi></div><div class="events">${evChips(rd)}</div></div>
     <label class="tg"><input type="checkbox" id="showAll" ${showAll ? 'checked' : ''}>Show every opinion</label></div>
-    ${rowsHtml(rowsFor(rd, showAll), 0, 'detail')}`;
+    ${myEvList(rd)}
+    ${rowsHtml(rowsFor(rd, showAll), 0, 'detail')}
+    <p class="small"><button class="linkbtn" data-evexport>Download all your events (.ics)</button> to add them to any calendar app.</p>`;
 }
 function renderYear(hy) {
   const items = [], a = newYear(hy), b = newYear(hy + 1);
@@ -2571,7 +2650,7 @@ const ago = t => { if (!t) return 'a while ago'; const m = Math.round((Date.now(
       are blocked, e.g. in the Claude app. Each is loaded only when needed.
    3. A name the user gave this spot, which always wins. */
 const PLACES = {}, placesP = {};
-const loadPlaces = key => placesP[key] || (placesP[key] = fetch(`places-${key}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(d => (PLACES[key] = d)));
+const loadPlaces = key => placesP[key] || (placesP[key] = fetch(`${window.ZDAILY ? '../' : ''}places-${key}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(d => (PLACES[key] = d)));
 const kmBetween = (a, b, c, d) => Math.hypot(a - c, (b - d) * Math.cos((a + c) / 2 * RAD)) * 111.2;
 const inIsrael = (lat, lng) => lat > 29.4 && lat < 33.4 && lng > 34.2 && lng < 35.95;
 const reach = pop => Math.max(0.8, 0.011 * Math.sqrt(pop || 400)); // rough radius of a town in km, from its population
@@ -2778,6 +2857,8 @@ function route() {
   const h = location.hash.slice(1);
   let v = 'today', fn = renderToday, scrollTo = null;
   if (h === 'calendar') { v = 'calendar'; fn = renderCal; }
+  else if (h === 'daily' || (!h && window.ZDAILY)) { v = 'daily'; fn = renderDaily; }
+  else if (h === 'shabbat') { v = 'shabbat'; fn = renderShabbat; }
   else if (h === 'learn') { v = 'learn'; fn = renderLearnHome; }
   else if (h.startsWith('learn-') && BYSLUG[h.slice(6)]) { v = 'learn'; const k = BYSLUG[h.slice(6)]; fn = () => renderZman(k); }
   else if (h === 'moadim') { v = 'learn'; fn = () => renderMoadim(null); }
@@ -2786,6 +2867,7 @@ function route() {
   else if (h.startsWith('dict-') && DICTMAP[h.slice(5)]) { v = 'dict'; const s = h.slice(5); fn = () => renderDict(s); scrollTo = 'd-' + s; }
   if (v === 'learn' && pendingScroll) { scrollTo = pendingScroll; pendingScroll = null; }
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  document.documentElement.classList.toggle('psh', v === 'shabbat');
   document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   current = fn; fn();
   const y = restoreY; restoreY = null;
@@ -2887,9 +2969,807 @@ document.addEventListener('input', e => {
   document.querySelectorAll('#dlist .de').forEach(d => { const hit = !q || d.dataset.s.includes(q); d.hidden = !hit; if (hit) n++; });
   $('#dnone').hidden = n > 0;
 });
+
+
+/* ---------- your account (email and password) ----------
+   The same accounts as the Tanach Reader: its Firebase project (accounts-for-ai-websites), used through the REST API.
+   Signed in, your settings, the daily checklist's ticks and your calendar events are kept in your account
+   (Firestore users/<uid>/zmanim/<settings|ticks|events>, each { json: "{ data, t }" }) and merged with each device's own.
+   If the database rules allow only the Tanach Reader's own collection, the same documents go to
+   users/<uid>/tanach/zmanim-<name> instead (the Tanach Reader ignores documents it doesn't know).
+   The Verb Atlas (rafidavidneville-code/grammar) keeps its accounts in its own Firebase project (verb-atlas-9d820): the
+   site signs in there with the same email and password to read your flashcards (users/<uid>/data/…), or you connect
+   it with its own password.
+   On rafidavidneville-code.github.io the three sites share the browser's storage, so a sign-in on the Tanach Reader
+   or the Verb Atlas is picked up here, and signing in here also signs in the Tanach Reader if it isn't signed in.
+   Inside the claude.ai preview outside requests are blocked, so accounts work on the website only. */
+const FB = {
+  main: { key: 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', project: 'accounts-for-ai-websites' },
+  va: { key: 'AIzaSyD2VZIkkq_Hoc_qmf-G_xW6bQG5TAoslbc', project: 'verb-atlas-9d820' },
+};
+const SITE = 'https://rafidavidneville-code.github.io/';
+const WEBSITE = /(^|\.)github\.io$/.test(location.hostname) || /^(localhost|127\.0\.0\.1|zmanim\.test)$/.test(location.hostname);
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let ACCT = lsGet('zmanim.acct', {}) || {};     // { main: { email, uid, idToken, refreshToken, exp, coll }, va: { … }, vaMsg }
+let SYNC = lsGet('zmanim.sync', {}) || {};     // { settingsT, sent: { name: json }, at }
+let acctState = '', acctTimer = 0, acctBusy = false, acctAgain = false;
+const saveAcctLS = () => lsSet('zmanim.acct', ACCT);
+const saveSyncLS = () => lsSet('zmanim.sync', SYNC);
+
+const FB_ERR = {
+  EMAIL_EXISTS: 'There’s already an account with this email. Sign in instead.', EMAIL_NOT_FOUND: 'No account with this email.',
+  INVALID_PASSWORD: 'That password isn’t right.', INVALID_LOGIN_CREDENTIALS: 'The email or the password isn’t right.',
+  INVALID_EMAIL: 'That isn’t an email address.', MISSING_PASSWORD: 'Type a password.', USER_DISABLED: 'This account is switched off.',
+  TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a little and try again.', NETWORK: 'Couldn’t reach the account service. Check your connection.',
+};
+const fbErr = e => { const m = String((e && e.message) || e); return FB_ERR[m.split(' ')[0].replace(/:$/, '')] || (/WEAK_PASSWORD/.test(m) ? 'The password needs at least 6 characters.' : m.replace(/_/g, ' ').toLowerCase()); };
+
+async function fbCall(w, path, body) {
+  let r; try { r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${path}?key=${FB[w].key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('NETWORK'); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || 'NETWORK'); return j;
+}
+async function fbToken(w) {
+  const a = ACCT[w]; if (!a) throw new Error('SIGNED_OUT');
+  if (a.idToken && a.exp > Date.now() + 60000) return a.idToken;
+  let r; try { r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB[w].key}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refreshToken) }); }
+  catch (e) { throw new Error('NETWORK'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const m = (j.error && j.error.message) || 'TOKEN'; if (/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(m)) { delete ACCT[w]; saveAcctLS(); } throw new Error(m); }
+  Object.assign(a, { idToken: j.id_token, refreshToken: j.refresh_token, exp: Date.now() + (+j.expires_in || 3600) * 1000 }); saveAcctLS();
+  return a.idToken;
+}
+const fsUser = w => `https://firestore.googleapis.com/v1/projects/${FB[w].project}/databases/(default)/documents/users/${ACCT[w].uid}`;
+async function fsReq(w, url, opt = {}) {
+  let r; try { r = await fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + await fbToken(w) }, opt.body ? { 'Content-Type': 'application/json' } : {}) })); }
+  catch (e) { if (/SIGNED_OUT|TOKEN|INVALID|EXPIRED/.test(e.message)) throw e; throw new Error('NETWORK'); }
+  if (r.status === 404) return null;
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error((j.error && (j.error.status || j.error.message)) || 'HTTP_' + r.status); e.status = r.status; throw e; }
+  return j;
+}
+// Firestore's typed values → plain values
+const fsVal = v => !v ? null : 'stringValue' in v ? v.stringValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? v.doubleValue
+  : 'booleanValue' in v ? v.booleanValue : 'mapValue' in v ? fsMap(v.mapValue.fields) : 'arrayValue' in v ? (v.arrayValue.values || []).map(fsVal) : 'timestampValue' in v ? v.timestampValue : null;
+const fsMap = f => { const o = {}; for (const k in f || {}) o[k] = fsVal(f[k]); return o; };
+
+/* ----- sign-ins already made on the other sites (same storage on github.io) ----- */
+function adoptSignIns() {
+  if (!WEBSITE) return;
+  if (!ACCT.main) {
+    const t = lsGet('tanach:acct', null);
+    if (t && t.uid && t.refreshToken) { ACCT.main = { email: t.email || '', uid: t.uid, idToken: t.idToken, refreshToken: t.refreshToken, exp: t.exp || 0 }; saveAcctLS(); }
+  }
+  if (!ACCT.va && !ACCT.vaOff && window.indexedDB) adoptVerbAtlas();
+}
+// the Verb Atlas uses the Firebase SDK, which keeps its sign-in in IndexedDB (firebaseLocalStorageDb)
+function adoptVerbAtlas() {
+  let q; try { q = indexedDB.open('firebaseLocalStorageDb'); } catch (e) { return; }
+  q.onupgradeneeded = () => { try { q.transaction.abort(); } catch (e) {} };   // it isn't there: don't create it
+  q.onerror = () => {};
+  q.onsuccess = () => {
+    const db = q.result;
+    try {
+      const g = db.transaction('firebaseLocalStorage', 'readonly').objectStore('firebaseLocalStorage').get(`firebase:authUser:${FB.va.key}:[DEFAULT]`);
+      g.onsuccess = () => {
+        const u = g.result && (g.result.value || g.result), tm = u && u.stsTokenManager;
+        if (u && u.uid && tm && tm.refreshToken && !ACCT.va) {
+          ACCT.va = { email: u.email || '', uid: u.uid, idToken: tm.accessToken, refreshToken: tm.refreshToken, exp: tm.expirationTime || 0 }; saveAcctLS();
+          vaPull().catch(() => {});
+        }
+        db.close();
+      };
+      g.onerror = () => db.close();
+    } catch (e) { db.close(); }
+  };
+}
+
+/* ----- signing in and out ----- */
+async function acctSignIn(email, pw, create) {
+  const j = await fbCall('main', create ? 'signUp' : 'signInWithPassword', { email, password: pw, returnSecureToken: true });
+  ACCT.main = { email: j.email, uid: j.localId, idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 };
+  SYNC = { settingsT: SYNC.settingsT || 0 }; saveSyncLS(); saveAcctLS();
+  // the Tanach Reader shares this account: sign it in too, unless someone is signed in there already
+  if (!lsGet('tanach:acct', null)) lsSet('tanach:acct', { email: j.email, uid: j.localId, idToken: j.idToken, refreshToken: j.refreshToken, exp: ACCT.main.exp });
+  // the Verb Atlas has its own accounts: try the same email and password there
+  if (!ACCT.va) { try { await vaSignIn(email, pw); } catch (e) { ACCT.vaMsg = /INVALID|NOT_FOUND|PASSWORD/.test(e.message) ? 'nomatch' : 'error'; saveAcctLS(); } }
+  await cloudSync(true);
+}
+async function vaSignIn(email, pw) {
+  const j = await fbCall('va', 'signInWithPassword', { email, password: pw, returnSecureToken: true });
+  ACCT.va = { email: j.email, uid: j.localId, idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 };
+  delete ACCT.vaMsg; delete ACCT.vaOff; saveAcctLS();
+  await vaPull();
+}
+function acctSignOut() { delete ACCT.main; delete ACCT.va; ACCT.vaOff = 1; SYNC = { settingsT: SYNC.settingsT || 0 }; saveSyncLS(); saveAcctLS(); VA = null; lsSet('zmanim.va', null); acctState = ''; acctChanged(); }
+function vaDisconnect() { delete ACCT.va; ACCT.vaOff = 1; saveAcctLS(); VA = null; lsSet('zmanim.va', null); acctChanged(); }
+
+/* ----- what is kept in the account ----- */
+const NOSYNC = ['geoFix', 'useGeo', 'spotNames'];
+const settingsData = () => { const o = {}; for (const k in P) if (!NOSYNC.includes(k)) o[k] = P[k]; if (P.useGeo) delete o.loc; return o; };
+let lastSettingsJson = null;
+// called by save(): a real change to the settings is dated, so the newest copy wins when devices are merged
+function noteSettings(byUser) {
+  const j = JSON.stringify(settingsData());
+  if (lastSettingsJson != null && j !== lastSettingsJson && byUser) { SYNC.settingsT = Date.now(); saveSyncLS(); acctNote(); }
+  lastSettingsJson = j;
+}
+const DOCS = ['settings', 'ticks', 'events'];
+function acctNote() { if (!ACCT.main || !WEBSITE) return; clearTimeout(acctTimer); acctTimer = setTimeout(() => cloudSync(true), 1500); }
+const docUrl = (name, coll) => `${fsUser('main')}/${coll === 'tanach' ? 'tanach/zmanim-' + name : 'zmanim/' + name}`;
+async function cloudPullMain() {
+  const coll = ACCT.main.coll || 'zmanim', out = {};
+  const j = await fsReq('main', `${fsUser('main')}/${coll}?pageSize=50`);
+  for (const d of (j && j.documents) || []) {
+    let k = d.name.split('/').pop(); if (coll === 'tanach') { if (!k.startsWith('zmanim-')) continue; k = k.slice(7); }
+    try { out[k] = JSON.parse(d.fields.json.stringValue); } catch (e) {}
+  }
+  return out;
+}
+async function cloudPush(name, payload) {
+  const body = JSON.stringify({ fields: { json: { stringValue: JSON.stringify(payload) } } });
+  try { await fsReq('main', docUrl(name, ACCT.main.coll) + '?updateMask.fieldPaths=json', { method: 'PATCH', body }); }
+  catch (e) {
+    // the database rules may allow only the Tanach Reader's own collection: keep the documents there instead
+    if (e.status === 403 && ACCT.main.coll !== 'tanach') { ACCT.main.coll = 'tanach'; saveAcctLS(); throw new Error('RETRY'); }
+    throw e;
+  }
+}
+async function cloudSync(quiet) {
+  if (!ACCT.main || !WEBSITE) return;
+  if (acctBusy) { acctAgain = true; return; }
+  acctBusy = true; acctState = 'syncing'; acctChanged(true);
+  try {
+    let remote;
+    try { remote = await cloudPullMain(); }
+    catch (e) { if (e.status === 403 && ACCT.main.coll !== 'tanach') { ACCT.main.coll = 'tanach'; saveAcctLS(); remote = await cloudPullMain(); } else throw e; }
+    const sent = SYNC.sent || (SYNC.sent = {}), changed = [];
+    for (const name of DOCS) {
+      const rm = remote[name] || null; let merged, t;
+      if (name === 'settings') {
+        const lt = SYNC.settingsT || 0, r = rm && rm.t || 0;
+        if (rm && r > lt) { applyRemoteSettings(rm.data); SYNC.settingsT = r; changed.push(name); }
+        merged = settingsData(); t = Math.max(lt, r);
+      } else if (name === 'ticks') { merged = mergeTicks(TICKS, rm && rm.data); t = Date.now(); if (JSON.stringify(merged) !== JSON.stringify(TICKS)) { TICKS = merged; saveTicks(false); changed.push(name); } }
+      else { merged = mergeEvents(EVENTS, rm && rm.data); t = Date.now(); if (JSON.stringify(merged) !== JSON.stringify(EVENTS)) { EVENTS = merged; saveEvents(false); changed.push(name); } }
+      const js = JSON.stringify(merged);
+      if (!rm || JSON.stringify(rm.data) !== js) {
+        try { await cloudPush(name, { data: merged, t: t || Date.now() }); }
+        catch (e) { if (e.message === 'RETRY') await cloudPush(name, { data: merged, t: t || Date.now() }); else throw e; }
+      }
+      sent[name] = js;
+    }
+    SYNC.at = Date.now(); saveSyncLS(); acctState = '';
+    if (changed.length) cloudTookIn(changed);
+    if (!quiet) zToast('Synced');
+  } catch (e) {
+    acctState = 'error'; ACCT.err = fbErr(e); saveAcctLS();
+    if (!quiet) zToast('Couldn’t sync: ' + fbErr(e));
+  } finally {
+    acctBusy = false; acctChanged(true);
+    if (acctAgain) { acctAgain = false; setTimeout(() => cloudSync(true), 300); }
+  }
+}
+function applyRemoteSettings(d) {
+  if (!d || typeof d !== 'object') return;
+  const keep = {}; for (const k of NOSYNC) keep[k] = P[k]; if (P.useGeo) keep.loc = P.loc;
+  P = Object.assign({}, P, d, keep); normalise(); _f = {};
+  try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+  lastSettingsJson = JSON.stringify(settingsData());
+}
+// what came in from another device: show it
+function cloudTookIn() { if (typeof rerender === 'function') rerender(); }
+
+/* ----- your Verb Atlas flashcards ----- */
+let VA = lsGet('zmanim.va', null);   // { at, today: {…}, due: [[id, dueMs]], newLeft, week: { sunday: [[id, firstSeen, rating, times]] }, text: { id: [en, he] } }
+const isoLocal = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const weekSunday = d => isoLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()));
+async function vaPull() {
+  if (!ACCT.va || !WEBSITE) return;
+  const j = await fsReq('va', `${fsUser('va')}/data?pageSize=100`);
+  const docs = {}; for (const d of (j && j.documents) || []) docs[d.name.split('/').pop()] = fsMap(d.fields);
+  const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime(), ymd = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+  const due = [];
+  for (const n in docs) {
+    if (!/^cards-/.test(n)) continue;
+    const lk = n.split('-')[1], c = (docs[n] && docs[n].c) || {};
+    for (const k in c) {
+      const a = String(c[k]).split(',').map(Number); if (a.length < 7) continue;
+      const dueMs = a[5] * 6e4; if (dueMs < end) due.push([lk === 'x' ? k : lk + '|' + k, dueMs]);
+    }
+  }
+  due.sort((a, b) => a[1] - b[1]);
+  const pr = docs.prefs || {}, set = pr.set || {}, log = docs.log || {}, text = (docs.cardtext && docs.cardtext.text) || {};
+  const newLeft = Math.max(0, (+set.newPerDay || 0) + (pr.day === ymd ? (+pr.extra || 0) - (+pr.newDone || 0) : 0));
+  const week = {}, keepText = {};
+  for (const w of Object.keys(log.seen || {}).sort().slice(-2)) {
+    week[w] = Object.entries(log.seen[w] || {}).map(([id, v]) => { const a = String(v).split(',').map(Number); return [id, a[0] * 6e4, a[1], a[2]]; });
+    for (const [id] of week[w]) if (text[id]) keepText[id] = String(text[id]).split('\t');
+  }
+  for (const [id] of due.slice(0, 80)) if (text[id]) keepText[id] = String(text[id]).split('\t');
+  VA = { at: Date.now(), email: ACCT.va.email, today: log.today || null, due: due.slice(0, 500), dueN: due.length, newLeft, week, text: keepText };
+  lsSet('zmanim.va', VA);
+  acctChanged();
+}
+
+/* ----- the account pop-up ----- */
+const zToast = msg => { let t = $('#ztoast'); if (!t) { t = document.createElement('div'); t.id = 'ztoast'; t.className = 'ztoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); };
+let acctMode = 'in', acctMsg = '', acctNoteMsg = '';
+function acctHtml() {
+  if (!WEBSITE) return `<p>Accounts work on the website, where the site can reach your account.</p>
+    <p><a class="btn pri" href="${SITE}zmanim/" target="_blank" rel="noopener">Open the Zmanim website →</a></p>
+    <p class="small mute">There, sign in with the email and password you use on the Tanach Reader. Your settings, ticks and calendar events will then follow you to every device.</p>`;
+  if (!ACCT.main) {
+    const up = acctMode === 'up';
+    return `<p>${up ? 'Create an account' : 'Sign in'} with your email and a password. It’s the same account as the Tanach Reader, so you can use the email and password you already have there.</p>
+      <div class="seg" role="tablist"><button role="tab" aria-selected="${!up}" data-amode="in">Sign in</button><button role="tab" aria-selected="${up}" data-amode="up">Create account</button></div>
+      <form id="aform" class="aform" novalidate>
+        <label>Email<input id="aEmail" type="email" autocomplete="${up ? 'email' : 'username'}" inputmode="email" placeholder="you@example.com" required></label>
+        <label>Password<input id="aPass" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" ${up ? 'placeholder="At least 6 characters"' : ''} required></label>
+        ${acctMsg ? `<p class="amsg warn" role="alert">${esc(acctMsg)}</p>` : ''}${acctNoteMsg ? `<p class="amsg ok" role="status">${esc(acctNoteMsg)}</p>` : ''}
+        <button class="btn pri" type="submit">${up ? 'Create account' : 'Sign in'}</button>
+        ${up ? '' : '<button type="button" class="linkbtn" id="aForgot">Forgot your password?</button>'}
+      </form>
+      <p class="small mute">Signed in, your settings, the daily checklist’s ticks and your calendar events follow you to every device, and the checklist can show your Verb Atlas flashcards.</p>`;
+  }
+  const st = acctState === 'syncing' ? 'Syncing…' : acctState === 'error' ? 'Couldn’t sync: ' + (ACCT.err || '') + ' Will try again.' : SYNC.at ? '✓ Synced ' + ago(SYNC.at) : 'Not synced yet';
+  const va = ACCT.va
+    ? `<p><b>Verb Atlas</b> · connected as ${esc(ACCT.va.email || 'you')}${VA ? ' · read ' + ago(VA.at) : ''}</p><div class="arow"><button class="btn" id="vaRefresh">Refresh flashcards</button><button class="btn" id="vaOff">Disconnect</button></div>`
+    : `<p><b>Verb Atlas</b> · not connected${ACCT.vaMsg === 'nomatch' ? ' (the same email and password didn’t work there)' : ''}. Connect it to see your flashcards in the daily checklist.</p>
+      <form id="vaform" class="aform" novalidate><label>Verb Atlas email<input id="vaEmail" type="email" autocomplete="username" value="${esc(ACCT.main.email || '')}"></label>
+      <label>Verb Atlas password<input id="vaPass" type="password" autocomplete="current-password"></label>${acctMsg ? `<p class="amsg warn" role="alert">${esc(acctMsg)}</p>` : ''}
+      <button class="btn pri" type="submit">Connect Verb Atlas</button></form>`;
+  return `<p><b>${esc(ACCT.main.email || 'Signed in')}</b></p><p class="small ${acctState === 'error' ? 'warn' : 'mute'}">${esc(st)}</p>
+    <div class="arow"><button class="btn" id="aSync">Sync now</button><button class="btn" id="aOut">Sign out</button></div>
+    <hr class="ahr">${va}
+    <p class="small mute">Kept in your account: your settings (except your current location), the daily checklist’s ticks and your calendar events. Signing out keeps everything on this device.</p>`;
+}
+function openAcct() { acctMsg = ''; acctNoteMsg = ''; openSheet(`<div class="sh-h"><div><h2 id="sheetT">Your account</h2></div>${closeX}</div><div id="acctBody">${acctHtml()}</div>`); }
+function paintAcct() { const b = $('#acctBody'); if (b) b.innerHTML = acctHtml(); }
+// the header button and anything on screen that shows the account
+function acctChanged(quiet) {
+  const btn = $('#acctBtn');
+  if (btn) { const e = ACCT.main && ACCT.main.email; btn.textContent = e ? e[0].toUpperCase() : 'Sign in'; btn.classList.toggle('in', !!e); btn.setAttribute('aria-label', e ? 'Your account: ' + e : 'Sign in'); btn.dataset.state = acctState; }
+  paintAcct();
+  if (!quiet && typeof refreshDaily === 'function') refreshDaily();
+}
+document.addEventListener('submit', async e => {
+  const f = e.target; if (f.id !== 'aform' && f.id !== 'vaform') return;
+  e.preventDefault(); acctMsg = ''; acctNoteMsg = '';
+  if (f.id === 'aform') {
+    const em = $('#aEmail').value.trim(), pw = $('#aPass').value, up = acctMode === 'up';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { acctMsg = 'Enter your email address, like name@example.com.'; paintAcct(); return; }
+    if (!pw || (up && pw.length < 6)) { acctMsg = up ? 'Choose a password of at least 6 characters.' : 'Enter your password.'; paintAcct(); return; }
+    f.querySelector('[type=submit]').disabled = true;
+    try { await acctSignIn(em, pw, up); acctMode = 'in'; zToast(up ? 'Your account is ready' : 'Signed in'); paintAcct(); }
+    catch (x) { acctMsg = fbErr(x); paintAcct(); }
+  } else {
+    const em = $('#vaEmail').value.trim(), pw = $('#vaPass').value;
+    if (!em || !pw) { acctMsg = 'Enter the email and password you use on the Verb Atlas.'; paintAcct(); return; }
+    f.querySelector('[type=submit]').disabled = true;
+    try { await vaSignIn(em, pw); zToast('Verb Atlas connected'); paintAcct(); }
+    catch (x) { acctMsg = fbErr(x); paintAcct(); }
+  }
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'acctBtn') openAcct();
+  else if (b.dataset.amode) { acctMode = b.dataset.amode; acctMsg = ''; paintAcct(); }
+  else if (b.id === 'aOut') { acctSignOut(); zToast('Signed out. What’s on this device stays here.'); }
+  else if (b.id === 'aSync') cloudSync(false);
+  else if (b.id === 'vaOff') vaDisconnect();
+  else if (b.id === 'vaRefresh') { try { await vaPull(); zToast('Flashcards updated'); } catch (x) { zToast('Couldn’t reach the Verb Atlas: ' + fbErr(x)); } }
+  else if (b.id === 'aForgot') {
+    const em = ($('#aEmail') || {}).value || '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.trim())) { acctMsg = 'Type your email address above, then tap “Forgot your password?” again.'; paintAcct(); return; }
+    try { await fbCall('main', 'sendOobCode', { requestType: 'PASSWORD_RESET', email: em.trim() }); acctMsg = ''; acctNoteMsg = 'A link to choose a new password is on its way to ' + em.trim() + '. Check your spam folder too.'; }
+    catch (x) { acctMsg = fbErr(x); }
+    paintAcct();
+  }
+});
+
+
+/* ---------- your own calendar events ----------
+   EVENTS: [{ id, title, date: 'YYYY-MM-DD', allDay, start: 'HH:MM', end: 'HH:MM', repeat, until, alert, notes, u, del }]
+   repeat: none | daily | weekdays | weekly | monthly | yearly | hebrew (every year on the same Hebrew date: birthdays,
+   yahrzeits). alert: minutes before (−1 = none; all-day events: before 09:00 that day).
+   The phone sends the notification: each event can be added to Google Calendar (Android) or downloaded as an .ics
+   file with the alert set, and the whole list can be downloaded at once. Kept in the account with the rest
+   (merged by id, the newest change first; a deletion is remembered for half a year). */
+let EVENTS = lsGet('zmanim.events', []) || [];
+function saveEvents(note = true) {
+  const cut = Date.now() - 180 * 864e5;
+  EVENTS = EVENTS.filter(e => !(e.del && e.u < cut));
+  lsSet('zmanim.events', EVENTS); if (note) acctNote();
+}
+function mergeEvents(a, b) {
+  const m = new Map(); for (const e of b || []) if (e && e.id) m.set(e.id, e);
+  for (const e of a || []) if (e && e.id && (!m.has(e.id) || (e.u || 0) >= (m.get(e.id).u || 0))) m.set(e.id, e);
+  return [...m.values()].sort((x, y) => (x.date + (x.start || '')).localeCompare(y.date + (y.start || '')) || x.id.localeCompare(y.id));
+}
+const liveEvents = () => EVENTS.filter(e => !e.del);
+const REPEATS = [['none', 'Does not repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday (Sun–Fri)'], ['weekly', 'Every week'], ['monthly', 'Every month'], ['yearly', 'Every year'], ['hebrew', 'Every year on the Hebrew date']];
+const ALERTS = [[-1, 'No alert'], [0, 'At the time'], [5, '5 minutes before'], [10, '10 minutes before'], [15, '15 minutes before'], [30, '30 minutes before'], [60, '1 hour before'], [120, '2 hours before'], [1440, '1 day before']];
+// does the event happen on day rd?
+function occursOn(e, rd) {
+  const r0 = rdOfIso(e.date); if (rd < r0 || (e.until && rd > rdOfIso(e.until))) return false;
+  if (rd === r0) return true;
+  const g0 = gFromRd(r0), g = gFromRd(rd);
+  switch (e.repeat) {
+    case 'daily': return true;
+    case 'weekdays': return dow(rd) !== 6;
+    case 'weekly': return dow(rd) === dow(r0);
+    case 'monthly': return g.d === g0.d;
+    case 'yearly': return g.d === g0.d && g.m === g0.m;
+    case 'hebrew': { const h0 = hebFromRd(r0), h = hebFromRd(rd); return h.d === h0.d && hmonthMatch(h0, h); }
+    default: return false;
+  }
+}
+// Adar of an ordinary year becomes Adar II in a leap year; in an ordinary year, Adar I and Adar II are both Adar
+function hmonthMatch(h0, h) {
+  if (h0.m !== 12 && h0.m !== 13) return h.m === h0.m;
+  const want = !isLeap(h.y) ? 12 : !isLeap(h0.y) ? 13 : h0.m;
+  return h.m === want;
+}
+const eventsOn = rd => liveEvents().filter(e => occursOn(e, rd)).sort((a, b) => (a.allDay ? '' : a.start || '').localeCompare(b.allDay ? '' : b.start || ''));
+const evTime = e => e.allDay ? 'All day' : e.start + (e.end ? '–' + e.end : '');
+// lines in a calendar day
+const myEvLines = (rd, max = 3) => { const l = eventsOn(rd); return l.slice(0, max).map(e => `<span class="myev">${e.allDay ? '' : '<b>' + esc(e.start) + '</b> '}${txt(e.title)}</span>`).join('') + (l.length > max ? `<span class="myev more">+${l.length - max} more</span>` : ''); };
+function myEvList(rd) {
+  const l = eventsOn(rd);
+  return `<div class="myevs"><div class="myevh"><h4>Your events</h4><button class="btn" data-evnew="${rd}">＋ New event</button></div>
+    ${l.length ? '<ul>' + l.map(e => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${e.repeat && e.repeat !== 'none' ? '<span class="r" title="Repeats">↻</span>' : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">Nothing planned.</p>'}</div>`;
+}
+// the next events from today, for the Today page and the calendar
+function upcoming(days = 14, max = 6) {
+  const t = todayRd(), out = [];
+  for (let rd = t; rd < t + days && out.length < max; rd++) for (const e of eventsOn(rd)) if (out.length < max) out.push([rd, e]);
+  return out;
+}
+const upcomingHtml = () => { const u = upcoming(); return u.length ? `<section class="upc"><h3>Coming up</h3><ul>${u.map(([rd, e]) => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${rd === todayRd() ? 'Today' : gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(evTime(e))}</span><span class="n">${txt(e.title)}</span></button></li>`).join('')}</ul></section>` : ''; };
+
+/* ----- the editor ----- */
+let evDraft = null;
+function openEvent(id, rd) {
+  const e = id ? EVENTS.find(x => x.id === id) : null;
+  evDraft = e ? Object.assign({}, e) : { id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', date: isoOf(rd != null ? rd : todayRd()), allDay: false, start: '09:00', end: '10:00', repeat: 'none', until: '', alert: 30, notes: '' };
+  const occ = rd != null ? rd : rdOfIso(evDraft.date);
+  openSheet(`<div class="sh-h"><div><h2 id="sheetT">${e ? 'Event' : 'New event'}</h2></div>${closeX}</div>
+    <form id="evform" class="evform" novalidate>
+      <label>Title<input id="evTitle" value="${esc(evDraft.title)}" maxlength="120" required placeholder="What’s happening"></label>
+      <div class="evrow"><label>Date<input type="date" id="evDate" value="${esc(evDraft.date)}" required></label>
+        <label class="tg"><input type="checkbox" id="evAll" ${evDraft.allDay ? 'checked' : ''}>All day</label></div>
+      <div class="evrow" id="evTimes" ${evDraft.allDay ? 'hidden' : ''}><label>Starts<input type="time" id="evStart" value="${esc(evDraft.start || '')}"></label><label>Ends<input type="time" id="evEnd" value="${esc(evDraft.end || '')}"></label></div>
+      <div class="evrow"><label>Repeats<select id="evRep">${REPEATS.map(([k, n]) => `<option value="${k}" ${evDraft.repeat === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label>Until<input type="date" id="evUntil" value="${esc(evDraft.until || '')}"></label></div>
+      <p class="small mute" id="evHeb">${esc(hebNote(evDraft))}</p>
+      <label>Alert<select id="evAlert">${ALERTS.map(([k, n]) => `<option value="${k}" ${+evDraft.alert === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label>Notes<textarea id="evNotes" rows="3" maxlength="1000">${esc(evDraft.notes || '')}</textarea></label>
+      <p class="amsg warn" id="evMsg" hidden></p>
+      <div class="arow"><button class="btn pri" type="submit">Save</button>${e ? '<button class="btn" type="button" id="evDel">Delete</button>' : ''}</div>
+      <div class="evphone"><p class="small"><b>Get a notification on your phone:</b> after saving, add the event to your phone’s calendar, which sends the alert.</p>
+        <div class="arow"><button class="btn" type="button" data-evg="${occ}">Add to Google Calendar</button><button class="btn" type="button" data-evics>Download for any calendar (.ics)</button></div>
+        <p class="small mute">On Android, Google Calendar uses its own default alert, so set the alert there if it differs. ${evDraft.repeat === 'hebrew' ? 'A Hebrew-date event goes to Google Calendar for one year at a time; the .ics file holds the next 20 years.' : ''}</p></div>
+    </form>`);
+  if (!e) setTimeout(() => { const t = $('#evTitle'); if (t) t.focus(); }, 30);
+}
+function hebNote(e) { if (e.repeat !== 'hebrew' || !e.date) return ''; const r = rdOfIso(e.date); return 'On ' + hebDM(r) + ' each year (next: ' + gDate(nextHebrew(e, todayRd()), { day: 'numeric', month: 'long', year: 'numeric' }) + ').'; }
+function nextHebrew(e, from) { for (let rd = Math.max(from, rdOfIso(e.date)); rd < from + 400; rd++) if (occursOn(e, rd)) return rd; return rdOfIso(e.date); }
+function readDraft() {
+  const v = id => ($('#' + id) || {}).value;
+  Object.assign(evDraft, { title: (v('evTitle') || '').trim(), date: v('evDate'), allDay: $('#evAll').checked, start: v('evStart') || '', end: v('evEnd') || '', repeat: v('evRep'), until: v('evUntil') || '', alert: +v('evAlert'), notes: (v('evNotes') || '').trim() });
+  if (evDraft.until && evDraft.until < evDraft.date) evDraft.until = '';
+  return evDraft;
+}
+function saveDraft() {
+  const e = readDraft(), m = $('#evMsg');
+  if (!e.title || !/^\d{4}-\d\d-\d\d$/.test(e.date) || (!e.allDay && !/^\d\d:\d\d$/.test(e.start))) { m.textContent = !e.title ? 'Give the event a title.' : !e.allDay ? 'Choose a date and a start time.' : 'Choose a date.'; m.hidden = false; return false; }
+  if (!e.allDay && e.end && e.end <= e.start) e.end = '';
+  e.u = Date.now(); delete e.del;
+  const i = EVENTS.findIndex(x => x.id === e.id); if (i < 0) EVENTS.push(Object.assign({}, e)); else EVENTS[i] = Object.assign({}, e);
+  EVENTS = mergeEvents(EVENTS, []); saveEvents(); return true;
+}
+const afterEventChange = () => { if (typeof current === 'function') current(); };
+
+/* ----- to the phone's calendar ----- */
+const icsDate = (iso, hm) => iso.replace(/-/g, '') + (hm ? 'T' + hm.replace(':', '') + '00' : '');
+const addMin = (hm, n) => { const t = (+hm.slice(0, 2)) * 60 + (+hm.slice(3)) + n; return pad2(Math.floor((t % 1440) / 60)) + ':' + pad2(t % 60); };
+const nextIso = iso => isoOf(rdOfIso(iso) + 1);
+const RRULE = { daily: 'FREQ=DAILY', weekdays: 'FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH,FR', weekly: 'FREQ=WEEKLY', monthly: 'FREQ=MONTHLY', yearly: 'FREQ=YEARLY' };
+const rrule = e => RRULE[e.repeat] ? 'RRULE:' + RRULE[e.repeat] + (e.until ? ';UNTIL=' + icsDate(e.until) + (e.allDay ? '' : 'T235959') : '') : '';
+// Google Calendar's "new event" page, filled in (opens the app on Android)
+function gcalUrl(e, occRd) {
+  const date = e.repeat === 'hebrew' ? isoOf(nextHebrew(e, occRd != null ? occRd : todayRd())) : e.date;
+  const end = e.allDay ? icsDate(nextIso(date)) : icsDate(date, e.end || addMin(e.start, 60));
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: e.title, dates: (e.allDay ? icsDate(date) : icsDate(date, e.start)) + '/' + end, details: e.notes || '', ctz: P.loc.tz });
+  if (rrule(e)) q.set('recur', rrule(e));
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+const icsText = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const fold = l => { const out = []; let s = l; while (s.length > 74) { out.push(s.slice(0, 74)); s = ' ' + s.slice(74); } out.push(s); return out.join('\r\n'); };
+function icsEvent(e, date, uidSuffix) {
+  const L2 = ['BEGIN:VEVENT', 'UID:' + e.id + (uidSuffix || '') + '@zmanim', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), 'SUMMARY:' + icsText(e.title)];
+  if (e.allDay) L2.push('DTSTART;VALUE=DATE:' + icsDate(date), 'DTEND;VALUE=DATE:' + icsDate(nextIso(date)));
+  else L2.push(`DTSTART;TZID=${P.loc.tz}:${icsDate(date, e.start)}`, `DTEND;TZID=${P.loc.tz}:${icsDate(date, e.end || addMin(e.start, 60))}`);
+  if (!uidSuffix && rrule(e)) L2.push(rrule(e));
+  if (e.notes) L2.push('DESCRIPTION:' + icsText(e.notes));
+  if (+e.alert >= 0) L2.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(e.title), 'TRIGGER:' + (e.allDay ? (+e.alert >= 1440 ? '-PT15H' : 'PT9H') : '-PT' + (+e.alert) + 'M'), 'END:VALARM');
+  L2.push('END:VEVENT'); return L2;
+}
+function icsFor(list) {
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//zmanim//rafidavidneville-code//EN', 'CALSCALE:GREGORIAN'];
+  for (const e of list) {
+    if (e.repeat === 'hebrew') { let rd = nextHebrew(e, Math.max(todayRd(), rdOfIso(e.date))); for (let k = 0; k < 20; k++) { out.push(...icsEvent(e, isoOf(rd), '-' + isoOf(rd))); rd = nextHebrew(e, rd + 300); } }
+    else out.push(...icsEvent(e, e.date));
+  }
+  out.push('END:VCALENDAR'); return out.map(fold).join('\r\n') + '\r\n';
+}
+async function downloadIcs(list, name) {
+  const text = icsFor(list);
+  // inside the claude.ai preview a page may save a file only through the platform's downloads capability
+  if (window.claude && typeof window.claude.use === 'function') {
+    let dl = null; try { dl = await window.claude.use('downloads'); } catch (e) {}
+    if (dl) { try { await dl.save({ filename: name || 'events.ics', data: text }); } catch (e) { if (!e || e.code !== 'declined') zToast('This preview couldn’t save the file. Open the website to download it.'); } return; }
+  }
+  const blob = new Blob([text], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name || 'events.ics'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.evnew != null) openEvent(null, +d.evnew);
+  else if (d.evopen) openEvent(d.evopen, d.evrd != null ? +d.evrd : null);
+  else if (b.id === 'evDel') { const ev = EVENTS.find(x => x.id === evDraft.id); if (ev) { ev.del = 1; ev.u = Date.now(); saveEvents(); } closeSheet(); afterEventChange(); zToast('Event deleted'); }
+  else if (d.evg != null) { if (!saveDraft()) return; window.open(gcalUrl(evDraft, +d.evg), '_blank', 'noopener'); afterEventChange(); }
+  else if ('evics' in d) { if (!saveDraft()) return; downloadIcs([evDraft], (evDraft.title.replace(/[^\w\u0590-\u05ff -]+/g, '').trim() || 'event') + '.ics'); afterEventChange(); }
+  else if ('evexport' in d) { const l = liveEvents(); if (!l.length) { zToast('No events yet'); return; } downloadIcs(l, 'my-events.ics'); }
+});
+document.addEventListener('submit', e => { if (e.target.id !== 'evform') return; e.preventDefault(); if (saveDraft()) { closeSheet(); afterEventChange(); zToast('Event saved'); } });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'evAll') { const x = $('#evTimes'); if (x) x.hidden = t.checked; }
+  if ((t.id === 'evRep' || t.id === 'evDate') && evDraft) { readDraft(); const h = $('#evHeb'); if (h) h.textContent = hebNote(evDraft); }
+});
+
+
+/* ---------- the daily checklist (#daily): today's aliyah, flashcards and Nach Yomi ----------
+   Aliyah: Sunday ראשון … Friday שישי, Shabbat שביעי (to the end of the parsha), of the coming Shabbat's parsha by the
+   Israeli calendar, as in the Tanach Reader (LEARN_DATA comes from its data). A Shabbat that is a festival has no
+   parsha of its own: that week follows the next parsha. A double parsha gives each parsha's aliyah.
+   Nach Yomi: all of Nach (742 chapters) from Simchat Torah to the day before the next Simchat Torah, in whole
+   chapters, each day about the same number of pesukim.
+   Flashcards: the Verb Atlas account (see acct.js): cards due today and new cards left. On Shabbat the item is the
+   revision of every card seen that week, on the Shabbat sheet (print.js).
+   Ticks are kept by date (TICKS[YYYY-MM-DD][item] = [1 or 0, when]) and merged with the account, newest first. */
+const LD = LEARN_DATA;
+const TANACH = WEBSITE && /github\.io$/.test(location.hostname) ? '/tanach/' : SITE + 'tanach/';
+const VERB_ATLAS = WEBSITE && /github\.io$/.test(location.hostname) ? '/grammar/#cards' : SITE + 'grammar/#cards';
+const ALIYOT = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי'];
+const ALIYOT_EN = ['Rishon', 'Sheni', 'Shlishi', 'Revi’i', 'Chamishi', 'Shishi', 'Shevi’i'];
+const pad2 = n => String(n).padStart(2, '0');
+const isoOf = rd => { const g = gFromRd(rd); return `${g.y}-${pad2(g.m)}-${pad2(g.d)}`; };
+const rdOfIso = s => { const [y, m, d] = s.split('-').map(Number); return rdFromG(y, m, d); };
+const bookHe = b => LD.books[b][0], bookEn = b => LD.books[b][1];
+
+/* ----- the week's parsha and today's aliyah ----- */
+function parshaWeek(rd) {
+  const d = isoOf(rd), i = LD.shabbat.findIndex(x => x[0] >= d); if (i < 0) return null;
+  let j = i; while (j < LD.shabbat.length && !LD.shabbat[j][1]) j++;
+  return { shabbat: LD.shabbat[i][0], hol: LD.shabbat[i][1] ? '' : LD.shabbat[i][2], ids: j < LD.shabbat.length ? LD.shabbat[j][1] : [] };
+}
+function aliyahRange(id, n) {
+  const [he, en, b, , , c2, v2, al] = LD.parshiot[id], [c, v] = al[n];
+  let ec = c2, ev = v2;
+  if (al[n + 1]) { [ec, ev] = al[n + 1]; if (--ev < 1) { ec--; ev = LD.books[b][2][ec - 1]; } }
+  return { id, he, en, book: b, c, v, ec, ev };
+}
+function aliyahFor(rd) { const w = parshaWeek(rd); if (!w) return null; const n = dow(rd); return { n, week: w, parts: w.ids.map(id => aliyahRange(id, n)) }; }
+const rangeEn = p => `${bookEn(p.book)} ${p.c}:${p.v}–${p.ec === p.c ? p.ev : p.ec + ':' + p.ev}`;
+const rangeHe = p => `${bookHe(p.book)} ${gematria(p.c)}:${gematria(p.v)}–${p.ec === p.c ? '' : gematria(p.ec) + ':'}${gematria(p.ev)}`;
+
+/* ----- Nach Yomi ----- */
+const NACH = []; for (const b of LD.nach) LD.books[b][2].forEach((n, i) => NACH.push({ b, c: i + 1, n }));
+const NACH_TOTAL = NACH.reduce((s, x) => s + x.n, 0);
+const simchatTorah = hy => rdFromHeb(hy, 7, P.israel ? 22 : 23);
+const _plans = {};
+function nachCycle(rd) {
+  let hy = hebFromRd(rd).y; if (rd < simchatTorah(hy)) hy--;
+  const start = simchatTorah(hy), end = simchatTorah(hy + 1) - 1, days = end - start + 1, key = start + ':' + days;
+  if (!_plans[key]) {
+    const plan = []; let i = 0, cum = 0;
+    for (let d = 0; d < days; d++) {
+      const target = NACH_TOTAL * (d + 1) / days, left = days - d - 1, from = i;
+      while (i < NACH.length && (i === from || cum + NACH[i].n / 2 <= target) && NACH.length - (i + 1) >= left) { cum += NACH[i].n; i++; }
+      plan.push([from, i]);
+    }
+    _plans[key] = plan;
+  }
+  return { start, end, days, plan: _plans[key], hy };
+}
+function nachFor(rd) {
+  const cy = nachCycle(rd), [a, z] = cy.plan[rd - cy.start], chs = NACH.slice(a, z);
+  return { day: rd - cy.start + 1, days: cy.days, chs, pesukim: chs.reduce((s, x) => s + x.n, 0) };
+}
+function nachLabel(chs, he) {
+  const parts = []; let cur = null;
+  for (const x of chs) { if (!cur || cur.b !== x.b) parts.push(cur = { b: x.b, a: x.c, z: x.c }); else cur.z = x.c; }
+  return parts.map(p => he ? `${bookHe(p.b)} ${gematria(p.a)}${p.z !== p.a ? '–' + gematria(p.z) : ''}` : `${bookEn(p.b)} ${p.a}${p.z !== p.a ? '–' + p.z : ''}`).join(he ? ' · ' : '; ');
+}
+
+/* ----- ticks ----- */
+let TICKS = lsGet('zmanim.ticks', {}) || {};
+function saveTicks(note = true) {
+  const cut = isoOf(todayRd() - 400); for (const d in TICKS) if (d < cut) delete TICKS[d];
+  lsSet('zmanim.ticks', TICKS); if (note) acctNote();
+}
+function mergeTicks(a, b) {
+  const out = JSON.parse(JSON.stringify(a || {}));
+  for (const d in b || {}) for (const k in b[d] || {}) { const x = (out[d] || {})[k], y = b[d][k]; if (Array.isArray(y) && (!x || y[1] > x[1])) (out[d] = out[d] || {})[k] = y; }
+  return out;
+}
+const ticked = (iso, k) => !!(TICKS[iso] && TICKS[iso][k] && TICKS[iso][k][0]);
+function setTick(iso, k, on) { (TICKS[iso] = TICKS[iso] || {})[k] = [on ? 1 : 0, Date.now()]; saveTicks(); }
+
+/* ----- flashcards from the Verb Atlas ----- */
+function cardsInfo(rd) {
+  const iso = isoOf(rd), shab = dow(rd) === 6, today = iso === isoOf(todayRd());
+  if (!VA) return { shab, none: true };
+  if (shab) return { shab };
+  const t = VA.today && VA.today.day === iso ? VA.today : null;
+  const auto = !!(t && t.ready === 0 && t.studied > 0);
+  return { today, t, dueN: VA.dueN, newLeft: VA.newLeft, auto, list: today ? VA.due.slice(0, 40).filter(([id]) => VA.text[id]).map(([id]) => VA.text[id]) : [] };
+}
+// the week's cards, most in need of revision first: the hardest last rating, then the most often rated
+function weekCards(iso) {
+  if (!VA) return [];
+  const w = VA.week[weekSunday(new Date(Date.parse(iso + 'T12:00:00')))] || [];
+  return w.filter(x => VA.text[x[0]]).sort((a, b) => a[2] - b[2] || b[3] - a[3] || a[1] - b[1]).map(x => ({ id: x[0], en: VA.text[x[0]][0], he: VA.text[x[0]][1], r: x[2] }));
+}
+
+/* ----- the checklist for a day ----- */
+function dailyItems(rd) {
+  const iso = isoOf(rd), al = aliyahFor(rd), nach = nachFor(rd), ci = cardsInfo(rd), items = [];
+  if (al) {
+    const n = al.n;
+    items.push({ k: 'aliyah', he: 'עליית היום · ' + ALIYOT[n], en: (n === 6 ? 'Shevi’i, to the end of the parsha' : ALIYOT_EN[n]),
+      lines: al.parts.map(p => ({ he: 'פרשת ' + p.he, en: rangeEn(p), href: `${TANACH}#parsha-${p.id}-${p.c}-${p.v}` })),
+      note: al.week.hol ? `This Shabbat is ${al.week.hol}, so this week follows the next parsha.` : '' });
+  }
+  if (ci.shab) {
+    const wc = weekCards(iso);
+    items.push({ k: 'cards', he: 'חזרה על הכרטיסיות', en: 'Revise this week’s flashcards', lines: [{ en: VA ? (wc.length ? `${wc.length} card${wc.length === 1 ? '' : 's'} seen this week, on the Shabbat sheet` : 'No cards studied this week') : 'Connect the Verb Atlas in your account to list them' }], href: '#shabbat' });
+  } else {
+    const t0 = todayRd();
+    const l = ci.none ? 'Connect the Verb Atlas in your account to see what’s due'
+      : rd !== t0 ? (rd < t0 ? 'The day’s cards in the Verb Atlas' : 'What’s due shows here on the day')
+      : ci.t ? (ci.t.ready ? `${ci.t.ready} ready now · ${ci.t.studied} studied today` : ci.t.studied ? `All done: ${ci.t.studied} studied today` : 'Nothing due')
+      : `${ci.dueN} due today${ci.newLeft ? ` · up to ${ci.newLeft} new` : ''}`;
+    items.push({ k: 'cards', he: 'כרטיסיות', en: 'Today’s Hebrew flashcards', lines: [{ en: l, href: VERB_ATLAS, link: 'Study in the Verb Atlas' }], auto: ci.auto, list: ci.list || [] });
+  }
+  items.push({ k: 'nach', he: 'נ״ך יומי', en: `Nach Yomi · day ${nach.day} of ${nach.days}`,
+    lines: [{ he: nachLabel(nach.chs, true), en: nachLabel(nach.chs, false) + ` · ${nach.pesukim} pesukim`, href: `${TANACH}#${nach.chs[0].b}-${nach.chs[0].c}` }] });
+  for (const it of items) it.done = !!(ticked(iso, it.k) || (it.auto && !(TICKS[iso] && TICKS[iso][it.k])));
+  return items;
+}
+
+/* ----- drawing it ----- */
+let dailyRd = null;
+function chkItemHtml(it, iso, compact) {
+  const lines = it.lines.map(l => `<div class="cl">${l.he ? `<bdi class="he">${esc(l.he)}</bdi>${l.en ? ' · ' : ''}` : ''}${l.en ? esc(l.en) : ''}${l.href && !compact ? ` <a href="${l.href}"${l.href[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${l.link || (l.href[0] === '#' ? 'Open' : 'Open in the Tanach Reader')} →</a>` : ''}</div>`).join('');
+  const list = !compact && it.list && it.list.length ? `<details class="clist"><summary>Today’s cards (${it.list.length})</summary><table class="ctab">${it.list.map(([en, he]) => `<tr><td>${esc(en)}</td><td class="he" dir="rtl">${esc(he)}</td></tr>`).join('')}</table></details>` : '';
+  return `<li class="ci${it.done ? ' done' : ''}"><button class="cbox" data-tick="${it.k}" data-iso="${iso}" aria-pressed="${it.done}" aria-label="${esc(it.en)}: ${it.done ? 'done' : 'not done'}">${it.done ? '✓' : ''}</button>
+    <div class="cbody"><div class="cn">${L(it.he)} <span class="cen">${esc(it.en)}</span></div>${lines}${it.note && !compact ? `<div class="cl small mute">${esc(it.note)}</div>` : ''}${it.href && !compact ? `<a class="small" href="${it.href}">Open the Shabbat sheet →</a>` : ''}${list}</div></li>`;
+}
+// the card on the Today page
+function dailyCard(rd) {
+  const iso = isoOf(rd), items = dailyItems(rd), n = items.filter(i => i.done).length;
+  return `<section class="dcard" id="dcard"><div class="dch"><h2>${txt('לימוד יומי')}</h2><span class="small mute">${n} of ${items.length} done</span><a class="small" href="#daily">Open the checklist →</a></div>
+    <ul class="chk compact">${items.map(i => chkItemHtml(i, iso, true)).join('')}</ul></section>`;
+}
+function renderDaily() {
+  const t = todayRd(); if (dailyRd == null) dailyRd = t;
+  const rd = dailyRd, iso = isoOf(rd), items = dailyItems(rd), n = items.filter(i => i.done).length;
+  const wk = []; const sun = rd - dow(rd);
+  for (let d = sun; d < sun + 7; d++) { const its = dailyItems(d), k = its.filter(i => i.done).length; wk.push(`<button class="wkd${d === rd ? ' sel' : ''}${d === t ? ' today' : ''}" data-drd="${d}"><span>${d === sun + 6 ? txt('שבת') : gDate(d, { weekday: 'short' })}</span><b>${gFromRd(d).d}</b><i class="dots">${its.map(i => `<s class="${i.done ? 'on' : ''}"></s>`).join('')}</i><span class="sr">${k} of ${its.length} done</span></button>`); }
+  const acct = !WEBSITE ? `<p class="small mute">Open the website to sign in and see your flashcards: <a href="${SITE}zmanim/#daily" target="_blank" rel="noopener">rafidavidneville-code.github.io/zmanim</a></p>`
+    : ACCT.main ? `<p class="small mute">Signed in as ${esc(ACCT.main.email || '')}${acctState === 'syncing' ? ' · syncing…' : SYNC.at ? ' · synced ' + ago(SYNC.at) : ''}${ACCT.va ? '' : ' · <button class="linkbtn" id="acctBtn2">Connect the Verb Atlas</button>'}</p>`
+    : `<p class="small mute"><button class="linkbtn" id="acctBtn2">Sign in</button> to keep your ticks on every device and see your Verb Atlas flashcards.</p>`;
+  $('#v-daily').innerHTML = `<div class="dhead"><div><h1>${txt('לימוד יומי')}</h1>
+      <div class="ddate">${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long' })} · <bdi class="he">${hebFull(rd)}</bdi>${rd === t ? ' · today' : ''}</div></div>
+      <div class="dnav"><button class="btn" data-dstep="-1" aria-label="Previous day">←</button>${rd !== t ? '<button class="btn" data-dstep="0">Today</button>' : ''}<button class="btn" data-dstep="1" aria-label="Next day">→</button></div></div>
+    <div class="wk" aria-label="This week">${wk.join('')}</div>
+    <p class="dprog"><b>${n} of ${items.length}</b> done${n === items.length ? ' · כל הכבוד!' : ''}</p>
+    <ul class="chk">${items.map(i => chkItemHtml(i, iso, false)).join('')}</ul>
+    <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, this week’s flashcards and Shabbat’s נ״ך יומי, in at most 4 pages.</span></div>
+    ${acct}
+    ${installHtml()}
+    <details class="dremind"><summary>A daily reminder on your phone</summary>
+      <p class="small">Your phone’s calendar can remind you every day. Choose a time, then add the reminder to Google Calendar (Android) or download it for any calendar app.</p>
+      <div class="arow"><label class="small">Time <input type="time" id="remT" value="${esc(lsGet('zmanim.remT', '20:00'))}"></label>
+      <button class="btn" data-remind="g">Add to Google Calendar</button><button class="btn" data-remind="ics">Download (.ics)</button></div></details>`;
+}
+/* ----- on the home screen: the checklist installs as its own app (zmanim/daily/) ----- */
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshDaily(); });
+addEventListener('appinstalled', () => { installEvt = null; refreshDaily(); });
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function installHtml() {
+  if (window.ZDAILY && standalone()) return '';
+  if (!WEBSITE) return '';
+  if (!window.ZDAILY) return `<p class="small"><a href="daily/#daily">Put this checklist on your phone’s home screen →</a> It opens as its own app, straight to today’s list.</p>`;
+  return `<div class="dinstall"><p class="small"><b>On your home screen:</b> ${installEvt ? '' : 'in Chrome, tap ⋮ and then “Add to Home screen” (or “Install app”). '}The checklist then opens as its own app, with its own icon.</p>${installEvt ? '<button class="btn pri" id="dInstall">Add to home screen</button>' : ''}</div>`;
+}
+document.addEventListener('click', async e => { const b = e.target.closest('#dInstall'); if (b && installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (x) {} installEvt = null; refreshDaily(); } });
+function refreshDaily() {
+  if ($('#v-daily') && $('#v-daily').classList.contains('on')) renderDaily();
+  const c = $('#dcard'); if (c) c.outerHTML = dailyCard(todayRd());
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.tick) { const it = dailyItems(rdOfIso(d.iso)).find(i => i.k === d.tick); setTick(d.iso, d.tick, !(it && it.done)); refreshDaily(); }
+  else if (d.dstep != null) { dailyRd = d.dstep === '0' ? todayRd() : dailyRd + +d.dstep; renderDaily(); }
+  else if (d.drd) { dailyRd = +d.drd; renderDaily(); }
+  else if (b.id === 'acctBtn2') openAcct();
+  else if (d.remind) {
+    const tm = ($('#remT') || {}).value || '20:00'; lsSet('zmanim.remT', tm);
+    const ev = { id: 'daily-reminder', title: 'לימוד יומי · daily learning', date: isoOf(todayRd()), start: tm, end: '', allDay: false, repeat: 'daily', alert: 0,
+      notes: 'Today’s aliyah, flashcards and Nach Yomi: ' + SITE + 'zmanim/daily/' };
+    if (d.remind === 'g') window.open(gcalUrl(ev), '_blank', 'noopener'); else downloadIcs([ev], 'daily-learning.ics');
+  }
+});
+
+
+/* ---------- the Shabbat sheet (#shabbat): at most 4 printed pages ----------
+   1. שביעי of the week's parsha (as in the checklist: to the end of the parsha; both parshiot in a double week), each
+      pasuk in English (left) and Hebrew (right), with רש״י on it in English and Hebrew.
+   2. This week's flashcards from the Verb Atlas, English left and Hebrew right: every card seen Sunday to Shabbat,
+      the ones you found hardest first.
+   3. Shabbat's Nach Yomi, English and Hebrew.
+   The texts come from the Tanach Reader's data files (same site on github.io). To keep to 4 pages the sheet first
+   tightens the type (never below 10pt); then it weighs listing more of the week's flashcards (hardest first) against
+   leaving out the English of רש״י, and then of the Nach (each worth about 30 cards); what was left out is said above
+   the sheet. Hebrew without its English runs the full width of the page. */
+const TDATA = TANACH + 'data/';
+const _tdata = {};
+const tdata = path => _tdata[path] || (_tdata[path] = fetch(TDATA + path).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(e => { delete _tdata[path]; throw e; }));
+// keep only bold and italics; drop the translators' footnotes
+function cleanHtml(h) {
+  const d = document.createElement('div'); d.innerHTML = String(h || '');
+  d.querySelectorAll('.footnote, .footnote-marker, sup').forEach(x => x.remove());
+  d.querySelectorAll('br').forEach(x => x.replaceWith(' '));
+  const walk = n => [...n.childNodes].map(c => c.nodeType === 3 ? esc(c.textContent) : c.nodeType === 1 ? (/^(B|STRONG)$/.test(c.tagName) ? '<b>' + walk(c) + '</b>' : c.tagName === 'I' ? '<i>' + walk(c) + '</i>' : walk(c)) : '').join('');
+  return walk(d).replace(/\s+/g, ' ').trim();
+}
+// the Verb Atlas's verb cards end in "(Biblical Hebrew; Perfect; third person masculine singular)": shortened for print
+const LANG_AB = { 'Biblical Hebrew': 'BH', 'Talmudic Aramaic': 'Aram.', 'Mishnaic Hebrew': 'MH', 'Modern Hebrew': 'Mod.' };
+const PERSON_AB = p => { const m = p.match(/^(first|second|third) person (masculine|feminine|common)? ?(singular|plural)$/); return m ? ({ first: 1, second: 2, third: 3 })[m[1]] + (m[2] ? m[2][0] : 'c') + m[3][0] : p; };
+function cardEn(en) {
+  const m = String(en).match(/^(.*) \(([^;()]+); ([^;()]+); ([^;()]+)\)$/);
+  if (!m || !LANG_AB[m[2]]) return esc(en);
+  return `${esc(m[1])} <span class="pmeta">${esc(LANG_AB[m[2]])} · ${esc(m[3].toLowerCase())} · ${esc(PERSON_AB(m[4]))}</span>`;
+}
+const PAPER = { a4: [190, 277], letter: [195.9, 259.4] };   // the printable area in mm (10 mm margins)
+const MM = 96 / 25.4;
+let SHEET = null;   // { rd, parts, nach, cards } once loaded
+
+async function loadShabbat(rd) {
+  const al = aliyahFor(rd), nach = nachFor(rd), books = new Set();
+  for (const p of al ? al.parts : []) books.add(p.book);
+  const need = []; for (const b of books) need.push(`text/${b}.json`, `rashi/${b}.json`, `rashi-en/${b}.json`);
+  for (const b of new Set(nach.chs.map(x => x.b))) need.push(`text/${b}.json`);
+  const got = {}; await Promise.all(need.map(async p => { got[p] = await tdata(p); }));
+  const parts = (al ? al.parts : []).map(p => {
+    const t = got[`text/${p.book}.json`], rh = got[`rashi/${p.book}.json`], re = got[`rashi-en/${p.book}.json`], vs = [];
+    for (let c = p.c; c <= p.ec; c++) for (let v = c === p.c ? p.v : 1; v <= (c === p.ec ? p.ev : LD.books[p.book][2][c - 1]); v++)
+      vs.push({ c, v, he: cleanHtml(t.he[c - 1][v - 1]), en: cleanHtml(t.en[c - 1][v - 1]), rhe: ((rh[c - 1] || [])[v - 1] || []).map(cleanHtml), ren: ((re[c - 1] || [])[v - 1] || []).map(cleanHtml) });
+    return Object.assign({}, p, { vs });
+  });
+  const nv = nach.chs.map(x => { const t = got[`text/${x.b}.json`]; return { b: x.b, c: x.c, vs: t.he[x.c - 1].map((h, i) => ({ v: i + 1, he: cleanHtml(h), en: cleanHtml(t.en[x.c - 1][i]) })) }; });
+  return { rd, al, parts, nach, nv, cards: weekCards(isoOf(rd)) };
+}
+function shabbatHtml(S, o) {
+  const rd = S.rd, cards = S.cards.slice(0, o.cards);
+  const verse = (num, hnum, en, he) => `<div class="pv pa"><div class="pen"><sup>${num}</sup> ${en}</div><div class="phe" dir="rtl" lang="he"><sup>${hnum}</sup> ${he}</div></div>`;
+  const shevii = S.parts.map(p => `<h2 class="pa ph2"><span>${esc(ALIYOT_EN[6])} · ${esc(p.en)} · ${esc(rangeEn(p))}</span><bdi dir="rtl">שביעי · פרשת ${esc(p.he)}</bdi></h2>
+    ${p.vs.map((x, i) => (x.v === 1 || i === 0 ? `<div class="pch pa">${esc(bookEn(p.book))} ${x.c} · <bdi dir="rtl">${esc(bookHe(p.book))} ${gematria(x.c)}</bdi></div>` : '')
+      + verse(x.v, gematria(x.v), x.en, x.he)
+      + (x.rhe.length && !o.noRashi ? `<div class="pr${o.noRashiEn ? ' pr1' : ''} pa">${o.noRashiEn ? '' : `<div class="pen"><span class="plab">Rashi</span> ${x.ren.join(' ')}</div>`}<div class="phe" dir="rtl" lang="he"><span class="plab">רש״י</span> ${x.rhe.join(' ')}</div></div>` : '')).join('')}`).join('');
+  const cardsHtml = S.cards.length ? `<h2 class="pa ph2"><span>This week’s flashcards${cards.length < S.cards.length ? ` · ${cards.length} of ${S.cards.length}, hardest first` : ` · ${S.cards.length}`}</span><bdi dir="rtl">חזרה על הכרטיסיות</bdi></h2>
+    <table class="pcards"><tbody>${cards.map(c => `<tr class="pa"><td class="pen">${cardEn(c.en)}</td><td class="phe" dir="rtl" lang="he">${esc(c.he)}</td></tr>`).join('')}</tbody></table>` : '';
+  const nach = `<h2 class="pa ph2"><span>Nach Yomi · ${esc(nachLabel(S.nach.chs, false))}</span><bdi dir="rtl">נ״ך יומי · ${esc(nachLabel(S.nach.chs, true))}</bdi></h2>
+    ${S.nv.map(ch => `<div class="pch pa">${esc(bookEn(ch.b))} ${ch.c} · <bdi dir="rtl">${esc(bookHe(ch.b))} ${gematria(ch.c)}</bdi></div>` + (o.noNachEn
+      ? `<p class="prun pa psplit phe" dir="rtl" lang="he">${ch.vs.map(x => `<sup>${gematria(x.v)}</sup> ${x.he}`).join(' ')}</p>`
+      : ch.vs.map(x => verse(x.v, gematria(x.v), x.en, x.he)).join(''))).join('')}`;
+  const ph = S.al && S.al.parts.length ? 'שבת פרשת ' + S.al.parts.map(p => p.he).join('־') : 'שבת';
+  return `<header class="phead pa"><bdi dir="rtl" class="pt">${esc(ph)}</bdi><span>${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · <bdi dir="rtl">${esc(hebFull(rd))}</bdi></span></header>
+    ${shevii}${cardsHtml}${nach}`;
+}
+// how many pages the sheet takes: each row stays whole, and a heading stays with the row after it
+function countPages(el, paper) {
+  const PH = PAPER[paper][1] * MM * 0.975, atoms = [...el.querySelectorAll('.pa')], top0 = el.getBoundingClientRect().top;
+  let pageTop = 0, pages = 1;
+  for (let i = 0; i < atoms.length; i++) {
+    const r = atoms[i].getBoundingClientRect(), top = r.top - top0;
+    let bot = r.bottom - top0;
+    if (atoms[i].classList.contains('ph2') && atoms[i + 1]) bot = atoms[i + 1].getBoundingClientRect().bottom - top0;
+    if (atoms[i].classList.contains('psplit')) { if (bot - pageTop > PH) { if (top - pageTop > PH * 0.9) { pages++; pageTop = top; } while (bot - pageTop > PH) { pages++; pageTop += PH; } } continue; }
+    if (bot - pageTop > PH && top > pageTop) { pages++; pageTop = top; }
+  }
+  return pages;
+}
+const LEVELS = [[11.5, 10.5, 1.4], [11, 10, 1.35], [10.5, 10, 1.3], [10, 10, 1.25]];   // [text pt, רש״י and cards pt, line height]
+// Fit to 4 pages: first smaller type (down to 10pt). Then each way of shortening is tried with the most flashcards that
+// fit, and the best is kept: the English of רש״י and of the Nach are each worth about 30 cards, רש״י itself far more.
+const CUTS = [[{}, 60], [{ noRashiEn: 1 }, 30], [{ noRashiEn: 1, noNachEn: 1 }, 0], [{ noRashiEn: 1, noNachEn: 1, noRashi: 1 }, -500]];
+function fitSheet(S, paper) {
+  const el = $('#psheet'), [w] = PAPER[paper]; el.style.width = w + 'mm';
+  const tryIt = o => { const [b, r, lh] = LEVELS[o.lvl]; el.style.setProperty('--pb', b + 'pt'); el.style.setProperty('--pr', r + 'pt'); el.style.setProperty('--plh', lh); el.innerHTML = shabbatHtml(S, o); return countPages(el, paper); };
+  const all = S.cards.length, last = LEVELS.length - 1;
+  for (let lvl = 0; lvl < LEVELS.length; lvl++) { const o = { lvl, cards: all }; const n = tryIt(o); if (n <= 4) return Object.assign(o, { pages: n }); }
+  let best = null, bestScore = -Infinity;
+  for (const [cut, worth] of CUTS) {
+    const base = Object.assign({ lvl: last }, cut);
+    if (tryIt(Object.assign({}, base, { cards: 0 })) > 4) continue;
+    let lo = 0, hi = all;                     // the most flashcards that still fit
+    while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (tryIt(Object.assign({}, base, { cards: mid })) <= 4) lo = mid; else hi = mid - 1; }
+    if (lo + worth > bestScore) { bestScore = lo + worth; best = Object.assign({}, base, { cards: lo }); }
+    if (lo === all) break;                   // every card fits: cutting more would only lose text
+  }
+  if (!best) best = { lvl: last, cards: 0, noRashiEn: 1, noNachEn: 1, noRashi: 1 };
+  best.pages = tryIt(best); return best;
+}
+function shabbatRd() { const t = todayRd(); return t + (6 - dow(t)); }
+async function renderShabbat() {
+  const rd = shabbatRd(), paper = lsGet('zmanim.paper', P.loc.tz === 'America/New_York' || /^America\//.test(P.loc.tz) ? 'letter' : 'a4');
+  $('#v-shabbat').innerHTML = `<div class="pbar"><a class="btn" href="#daily">← Checklist</a><button class="btn pri" id="pPrint" disabled>Print</button>
+      <label class="small">Paper <select id="pPaper"><option value="a4" ${paper === 'a4' ? 'selected' : ''}>A4</option><option value="letter" ${paper === 'letter' ? 'selected' : ''}>Letter</option></select></label>
+      <span class="small" id="pInfo">Getting the texts…</span></div>
+    <p class="small mute" id="pCut"></p>
+    <div class="pwrap"><article class="psheet" id="psheet"></article></div>`;
+  if (!WEBSITE) { $('#pInfo').textContent = 'The texts come from the Tanach Reader, which this preview can’t reach.'; $('#pCut').innerHTML = `Open the sheet on the website: <a href="${SITE}zmanim/#shabbat" target="_blank" rel="noopener">rafidavidneville-code.github.io/zmanim/#shabbat</a>`; return; }
+  try {
+    if (!SHEET || SHEET.rd !== rd) SHEET = await loadShabbat(rd);
+    SHEET.cards = weekCards(isoOf(rd));
+  } catch (e) { $('#pInfo').textContent = 'Couldn’t get the texts from the Tanach Reader. Check your connection and try again.'; return; }
+  if (!$('#psheet')) return;
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const o = fitSheet(SHEET, paper), cut = [];
+  if (o.cards < SHEET.cards.length) cut.push(`${SHEET.cards.length - o.cards} of this week’s ${SHEET.cards.length} flashcards (the easiest)`);
+  if (o.noRashi) cut.push('רש״י'); else if (o.noRashiEn) cut.push('the English of רש״י');
+  if (o.noNachEn) cut.push('the English of the Nach');
+  $('#pInfo').textContent = `${o.pages} page${o.pages === 1 ? '' : 's'} · ${paper === 'a4' ? 'A4' : 'Letter'} · type ${LEVELS[o.lvl][0]}pt`;
+  $('#pCut').innerHTML = (o.pages > 4 ? 'Even shortened, this week’s sheet runs to ' + o.pages + ' pages. ' : '')
+    + (cut.length ? txt('To fit 4 pages, left out: ' + cut.join(', ') + '.') : '')
+    + (!VA ? ' Connect the Verb Atlas in your account to add this week’s flashcards.' : !SHEET.cards.length ? ' No flashcards were studied this week.' : '');
+  $('#pPrint').disabled = false;
+  let ps = $('#pgsize'); if (!ps) { ps = document.createElement('style'); ps.id = 'pgsize'; document.head.appendChild(ps); }
+  ps.textContent = `@page{size:${paper === 'a4' ? 'A4' : 'letter'};margin:10mm}`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id === 'pPrint') window.print(); });
+document.addEventListener('change', e => { if (e.target.id === 'pPaper') { lsSet('zmanim.paper', e.target.value); renderShabbat(); } });
+
+
+/* ---------- start ---------- */
+booted = true;
+noteSettings(false);
+adoptSignIns();
+acctChanged(true);
 setInterval(() => { if ($('#v-today').classList.contains('on') && viewRd == null && $('#sheetBg').hidden && !(SKY && SKY.scrub != null)) renderToday(); }, 60000);
 route();
 refreshIfAllowed();
+// your account: bring this device and the account together now, when you come back to the page, and every 10 minutes
+if (ACCT.main) cloudSync(true);
+if (ACCT.va) vaPull().catch(() => {});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (ACCT.main && acctTimer) { clearTimeout(acctTimer); acctTimer = 0; cloudSync(true); } return; }
+  if (ACCT.main && (!SYNC.at || Date.now() - SYNC.at > 60000)) cloudSync(true);
+  if (ACCT.va && (!VA || Date.now() - VA.at > 60000)) vaPull().then(() => refreshDaily()).catch(() => {});
+  refreshDaily();
+});
+setInterval(() => { if (!document.hidden && ACCT.main) cloudSync(true); }, 600000);
 
 }
 </script>

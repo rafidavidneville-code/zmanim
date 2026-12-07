@@ -1,0 +1,16 @@
+{
+  "name": "לימוד יומי · Daily learning",
+  "short_name": "לימוד יומי",
+  "description": "Today's aliyah, Hebrew flashcards and Nach Yomi as a checklist, with the Shabbat sheet to print.",
+  "id": "./",
+  "start_url": "./#daily",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1b4aa0",
+  "icons": [
+    { "src": "../icons/daily-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../icons/daily-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../icons/daily-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

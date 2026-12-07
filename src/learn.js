@@ -1,0 +1,187 @@
+
+/* ---------- the daily checklist (#daily): today's aliyah, flashcards and Nach Yomi ----------
+   Aliyah: Sunday ראשון … Friday שישי, Shabbat שביעי (to the end of the parsha), of the coming Shabbat's parsha by the
+   Israeli calendar, as in the Tanach Reader (LEARN_DATA comes from its data). A Shabbat that is a festival has no
+   parsha of its own: that week follows the next parsha. A double parsha gives each parsha's aliyah.
+   Nach Yomi: all of Nach (742 chapters) from Simchat Torah to the day before the next Simchat Torah, in whole
+   chapters, each day about the same number of pesukim.
+   Flashcards: the Verb Atlas account (see acct.js): cards due today and new cards left. On Shabbat the item is the
+   revision of every card seen that week, on the Shabbat sheet (print.js).
+   Ticks are kept by date (TICKS[YYYY-MM-DD][item] = [1 or 0, when]) and merged with the account, newest first. */
+const LD = LEARN_DATA;
+const TANACH = WEBSITE && /github\.io$/.test(location.hostname) ? '/tanach/' : SITE + 'tanach/';
+const VERB_ATLAS = WEBSITE && /github\.io$/.test(location.hostname) ? '/grammar/#cards' : SITE + 'grammar/#cards';
+const ALIYOT = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי'];
+const ALIYOT_EN = ['Rishon', 'Sheni', 'Shlishi', 'Revi’i', 'Chamishi', 'Shishi', 'Shevi’i'];
+const pad2 = n => String(n).padStart(2, '0');
+const isoOf = rd => { const g = gFromRd(rd); return `${g.y}-${pad2(g.m)}-${pad2(g.d)}`; };
+const rdOfIso = s => { const [y, m, d] = s.split('-').map(Number); return rdFromG(y, m, d); };
+const bookHe = b => LD.books[b][0], bookEn = b => LD.books[b][1];
+
+/* ----- the week's parsha and today's aliyah ----- */
+function parshaWeek(rd) {
+  const d = isoOf(rd), i = LD.shabbat.findIndex(x => x[0] >= d); if (i < 0) return null;
+  let j = i; while (j < LD.shabbat.length && !LD.shabbat[j][1]) j++;
+  return { shabbat: LD.shabbat[i][0], hol: LD.shabbat[i][1] ? '' : LD.shabbat[i][2], ids: j < LD.shabbat.length ? LD.shabbat[j][1] : [] };
+}
+function aliyahRange(id, n) {
+  const [he, en, b, , , c2, v2, al] = LD.parshiot[id], [c, v] = al[n];
+  let ec = c2, ev = v2;
+  if (al[n + 1]) { [ec, ev] = al[n + 1]; if (--ev < 1) { ec--; ev = LD.books[b][2][ec - 1]; } }
+  return { id, he, en, book: b, c, v, ec, ev };
+}
+function aliyahFor(rd) { const w = parshaWeek(rd); if (!w) return null; const n = dow(rd); return { n, week: w, parts: w.ids.map(id => aliyahRange(id, n)) }; }
+const rangeEn = p => `${bookEn(p.book)} ${p.c}:${p.v}–${p.ec === p.c ? p.ev : p.ec + ':' + p.ev}`;
+const rangeHe = p => `${bookHe(p.book)} ${gematria(p.c)}:${gematria(p.v)}–${p.ec === p.c ? '' : gematria(p.ec) + ':'}${gematria(p.ev)}`;
+
+/* ----- Nach Yomi ----- */
+const NACH = []; for (const b of LD.nach) LD.books[b][2].forEach((n, i) => NACH.push({ b, c: i + 1, n }));
+const NACH_TOTAL = NACH.reduce((s, x) => s + x.n, 0);
+const simchatTorah = hy => rdFromHeb(hy, 7, P.israel ? 22 : 23);
+const _plans = {};
+function nachCycle(rd) {
+  let hy = hebFromRd(rd).y; if (rd < simchatTorah(hy)) hy--;
+  const start = simchatTorah(hy), end = simchatTorah(hy + 1) - 1, days = end - start + 1, key = start + ':' + days;
+  if (!_plans[key]) {
+    const plan = []; let i = 0, cum = 0;
+    for (let d = 0; d < days; d++) {
+      const target = NACH_TOTAL * (d + 1) / days, left = days - d - 1, from = i;
+      while (i < NACH.length && (i === from || cum + NACH[i].n / 2 <= target) && NACH.length - (i + 1) >= left) { cum += NACH[i].n; i++; }
+      plan.push([from, i]);
+    }
+    _plans[key] = plan;
+  }
+  return { start, end, days, plan: _plans[key], hy };
+}
+function nachFor(rd) {
+  const cy = nachCycle(rd), [a, z] = cy.plan[rd - cy.start], chs = NACH.slice(a, z);
+  return { day: rd - cy.start + 1, days: cy.days, chs, pesukim: chs.reduce((s, x) => s + x.n, 0) };
+}
+function nachLabel(chs, he) {
+  const parts = []; let cur = null;
+  for (const x of chs) { if (!cur || cur.b !== x.b) parts.push(cur = { b: x.b, a: x.c, z: x.c }); else cur.z = x.c; }
+  return parts.map(p => he ? `${bookHe(p.b)} ${gematria(p.a)}${p.z !== p.a ? '–' + gematria(p.z) : ''}` : `${bookEn(p.b)} ${p.a}${p.z !== p.a ? '–' + p.z : ''}`).join(he ? ' · ' : '; ');
+}
+
+/* ----- ticks ----- */
+let TICKS = lsGet('zmanim.ticks', {}) || {};
+function saveTicks(note = true) {
+  const cut = isoOf(todayRd() - 400); for (const d in TICKS) if (d < cut) delete TICKS[d];
+  lsSet('zmanim.ticks', TICKS); if (note) acctNote();
+}
+function mergeTicks(a, b) {
+  const out = JSON.parse(JSON.stringify(a || {}));
+  for (const d in b || {}) for (const k in b[d] || {}) { const x = (out[d] || {})[k], y = b[d][k]; if (Array.isArray(y) && (!x || y[1] > x[1])) (out[d] = out[d] || {})[k] = y; }
+  return out;
+}
+const ticked = (iso, k) => !!(TICKS[iso] && TICKS[iso][k] && TICKS[iso][k][0]);
+function setTick(iso, k, on) { (TICKS[iso] = TICKS[iso] || {})[k] = [on ? 1 : 0, Date.now()]; saveTicks(); }
+
+/* ----- flashcards from the Verb Atlas ----- */
+function cardsInfo(rd) {
+  const iso = isoOf(rd), shab = dow(rd) === 6, today = iso === isoOf(todayRd());
+  if (!VA) return { shab, none: true };
+  if (shab) return { shab };
+  const t = VA.today && VA.today.day === iso ? VA.today : null;
+  const auto = !!(t && t.ready === 0 && t.studied > 0);
+  return { today, t, dueN: VA.dueN, newLeft: VA.newLeft, auto, list: today ? VA.due.slice(0, 40).filter(([id]) => VA.text[id]).map(([id]) => VA.text[id]) : [] };
+}
+// the week's cards, most in need of revision first: the hardest last rating, then the most often rated
+function weekCards(iso) {
+  if (!VA) return [];
+  const w = VA.week[weekSunday(new Date(Date.parse(iso + 'T12:00:00')))] || [];
+  return w.filter(x => VA.text[x[0]]).sort((a, b) => a[2] - b[2] || b[3] - a[3] || a[1] - b[1]).map(x => ({ id: x[0], en: VA.text[x[0]][0], he: VA.text[x[0]][1], r: x[2] }));
+}
+
+/* ----- the checklist for a day ----- */
+function dailyItems(rd) {
+  const iso = isoOf(rd), al = aliyahFor(rd), nach = nachFor(rd), ci = cardsInfo(rd), items = [];
+  if (al) {
+    const n = al.n;
+    items.push({ k: 'aliyah', he: 'עליית היום · ' + ALIYOT[n], en: (n === 6 ? 'Shevi’i, to the end of the parsha' : ALIYOT_EN[n]),
+      lines: al.parts.map(p => ({ he: 'פרשת ' + p.he, en: rangeEn(p), href: `${TANACH}#parsha-${p.id}-${p.c}-${p.v}` })),
+      note: al.week.hol ? `This Shabbat is ${al.week.hol}, so this week follows the next parsha.` : '' });
+  }
+  if (ci.shab) {
+    const wc = weekCards(iso);
+    items.push({ k: 'cards', he: 'חזרה על הכרטיסיות', en: 'Revise this week’s flashcards', lines: [{ en: VA ? (wc.length ? `${wc.length} card${wc.length === 1 ? '' : 's'} seen this week, on the Shabbat sheet` : 'No cards studied this week') : 'Connect the Verb Atlas in your account to list them' }], href: '#shabbat' });
+  } else {
+    const t0 = todayRd();
+    const l = ci.none ? 'Connect the Verb Atlas in your account to see what’s due'
+      : rd !== t0 ? (rd < t0 ? 'The day’s cards in the Verb Atlas' : 'What’s due shows here on the day')
+      : ci.t ? (ci.t.ready ? `${ci.t.ready} ready now · ${ci.t.studied} studied today` : ci.t.studied ? `All done: ${ci.t.studied} studied today` : 'Nothing due')
+      : `${ci.dueN} due today${ci.newLeft ? ` · up to ${ci.newLeft} new` : ''}`;
+    items.push({ k: 'cards', he: 'כרטיסיות', en: 'Today’s Hebrew flashcards', lines: [{ en: l, href: VERB_ATLAS, link: 'Study in the Verb Atlas' }], auto: ci.auto, list: ci.list || [] });
+  }
+  items.push({ k: 'nach', he: 'נ״ך יומי', en: `Nach Yomi · day ${nach.day} of ${nach.days}`,
+    lines: [{ he: nachLabel(nach.chs, true), en: nachLabel(nach.chs, false) + ` · ${nach.pesukim} pesukim`, href: `${TANACH}#${nach.chs[0].b}-${nach.chs[0].c}` }] });
+  for (const it of items) it.done = !!(ticked(iso, it.k) || (it.auto && !(TICKS[iso] && TICKS[iso][it.k])));
+  return items;
+}
+
+/* ----- drawing it ----- */
+let dailyRd = null;
+function chkItemHtml(it, iso, compact) {
+  const lines = it.lines.map(l => `<div class="cl">${l.he ? `<bdi class="he">${esc(l.he)}</bdi>${l.en ? ' · ' : ''}` : ''}${l.en ? esc(l.en) : ''}${l.href && !compact ? ` <a href="${l.href}"${l.href[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${l.link || (l.href[0] === '#' ? 'Open' : 'Open in the Tanach Reader')} →</a>` : ''}</div>`).join('');
+  const list = !compact && it.list && it.list.length ? `<details class="clist"><summary>Today’s cards (${it.list.length})</summary><table class="ctab">${it.list.map(([en, he]) => `<tr><td>${esc(en)}</td><td class="he" dir="rtl">${esc(he)}</td></tr>`).join('')}</table></details>` : '';
+  return `<li class="ci${it.done ? ' done' : ''}"><button class="cbox" data-tick="${it.k}" data-iso="${iso}" aria-pressed="${it.done}" aria-label="${esc(it.en)}: ${it.done ? 'done' : 'not done'}">${it.done ? '✓' : ''}</button>
+    <div class="cbody"><div class="cn">${L(it.he)} <span class="cen">${esc(it.en)}</span></div>${lines}${it.note && !compact ? `<div class="cl small mute">${esc(it.note)}</div>` : ''}${it.href && !compact ? `<a class="small" href="${it.href}">Open the Shabbat sheet →</a>` : ''}${list}</div></li>`;
+}
+// the card on the Today page
+function dailyCard(rd) {
+  const iso = isoOf(rd), items = dailyItems(rd), n = items.filter(i => i.done).length;
+  return `<section class="dcard" id="dcard"><div class="dch"><h2>${txt('לימוד יומי')}</h2><span class="small mute">${n} of ${items.length} done</span><a class="small" href="#daily">Open the checklist →</a></div>
+    <ul class="chk compact">${items.map(i => chkItemHtml(i, iso, true)).join('')}</ul></section>`;
+}
+function renderDaily() {
+  const t = todayRd(); if (dailyRd == null) dailyRd = t;
+  const rd = dailyRd, iso = isoOf(rd), items = dailyItems(rd), n = items.filter(i => i.done).length;
+  const wk = []; const sun = rd - dow(rd);
+  for (let d = sun; d < sun + 7; d++) { const its = dailyItems(d), k = its.filter(i => i.done).length; wk.push(`<button class="wkd${d === rd ? ' sel' : ''}${d === t ? ' today' : ''}" data-drd="${d}"><span>${d === sun + 6 ? txt('שבת') : gDate(d, { weekday: 'short' })}</span><b>${gFromRd(d).d}</b><i class="dots">${its.map(i => `<s class="${i.done ? 'on' : ''}"></s>`).join('')}</i><span class="sr">${k} of ${its.length} done</span></button>`); }
+  const acct = !WEBSITE ? `<p class="small mute">Open the website to sign in and see your flashcards: <a href="${SITE}zmanim/#daily" target="_blank" rel="noopener">rafidavidneville-code.github.io/zmanim</a></p>`
+    : ACCT.main ? `<p class="small mute">Signed in as ${esc(ACCT.main.email || '')}${acctState === 'syncing' ? ' · syncing…' : SYNC.at ? ' · synced ' + ago(SYNC.at) : ''}${ACCT.va ? '' : ' · <button class="linkbtn" id="acctBtn2">Connect the Verb Atlas</button>'}</p>`
+    : `<p class="small mute"><button class="linkbtn" id="acctBtn2">Sign in</button> to keep your ticks on every device and see your Verb Atlas flashcards.</p>`;
+  $('#v-daily').innerHTML = `<div class="dhead"><div><h1>${txt('לימוד יומי')}</h1>
+      <div class="ddate">${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long' })} · <bdi class="he">${hebFull(rd)}</bdi>${rd === t ? ' · today' : ''}</div></div>
+      <div class="dnav"><button class="btn" data-dstep="-1" aria-label="Previous day">←</button>${rd !== t ? '<button class="btn" data-dstep="0">Today</button>' : ''}<button class="btn" data-dstep="1" aria-label="Next day">→</button></div></div>
+    <div class="wk" aria-label="This week">${wk.join('')}</div>
+    <p class="dprog"><b>${n} of ${items.length}</b> done${n === items.length ? ' · כל הכבוד!' : ''}</p>
+    <ul class="chk">${items.map(i => chkItemHtml(i, iso, false)).join('')}</ul>
+    <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, this week’s flashcards and Shabbat’s נ״ך יומי, in at most 4 pages.</span></div>
+    ${acct}
+    ${installHtml()}
+    <details class="dremind"><summary>A daily reminder on your phone</summary>
+      <p class="small">Your phone’s calendar can remind you every day. Choose a time, then add the reminder to Google Calendar (Android) or download it for any calendar app.</p>
+      <div class="arow"><label class="small">Time <input type="time" id="remT" value="${esc(lsGet('zmanim.remT', '20:00'))}"></label>
+      <button class="btn" data-remind="g">Add to Google Calendar</button><button class="btn" data-remind="ics">Download (.ics)</button></div></details>`;
+}
+/* ----- on the home screen: the checklist installs as its own app (zmanim/daily/) ----- */
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshDaily(); });
+addEventListener('appinstalled', () => { installEvt = null; refreshDaily(); });
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function installHtml() {
+  if (window.ZDAILY && standalone()) return '';
+  if (!WEBSITE) return '';
+  if (!window.ZDAILY) return `<p class="small"><a href="daily/#daily">Put this checklist on your phone’s home screen →</a> It opens as its own app, straight to today’s list.</p>`;
+  return `<div class="dinstall"><p class="small"><b>On your home screen:</b> ${installEvt ? '' : 'in Chrome, tap ⋮ and then “Add to Home screen” (or “Install app”). '}The checklist then opens as its own app, with its own icon.</p>${installEvt ? '<button class="btn pri" id="dInstall">Add to home screen</button>' : ''}</div>`;
+}
+document.addEventListener('click', async e => { const b = e.target.closest('#dInstall'); if (b && installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (x) {} installEvt = null; refreshDaily(); } });
+function refreshDaily() {
+  if ($('#v-daily') && $('#v-daily').classList.contains('on')) renderDaily();
+  const c = $('#dcard'); if (c) c.outerHTML = dailyCard(todayRd());
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.tick) { const it = dailyItems(rdOfIso(d.iso)).find(i => i.k === d.tick); setTick(d.iso, d.tick, !(it && it.done)); refreshDaily(); }
+  else if (d.dstep != null) { dailyRd = d.dstep === '0' ? todayRd() : dailyRd + +d.dstep; renderDaily(); }
+  else if (d.drd) { dailyRd = +d.drd; renderDaily(); }
+  else if (b.id === 'acctBtn2') openAcct();
+  else if (d.remind) {
+    const tm = ($('#remT') || {}).value || '20:00'; lsSet('zmanim.remT', tm);
+    const ev = { id: 'daily-reminder', title: 'לימוד יומי · daily learning', date: isoOf(todayRd()), start: tm, end: '', allDay: false, repeat: 'daily', alert: 0,
+      notes: 'Today’s aliyah, flashcards and Nach Yomi: ' + SITE + 'zmanim/daily/' };
+    if (d.remind === 'g') window.open(gcalUrl(ev), '_blank', 'noopener'); else downloadIcs([ev], 'daily-learning.ics');
+  }
+});
