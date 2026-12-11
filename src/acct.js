@@ -247,6 +247,7 @@ function acctHtml() {
     <div class="arow"><button class="btn" id="aSync">Sync now</button><button class="btn" id="aOut">Sign out</button></div>
     <p class="small mute">This is the same account as the Tanach Reader and the Verb Atlas. Signing in or out here does the same on them, on this device.</p>
     <hr class="ahr">${va}
+    <p class="small"><a href="#widgets" data-close>Widgets for your home screen →</a></p>
     <p class="small mute">Kept in your account: your settings (except your current location), the daily checklist’s ticks and your calendar events. Signing out keeps everything on this device.</p>`;
 }
 function openAcct() { acctMsg = ''; acctNoteMsg = ''; openSheet(`<div class="sh-h"><div><h2 id="sheetT">Your account</h2></div>${closeX}</div><div id="acctBody">${acctHtml()}</div>`); }

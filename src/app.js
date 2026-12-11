@@ -922,6 +922,7 @@ function route() {
   if (h === 'calendar') { v = 'calendar'; fn = renderCal; }
   else if (h === 'daily') { v = 'daily'; fn = renderDaily; }
   else if (h === 'shabbat') { v = 'shabbat'; fn = renderShabbat; }
+  else if (h === 'widgets') { v = 'widgets'; fn = renderWidgets; }
   else if (h === 'learn') { v = 'learn'; fn = renderLearnHome; }
   else if (h.startsWith('learn-') && BYSLUG[h.slice(6)]) { v = 'learn'; const k = BYSLUG[h.slice(6)]; fn = () => renderZman(k); }
   else if (h === 'moadim') { v = 'learn'; fn = () => renderMoadim(null); }
@@ -931,7 +932,7 @@ function route() {
   if (v === 'learn' && pendingScroll) { scrollTo = pendingScroll; pendingScroll = null; }
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
   document.documentElement.classList.toggle('psh', v === 'shabbat');
-  const nv = v === 'shabbat' ? 'daily' : v;   // the Shabbat sheet belongs to לימוד יומי
+  const nv = v === 'shabbat' ? 'daily' : v === 'widgets' ? 'today' : v;   // the Shabbat sheet belongs to לימוד יומי
   document.querySelectorAll('nav a').forEach(a => a.dataset.v === nv ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   current = fn; fn();
   const y = restoreY; restoreY = null;

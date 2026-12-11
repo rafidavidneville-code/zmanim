@@ -63,6 +63,7 @@ async def main():
             for _ in range(3): await pg.click('[data-mon="1"]')
             await pg.wait_for_timeout(300); await check(pg,'calendar Mar')
             await pg.goto(U+'#daily'); await pg.wait_for_timeout(500); await check(pg,'daily checklist')
+            await pg.goto(U+'#widgets'); await pg.wait_for_timeout(400); await check(pg,'widgets page')
             await pg.goto(U+'#learn'); await pg.wait_for_timeout(400); await check(pg,'learn hub')
             slugs = await pg.evaluate("CATS_SLUGS = [...document.querySelectorAll('a.zc')].map(a=>a.getAttribute('href'))")
             for s in slugs:

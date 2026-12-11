@@ -150,6 +150,7 @@ function renderDaily() {
     <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, this week’s flashcards and Shabbat’s נ״ך יומי, all in English and Hebrew, on as few pages as possible.</span></div>
     ${acct}
     ${installHtml()}
+    <p class="small"><a href="#widgets">Widgets for your home screen (Android, iPad) →</a></p>
     <details class="dremind"><summary>A daily reminder on your phone</summary>
       <p class="small">Your phone’s calendar can remind you every day. Choose a time, then add the reminder to Google Calendar (Android) or download it for any calendar app.</p>
       <div class="arow"><label class="small">Time <input type="time" id="remT" value="${esc(lsGet('zmanim.remT', '20:00'))}"></label>
