@@ -38,16 +38,20 @@ const rangeHe = p => `${bookHe(p.book)} ${gematria(p.c)}:${gematria(p.v)}–${p.
 const NACH = []; for (const b of LD.nach) LD.books[b][2].forEach((n, i) => NACH.push({ b, c: i + 1, n }));
 const NACH_TOTAL = NACH.reduce((s, x) => s + x.n, 0);
 const simchatTorah = hy => rdFromHeb(hy, 7, P.israel ? 22 : 23);
+/* Two perakim a day, every day (Shabbat and Yom Tov too), in the order of the books, starting on Simchat Torah, as in
+   Har Etzion's "Two Chapters a Day" (Melachim II 13–14 fell on 30 Dec 2024, day 68 from Simchat Torah 5785). All 742
+   perakim take 371 days. In a leap year (383–385 days to the next Simchat Torah) Nach is finished early, and the days
+   left are for catching up. In an ordinary year (354–355 days) two a day would leave 32 perakim; the last 32 days have
+   a third perek, so it still ends by Simchat Torah (and the dates before then match Har Etzion's). */
 const _plans = {};
 function nachCycle(rd) {
   let hy = hebFromRd(rd).y; if (rd < simchatTorah(hy)) hy--;
   const start = simchatTorah(hy), end = simchatTorah(hy + 1) - 1, days = end - start + 1, key = start + ':' + days;
   if (!_plans[key]) {
-    const plan = []; let i = 0, cum = 0;
+    const extra = Math.max(0, NACH.length - 2 * days), plan = []; let i = 0;
     for (let d = 0; d < days; d++) {
-      const target = NACH_TOTAL * (d + 1) / days, left = days - d - 1, from = i;
-      while (i < NACH.length && (i === from || cum + NACH[i].n / 2 <= target) && NACH.length - (i + 1) >= left) { cum += NACH[i].n; i++; }
-      plan.push([from, i]);
+      const n = 2 + (d >= days - extra ? 1 : 0);
+      const from = Math.min(i, NACH.length); i = Math.min(i + n, NACH.length); plan.push([from, i]);
     }
     _plans[key] = plan;
   }
@@ -114,7 +118,8 @@ function dailyItems(rd) {
     items.push({ k: 'cards', he: 'כרטיסיות', en: 'Today’s Hebrew flashcards', lines: [{ en: l, href: VERB_ATLAS, link: 'Study in the Verb Atlas' }], auto: ci.auto, list: ci.list || [] });
   }
   items.push({ k: 'nach', he: 'נ״ך יומי', en: `Nach Yomi · day ${nach.day} of ${nach.days}`,
-    lines: [{ he: nachLabel(nach.chs, true), en: nachLabel(nach.chs, false) + ` · ${nach.pesukim} pesukim`, href: `${TANACH}#${nach.chs[0].b}-${nach.chs[0].c}` }] });
+    lines: nach.chs.length ? [{ he: nachLabel(nach.chs, true), en: nachLabel(nach.chs, false) + ` · ${nach.pesukim} pesukim`, href: `${TANACH}#${nach.chs[0].b}-${nach.chs[0].c}` }]
+      : [{ en: 'All of Nach is done. Until Simchat Torah, catch up on any perakim you missed.' }] });
   for (const it of items) it.done = !!(ticked(iso, it.k) || (it.auto && !(TICKS[iso] && TICKS[iso][it.k])));
   return items;
 }

@@ -68,7 +68,8 @@ function defaults() {
   const c = guessCity(), pr = PRESETS[c.il ? 'israel' : 'diaspora'], sel = clone(pr.sel);
   sel.candles = ['c' + c.candles];
   return { loc: { name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, israel: c.il, h24: c.country !== 'USA', sel, motzUse: '',
-    cal: { cand: true, chan: true, fast: true, moed: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], spotNames: [], sheetLang: 'both', scheme: 'techelet', mode: 'auto' };
+    cal: { cand: true, chan: true, fast: true, moed: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], spotNames: [], sheetLang: 'both', scheme: 'techelet', mode: 'auto',
+    sheetParts: { shevii: true, rashi: true, divrei: true, cards: true, nach: true } };   // what goes on the Shabbat sheet
 }
 const validTz = tz => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch (e) { return false; } };
 let P = defaults();
@@ -80,6 +81,7 @@ function normalise() {
   if (!Array.isArray(P.spotNames)) P.spotNames = [];
   if (!['both', 'he', 'en'].includes(P.sheetLang)) P.sheetLang = 'both';
   P.cal = Object.assign({}, d.cal, P.cal || {});
+  P.sheetParts = Object.assign({}, d.sheetParts, P.sheetParts || {});
   // older settings kept the מוצאי שבת choice elsewhere
   if (P.sel.havdalah) { if (!P.sel.motzash && MOTZASH_MAP[P.sel.havdalah[0]]) P.sel.motzash = [MOTZASH_MAP[P.sel.havdalah[0]]]; delete P.sel.havdalah; }
   if ('motzash' in P) { if (!P.sel.motzash && MOTZASH_MAP[P.motzash]) P.sel.motzash = [MOTZASH_MAP[P.motzash]]; delete P.motzash; }

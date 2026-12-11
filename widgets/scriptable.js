@@ -75,53 +75,77 @@ async function toggleTick(a, iso, k) {
   return day[k][0];
 }
 
-/* ---------- drawing ---------- */
-const todayIso = tz => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); return p; };
-const ROWS = { small: 5, medium: 5, large: 12, extraLarge: 12 };
-function frame(title, sub, url) {
-  const w = new ListWidget(); w.backgroundColor = BG; w.url = url;
-  w.setPadding(12, 14, 10, 14);
-  const h = w.addStack(); h.centerAlignContent();
-  if (sub) { const s = h.addText(sub); s.font = Font.systemFont(11); s.textColor = SOFT; s.lineLimit = 1; }
+/* ---------- drawing: the זמנים site's look (its תכלת colours, light and dark) ---------- */
+const dyn = (l, d) => Color.dynamic(new Color(l), new Color(d));
+const C = { bg: dyn('#ffffff', '#0c1222'), ink: dyn('#141a2e', '#e8ecf6'), mute: dyn('#5a6278', '#9aa3ba'), tint: dyn('#eef3fc', '#141d36'),
+  line: dyn('#dfe4ef', '#26304a'), field: dyn('#1b4aa0', '#13285c'), sub: dyn('#c9d7f5', '#a9bde8'), blue: dyn('#1b4aa0', '#8fb1ff'),
+  red: dyn('#c22d2d', '#ff7a7a'), onBlue: dyn('#ffffff', '#0c1222') };
+// the site sets names and times in Frank Ruhl Libre; on an iPad the nearest are New Peninim (Hebrew) and Georgia (numbers)
+const HEB = (size, bold) => new Font(bold ? 'NewPeninimMT-Bold' : 'NewPeninimMT', size);
+const NUM = size => new Font('Georgia-Bold', size);
+const todayIso = tz => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const ROWS = { small: 4, medium: 4, large: 7, extraLarge: 7 };
+function text(stack, t, font, color, o = {}) {
+  const x = stack.addText(String(t)); x.font = font; x.textColor = color; x.lineLimit = o.lines || 1;
+  if (o.op != null) x.textOpacity = o.op; if (o.right) x.rightAlignText(); if (o.scale) x.minimumScaleFactor = o.scale;
+  return x;
+}
+function frame(title, l1, l2, url, small) {
+  const w = new ListWidget(); w.backgroundColor = C.bg; w.url = url; w.setPadding(0, 0, 0, 0);
+  const h = w.addStack(); h.backgroundColor = C.field; h.centerAlignContent(); h.setPadding(7, 14, 7, 14);
+  text(h, title, HEB(small ? 17 : 20, true), Color.white());
   h.addSpacer();
-  const t = h.addText(title); t.font = Font.boldSystemFont(14); t.textColor = WHITE; t.lineLimit = 1; t.rightAlignText();
-  w.addSpacer(6);
-  return w;
+  const r = h.addStack(); r.layoutVertically();
+  for (const l of [l1, l2]) if (l) { const row = r.addStack(); row.addSpacer(); text(row, l, Font.systemFont(11), C.sub, { scale: 0.8 }); }
+  const body = w.addStack(); body.layoutVertically(); body.setPadding(5, 9, 0, 9);
+  return { w, body };
 }
-function line(w, left, right, o = {}) {   // a time (or date) on the left, the Hebrew on the right
-  const s = w.addStack(); s.centerAlignContent();
-  if (o.url) s.url = o.url;
-  const size = o.size || 13;
-  if (left) { const a = s.addText(left); a.font = o.bold ? Font.boldMonospacedSystemFont(size) : Font.monospacedSystemFont(size); a.textColor = o.dim ? DIM : WHITE; a.lineLimit = 1; }
-  s.addSpacer(8);
-  const b = s.addText(right); b.font = o.bold ? Font.boldSystemFont(size) : Font.systemFont(size); b.textColor = o.dim ? DIM : (o.soft ? SOFT : WHITE);
-  b.lineLimit = o.lines || 1; b.rightAlignText(); b.minimumScaleFactor = 0.8;
-  w.addSpacer(2);
-}
-function note(w, text) { const t = w.addText(text); t.font = Font.systemFont(12); t.textColor = SOFT; t.rightAlignText(); }
-function foot(w, text) { if (!text) return; w.addSpacer(); const t = w.addText(text); t.font = Font.systemFont(10); t.textColor = SOFT; t.lineLimit = 1; t.rightAlignText(); }
+function sep(body) { const s = body.addStack(); s.size = new Size(0, 1); s.backgroundColor = C.line; }
+function foot(w, t) { w.addSpacer(); if (!t) return; const f = w.addStack(); f.setPadding(0, 14, 8, 14); text(f, t, Font.systemFont(10), C.mute); f.addSpacer(); }
 
 function zmanimWidget(d, fam) {
   const all = d.days, i0 = all.findIndex(x => x.iso === todayIso(d.tz)), now = Date.now();
-  let day = all[i0], next = day.z.findIndex(z => z[2] > now), title = day.he, sub = day.date;
-  if (next < 0 && all[i0 + 1]) { day = all[i0 + 1]; next = 0; title = day.he; sub = 'Tomorrow'; }
-  const w = frame(title, sub, SITE + '#today'), n = ROWS[fam] || 5;
+  let day = all[i0], next = day.z.findIndex(z => z[3] > now), when = day.date;
+  if (next < 0 && all[i0 + 1]) { day = all[i0 + 1]; next = 0; when = 'Tomorrow'; }
+  const { w, body } = frame('זמנים', when, day.hdm, SITE + '#today', fam === 'small'), n = ROWS[fam] || 4, full = fam !== 'small' && fam !== 'medium';
   const from = Math.min(Math.max(0, next - 1), Math.max(0, day.z.length - n));
-  day.z.slice(from, from + n).forEach((z, j) => line(w, z[1], z[0], { bold: from + j === next, dim: next >= 0 && from + j < next, size: fam === 'small' ? 12 : 13 }));
-  foot(w, (day.chips || []).join(' · ') || d.place);
-  const nz = day.z[next]; w.refreshAfterDate = new Date(Math.min(nz ? nz[2] + 60000 : now + 3600000, now + 3600000));
+  day.z.slice(from, from + n).forEach((z, j) => {
+    const k = from + j, isNext = k === next, past = next >= 0 && k < next, op = past ? 0.5 : 1;
+    const r = body.addStack(); r.centerAlignContent(); r.setPadding(full ? 5 : 3, 7, full ? 5 : 3, 7); r.cornerRadius = 8;
+    if (isNext) r.backgroundColor = C.tint;
+    const left = r.addStack(); left.layoutVertically();
+    text(left, fam === 'small' ? z[0].split(' · ')[0] : z[0], HEB(fam === 'small' ? 13 : 15, true), z[4] ? C.red : C.ink, { op, scale: 0.75 });
+    if (full && z[1]) text(left, z[1], Font.systemFont(10), C.mute, { op });
+    r.addSpacer();
+    text(r, z[2], NUM(fam === 'small' ? 15 : 19), isNext ? C.blue : C.ink, { op });
+    if (j < n - 1) sep(body);
+  });
+  if (full) foot(w, [...(day.chips || []).map(c => c[0]), d.place].filter(Boolean).join(' · ')); else w.addSpacer();
+  const nz = day.z[next]; w.refreshAfterDate = new Date(Math.min(nz ? nz[3] + 60000 : now + 3600000, now + 3600000));
   return w;
 }
 function calendarWidget(d, fam) {
   const all = d.days, i0 = all.findIndex(x => x.iso === todayIso(d.tz));
-  const w = frame(all[i0].he, all[i0].date, SITE + '#calendar'), n = Math.max(2, Math.floor((ROWS[fam] || 5) * 0.75));
+  const { w, body } = frame('לוח', all[i0].he, all[i0].date, SITE + '#calendar', fam === 'small'), n = fam === 'small' ? 2 : fam === 'medium' ? 3 : 7;
   let k = 0;
   for (let i = i0; i < all.length && k < n; i++) {
-    const day = all[i], parts = [...(day.chips || []), ...(day.times || []).map(t => t[0] + ' ' + t[1]), ...(day.mine || []).map(m => (m[0] ? m[0] + ' ' : '') + m[1])];
-    if (!parts.length && i !== i0) continue;
-    line(w, i === i0 ? 'Today' : i === i0 + 1 ? 'Tmrw' : day.date.replace(/^\w+ /, ''), parts.join(' · ') || '—', { bold: i === i0, lines: fam === 'small' ? 1 : 2, size: 12 });
+    const day = all[i], chips = day.chips || [], red = chips.some(c => c[1]);
+    const more = [...(day.times || []).map(t => t[0] + ' ' + t[1]), ...(day.mine || []).map(m => (m[0] ? m[0] + ' ' : '') + m[1])];
+    if (!chips.length && !more.length && i !== i0) continue;
+    if (k) sep(body);
+    const r = body.addStack(); r.centerAlignContent(); r.setPadding(3, 4, 3, 6); r.cornerRadius = 8;
+    if (i === i0) r.backgroundColor = C.tint;
+    const db = r.addStack(); db.layoutVertically(); db.size = new Size(34, 0);
+    const a = db.addStack(); a.addSpacer(); text(a, i === i0 ? 'TODAY' : day.wd.toUpperCase(), Font.semiboldSystemFont(8), i === i0 ? C.blue : C.mute); a.addSpacer();
+    const b = db.addStack(); b.addSpacer(); text(b, day.dn, NUM(17), i === i0 ? C.blue : C.ink); b.addSpacer();
+    r.addSpacer(6);
+    const c = r.addStack(); c.layoutVertically();
+    text(c, chips.length ? chips.map(x => x[0]).join(' · ') : day.hdm, HEB(14, true), red ? C.red : C.ink, { scale: 0.8 });
+    if (more.length) text(c, more.join(' · '), Font.systemFont(11), C.mute, { lines: fam === 'small' ? 1 : 2 });
+    r.addSpacer();
     k++;
   }
+  w.addSpacer();
   w.refreshAfterDate = new Date(Date.now() + 3 * 3600000);
   return w;
 }
@@ -129,21 +153,34 @@ function limudWidget(d, fam, ticks) {
   const iso = todayIso(d.tz), day = d.days.find(x => x.iso === iso), items = day.limud || [];
   const on = k => !!(ticks && ticks.data && ticks.data[iso] && ticks.data[iso][k] && ticks.data[iso][k][0]);
   const done = items.filter(x => on(x[0])).length;
-  const w = frame('לימוד יומי', `${done} / ${items.length}`, SITE + '#daily');
-  for (const [k, he, en] of items) {
-    const url = fam === 'small' ? null : `scriptable:///run/${encodeURIComponent(Script.name())}?tick=${k}&iso=${iso}`;
-    line(w, on(k) ? '☑' : '☐', he, { url, bold: true, size: 14 });
-    if (fam !== 'small') line(w, '', en, { url, soft: true, size: 11, lines: 1 });
-  }
-  foot(w, fam === 'small' ? day.he : day.date + ' · ' + day.he + ' · tap one to tick it');
+  const small = fam === 'small', medium = fam === 'medium';
+  const { w, body } = frame('לימוד יומי', small ? `${done}/${items.length}` : (done === items.length && done ? 'כל הכבוד! ' : '') + `${done} of ${items.length} done`, small ? '' : day.hdm, SITE + '#daily', small);
+  items.forEach(([k, he, en], j) => {
+    const ok = on(k), url = fam === 'small' ? null : `scriptable:///run/${encodeURIComponent(Script.name())}?tick=${k}&iso=${iso}`;
+    if (j) body.addSpacer(4);
+    const r = body.addStack(); r.centerAlignContent(); r.setPadding(small || medium ? 5 : 7, 8, small || medium ? 5 : 7, 8); r.cornerRadius = 10; r.borderWidth = 1; r.borderColor = C.line;
+    r.backgroundColor = ok ? C.tint : C.bg; if (url) r.url = url;
+    const box = r.addStack(); box.size = new Size(20, 20); box.cornerRadius = 6; box.centerAlignContent();
+    if (ok) { box.backgroundColor = C.blue; text(box, '✓', Font.boldSystemFont(13), C.onBlue); } else { box.borderWidth = 2; box.borderColor = C.blue; }
+    r.addSpacer(8);
+    if (medium) {   // the name, then what to learn, on one line
+      text(r, he, HEB(14, true), ok ? C.mute : C.ink); r.addSpacer(8); text(r, en, Font.systemFont(11), C.mute, { scale: 0.85 });
+    } else {
+      const c = r.addStack(); c.layoutVertically();
+      text(c, he, HEB(small ? 13 : 15, true), ok ? C.mute : C.ink, { scale: 0.8 });
+      if (!small) text(c, en, Font.systemFont(11), C.mute, { lines: 2 });
+    }
+    r.addSpacer();
+  });
+  foot(w, fam === 'small' ? '' : day.date + ' · tap one to tick it');
   w.refreshAfterDate = new Date(Date.now() + 1800000);
   return w;
 }
-function messageWidget(text) { const w = frame('זמנים', '', SITE); note(w, text); return w; }
+function messageWidget(t) { const { w, body } = frame('זמנים', '', '', SITE); body.setPadding(10, 14, 0, 14); text(body, t, Font.systemFont(13), C.ink, { lines: 5 }); w.addSpacer(); return w; }
 
 function build(kind, fam, c) {
   const d = c.widget && c.widget.data;
-  if (!d || !d.days || !d.days.length) return messageWidget('Open the זמנים app on this device once while signed in; it saves what this widget shows.');
+  if (!d || !d.days || !d.days.length || (d.v || 1) < 2) return messageWidget('Open the זמנים app on this device once while signed in; it saves what this widget shows.');
   if (!d.days.some(x => x.iso === todayIso(d.tz))) return messageWidget('Open the זמנים app to bring this widget up to date.');
   return kind === 'calendar' ? calendarWidget(d, fam) : kind === 'limud' ? limudWidget(d, fam, c.ticks) : zmanimWidget(d, fam);
 }

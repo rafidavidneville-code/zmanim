@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the same, dark -->
+<resources>
+    <color name="bg">#0C1222</color>
+    <color name="ink">#E8ECF6</color>
+    <color name="mute">#9AA3BA</color>
+    <color name="tint">#141D36</color>
+    <color name="line">#26304A</color>
+    <color name="field">#13285C</color>
+    <color name="fieldSub">#A9BDE8</color>
+    <color name="blue">#8FB1FF</color>
+    <color name="red">#FF7A7A</color>
+    <color name="redT">#3A1820</color>
+    <color name="onBlue">#0C1222</color>
+</resources>

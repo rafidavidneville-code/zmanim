@@ -7,25 +7,29 @@
    computer elsewhere doesn't give your widgets its own location's times. */
 const WIDGET_DAYS = 30;
 const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
+// one day, as the widgets draw it (format 2):
+//   z: [[names, opinions, time, ms, special]] — one entry per box of the Today page (zmanim at the same minute share it)
+//   chips: [[text, red]] — Shabbat, chagim, fasts (red, as on the Today page) and the like
+//   times: [[label, time]] — the calendar's times (candles, מוצאי שבת, fasts …); mine: [[time, title]] — your events
+//   limud: [[key, Hebrew name, what to learn]]
 function widgetDay(rd) {
-  const iso = isoOf(rd), groups = rowsFor(rd, false);
-  // a name appears with its opinion only when you follow two opinions for it
-  const seen = {}; for (const g of groups) for (const r of g.items) seen[r.nm] = (seen[r.nm] || 0) + 1;
-  const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm + (seen[r.nm] > 1 ? ' · ' + r.op : '')).join(' · '), fmtT(g.t, g.r), rT(g.t, g.r)]);
-  const chips = eventsFor(rd, P.israel).map(e => e.heShort || e.he);
-  if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift(al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת'); }
-  const ev = eventsFor(rd, P.israel); if (ev.omer) chips.push('ספירת העומר הלילה: ' + ev.omer);
+  const iso = isoOf(rd), groups = rowsFor(rd, false), ev = eventsFor(rd, P.israel);
+  const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm).join(' · '), g.items.map(r => r.op).join(' · '), fmtT(g.t, g.r), rT(g.t, g.r), g.items.some(r => r.spec || r.tags.length) ? 1 : 0]);
+  const chips = ev.map(e => [e.heShort || e.he, ['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? 1 : 0]);
+  if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift([al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת', 1]); }
+  if (ev.omer) chips.push(['ספירת העומר הלילה: ' + ev.omer, 0]);
   const mine = eventsOn(rd).map(e => [e.allDay ? '' : e.start || '', e.title || '']);
   const limud = dailyItems(rd).map(it => {
     const line = it.k === 'cards' && rd !== todayRd() ? (it.he === 'כרטיסיות' ? 'Hebrew flashcards' : it.en) : it.lines.map(l => [l.he, l.en].filter(Boolean).join(' · ')).join(' · ');
     return [it.k, it.he, line];
   });
-  return { iso, date: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }), he: hebFull(rd), chips, times: cellTimeList(rd), z, mine, limud };
+  return { iso, date: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }), wd: gDate(rd, { weekday: 'short' }), dn: gFromRd(rd).d, mon: gDate(rd, { month: 'short' }),
+    he: hebFull(rd), hdm: hebDM(rd), chips, times: cellTimeList(rd), z, mine, limud };
 }
 function widgetData() {
   const t0 = todayRd(), days = [];
   for (let rd = t0; rd < t0 + WIDGET_DAYS; rd++) days.push(widgetDay(rd));
-  return { v: 1, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, days };
+  return { v: 2, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, scheme: P.scheme, days };
 }
 // called at the end of each sync; remote = the account's copy, if any
 async function pushWidget(remote) {

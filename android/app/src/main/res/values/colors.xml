@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the זמנים site's תכלת colours (src/shell.html), light -->
+<resources>
+    <color name="bg">#FFFFFF</color>
+    <color name="ink">#141A2E</color>
+    <color name="mute">#5A6278</color>
+    <color name="tint">#EEF3FC</color>
+    <color name="line">#DFE4EF</color>
+    <color name="field">#1B4AA0</color>
+    <color name="fieldSub">#C9D7F5</color>
+    <color name="blue">#1B4AA0</color>
+    <color name="red">#C22D2D</color>
+    <color name="redT">#FDEEEE</color>
+    <color name="onBlue">#FFFFFF</color>
+</resources>

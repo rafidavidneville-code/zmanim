@@ -299,7 +299,7 @@ section.block{margin-top:40px}
 .ppages>.ppage{zoom:var(--pz);flex:0 0 auto}
 .ppage{box-sizing:content-box;padding:8mm;background:#fff;color:#000;box-shadow:0 1px 6px rgba(0,0,0,.18);display:flex;flex-direction:column}
 #psand{position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none}
-.pfont{--pb:10pt;--pr:calc(var(--pb) * .86);--pc:calc(var(--pb) * .88);font:400 var(--pb)/1.27 "Source Serif 4",Georgia,"Times New Roman",serif;color:#000;text-align:left;font-optical-sizing:auto}
+.pfont{--pb:10pt;--pr:calc(var(--pb) * .86);--pc:calc(var(--pb) * .88);--pd:calc(var(--pb) * .92);font:400 var(--pb)/1.27 "Source Serif 4",Georgia,"Times New Roman",serif;color:#000;text-align:left;font-optical-sizing:auto}
 .pfont .phe{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;font-size:1.07em;line-height:1.36;text-align:right;direction:rtl}
 .pfont sup{font-size:.62em;font-weight:700;color:#555;line-height:0;vertical-align:baseline;position:relative;top:-.5em}
 .pfont b{font-weight:700}
@@ -316,6 +316,12 @@ section.block{margin-top:40px}
 .phead .pd{font-size:.88em;color:#222}.phead .pd bdi{font-family:"Noto Serif Hebrew",serif}
 .pcardsec{display:flex;gap:3.5mm;padding-top:.5mm}
 .pcol{flex:1 1 0;min-width:0}
+.ptog{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px}.ptog .ptg{display:inline-flex;align-items:center;gap:6px;line-height:1.2;height:34px;box-sizing:border-box;border:1px solid var(--line);border-radius:999px;padding:2px 12px 2px 9px;min-height:34px;font-size:14px;font-weight:600;cursor:pointer;background:var(--bg)}.ptog .ptg:has(input:checked){background:var(--tint);border-color:var(--blue)}.ptog .ptg:has(input:disabled){opacity:.5}.ptog input{width:16px;height:16px;margin:0;accent-color:var(--blue)}.ptog .he,.ptog bdi{font-size:15px;font-weight:700}.pn-n{color:var(--mute);font-size:12px;font-weight:400}
+.pdt-g{font-weight:700;font-size:.9em;color:#444;padding:1.2mm 0 .2mm;border-bottom:.3pt solid #bbb}.pdt-g bdi{font-family:"Noto Serif Hebrew",serif}
+.pdt-t{font-weight:700;font-size:calc(var(--pd) * 1.08);line-height:1.2;padding:1.6mm 0 .2mm}
+.pdt-m{font-size:calc(var(--pd) * .86);color:#555;line-height:1.2;padding:0 0 .5mm;text-align:start}
+.pdt-p{font-size:var(--pd);line-height:1.28;padding:0 0 .9mm;text-align:justify;hyphens:auto}.pdt-p.phe,.pdt-t.phe{text-align:right}.pdt-p.phe{font-size:calc(var(--pd) * 1.05);line-height:1.35}
+.pdt-li{padding-inline-start:3mm;text-indent:-3mm}.pdt-q{padding-inline:3mm;color:#222;font-style:italic}
 .pcard{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;padding:.4mm 0;border-bottom:.3pt solid #cfcfcf;font-size:var(--pc);line-height:1.2}
 .pcard .pen{flex:1 1 auto;min-width:0}.pcard .phe{flex:0 1 auto;max-width:56%;font-size:1.12em;line-height:1.25}
 .pmeta{color:#555;font-size:.8em;white-space:nowrap}
@@ -324,7 +330,7 @@ section.block{margin-top:40px}
 @page{size:A4;margin:8mm}
 @media print{
   html.psh body{background:#fff}
-  html.psh body>header,html.psh .pbar,html.psh #pCut,html.psh .ztoast,html.psh .view:not(#v-shabbat){display:none!important}
+  html.psh body>header,html.psh .pbar,html.psh .ptog,html.psh #pCut,html.psh .ztoast,html.psh .view:not(#v-shabbat){display:none!important}
   html.psh main.wrap{padding:0;margin:0;max-width:none}html.psh .view{padding:0;margin:0}
   html.psh .ppages{display:block;padding:0;margin:0;background:none;border-radius:0;overflow:visible}
   html.psh .ppages>.ppage{zoom:1;padding:0;margin:0;box-shadow:none;break-after:page;break-inside:avoid}
@@ -2026,7 +2032,8 @@ function defaults() {
   const c = guessCity(), pr = PRESETS[c.il ? 'israel' : 'diaspora'], sel = clone(pr.sel);
   sel.candles = ['c' + c.candles];
   return { loc: { name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, israel: c.il, h24: c.country !== 'USA', sel, motzUse: '',
-    cal: { cand: true, chan: true, fast: true, moed: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], spotNames: [], sheetLang: 'both', scheme: 'techelet', mode: 'auto' };
+    cal: { cand: true, chan: true, fast: true, moed: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], spotNames: [], sheetLang: 'both', scheme: 'techelet', mode: 'auto',
+    sheetParts: { shevii: true, rashi: true, divrei: true, cards: true, nach: true } };   // what goes on the Shabbat sheet
 }
 const validTz = tz => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch (e) { return false; } };
 let P = defaults();
@@ -2038,6 +2045,7 @@ function normalise() {
   if (!Array.isArray(P.spotNames)) P.spotNames = [];
   if (!['both', 'he', 'en'].includes(P.sheetLang)) P.sheetLang = 'both';
   P.cal = Object.assign({}, d.cal, P.cal || {});
+  P.sheetParts = Object.assign({}, d.sheetParts, P.sheetParts || {});
   // older settings kept the מוצאי שבת choice elsewhere
   if (P.sel.havdalah) { if (!P.sel.motzash && MOTZASH_MAP[P.sel.havdalah[0]]) P.sel.motzash = [MOTZASH_MAP[P.sel.havdalah[0]]]; delete P.sel.havdalah; }
   if ('motzash' in P) { if (!P.sel.motzash && MOTZASH_MAP[P.motzash]) P.sel.motzash = [MOTZASH_MAP[P.motzash]]; delete P.motzash; }
@@ -3484,16 +3492,20 @@ const rangeHe = p => `${bookHe(p.book)} ${gematria(p.c)}:${gematria(p.v)}–${p.
 const NACH = []; for (const b of LD.nach) LD.books[b][2].forEach((n, i) => NACH.push({ b, c: i + 1, n }));
 const NACH_TOTAL = NACH.reduce((s, x) => s + x.n, 0);
 const simchatTorah = hy => rdFromHeb(hy, 7, P.israel ? 22 : 23);
+/* Two perakim a day, every day (Shabbat and Yom Tov too), in the order of the books, starting on Simchat Torah, as in
+   Har Etzion's "Two Chapters a Day" (Melachim II 13–14 fell on 30 Dec 2024, day 68 from Simchat Torah 5785). All 742
+   perakim take 371 days. In a leap year (383–385 days to the next Simchat Torah) Nach is finished early, and the days
+   left are for catching up. In an ordinary year (354–355 days) two a day would leave 32 perakim; the last 32 days have
+   a third perek, so it still ends by Simchat Torah (and the dates before then match Har Etzion's). */
 const _plans = {};
 function nachCycle(rd) {
   let hy = hebFromRd(rd).y; if (rd < simchatTorah(hy)) hy--;
   const start = simchatTorah(hy), end = simchatTorah(hy + 1) - 1, days = end - start + 1, key = start + ':' + days;
   if (!_plans[key]) {
-    const plan = []; let i = 0, cum = 0;
+    const extra = Math.max(0, NACH.length - 2 * days), plan = []; let i = 0;
     for (let d = 0; d < days; d++) {
-      const target = NACH_TOTAL * (d + 1) / days, left = days - d - 1, from = i;
-      while (i < NACH.length && (i === from || cum + NACH[i].n / 2 <= target) && NACH.length - (i + 1) >= left) { cum += NACH[i].n; i++; }
-      plan.push([from, i]);
+      const n = 2 + (d >= days - extra ? 1 : 0);
+      const from = Math.min(i, NACH.length); i = Math.min(i + n, NACH.length); plan.push([from, i]);
     }
     _plans[key] = plan;
   }
@@ -3560,7 +3572,8 @@ function dailyItems(rd) {
     items.push({ k: 'cards', he: 'כרטיסיות', en: 'Today’s Hebrew flashcards', lines: [{ en: l, href: VERB_ATLAS, link: 'Study in the Verb Atlas' }], auto: ci.auto, list: ci.list || [] });
   }
   items.push({ k: 'nach', he: 'נ״ך יומי', en: `Nach Yomi · day ${nach.day} of ${nach.days}`,
-    lines: [{ he: nachLabel(nach.chs, true), en: nachLabel(nach.chs, false) + ` · ${nach.pesukim} pesukim`, href: `${TANACH}#${nach.chs[0].b}-${nach.chs[0].c}` }] });
+    lines: nach.chs.length ? [{ he: nachLabel(nach.chs, true), en: nachLabel(nach.chs, false) + ` · ${nach.pesukim} pesukim`, href: `${TANACH}#${nach.chs[0].b}-${nach.chs[0].c}` }]
+      : [{ en: 'All of Nach is done. Until Simchat Torah, catch up on any perakim you missed.' }] });
   for (const it of items) it.done = !!(ticked(iso, it.k) || (it.auto && !(TICKS[iso] && TICKS[iso][it.k])));
   return items;
 }
@@ -3639,9 +3652,12 @@ document.addEventListener('click', e => {
    Everything, every week; nothing is ever left out:
    1. שביעי of the week's parsha (as in the checklist: to the end of the parsha; both parshiot in a double week): each
       pasuk in English (left) and Hebrew (right), and under it each of רש״י's comments, English beside Hebrew.
-   2. Every flashcard seen in the Verb Atlas this week (Sunday to Shabbat), the hardest first: English left, Hebrew
+   2. The week's parsha sheet from the Tanach Reader: your divrei Torah on the parsha, then on its haftarah (as the
+      Tanach Reader's automatic sheet for the parsha has them), in two columns.
+   3. Every flashcard seen in the Verb Atlas this week (Sunday to Shabbat), the hardest first: English left, Hebrew
       right, in two or three columns that run down each page.
-   3. Shabbat's Nach Yomi, English beside Hebrew, a few pesukim to a row.
+   4. Shabbat's Nach Yomi, English beside Hebrew, a few pesukim to a row.
+   Each part (and רש״י) can be switched off; the choice is kept in your settings (P.sheetParts).
    The texts come from the Tanach Reader's data files (same site on github.io). The sheet is laid out here page by page,
    just as it prints: every row is measured, and the rows are packed onto pages (a row of pesukim that doesn't fit at
    the foot of a page is split pasuk by pasuk). Each section's split between English and Hebrew follows how long its
@@ -3684,7 +3700,73 @@ async function loadShabbat(rd) {
     return Object.assign({}, p, { vs });
   });
   const nv = nach.chs.map(x => { const t = got[`text/${x.b}.json`]; return { b: x.b, c: x.c, vs: t.he[x.c - 1].map((h, i) => ({ v: i + 1, he: cleanHtml(h), en: cleanHtml(t.en[x.c - 1][i]) })) }; });
-  return { rd, al, parts, nach, nv, cards: weekCards(isoOf(rd)) };
+  return { rd, al, parts, nach, nv, cards: weekCards(isoOf(rd)), divrei: weekDivrei(await loadDivrei(), (al ? al.parts : []).map(p => p.id)) };
+}
+/* ----- the week's parsha sheet from the Tanach Reader: your divrei Torah on the parsha and on its haftarah -----
+   The Tanach Reader keeps them in this browser (the same web address) and in your account
+   (users/<uid>/tanach/divrei, { json: "{ data, tomb, t }" }); both are read, the newest copy of each wins, and one
+   deleted on another device stays deleted. A dvar Torah belongs to a parsha by its tag (on.ps: "mikeitz", or
+   "mikeitz:h" for its haftarah); one without tags belongs where its pasuk is (on.s, on.c, on.v). */
+async function loadDivrei() {
+  const by = new Map(), ts = d => d.u || d.t || 0;
+  const add = d => { if (d && d.id && (!by.has(d.id) || ts(d) > ts(by.get(d.id)))) by.set(d.id, d); };
+  let tomb = {};
+  try { (JSON.parse(localStorage.getItem('tanach:divrei') || '[]') || []).forEach(add); } catch (e) {}
+  if (ACCT.main) try {
+    const j = await fsReq(`${fsUser()}/tanach/divrei`);
+    if (j && j.fields && j.fields.json) { const r = JSON.parse(j.fields.json.stringValue); (r.data || []).forEach(add); tomb = r.tomb || {}; }
+  } catch (e) {}
+  return [...by.values()].filter(d => !(tomb[d.id] && tomb[d.id] >= ts(d)));
+}
+const dvRabbis = d => d.rabbis || (d.rabbi ? [d.rabbi] : []);
+const dvTags = d => { const on = d.on || {}; return on.ps || (on.p ? [on.p] : []); };
+function dvBelongs(d, id, haft) {
+  const tags = dvTags(d), on = d.on || {};
+  if (tags.length) return tags.includes(haft ? id + ':h' : id);
+  const p = LD.parshiot[id]; if (haft || !p || on.s !== p[2] || !on.c) return false;
+  const at = on.c * 1000 + (on.v || 1); return at >= p[3] * 1000 + p[4] && at <= p[5] * 1000 + p[6];
+}
+function dvTitleOf(d) {
+  if (d.title && String(d.title).trim()) return String(d.title).trim();
+  if (dvRabbis(d).length) return dvRabbis(d).join(' · ');
+  const p = dvTags(d).map(t => LD.parshiot[String(t).split(':')[0]]).find(Boolean);
+  return p ? 'Parashat ' + p[1] : 'Dvar Torah';
+}
+// the week's divrei Torah: for each parsha of the week, those on it, then those on its haftarah; by pasuk, then title
+function weekDivrei(all, ids) {
+  const out = [], seen = new Set(), key = d => [(d.on || {}).c || 0, (d.on || {}).v || 0];
+  const sorted = all.slice().sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || dvTitleOf(a).localeCompare(dvTitleOf(b)); });
+  for (const id of ids) for (const haft of [false, true]) {
+    const l = sorted.filter(d => !seen.has(d.id) && dvBelongs(d, id, haft)); if (!l.length) continue;
+    l.forEach(d => seen.add(d.id)); const p = LD.parshiot[id];
+    out.push({ id, haft, en: (haft ? 'Haftarah of ' : 'Parashat ') + (p ? p[1] : id), he: (haft ? 'הפטרת ' : 'פרשת ') + (p ? p[0] : ''), list: l });
+  }
+  return out;
+}
+/* a dvar Torah's text, cut into paragraphs (each a row of its own), keeping only bold, italics, underline, sup/sub
+   and line breaks */
+function dvParas(d) {
+  const html = d.html || String(d.text || '').split(/\n{2,}/).map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('');
+  const box = document.createElement('div'); box.innerHTML = html;
+  const inline = n => [...n.childNodes].map(c => c.nodeType === 3 ? esc(c.textContent) : c.nodeType !== 1 ? ''
+    : c.tagName === 'BR' ? '<br>' : /^(B|STRONG)$/.test(c.tagName) ? '<b>' + inline(c) + '</b>' : /^(I|EM)$/.test(c.tagName) ? '<i>' + inline(c) + '</i>'
+    : /^(U|INS)$/.test(c.tagName) ? '<u>' + inline(c) + '</u>' : c.tagName === 'SUP' ? '<sup>' + inline(c) + '</sup>' : c.tagName === 'SUB' ? '<sub>' + inline(c) + '</sub>'
+    : /^(SCRIPT|STYLE|TEMPLATE)$/.test(c.tagName) ? '' : inline(c)).join('');
+  const out = [], para = (h, cls) => { h = h.replace(/^(\s|<br>)+|(\s|<br>)+$/g, ''); if (h) out.push({ h, cls: cls || '' }); };
+  let run = '';
+  const walk = parent => {
+    for (const c of parent.childNodes) {
+      if (c.nodeType === 1 && /^(P|DIV|H[1-6]|BLOCKQUOTE|UL|OL|LI|SECTION|ARTICLE)$/.test(c.tagName)) {
+        para(run); run = '';
+        if (c.tagName === 'UL' || c.tagName === 'OL') [...c.children].filter(li => li.tagName === 'LI').forEach((li, i) => para((c.tagName === 'OL' ? (i + 1) + '. ' : '• ') + inline(li), 'pdt-li'));
+        else if (/^H[1-6]$/.test(c.tagName)) para('<b>' + inline(c) + '</b>');
+        else if ([...c.children].some(x => /^(P|DIV|UL|OL|BLOCKQUOTE|H[1-6])$/.test(x.tagName))) walk(c);
+        else para(inline(c), c.tagName === 'BLOCKQUOTE' ? 'pdt-q' : '');
+      } else run += c.nodeType === 3 ? esc(c.textContent) : c.nodeType === 1 ? (c.tagName === 'BR' ? '<br>' : inline({ childNodes: [c] })) : '';
+    }
+  };
+  walk(box); para(run);
+  return out;
 }
 const sup = n => `<sup>${n}</sup>`;
 const shabbatTitle = S => S.al && S.al.parts.length ? 'שבת פרשת ' + S.al.parts.map(p => p.he).join('־') : 'שבת';
@@ -3692,67 +3774,100 @@ const sheetHead = S => `<div class="phead"><div class="pd">${gDate(S.rd, { weekd
 const cardHtml = c => `<div class="pcard"><div class="pen">${cardEn(c.en)}</div><div class="phe" dir="rtl" lang="he">${esc(c.he)}</div></div>`;
 // the sheet as rows, top to bottom; fr = the English share of the width in each section (pesukim, רש״י, Nach)
 function sheetRows(S, fr) {
-  const rows = [];
+  const on = P.sheetParts, rows = [];
   const two = (cls, f, en, he) => `<div class="prow ${cls}" style="grid-template-columns:${f.toFixed(2)}fr ${(1 - f).toFixed(2)}fr"><div class="pen">${en}</div><div class="phe" dir="rtl" lang="he">${he}</div></div>`;
   const head = (en, he) => `<div class="ph2"><span>${en}</span><bdi dir="rtl" lang="he">${he}</bdi></div>`;
   const chap = (b, c) => ({ h: `<div class="pch">${esc(bookEn(b))} ${c} · <bdi dir="rtl" lang="he">${esc(bookHe(b))} ${gematria(c)}</bdi></div>`, keep: 1 });
-  for (const p of S.parts) {
+  if (on.shevii) for (const p of S.parts) {
     rows.push({ h: head(`${esc(ALIYOT_EN[6])} · ${esc(p.en)} · ${esc(rangeEn(p))}`, `שביעי · פרשת ${esc(p.he)}`), keep: 1 });
     p.vs.forEach((x, i) => {
       if (x.v === 1 || i === 0) rows.push(chap(p.book, x.c));
       rows.push({ sec: 'v', h: two('pv', fr.v, sup(x.v) + ' ' + x.en, sup(gematria(x.v)) + ' ' + x.he) });
-      x.rhe.forEach((h, j) => rows.push({ sec: 'r', h: two('pr' + (j ? '' : ' pr1'), fr.r, x.ren[j] || '', h) }));
+      if (on.rashi) x.rhe.forEach((h, j) => rows.push({ sec: 'r', h: two('pr' + (j ? '' : ' pr1'), fr.r, x.ren[j] || '', h) }));
     });
   }
-  if (S.cards.length) rows.push({ cards: 1, h: head(`This week’s flashcards · ${S.cards.length}, hardest first`, 'חזרה על הכרטיסיות') });
-  rows.push({ h: head(`Nach Yomi · ${esc(nachLabel(S.nach.chs, false))}`, `נ״ך יומי · ${esc(nachLabel(S.nach.chs, true))}`), keep: 1 });
-  const nrow = vs => two('pnr', fr.n, vs.map(x => sup(x.v) + ' ' + x.en).join(' '), vs.map(x => sup(gematria(x.v)) + ' ' + x.he).join(' '));
-  for (const ch of S.nv) {
-    rows.push(chap(ch.b, ch.c));
-    let g = [], n = 0;
-    const flush = () => { if (!g.length) return; rows.push({ sec: 'n', h: nrow(g), parts: g.length > 1 ? g.map(x => ({ h: nrow([x]) })) : null }); g = []; n = 0; };
-    for (const x of ch.vs) { g.push(x); n += x.en.length; if (g.length >= 5 || n >= 420) flush(); }
-    flush();
+  // the parsha sheet: two columns of divrei Torah; a title and its byline stay with what follows them
+  if (on.divrei && S.divrei.length) {
+    const items = [], keeps = [];
+    const put = (h, keep) => { items.push(h); keeps.push(keep ? 1 : 0); };
+    for (const g of S.divrei) {
+      if (S.divrei.length > 1 || g.haft) put(`<div class="pdt-g">${esc(g.en)} · <bdi dir="rtl" lang="he">${esc(g.he)}</bdi></div>`, 1);
+      for (const d of g.list) {
+        const t = dvTitleOf(d), rb = dvRabbis(d).join(' · '), on2 = d.on || {};
+        const where = on2.c ? `${esc(bookEn(on2.s || (LD.parshiot[g.id] || [])[2] || 'genesis'))} ${on2.c}${on2.v ? ':' + on2.v : ''}` : '';
+        put(`<div class="pdt-t${firstStrong(t) === 'rtl' ? ' phe' : ''}" dir="auto">${esc(t)}</div>`, 1);
+        if ((rb && rb !== t) || where) put(`<div class="pdt-m" dir="auto">${[rb !== t ? esc(rb) : '', where].filter(Boolean).join(' · ')}</div>`, 1);
+        for (const x of dvParas(d)) put(`<div class="pdt-p ${x.cls}${firstStrong(x.h.replace(/<[^>]+>/g, '')) === 'rtl' ? ' phe' : ''}" dir="auto">${x.h}</div>`, 0);
+      }
+    }
+    const n = S.divrei.reduce((k, g) => k + g.list.length, 0);
+    rows.push({ flow: 1, ks: [2], items, keeps, h: head(`Divrei Torah · ${S.al.parts.map(p => esc(p.en)).join('–')} · ${n}`, `דברי תורה · פרשת ${S.al.parts.map(p => esc(p.he)).join('־')}`) });
+  }
+  if (on.cards && S.cards.length) rows.push({ flow: 1, ks: [2, 3], items: S.cards.map(cardHtml), keeps: [], h: head(`This week’s flashcards · ${S.cards.length}, hardest first`, 'חזרה על הכרטיסיות') });
+  if (on.nach && S.nv.length) {
+    rows.push({ h: head(`Nach Yomi · ${esc(nachLabel(S.nach.chs, false))}`, `נ״ך יומי · ${esc(nachLabel(S.nach.chs, true))}`), keep: 1 });
+    const nrow = vs => two('pnr', fr.n, vs.map(x => sup(x.v) + ' ' + x.en).join(' '), vs.map(x => sup(gematria(x.v)) + ' ' + x.he).join(' '));
+    for (const ch of S.nv) {
+      rows.push(chap(ch.b, ch.c));
+      let g = [], n = 0;
+      const flush = () => { if (!g.length) return; rows.push({ sec: 'n', h: nrow(g), parts: g.length > 1 ? g.map(x => ({ h: nrow([x]) })) : null }); g = []; n = 0; };
+      for (const x of ch.vs) { g.push(x); n += x.en.length; if (g.length >= 5 || n >= 420) flush(); }
+      flush();
+    }
   }
   return rows;
 }
-// heights in px of the page-one header, every row and smaller part, and each flashcard in k columns
-function measureRows(sand, S, rows, ks) {
+// heights in px of the page-one header, every row and smaller part, and each item of a two- or three-column part
+function measureRows(sand, S, rows) {
   const all = []; for (const r of rows) { all.push(r); if (r.parts) all.push(...r.parts); }
-  const cardsAt = k => `<div class="pcardsec"><div class="pcol">${S.cards.map(cardHtml).join('')}</div>${'<div class="pcol"></div>'.repeat(k - 1)}</div>`;
-  sand.innerHTML = sheetHead(S) + all.map(r => r.h).join('') + ks.map(cardsAt).join('');
+  const flows = []; for (const r of rows) if (r.flow) for (const k of r.ks) flows.push([r, k]);
+  sand.innerHTML = sheetHead(S) + all.map(r => r.h).join('')
+    + flows.map(([r, k]) => `<div class="pcardsec"><div class="pcol">${r.items.join('')}</div>${'<div class="pcol"></div>'.repeat(k - 1)}</div>`).join('');
   const kids = sand.children, ht = el => el.getBoundingClientRect().height;
   let i = 0; const head = ht(kids[i++]);
   for (const r of all) r.ht = ht(kids[i++]);
-  const cards = {}; for (const k of ks) cards[k] = [...kids[i++].firstElementChild.children].map(ht);
-  return { head, cards };
+  for (const [r, k] of flows) (r.fh = r.fh || {})[k] = [...kids[i++].firstElementChild.children].map(ht);
+  return { head };
 }
-// pack the rows onto pages of H px; the flashcards fill k columns down each page, evened out at the end
-function packSheet(rows, m, k, H) {
-  const pages = [{ items: [], used: m.head }], ch = m.cards[k] || [];
+// pack the rows onto pages of H px. A part in columns fills k columns down each page (kc for the flashcards, which
+// can be two or three), evened out at its end; an item marked to keep stays with the item after it
+function packSheet(rows, m, kc, H) {
+  const pages = [{ items: [], used: m.head }];
   let pg = pages[0];
   const next = () => { pg = { items: [], used: 0 }; pages.push(pg); };
   const empty = () => !pg.items.length;
-  const firstHt = r => !r ? 0 : r.cards ? r.ht + (ch.length ? Math.min(...ch) : 0) : r.parts ? r.parts[0].ht : r.ht;
+  const kOf = r => r.ks.length > 1 ? kc : r.ks[0];
+  const firstHt = r => !r ? 0 : r.flow ? r.ht + ((r.fh[kOf(r)] || [])[0] || 0) : r.parts ? r.parts[0].ht : r.ht;
   const q = rows.slice();
   for (let i = 0; i < q.length; i++) {
     const r = q[i];
-    if (r.cards) {
+    if (r.flow) {
+      const k = kOf(r), ch = r.fh[k], keeps = r.keeps, n = ch.length;
+      // what must go with item j: it, and the items kept with it, and the first one after them
+      const chain = j => { let s = 0, x = j; while (x < n) { s += ch[x]; if (!keeps[x]) break; x++; } return s; };
       let j = 0, first = true;
-      while (j < ch.length) {
+      while (j < n) {
         const hh = first ? r.ht : 0, avail = H - pg.used - hh;
-        const fill = T => { const cols = []; let jj = j; for (let c = 0; c < k && jj < ch.length; c++) { const col = []; let s = 0; while (jj < ch.length && (s + ch[jj] <= T + .5 || (!col.length && empty() && !c))) { col.push(jj); s += ch[jj]; jj++; } cols.push({ col, s }); } return { cols, end: jj }; };
+        const fill = T => { const cols = []; let jj = j; for (let c = 0; c < k && jj < n; c++) { const col = []; let s = 0;
+            while (jj < n) {
+              const forced = !col.length && empty() && !c;
+              if (!(s + ch[jj] <= T + .5 || forced)) break;
+              if (keeps[jj] && col.length && s + chain(jj) > T + .5) break;   // a title doesn't end a column
+              col.push(jj); s += ch[jj]; jj++;
+            }
+            cols.push({ col, s }); }
+          return { cols, end: jj }; };
         let f = fill(avail);
-        if (f.end === j || (!f.cols[0] || !f.cols[0].col.length)) { if (empty()) break; next(); continue; }
-        if (f.end === ch.length) {   // the last columns: as even as they can be
+        if (f.end === j || !f.cols[0] || !f.cols[0].col.length) { if (empty()) break; next(); continue; }
+        if (f.end === n) {   // the last columns: as even as they can be
           let lo = Math.max(...ch.slice(j)) - 1, hi = avail;
-          while (hi - lo > .5) { const mid = (lo + hi) / 2; if (fill(mid).end === ch.length) hi = mid; else lo = mid; }
+          while (hi - lo > .5) { const mid = (lo + hi) / 2; if (fill(mid).end === n) hi = mid; else lo = mid; }
           f = fill(hi);
         }
         const h = Math.max(...f.cols.map(c => c.s));
-        pg.items.push({ cols: f.cols.map(c => c.col), head: first ? r : null, ht: hh + h }); pg.used += hh + h;
+        pg.items.push({ row: r, k, cols: f.cols.map(c => c.col), head: first, ht: hh + h }); pg.used += hh + h;
         j = f.end; first = false;
-        if (j < ch.length) next();
+        if (j < n) next();
       }
       continue;
     }
@@ -3778,11 +3893,11 @@ function layoutSheet(S, paper, want) {
     const tot = { v: 0, r: 0, n: 0 }; [...sand.children].forEach((el, i) => { const sec = rows[i].sec; if (sec) tot[sec] += el.getBoundingClientRect().height; });
     for (const sec in tot) if (!best[sec] || tot[sec] < best[sec][1] - .5) best[sec] = [f, tot[sec]];
   }
-  const fr = { v: best.v[0], r: best.r[0], n: best.n[0] };
-  const ks = S.cards.length ? [2, 3] : [2], tries = [];
+  const fr = { v: (best.v || [.56])[0], r: (best.r || [.62])[0], n: (best.n || [.56])[0] };
+  const tries = [];
   for (const size of want === 'auto' ? SIZES : [+want]) {
     sand.style.setProperty('--pb', size + 'pt');
-    const rows = sheetRows(S, fr), m = measureRows(sand, S, rows, ks);
+    const rows = sheetRows(S, fr), m = measureRows(sand, S, rows), ks = rows.some(r => r.flow && r.ks.length > 1) ? [2, 3] : [2];
     let pick = null;
     for (const k of ks) { const pages = packSheet(rows, m, k, H), last = pages[pages.length - 1].used; if (!pick || pages.length < pick.pages.length || (pages.length === pick.pages.length && last < pick.last - 1)) pick = { size, k, pages, last }; }
     tries.push(pick);
@@ -3793,13 +3908,13 @@ function layoutSheet(S, paper, want) {
 }
 function sheetPagesHtml(S, L) {
   const n = L.pages.length, title = esc(shabbatTitle(S));
-  const cards = S.cards.map(cardHtml);
   return L.pages.map((p, i) => `<div class="ppage pfont" style="--pb:${L.size}pt;width:${L.W}mm;height:${L.H}mm">${i ? '' : sheetHead(S)}<div class="pbody">${p.items.map(it => it.cols
-      ? (it.head ? it.head.h : '') + `<div class="pcardsec">${it.cols.map(col => `<div class="pcol">${col.map(j => cards[j]).join('')}</div>`).join('')}${'<div class="pcol"></div>'.repeat(L.k - it.cols.length)}</div>`
+      ? (it.head ? it.row.h : '') + `<div class="pcardsec">${it.cols.map(col => `<div class="pcol">${col.map(j => it.row.items[j]).join('')}</div>`).join('')}${'<div class="pcol"></div>'.repeat(it.k - it.cols.length)}</div>`
       : it.h).join('')}</div><div class="pfoot"><span>${i + 1} / ${n}</span><bdi dir="rtl" lang="he">${title}</bdi></div></div>`).join('');
 }
 function zoomSheet() { const box = $('#ppages'), pg = box && box.querySelector('.ppage'); if (!pg) return; const z = Math.min(1, (box.clientWidth - 28) / (pg.offsetWidth || 1)); box.style.setProperty('--pz', z.toFixed(3)); }
 addEventListener('resize', () => { if ($('#ppages')) zoomSheet(); });
+const SHEET_PARTS = [['shevii', 'שביעי'], ['rashi', 'רש״י'], ['divrei', 'Divrei Torah'], ['cards', 'Flashcards'], ['nach', 'נ״ך יומי']];
 const SHEET_FONTS = ['400 10pt "Source Serif 4"', '700 10pt "Source Serif 4"', 'italic 400 10pt "Source Serif 4"', '400 10pt "Noto Serif Hebrew"', '700 10pt "Noto Serif Hebrew"'];
 function shabbatRd() { const t = todayRd(); return t + (6 - dow(t)); }
 async function renderShabbat() {
@@ -3808,6 +3923,7 @@ async function renderShabbat() {
       <label class="small">Paper <select id="pPaper"><option value="a4" ${paper === 'a4' ? 'selected' : ''}>A4</option><option value="letter" ${paper === 'letter' ? 'selected' : ''}>Letter</option></select></label>
       <label class="small">Type <select id="pType"><option value="auto">Fewest pages</option>${SIZES.slice().reverse().map(z => `<option value="${z}" ${String(want) === String(z) ? 'selected' : ''}>${z}pt</option>`).join('')}</select></label>
       <span class="small" id="pInfo">Getting the texts…</span></div>
+    <div class="ptog" role="group" aria-label="What goes on the sheet">${SHEET_PARTS.map(([k, l]) => `<label class="ptg"><input type="checkbox" data-part="${k}"${P.sheetParts[k] ? ' checked' : ''}${k === 'rashi' && !P.sheetParts.shevii ? ' disabled' : ''}> ${txt(l)}<span class="pn-n" data-n="${k}"></span></label>`).join('')}</div>
     <p class="small mute" id="pCut"></p>
     <div class="ppages" id="ppages"></div>`;
   if (want === 'auto') $('#pType').value = 'auto';
@@ -3825,13 +3941,23 @@ async function renderShabbat() {
   $('#ppages').innerHTML = sheetPagesHtml(SHEET, L); zoomSheet();
   const n = L.pages.length;
   $('#pInfo').textContent = `${n} page${n === 1 ? '' : 's'} · ${paper === 'a4' ? 'A4' : 'Letter'} · type ${L.size}pt`;
-  $('#pCut').innerHTML = (!VA ? (!WEBSITE ? 'Open the website and sign in to add this week’s flashcards.' : !ACCT.main ? 'Sign in to add this week’s flashcards.' : 'Open the Verb Atlas while signed in to add this week’s flashcards.') : !SHEET.cards.length ? 'No flashcards were studied this week.' : '');
+  const notes = [], on = P.sheetParts, nd = SHEET.divrei.reduce((k, g) => k + g.list.length, 0), set = (k, t) => { const e = $(`[data-n="${k}"]`); if (e) e.textContent = t; };
+  set('divrei', ` (${nd})`); set('cards', VA ? ` (${SHEET.cards.length})` : '');
+  if (on.divrei && !nd) notes.push(SHEET.al ? txt(`No divrei Torah on פרשת ${SHEET.al.parts.map(p => p.he).join('־')} in the Tanach Reader yet${ACCT.main ? '' : ' (sign in to bring in the ones on your other devices)'}.`) : 'No parsha this Shabbat.');
+  if (on.cards) notes.push(!VA ? (!WEBSITE ? 'Open the website and sign in to add this week’s flashcards.' : !ACCT.main ? 'Sign in to add this week’s flashcards.' : 'Open the Verb Atlas while signed in to add this week’s flashcards.') : !SHEET.cards.length ? 'No flashcards were studied this week.' : '');
+  if (on.nach && !SHEET.nv.length) notes.push('All of Nach is done this year: there’s no Nach Yomi until Simchat Torah.');
+  if (!Object.keys(on).some(k => on[k] && k !== 'rashi')) notes.push('Everything is switched off: tick at least one part.');
+  $('#pCut').innerHTML = notes.filter(Boolean).join(' ');
   $('#pPrint').disabled = false;
   let ps = $('#pgsize'); if (!ps) { ps = document.createElement('style'); ps.id = 'pgsize'; document.head.appendChild(ps); }
   ps.textContent = `@page{size:${paper === 'a4' ? 'A4' : 'letter'};margin:${PM}mm}`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id === 'pPrint') window.print(); });
-document.addEventListener('change', e => { if (e.target.id === 'pPaper') { lsSet('zmanim.paper', e.target.value); renderShabbat(); } if (e.target.id === 'pType') { lsSet('zmanim.ptype', e.target.value); renderShabbat(); } });
+document.addEventListener('change', e => {
+  if (e.target.id === 'pPaper') { lsSet('zmanim.paper', e.target.value); renderShabbat(); }
+  if (e.target.id === 'pType') { lsSet('zmanim.ptype', e.target.value); renderShabbat(); }
+  if (e.target.dataset && e.target.dataset.part) { P.sheetParts = Object.assign({}, P.sheetParts, { [e.target.dataset.part]: e.target.checked }); save(); renderShabbat(); }
+});
 
 /* ---------- what the home-screen widgets show (the Android widgets app, and Scriptable on an iPad) ----------
    The widgets don't run the zmanim engine. This page works out what they show for the next 30 days, with your choices
@@ -3842,25 +3968,29 @@ document.addEventListener('change', e => { if (e.target.id === 'pPaper') { lsSet
    computer elsewhere doesn't give your widgets its own location's times. */
 const WIDGET_DAYS = 30;
 const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
+// one day, as the widgets draw it (format 2):
+//   z: [[names, opinions, time, ms, special]] — one entry per box of the Today page (zmanim at the same minute share it)
+//   chips: [[text, red]] — Shabbat, chagim, fasts (red, as on the Today page) and the like
+//   times: [[label, time]] — the calendar's times (candles, מוצאי שבת, fasts …); mine: [[time, title]] — your events
+//   limud: [[key, Hebrew name, what to learn]]
 function widgetDay(rd) {
-  const iso = isoOf(rd), groups = rowsFor(rd, false);
-  // a name appears with its opinion only when you follow two opinions for it
-  const seen = {}; for (const g of groups) for (const r of g.items) seen[r.nm] = (seen[r.nm] || 0) + 1;
-  const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm + (seen[r.nm] > 1 ? ' · ' + r.op : '')).join(' · '), fmtT(g.t, g.r), rT(g.t, g.r)]);
-  const chips = eventsFor(rd, P.israel).map(e => e.heShort || e.he);
-  if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift(al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת'); }
-  const ev = eventsFor(rd, P.israel); if (ev.omer) chips.push('ספירת העומר הלילה: ' + ev.omer);
+  const iso = isoOf(rd), groups = rowsFor(rd, false), ev = eventsFor(rd, P.israel);
+  const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm).join(' · '), g.items.map(r => r.op).join(' · '), fmtT(g.t, g.r), rT(g.t, g.r), g.items.some(r => r.spec || r.tags.length) ? 1 : 0]);
+  const chips = ev.map(e => [e.heShort || e.he, ['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? 1 : 0]);
+  if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift([al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת', 1]); }
+  if (ev.omer) chips.push(['ספירת העומר הלילה: ' + ev.omer, 0]);
   const mine = eventsOn(rd).map(e => [e.allDay ? '' : e.start || '', e.title || '']);
   const limud = dailyItems(rd).map(it => {
     const line = it.k === 'cards' && rd !== todayRd() ? (it.he === 'כרטיסיות' ? 'Hebrew flashcards' : it.en) : it.lines.map(l => [l.he, l.en].filter(Boolean).join(' · ')).join(' · ');
     return [it.k, it.he, line];
   });
-  return { iso, date: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }), he: hebFull(rd), chips, times: cellTimeList(rd), z, mine, limud };
+  return { iso, date: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }), wd: gDate(rd, { weekday: 'short' }), dn: gFromRd(rd).d, mon: gDate(rd, { month: 'short' }),
+    he: hebFull(rd), hdm: hebDM(rd), chips, times: cellTimeList(rd), z, mine, limud };
 }
 function widgetData() {
   const t0 = todayRd(), days = [];
   for (let rd = t0; rd < t0 + WIDGET_DAYS; rd++) days.push(widgetDay(rd));
-  return { v: 1, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, days };
+  return { v: 2, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, scheme: P.scheme, days };
 }
 // called at the end of each sync; remote = the account's copy, if any
 async function pushWidget(remote) {

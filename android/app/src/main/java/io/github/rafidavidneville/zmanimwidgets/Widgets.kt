@@ -7,11 +7,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
-import android.text.SpannableString
-import android.text.style.StyleSpan
+import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
 import org.json.JSONObject
@@ -78,9 +76,6 @@ class LimudWidget : BaseWidget() {
 }
 
 object Widgets {
-    private val DIM = 0x99FFFFFF.toInt()
-    private val WHITE = 0xFFFFFFFF.toInt()
-
     fun updateAll(c: Context) {
         val m = AppWidgetManager.getInstance(c)
         val all: List<BaseWidget> = listOf(ZmanimWidget(), CalendarWidget(), LimudWidget())
@@ -114,25 +109,12 @@ object Widgets {
 
     /* ---------- pieces ---------- */
 
-    private fun bold(s: String): CharSequence {
-        val sp = SpannableString(s)
-        sp.setSpan(StyleSpan(Typeface.BOLD), 0, s.length, 0)
-        return sp
-    }
+    private fun heightDp(opts: Bundle?): Int = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
 
-    private fun row(c: Context, layout: Int, a: String, b: String, dim: Boolean = false, strong: Boolean = false): RemoteViews {
-        val r = RemoteViews(c.packageName, layout)
-        r.setTextViewText(R.id.a, if (strong) bold(a) else a)
-        r.setTextViewText(R.id.b, if (strong) bold(b) else b)
-        r.setTextColor(R.id.a, if (dim) DIM else WHITE)
-        r.setTextColor(R.id.b, if (dim) DIM else WHITE)
-        return r
-    }
-
-    // how many rows fit, from the widget's height on the home screen
+    // how many rows of rowDp fit under the header and above the footer
     private fun rowsFit(opts: Bundle?, rowDp: Int): Int {
-        val h = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
-        return if (h <= 0) 5 else maxOf(1, (h - 58) / rowDp)
+        val h = heightDp(opts)
+        return if (h <= 0) 5 else maxOf(1, (h - 66) / rowDp)
     }
 
     private fun base(c: Context, title: String, url: String, req: Int): RemoteViews {
@@ -141,15 +123,17 @@ object Widgets {
         v.setTextViewText(R.id.title, title)
         v.setTextViewText(R.id.sub, "")
         v.setTextViewText(R.id.foot, "")
+        v.setViewVisibility(R.id.foot, View.VISIBLE)
         v.setOnClickPendingIntent(R.id.root, openSite(c, url, req))
         return v
     }
 
     // nothing to show yet: say why, and open this app on a tap
-    private fun message(c: Context, v: RemoteViews, text: String): RemoteViews {
-        v.addView(R.id.list, row(c, R.layout.row_cal, text, ""))
+    private fun message(c: Context, v: RemoteViews, text: String) {
+        val r = RemoteViews(c.packageName, R.layout.row_msg)
+        r.setTextViewText(R.id.a, text)
+        v.addView(R.id.list, r)
         v.setOnClickPendingIntent(R.id.root, openApp(c))
-        return v
     }
 
     private fun days(d: JSONObject): List<JSONObject> {
@@ -163,103 +147,127 @@ object Widgets {
         LocalDate.now().toString()
     }
 
-    private fun strings(a: JSONArray?): List<String> =
-        if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }
-
-    // the day to show (today in the data's time zone), or a message
-    private fun today(c: Context, v: RemoteViews): Pair<JSONObject, List<JSONObject>>? {
-        if (!Store.signedIn(c)) { message(c, v, "Tap to sign in with your זמנים account"); return null }
-        val d = Store.data(c)
-        if (d == null) { message(c, v, "Open the זמנים app on this phone once while signed in, then tap here"); return null }
-        if (days(d).none { it.optString("iso") == todayIso(d.optString("tz", "UTC")) }) {
-            message(c, v, "Open the זמנים app to bring this up to date"); return null
+    // a list of [text, flag] pairs: the texts, and whether any is flagged
+    private fun pairs(a: JSONArray?): Pair<List<String>, Boolean> {
+        if (a == null) return Pair(emptyList(), false)
+        val out = mutableListOf<String>()
+        var flag = false
+        for (j in 0 until a.length()) {
+            val x = a.optJSONArray(j) ?: continue
+            if (x.optString(0).isNotEmpty()) out.add(x.optString(0))
+            if (x.optInt(1) == 1) flag = true
         }
-        return Pair(d, days(d))
+        return Pair(out, flag)
     }
 
-    /* ---------- זמנים: today's zmanim, the next one in bold ---------- */
+    // the data, and today's place in it — or a message, and null
+    private fun today(c: Context, v: RemoteViews): Pair<JSONObject, Int>? {
+        if (!Store.signedIn(c)) { message(c, v, "Tap to sign in with your זמנים account"); return null }
+        val d = Store.data(c)
+        if (d == null || d.optInt("v", 1) < 2) { message(c, v, "Open the זמנים app on this phone once while signed in, then tap here"); return null }
+        val i0 = days(d).indexOfFirst { it.optString("iso") == todayIso(d.optString("tz", "UTC")) }
+        if (i0 < 0) { message(c, v, "Open the זמנים app to bring this up to date"); return null }
+        return Pair(d, i0)
+    }
+
+    /* ---------- זמנים: like the Today page — the next זמן tinted, the past ones faded ---------- */
 
     fun zmanim(c: Context, opts: Bundle?): RemoteViews {
         val v = base(c, "זמנים", Store.SITE + "#today", 11)
-        val (d, all) = today(c, v) ?: return v
-        val i0 = all.indexOfFirst { it.optString("iso") == todayIso(d.optString("tz", "UTC")) }
+        val (d, i0) = today(c, v) ?: return v
+        val all = days(d)
         val now = System.currentTimeMillis()
         var day = all[i0]
         var z = day.optJSONArray("z") ?: JSONArray()
-        var next = (0 until z.length()).firstOrNull { (z.optJSONArray(it)?.optLong(2) ?: 0L) > now } ?: -1
-        var title = day.optString("date") + " · " + day.optString("he")
+        var next = (0 until z.length()).firstOrNull { (z.optJSONArray(it)?.optLong(3) ?: 0L) > now } ?: -1
+        var when0 = day.optString("date")
         if (next < 0 && i0 + 1 < all.size) {   // after the last זמן of the day: tomorrow's
             day = all[i0 + 1]
             z = day.optJSONArray("z") ?: JSONArray()
             next = 0
-            title = "Tomorrow · " + day.optString("he")
+            when0 = "Tomorrow"
         }
-        v.setTextViewText(R.id.title, title)
-        v.setTextViewText(R.id.sub, d.optString("place"))
-        val fit = rowsFit(opts, 21)
+        v.setTextViewText(R.id.sub, when0 + "\n" + day.optString("hdm"))
+        val compact = heightDp(opts) in 1..219
+        val fit = rowsFit(opts, if (compact) 29 else 40)
         val start = if (next > 0) next - 1 else 0
         val from = minOf(start, maxOf(0, z.length() - fit))
+        val red = c.getColor(R.color.red)
         for (k in from until minOf(z.length(), from + fit)) {
             val e = z.optJSONArray(k) ?: continue
-            v.addView(R.id.list, row(c, R.layout.row_two, e.optString(0), e.optString(1), dim = next >= 0 && k < next, strong = k == next))
+            val layout = when {
+                k == next -> if (compact) R.layout.row_zc_next else R.layout.row_z_next
+                next >= 0 && k < next -> if (compact) R.layout.row_zc_past else R.layout.row_z_past
+                else -> if (compact) R.layout.row_zc else R.layout.row_z
+            }
+            val r = RemoteViews(c.packageName, layout)
+            r.setTextViewText(R.id.a, if (compact) e.optString(0).split(" · ")[0] else e.optString(0))
+            if (!compact) r.setTextViewText(R.id.b, e.optString(1))
+            r.setTextViewText(R.id.t, e.optString(2))
+            if (e.optInt(4) == 1) r.setTextColor(R.id.a, red)
+            v.addView(R.id.list, r)
         }
-        v.setTextViewText(R.id.foot, strings(day.optJSONArray("chips")).joinToString(" · "))
+        val (chips, _) = pairs(day.optJSONArray("chips"))
+        v.setTextViewText(R.id.foot, (if (chips.isEmpty()) "" else chips.joinToString(" · ") + "  ·  ") + d.optString("place"))
         return v
     }
 
-    /* ---------- לוח: the Hebrew date, and the coming days that have something on them ---------- */
+    /* ---------- לוח: the Hebrew date, then the coming days that have something on them ---------- */
 
     fun calendar(c: Context, opts: Bundle?): RemoteViews {
         val v = base(c, "לוח", Store.SITE + "#calendar", 12)
-        val (d, all) = today(c, v) ?: return v
-        val i0 = all.indexOfFirst { it.optString("iso") == todayIso(d.optString("tz", "UTC")) }
-        v.setTextViewText(R.id.title, all[i0].optString("he"))
-        v.setTextViewText(R.id.sub, all[i0].optString("date"))
-        val fit = rowsFit(opts, 34)
+        val (d, i0) = today(c, v) ?: return v
+        val all = days(d)
+        v.setTextViewText(R.id.sub, all[i0].optString("he") + "\n" + all[i0].optString("date"))
+        val fit = rowsFit(opts, 44)
+        val red = c.getColor(R.color.red)
         var n = 0
         for (k in i0 until all.size) {
             if (n >= fit) break
             val day = all[k]
-            val parts = mutableListOf<String>()
-            parts.addAll(strings(day.optJSONArray("chips")))
+            val (chips, isRed) = pairs(day.optJSONArray("chips"))
+            val more = mutableListOf<String>()
             val times = day.optJSONArray("times") ?: JSONArray()
             for (j in 0 until times.length()) {
                 val t = times.optJSONArray(j) ?: continue
-                parts.add(t.optString(0) + " " + t.optString(1))
+                more.add(t.optString(0) + " " + t.optString(1))
             }
             val mine = day.optJSONArray("mine") ?: JSONArray()
             for (j in 0 until mine.length()) {
                 val t = mine.optJSONArray(j) ?: continue
-                parts.add((if (t.optString(0).isNotEmpty()) t.optString(0) + " " else "") + t.optString(1))
+                more.add((if (t.optString(0).isNotEmpty()) t.optString(0) + " " else "") + t.optString(1))
             }
-            if (parts.isEmpty() && k != i0) continue
-            val label = when (k) {
-                i0 -> "Today"
-                i0 + 1 -> "Tomorrow"
-                else -> day.optString("date")
-            }
-            v.addView(R.id.list, row(c, R.layout.row_cal, if (parts.isEmpty()) "—" else parts.joinToString(" · "), label, strong = k == i0))
+            if (chips.isEmpty() && more.isEmpty() && k != i0) continue
+            val r = RemoteViews(c.packageName, if (k == i0) R.layout.row_c_today else R.layout.row_c)
+            r.setTextViewText(R.id.wd, if (k == i0) "Today" else day.optString("wd"))
+            r.setTextViewText(R.id.dn, day.optInt("dn").toString())
+            val line1 = if (chips.isNotEmpty()) chips.joinToString(" · ") else day.optString("hdm")
+            r.setTextViewText(R.id.a, line1)
+            if (isRed) r.setTextColor(R.id.a, red)
+            r.setTextViewText(R.id.b, if (more.isEmpty()) (if (chips.isNotEmpty()) day.optString("hdm") else "") else more.joinToString(" · "))
+            v.addView(R.id.list, r)
             n++
         }
+        v.setTextViewText(R.id.foot, d.optString("place"))
         return v
     }
 
-    /* ---------- לימוד יומי: today's three, ticked with a tap ---------- */
+    /* ---------- לימוד יומי: today's three, as on the checklist page, ticked with a tap ---------- */
 
     fun limud(c: Context, opts: Bundle?): RemoteViews {
         val v = base(c, "לימוד יומי", Store.SITE + "#daily", 13)
-        val (d, all) = today(c, v) ?: return v
-        val iso = todayIso(d.optString("tz", "UTC"))
-        val day = all.first { it.optString("iso") == iso }
+        val (d, i0) = today(c, v) ?: return v
+        val day = days(d)[i0]
+        val iso = day.optString("iso")
         val items = day.optJSONArray("limud") ?: JSONArray()
+        val short = heightDp(opts) in 1..229   // one line a card, and no footer
         var done = 0
         for (j in 0 until items.length()) {
             val item = items.optJSONArray(j) ?: continue
             val k = item.optString(0)
             val on = Store.ticked(c, iso, k)
             if (on) done++
-            val r = RemoteViews(c.packageName, R.layout.row_tick)
-            r.setTextViewText(R.id.box, if (on) "☑" else "☐")
+            val r = RemoteViews(c.packageName, if (short) (if (on) R.layout.row_lc_done else R.layout.row_lc) else (if (on) R.layout.row_l_done else R.layout.row_l))
             r.setTextViewText(R.id.a, item.optString(1))
             r.setTextViewText(R.id.b, item.optString(2))
             val tick = Intent(c, LimudWidget::class.java).setAction(ACTION_TICK)
@@ -267,8 +275,10 @@ object Widgets {
             r.setOnClickPendingIntent(R.id.row, PendingIntent.getBroadcast(c, 100 + j, tick, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             v.addView(R.id.list, r)
         }
-        v.setTextViewText(R.id.sub, "$done / ${items.length()}")
-        v.setTextViewText(R.id.foot, day.optString("date") + " · " + day.optString("he") + " · tap one to tick it")
+        val n = items.length()
+        v.setTextViewText(R.id.sub, (if (done == n && n > 0) "כל הכבוד!  " else "") + "$done of $n done\n" + day.optString("hdm"))
+        v.setTextViewText(R.id.foot, day.optString("date") + " · tap one to tick it")
+        if (short) v.setViewVisibility(R.id.foot, View.GONE)
         return v
     }
 }
