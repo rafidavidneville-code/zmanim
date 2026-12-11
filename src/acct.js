@@ -152,6 +152,7 @@ async function cloudSync(quiet) {
       }
       sent[name] = js;
     }
+    try { await pushWidget(remote.widget); } catch (e) {}   // the widgets' data (src/widget.js)
     SYNC.at = Date.now(); saveSyncLS(); acctState = ''; if (ZA.err) { delete ZA.err; saveAcctLS(); }
     if (changed.length) cloudTookIn(changed);
     if (!quiet) zToast('Synced');

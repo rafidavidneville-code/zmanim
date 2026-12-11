@@ -1,1 +1,7 @@
 __pycache__/
+android/.gradle/
+android/build/
+android/app/build/
+android/build.log
+android/zmanim-widgets.apk
+android/local.properties

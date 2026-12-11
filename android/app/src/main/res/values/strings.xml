@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zmanim widgets</string>
+    <string name="w_zmanim">זמנים</string>
+    <string name="w_calendar">לוח · Calendar</string>
+    <string name="w_limud">לימוד יומי</string>
+    <string name="w_zmanim_desc">Today\'s zmanim, the next one in bold</string>
+    <string name="w_calendar_desc">The Hebrew date, coming chagim, Shabbat times and your events</string>
+    <string name="w_limud_desc">Today\'s aliyah, flashcards and Nach Yomi; tap to tick</string>
+</resources>

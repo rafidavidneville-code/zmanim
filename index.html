@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=Noto+Serif+Hebrew:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=Noto+Serif+Hebrew:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, reverent, exact — a shul's printed luach, not an app dashboard.
    IDEA: the wall luach: one sheet of times in hanging columns, red-letter days in red; a sefer with a glossary.
@@ -244,7 +244,9 @@ section.block{margin-top:40px}
 .de .go{display:inline-block;margin-top:6px;font-weight:600}
 .foot{margin-top:28px;font-size:14px;color:var(--mute);max-width:70ch}
 @media(max-width:720px){.grid{display:none}.agenda{display:block}}
-@media(max-width:600px){table{font-size:14px}nav a{padding:8px 10px}.brand span{display:none}.sky{height:140px}.skyread .srt{font-size:30px}.opt{gap:10px;padding:12px}.opt .t{font-size:20px}.pn a{min-width:0;flex:1 1 140px}}
+@media(max-width:600px){table{font-size:14px}nav a{padding:8px 10px}}
+@media(max-width:480px){nav{gap:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px}nav::-webkit-scrollbar{display:none}nav a{padding:8px 8px;font-size:15px;white-space:nowrap;flex:0 0 auto}}
+@media(max-width:600px){.brand span{display:none}.sky{height:140px}.skyread .srt{font-size:30px}.opt{gap:10px;padding:12px}.opt .t{font-size:20px}.pn a{min-width:0;flex:1 1 140px}}
 
 /* account */
 .brand+.acctb{order:0}.acctb{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;min-height:40px;min-width:40px;padding:0 12px;font-weight:700;cursor:pointer}
@@ -289,28 +291,42 @@ section.block{margin-top:40px}
 .evform{display:grid;gap:12px}.evform label{display:grid;gap:4px;font-weight:600;font-size:14px}.evform label.tg{display:flex;align-items:center;gap:8px;align-self:end;min-height:44px;border-radius:10px;padding:0 12px;flex:0 0 auto}.evform p:empty{display:none}
 .evrow{display:flex;flex-wrap:wrap;gap:12px}.evrow>label{flex:1 1 140px}
 .evphone{border-top:1px solid var(--line);padding-top:10px}
-/* the Shabbat sheet */
+/* the Shabbat sheet: laid out in pages exactly as it prints */
 .pbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}.pbar select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.pwrap{overflow-x:auto;background:var(--tint);border-radius:12px;padding:14px}
-.psheet{--pb:11pt;--pr:10pt;--plh:1.35;margin:0 auto;background:#fff;color:#000;padding:10mm;box-sizing:content-box;font:var(--pb)/var(--plh) Georgia,"Times New Roman",serif;box-shadow:0 1px 6px rgba(0,0,0,.15)}
-.psheet .phe{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;font-size:calc(var(--pb) * 1.12);text-align:right;direction:rtl}
-.psheet sup{font-size:.68em;font-weight:700;color:#444}
-.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1.2pt solid #000;padding-bottom:2mm;margin-bottom:2mm;font-size:calc(var(--pb) * .95)}
-.phead .pt{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif;font-size:calc(var(--pb) * 1.7);font-weight:700}
-.ph2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:3mm 0 1mm;padding:1mm 0;border-bottom:.6pt solid #000;font:700 calc(var(--pb) * 1.05)/1.2 Georgia,serif}
-.ph2 bdi{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif;font-size:1.1em}
-.pch{font-weight:700;font-size:calc(var(--pb) * .9);margin:1.5mm 0 .5mm;color:#333}
-.pv,.pr{display:grid;grid-template-columns:1fr 1fr;gap:0 4mm;padding:.3mm 0;break-inside:avoid}
-.prun{margin:0 0 1mm;text-align:justify;line-height:calc(var(--plh) + .05)}.prun sup{margin-inline-start:.4em}
-.pv.pv1,.pr.pr1{grid-template-columns:1fr}
-.pr{font-size:var(--pr);color:#222;padding:.2mm 0 .8mm;border-bottom:.3pt dotted #999}.pr .phe{font-size:calc(var(--pr) * 1.1)}
-.plab{font-weight:700;font-size:.85em;color:#555}
-.pcards{width:100%;border-collapse:collapse;font-size:var(--pr)}.pmeta{color:#666;font-size:.85em;white-space:nowrap}.pcards td{padding:.3mm 1.5mm;border-bottom:.3pt solid #bbb;vertical-align:top;break-inside:avoid}.pcards td.pen{width:62%}.pcards td.phe{font-size:calc(var(--pr) * 1.15)}
-@page{size:A4;margin:10mm}
+.ppages{--pz:1;display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--tint);border-radius:12px;padding:14px;overflow-x:auto}
+.ppages>.ppage{zoom:var(--pz);flex:0 0 auto}
+.ppage{box-sizing:content-box;padding:8mm;background:#fff;color:#000;box-shadow:0 1px 6px rgba(0,0,0,.18);display:flex;flex-direction:column}
+#psand{position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none}
+.pfont{--pb:10pt;--pr:calc(var(--pb) * .86);--pc:calc(var(--pb) * .88);font:400 var(--pb)/1.27 "Source Serif 4",Georgia,"Times New Roman",serif;color:#000;text-align:left;font-optical-sizing:auto}
+.pfont .phe{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;font-size:1.07em;line-height:1.36;text-align:right;direction:rtl}
+.pfont sup{font-size:.62em;font-weight:700;color:#555;line-height:0;vertical-align:baseline;position:relative;top:-.5em}
+.pfont b{font-weight:700}
+.pbody{display:flow-root}
+.prow{display:grid;column-gap:3.5mm;padding:.35mm 0}.prow>div{min-width:0}
+.pr{font-size:var(--pr);line-height:1.22;color:#1c1c1c;padding:.15mm 2.5mm}.pr .phe{line-height:1.3}
+.pr.pr1{border-top:.3pt solid #c4c4c4;padding-top:.5mm}
+.pnr{padding:.5mm 0;text-align:justify}.pnr .phe{text-align:justify}
+.ph2{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;padding:1.8mm 0 .5mm;border-bottom:.7pt solid #000;font-weight:700;font-size:1.04em;line-height:1.2}
+.ph2 bdi{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif;font-size:1.08em}
+.pch{font-weight:700;font-size:.84em;color:#444;padding:1mm 0 .1mm;line-height:1.2}.pch bdi{font-family:"Noto Serif Hebrew",serif}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;border-bottom:1.3pt solid #000;padding-bottom:1.2mm;line-height:1.25}
+.phead .pt{font:700 calc(var(--pb) * 1.9)/1.1 "Noto Serif Hebrew","Frank Ruhl Libre",serif}
+.phead .pd{font-size:.88em;color:#222}.phead .pd bdi{font-family:"Noto Serif Hebrew",serif}
+.pcardsec{display:flex;gap:3.5mm;padding-top:.5mm}
+.pcol{flex:1 1 0;min-width:0}
+.pcard{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;padding:.4mm 0;border-bottom:.3pt solid #cfcfcf;font-size:var(--pc);line-height:1.2}
+.pcard .pen{flex:1 1 auto;min-width:0}.pcard .phe{flex:0 1 auto;max-width:56%;font-size:1.12em;line-height:1.25}
+.pmeta{color:#555;font-size:.8em;white-space:nowrap}
+.pfoot{margin-top:auto;height:4mm;flex:0 0 4mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:7pt;color:#666;line-height:1}
+.pfoot bdi{font-family:"Noto Serif Hebrew",serif}
+@page{size:A4;margin:8mm}
 @media print{
-  html.psh body{background:#fff}html.psh header,html.psh .pbar,html.psh #pCut,.ztoast,.sheet-bg,html.psh .view:not(#v-shabbat){display:none!important}
-  html.psh main.wrap{padding:0;max-width:none}html.psh .view{padding:0}.pwrap{padding:0;background:none;overflow:visible}.psheet{padding:0;box-shadow:none;width:auto!important}
-  .pa{break-inside:avoid}.pa.psplit{break-inside:auto;orphans:2;widows:2}.ph2,.pch{break-after:avoid}
+  html.psh body{background:#fff}
+  html.psh body>header,html.psh .pbar,html.psh #pCut,html.psh .ztoast,html.psh .view:not(#v-shabbat){display:none!important}
+  html.psh main.wrap{padding:0;margin:0;max-width:none}html.psh .view{padding:0;margin:0}
+  html.psh .ppages{display:block;padding:0;margin:0;background:none;border-radius:0;overflow:visible}
+  html.psh .ppages>.ppage{zoom:1;padding:0;margin:0;box-shadow:none;break-after:page;break-inside:avoid}
+  html.psh .ppages>.ppage:last-child{break-after:auto}
 }
 </style>
 </head>
@@ -321,6 +337,7 @@ section.block{margin-top:40px}
   <button class="acctb" id="acctBtn" aria-label="Sign in">Sign in</button>
   <nav>
     <a href="#today" data-v="today">Today</a>
+    <a href="#daily" data-v="daily" lang="he">לימוד יומי</a>
     <a href="#calendar" data-v="calendar">Calendar</a>
     <a href="#learn" data-v="learn">Learn</a>
     <a href="#dictionary" data-v="dict">Dictionary</a>
@@ -2449,7 +2466,7 @@ function updateSky() {
 /* ---------- Calendar ---------- */
 let cal = null, selRd = null, showAll = false;
 const SHORT = { 'מוצאי שבת': 'מוצ״ש', 'מוצאי יום טוב': 'מוצאי יו״ט', 'מוצאי שבת ויום טוב': 'מוצ״ש ויו״ט', 'מוצאי יום כיפור': 'מוצאי יוה״כ', 'הדלקת נרות': 'נרות' };
-function cellTimes(rd) {
+function cellTimeList(rd) {
   const c = dayCtx(rd), sp = specialEvents(rd, c), out = [], cf = P.cal;
   if (cf.cand) sp.filter(e => e.kind === 'cand' || (e.kind === 'end' && e.main)).forEach(e => out.push([e.kind === 'cand' ? 'נרות' : SHORT[e.nm] || e.nm, fmtT(e.t, e.r)]));
   if (cf.chan) sp.filter(e => e.kind === 'chanukah').forEach(e => out.push(['נר חנוכה', fmtT(e.t, e.r)]));
@@ -2461,8 +2478,9 @@ function cellTimes(rd) {
   if (cf.tz && P.sel.tzeis[0]) { const o = OP[P.sel.tzeis[0]]; out.push(['צאה״כ', fmtT(o.fn(c), o.r)]); }
   // times that fall at the same minute share one line
   const m = new Map(); for (const [l, t] of out) m.set(t, m.has(t) ? m.get(t) + ' · ' + l : l);
-  return [...m].map(([t, l]) => `<span class="ct" dir="rtl">${txt(l + ' ' + t)}</span>`).join('');
+  return [...m].map(([t, l]) => [l, t]);
 }
+const cellTimes = rd => cellTimeList(rd).map(([l, t]) => `<span class="ct" dir="rtl">${txt(l + ' ' + t)}</span>`).join('');
 const evCls = t => t === 'rc' ? 'ev rc' : t === 'modern' ? 'ev mod' : (t === 'minor' || t === 'chol') ? 'ev mn' : 'ev';
 const evLines = (rd, sep) => eventsFor(rd, P.israel).map(e => `<span class="${evCls(e.type)}">${txt(e.heShort || e.he)}</span>`).join(sep || '');
 function renderCal() {
@@ -2650,7 +2668,7 @@ const ago = t => { if (!t) return 'a while ago'; const m = Math.round((Date.now(
       are blocked, e.g. in the Claude app. Each is loaded only when needed.
    3. A name the user gave this spot, which always wins. */
 const PLACES = {}, placesP = {};
-const loadPlaces = key => placesP[key] || (placesP[key] = fetch(`${window.ZDAILY ? '../' : ''}places-${key}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(d => (PLACES[key] = d)));
+const loadPlaces = key => placesP[key] || (placesP[key] = fetch(`places-${key}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(d => (PLACES[key] = d)));
 const kmBetween = (a, b, c, d) => Math.hypot(a - c, (b - d) * Math.cos((a + c) / 2 * RAD)) * 111.2;
 const inIsrael = (lat, lng) => lat > 29.4 && lat < 33.4 && lng > 34.2 && lng < 35.95;
 const reach = pop => Math.max(0.8, 0.011 * Math.sqrt(pop || 400)); // rough radius of a town in km, from its population
@@ -2857,7 +2875,7 @@ function route() {
   const h = location.hash.slice(1);
   let v = 'today', fn = renderToday, scrollTo = null;
   if (h === 'calendar') { v = 'calendar'; fn = renderCal; }
-  else if (h === 'daily' || (!h && window.ZDAILY)) { v = 'daily'; fn = renderDaily; }
+  else if (h === 'daily') { v = 'daily'; fn = renderDaily; }
   else if (h === 'shabbat') { v = 'shabbat'; fn = renderShabbat; }
   else if (h === 'learn') { v = 'learn'; fn = renderLearnHome; }
   else if (h.startsWith('learn-') && BYSLUG[h.slice(6)]) { v = 'learn'; const k = BYSLUG[h.slice(6)]; fn = () => renderZman(k); }
@@ -2868,7 +2886,8 @@ function route() {
   if (v === 'learn' && pendingScroll) { scrollTo = pendingScroll; pendingScroll = null; }
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
   document.documentElement.classList.toggle('psh', v === 'shabbat');
-  document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const nv = v === 'shabbat' ? 'daily' : v;   // the Shabbat sheet belongs to לימוד יומי
+  document.querySelectorAll('nav a').forEach(a => a.dataset.v === nv ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   current = fn; fn();
   const y = restoreY; restoreY = null;
   const el = y == null && scrollTo && document.getElementById(scrollTo);
@@ -3124,6 +3143,7 @@ async function cloudSync(quiet) {
       }
       sent[name] = js;
     }
+    try { await pushWidget(remote.widget); } catch (e) {}   // the widgets' data (src/widget.js)
     SYNC.at = Date.now(); saveSyncLS(); acctState = ''; if (ZA.err) { delete ZA.err; saveAcctLS(); }
     if (changed.length) cloudTookIn(changed);
     if (!quiet) zToast('Synced');
@@ -3568,7 +3588,7 @@ function renderDaily() {
     <div class="wk" aria-label="This week">${wk.join('')}</div>
     <p class="dprog"><b>${n} of ${items.length}</b> done${n === items.length ? ' · כל הכבוד!' : ''}</p>
     <ul class="chk">${items.map(i => chkItemHtml(i, iso, false)).join('')}</ul>
-    <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, this week’s flashcards and Shabbat’s נ״ך יומי, in at most 4 pages.</span></div>
+    <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, this week’s flashcards and Shabbat’s נ״ך יומי, all in English and Hebrew, on as few pages as possible.</span></div>
     ${acct}
     ${installHtml()}
     <details class="dremind"><summary>A daily reminder on your phone</summary>
@@ -3576,16 +3596,17 @@ function renderDaily() {
       <div class="arow"><label class="small">Time <input type="time" id="remT" value="${esc(lsGet('zmanim.remT', '20:00'))}"></label>
       <button class="btn" data-remind="g">Add to Google Calendar</button><button class="btn" data-remind="ics">Download (.ics)</button></div></details>`;
 }
-/* ----- on the home screen: the checklist installs as its own app (zmanim/daily/) ----- */
-let installEvt = null;
+/* ----- on the home screen: זמנים installs as an app, and לימוד יומי is one of its shortcuts ----- */
+let installEvt = null, appInstalled = false;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshDaily(); });
-addEventListener('appinstalled', () => { installEvt = null; refreshDaily(); });
+addEventListener('appinstalled', () => { installEvt = null; appInstalled = true; refreshDaily(); });
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+// in a browser tab, ask whether the app is installed on this device (Chrome on Android and on computers can tell)
+if (!standalone() && navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a => { if (a && a.length) { appInstalled = true; refreshDaily(); } }).catch(() => {});
 function installHtml() {
-  if (window.ZDAILY && standalone()) return '';
-  if (!WEBSITE) return '';
-  if (!window.ZDAILY) return `<p class="small"><a href="daily/#daily">Put this checklist on your phone’s home screen →</a> It opens as its own app, straight to today’s list.</p>`;
-  return `<div class="dinstall"><p class="small"><b>On your home screen:</b> ${installEvt ? '' : 'in Chrome, tap ⋮ and then “Add to Home screen” (or “Install app”). '}The checklist then opens as its own app, with its own icon.</p>${installEvt ? '<button class="btn pri" id="dInstall">Add to home screen</button>' : ''}</div>`;
+  if (standalone() || !WEBSITE) return '';
+  if (appInstalled) return `<div class="dinstall"><p class="small">${txt('זמנים is installed on this device, so open לימוד יומי there: tap the app’s icon and then לימוד יומי in the top bar, or long-press the icon and choose לימוד יומי. In Chrome you can also tap ⋮ and then “Open in זמנים”.')}</p></div>`;
+  return `<div class="dinstall"><p class="small"><b>On your home screen:</b> ${txt(installEvt ? 'install the זמנים app.' : 'in Chrome, tap ⋮ and then “Install app” (or “Add to Home screen”); on an iPad or iPhone, tap Share and then “Add to Home Screen”.')} ${txt('On Android, long-press the app’s icon and drag לימוד יומי onto your home screen for a shortcut straight to the checklist.')}</p>${installEvt ? '<button class="btn pri" id="dInstall">Install the app</button>' : ''}</div>`;
 }
 document.addEventListener('click', async e => { const b = e.target.closest('#dInstall'); if (b && installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (x) {} installEvt = null; refreshDaily(); } });
 function refreshDaily() {
@@ -3602,22 +3623,24 @@ document.addEventListener('click', e => {
   else if (d.remind) {
     const tm = ($('#remT') || {}).value || '20:00'; lsSet('zmanim.remT', tm);
     const ev = { id: 'daily-reminder', title: 'לימוד יומי · daily learning', date: isoOf(todayRd()), start: tm, end: '', allDay: false, repeat: 'daily', alert: 0,
-      notes: 'Today’s aliyah, flashcards and Nach Yomi: ' + SITE + 'zmanim/daily/' };
+      notes: 'Today’s aliyah, flashcards and Nach Yomi: ' + SITE + 'zmanim/#daily' };
     if (d.remind === 'g') window.open(gcalUrl(ev), '_blank', 'noopener'); else downloadIcs([ev], 'daily-learning.ics');
   }
 });
 
 
-/* ---------- the Shabbat sheet (#shabbat): at most 4 printed pages ----------
-   1. שביעי of the week's parsha (as in the checklist: to the end of the parsha; both parshiot in a double week), each
-      pasuk in English (left) and Hebrew (right), with רש״י on it in English and Hebrew.
-   2. This week's flashcards from the Verb Atlas, English left and Hebrew right: every card seen Sunday to Shabbat,
-      the ones you found hardest first.
-   3. Shabbat's Nach Yomi, English and Hebrew.
-   The texts come from the Tanach Reader's data files (same site on github.io). To keep to 4 pages the sheet first
-   tightens the type (never below 10pt); then it weighs listing more of the week's flashcards (hardest first) against
-   leaving out the English of רש״י, and then of the Nach (each worth about 30 cards); what was left out is said above
-   the sheet. Hebrew without its English runs the full width of the page. */
+/* ---------- the Shabbat sheet (#shabbat) ----------
+   Everything, every week; nothing is ever left out:
+   1. שביעי of the week's parsha (as in the checklist: to the end of the parsha; both parshiot in a double week): each
+      pasuk in English (left) and Hebrew (right), and under it each of רש״י's comments, English beside Hebrew.
+   2. Every flashcard seen in the Verb Atlas this week (Sunday to Shabbat), the hardest first: English left, Hebrew
+      right, in two or three columns that run down each page.
+   3. Shabbat's Nach Yomi, English beside Hebrew, a few pesukim to a row.
+   The texts come from the Tanach Reader's data files (same site on github.io). The sheet is laid out here page by page,
+   just as it prints: every row is measured, and the rows are packed onto pages (a row of pesukim that doesn't fit at
+   the foot of a page is split pasuk by pasuk). Each section's split between English and Hebrew follows how long its
+   English and Hebrew are, so neither side leaves much blank paper. The type is the largest size (11pt down to 9pt)
+   that still gives the fewest pages; a larger size can be chosen. */
 const TDATA = TANACH + 'data/';
 const _tdata = {};
 const tdata = path => _tdata[path] || (_tdata[path] = fetch(TDATA + path).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(e => { delete _tdata[path]; throw e; }));
@@ -3637,9 +3660,10 @@ function cardEn(en) {
   if (!m || !LANG_AB[m[2]]) return esc(en);
   return `${esc(m[1])} <span class="pmeta">${esc(LANG_AB[m[2]])} · ${esc(m[3].toLowerCase())} · ${esc(PERSON_AB(m[4]))}</span>`;
 }
-const PAPER = { a4: [190, 277], letter: [195.9, 259.4] };   // the printable area in mm (10 mm margins)
+const PAPER = { a4: [210, 297], letter: [215.9, 279.4] }, PM = 8, FOOT = 4.6;   // mm: paper, margins, footer
 const MM = 96 / 25.4;
-let SHEET = null;   // { rd, parts, nach, cards } once loaded
+const SIZES = [11, 10.5, 10, 9.5, 9];   // pt, for the pesukim; רש״י is set at 86% of it and the flashcards at 88%
+let SHEET = null;   // { rd, parts, nach, nv, cards } once loaded
 
 async function loadShabbat(rd) {
   const al = aliyahFor(rd), nach = nachFor(rd), books = new Set();
@@ -3656,86 +3680,190 @@ async function loadShabbat(rd) {
   const nv = nach.chs.map(x => { const t = got[`text/${x.b}.json`]; return { b: x.b, c: x.c, vs: t.he[x.c - 1].map((h, i) => ({ v: i + 1, he: cleanHtml(h), en: cleanHtml(t.en[x.c - 1][i]) })) }; });
   return { rd, al, parts, nach, nv, cards: weekCards(isoOf(rd)) };
 }
-function shabbatHtml(S, o) {
-  const rd = S.rd, cards = S.cards.slice(0, o.cards);
-  const verse = (num, hnum, en, he) => `<div class="pv pa"><div class="pen"><sup>${num}</sup> ${en}</div><div class="phe" dir="rtl" lang="he"><sup>${hnum}</sup> ${he}</div></div>`;
-  const shevii = S.parts.map(p => `<h2 class="pa ph2"><span>${esc(ALIYOT_EN[6])} · ${esc(p.en)} · ${esc(rangeEn(p))}</span><bdi dir="rtl">שביעי · פרשת ${esc(p.he)}</bdi></h2>
-    ${p.vs.map((x, i) => (x.v === 1 || i === 0 ? `<div class="pch pa">${esc(bookEn(p.book))} ${x.c} · <bdi dir="rtl">${esc(bookHe(p.book))} ${gematria(x.c)}</bdi></div>` : '')
-      + verse(x.v, gematria(x.v), x.en, x.he)
-      + (x.rhe.length && !o.noRashi ? `<div class="pr${o.noRashiEn ? ' pr1' : ''} pa">${o.noRashiEn ? '' : `<div class="pen"><span class="plab">Rashi</span> ${x.ren.join(' ')}</div>`}<div class="phe" dir="rtl" lang="he"><span class="plab">רש״י</span> ${x.rhe.join(' ')}</div></div>` : '')).join('')}`).join('');
-  const cardsHtml = S.cards.length ? `<h2 class="pa ph2"><span>This week’s flashcards${cards.length < S.cards.length ? ` · ${cards.length} of ${S.cards.length}, hardest first` : ` · ${S.cards.length}`}</span><bdi dir="rtl">חזרה על הכרטיסיות</bdi></h2>
-    <table class="pcards"><tbody>${cards.map(c => `<tr class="pa"><td class="pen">${cardEn(c.en)}</td><td class="phe" dir="rtl" lang="he">${esc(c.he)}</td></tr>`).join('')}</tbody></table>` : '';
-  const nach = `<h2 class="pa ph2"><span>Nach Yomi · ${esc(nachLabel(S.nach.chs, false))}</span><bdi dir="rtl">נ״ך יומי · ${esc(nachLabel(S.nach.chs, true))}</bdi></h2>
-    ${S.nv.map(ch => `<div class="pch pa">${esc(bookEn(ch.b))} ${ch.c} · <bdi dir="rtl">${esc(bookHe(ch.b))} ${gematria(ch.c)}</bdi></div>` + (o.noNachEn
-      ? `<p class="prun pa psplit phe" dir="rtl" lang="he">${ch.vs.map(x => `<sup>${gematria(x.v)}</sup> ${x.he}`).join(' ')}</p>`
-      : ch.vs.map(x => verse(x.v, gematria(x.v), x.en, x.he)).join(''))).join('')}`;
-  const ph = S.al && S.al.parts.length ? 'שבת פרשת ' + S.al.parts.map(p => p.he).join('־') : 'שבת';
-  return `<header class="phead pa"><bdi dir="rtl" class="pt">${esc(ph)}</bdi><span>${gDate(rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · <bdi dir="rtl">${esc(hebFull(rd))}</bdi></span></header>
-    ${shevii}${cardsHtml}${nach}`;
+const sup = n => `<sup>${n}</sup>`;
+const shabbatTitle = S => S.al && S.al.parts.length ? 'שבת פרשת ' + S.al.parts.map(p => p.he).join('־') : 'שבת';
+const sheetHead = S => `<div class="phead"><div class="pd">${gDate(S.rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}<br><bdi dir="rtl" lang="he">${esc(hebFull(S.rd))}</bdi></div><bdi class="pt" dir="rtl" lang="he">${esc(shabbatTitle(S))}</bdi></div>`;
+const cardHtml = c => `<div class="pcard"><div class="pen">${cardEn(c.en)}</div><div class="phe" dir="rtl" lang="he">${esc(c.he)}</div></div>`;
+// the sheet as rows, top to bottom; fr = the English share of the width in each section (pesukim, רש״י, Nach)
+function sheetRows(S, fr) {
+  const rows = [];
+  const two = (cls, f, en, he) => `<div class="prow ${cls}" style="grid-template-columns:${f.toFixed(2)}fr ${(1 - f).toFixed(2)}fr"><div class="pen">${en}</div><div class="phe" dir="rtl" lang="he">${he}</div></div>`;
+  const head = (en, he) => `<div class="ph2"><span>${en}</span><bdi dir="rtl" lang="he">${he}</bdi></div>`;
+  const chap = (b, c) => ({ h: `<div class="pch">${esc(bookEn(b))} ${c} · <bdi dir="rtl" lang="he">${esc(bookHe(b))} ${gematria(c)}</bdi></div>`, keep: 1 });
+  for (const p of S.parts) {
+    rows.push({ h: head(`${esc(ALIYOT_EN[6])} · ${esc(p.en)} · ${esc(rangeEn(p))}`, `שביעי · פרשת ${esc(p.he)}`), keep: 1 });
+    p.vs.forEach((x, i) => {
+      if (x.v === 1 || i === 0) rows.push(chap(p.book, x.c));
+      rows.push({ sec: 'v', h: two('pv', fr.v, sup(x.v) + ' ' + x.en, sup(gematria(x.v)) + ' ' + x.he) });
+      x.rhe.forEach((h, j) => rows.push({ sec: 'r', h: two('pr' + (j ? '' : ' pr1'), fr.r, x.ren[j] || '', h) }));
+    });
+  }
+  if (S.cards.length) rows.push({ cards: 1, h: head(`This week’s flashcards · ${S.cards.length}, hardest first`, 'חזרה על הכרטיסיות') });
+  rows.push({ h: head(`Nach Yomi · ${esc(nachLabel(S.nach.chs, false))}`, `נ״ך יומי · ${esc(nachLabel(S.nach.chs, true))}`), keep: 1 });
+  const nrow = vs => two('pnr', fr.n, vs.map(x => sup(x.v) + ' ' + x.en).join(' '), vs.map(x => sup(gematria(x.v)) + ' ' + x.he).join(' '));
+  for (const ch of S.nv) {
+    rows.push(chap(ch.b, ch.c));
+    let g = [], n = 0;
+    const flush = () => { if (!g.length) return; rows.push({ sec: 'n', h: nrow(g), parts: g.length > 1 ? g.map(x => ({ h: nrow([x]) })) : null }); g = []; n = 0; };
+    for (const x of ch.vs) { g.push(x); n += x.en.length; if (g.length >= 5 || n >= 420) flush(); }
+    flush();
+  }
+  return rows;
 }
-// how many pages the sheet takes: each row stays whole, and a heading stays with the row after it
-function countPages(el, paper) {
-  const PH = PAPER[paper][1] * MM * 0.975, atoms = [...el.querySelectorAll('.pa')], top0 = el.getBoundingClientRect().top;
-  let pageTop = 0, pages = 1;
-  for (let i = 0; i < atoms.length; i++) {
-    const r = atoms[i].getBoundingClientRect(), top = r.top - top0;
-    let bot = r.bottom - top0;
-    if (atoms[i].classList.contains('ph2') && atoms[i + 1]) bot = atoms[i + 1].getBoundingClientRect().bottom - top0;
-    if (atoms[i].classList.contains('psplit')) { if (bot - pageTop > PH) { if (top - pageTop > PH * 0.9) { pages++; pageTop = top; } while (bot - pageTop > PH) { pages++; pageTop += PH; } } continue; }
-    if (bot - pageTop > PH && top > pageTop) { pages++; pageTop = top; }
+// heights in px of the page-one header, every row and smaller part, and each flashcard in k columns
+function measureRows(sand, S, rows, ks) {
+  const all = []; for (const r of rows) { all.push(r); if (r.parts) all.push(...r.parts); }
+  const cardsAt = k => `<div class="pcardsec"><div class="pcol">${S.cards.map(cardHtml).join('')}</div>${'<div class="pcol"></div>'.repeat(k - 1)}</div>`;
+  sand.innerHTML = sheetHead(S) + all.map(r => r.h).join('') + ks.map(cardsAt).join('');
+  const kids = sand.children, ht = el => el.getBoundingClientRect().height;
+  let i = 0; const head = ht(kids[i++]);
+  for (const r of all) r.ht = ht(kids[i++]);
+  const cards = {}; for (const k of ks) cards[k] = [...kids[i++].firstElementChild.children].map(ht);
+  return { head, cards };
+}
+// pack the rows onto pages of H px; the flashcards fill k columns down each page, evened out at the end
+function packSheet(rows, m, k, H) {
+  const pages = [{ items: [], used: m.head }], ch = m.cards[k] || [];
+  let pg = pages[0];
+  const next = () => { pg = { items: [], used: 0 }; pages.push(pg); };
+  const empty = () => !pg.items.length;
+  const firstHt = r => !r ? 0 : r.cards ? r.ht + (ch.length ? Math.min(...ch) : 0) : r.parts ? r.parts[0].ht : r.ht;
+  const q = rows.slice();
+  for (let i = 0; i < q.length; i++) {
+    const r = q[i];
+    if (r.cards) {
+      let j = 0, first = true;
+      while (j < ch.length) {
+        const hh = first ? r.ht : 0, avail = H - pg.used - hh;
+        const fill = T => { const cols = []; let jj = j; for (let c = 0; c < k && jj < ch.length; c++) { const col = []; let s = 0; while (jj < ch.length && (s + ch[jj] <= T + .5 || (!col.length && empty() && !c))) { col.push(jj); s += ch[jj]; jj++; } cols.push({ col, s }); } return { cols, end: jj }; };
+        let f = fill(avail);
+        if (f.end === j || (!f.cols[0] || !f.cols[0].col.length)) { if (empty()) break; next(); continue; }
+        if (f.end === ch.length) {   // the last columns: as even as they can be
+          let lo = Math.max(...ch.slice(j)) - 1, hi = avail;
+          while (hi - lo > .5) { const mid = (lo + hi) / 2; if (fill(mid).end === ch.length) hi = mid; else lo = mid; }
+          f = fill(hi);
+        }
+        const h = Math.max(...f.cols.map(c => c.s));
+        pg.items.push({ cols: f.cols.map(c => c.col), head: first ? r : null, ht: hh + h }); pg.used += hh + h;
+        j = f.end; first = false;
+        if (j < ch.length) next();
+      }
+      continue;
+    }
+    const need = r.ht + (r.keep ? firstHt(q[i + 1]) : 0);
+    if (pg.used + need <= H + .5) { pg.items.push(r); pg.used += r.ht; continue; }
+    if (r.parts && !empty() && pg.used + r.parts[0].ht <= H + .5) { q.splice(i, 1, ...r.parts); i--; continue; }   // split the pesukim of this row
+    if (!empty()) next();
+    pg.items.push(r); pg.used += r.ht;
   }
   return pages;
 }
-const LEVELS = [[11.5, 10.5, 1.4], [11, 10, 1.35], [10.5, 10, 1.3], [10, 10, 1.25]];   // [text pt, רש״י and cards pt, line height]
-// Fit to 4 pages: first smaller type (down to 10pt). Then each way of shortening is tried with the most flashcards that
-// fit, and the best is kept: the English of רש״י and of the Nach are each worth about 30 cards, רש״י itself far more.
-const CUTS = [[{}, 60], [{ noRashiEn: 1 }, 30], [{ noRashiEn: 1, noNachEn: 1 }, 0], [{ noRashiEn: 1, noNachEn: 1, noRashi: 1 }, -500]];
-function fitSheet(S, paper) {
-  const el = $('#psheet'), [w] = PAPER[paper]; el.style.width = w + 'mm';
-  const tryIt = o => { const [b, r, lh] = LEVELS[o.lvl]; el.style.setProperty('--pb', b + 'pt'); el.style.setProperty('--pr', r + 'pt'); el.style.setProperty('--plh', lh); el.innerHTML = shabbatHtml(S, o); return countPages(el, paper); };
-  const all = S.cards.length, last = LEVELS.length - 1;
-  for (let lvl = 0; lvl < LEVELS.length; lvl++) { const o = { lvl, cards: all }; const n = tryIt(o); if (n <= 4) return Object.assign(o, { pages: n }); }
-  let best = null, bestScore = -Infinity;
-  for (const [cut, worth] of CUTS) {
-    const base = Object.assign({ lvl: last }, cut);
-    if (tryIt(Object.assign({}, base, { cards: 0 })) > 4) continue;
-    let lo = 0, hi = all;                     // the most flashcards that still fit
-    while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (tryIt(Object.assign({}, base, { cards: mid })) <= 4) lo = mid; else hi = mid - 1; }
-    if (lo + worth > bestScore) { bestScore = lo + worth; best = Object.assign({}, base, { cards: lo }); }
-    if (lo === all) break;                   // every card fits: cutting more would only lose text
+// lay the sheet out at each type size and keep the largest size that gives the fewest pages (or the size chosen)
+function layoutSheet(S, paper, want) {
+  const [pw, ph] = PAPER[paper], W = pw - 2 * PM, H = (ph - 2 * PM - .6 - FOOT) * MM;
+  let sand = $('#psand'); if (!sand) { sand = document.createElement('div'); sand.id = 'psand'; document.body.appendChild(sand); }
+  sand.className = 'pfont pbody'; sand.style.width = W + 'mm';
+  // the English share of the width that makes each section shortest, found at 10pt
+  sand.style.setProperty('--pb', '10pt');
+  const FR = [.44, .5, .56, .62, .68], best = {};
+  for (const f of FR) {
+    const rows = sheetRows(S, { v: f, r: f, n: f });
+    sand.innerHTML = rows.map(r => r.h).join('');
+    const tot = { v: 0, r: 0, n: 0 }; [...sand.children].forEach((el, i) => { const sec = rows[i].sec; if (sec) tot[sec] += el.getBoundingClientRect().height; });
+    for (const sec in tot) if (!best[sec] || tot[sec] < best[sec][1] - .5) best[sec] = [f, tot[sec]];
   }
-  if (!best) best = { lvl: last, cards: 0, noRashiEn: 1, noNachEn: 1, noRashi: 1 };
-  best.pages = tryIt(best); return best;
+  const fr = { v: best.v[0], r: best.r[0], n: best.n[0] };
+  const ks = S.cards.length ? [2, 3] : [2], tries = [];
+  for (const size of want === 'auto' ? SIZES : [+want]) {
+    sand.style.setProperty('--pb', size + 'pt');
+    const rows = sheetRows(S, fr), m = measureRows(sand, S, rows, ks);
+    let pick = null;
+    for (const k of ks) { const pages = packSheet(rows, m, k, H), last = pages[pages.length - 1].used; if (!pick || pages.length < pick.pages.length || (pages.length === pick.pages.length && last < pick.last - 1)) pick = { size, k, pages, last }; }
+    tries.push(pick);
+  }
+  sand.innerHTML = '';
+  const fewest = Math.min(...tries.map(t => t.pages.length));
+  return Object.assign(tries.find(t => t.pages.length === fewest), { W, H: ph - 2 * PM - .6, fr });
 }
+function sheetPagesHtml(S, L) {
+  const n = L.pages.length, title = esc(shabbatTitle(S));
+  const cards = S.cards.map(cardHtml);
+  return L.pages.map((p, i) => `<div class="ppage pfont" style="--pb:${L.size}pt;width:${L.W}mm;height:${L.H}mm">${i ? '' : sheetHead(S)}<div class="pbody">${p.items.map(it => it.cols
+      ? (it.head ? it.head.h : '') + `<div class="pcardsec">${it.cols.map(col => `<div class="pcol">${col.map(j => cards[j]).join('')}</div>`).join('')}${'<div class="pcol"></div>'.repeat(L.k - it.cols.length)}</div>`
+      : it.h).join('')}</div><div class="pfoot"><span>${i + 1} / ${n}</span><bdi dir="rtl" lang="he">${title}</bdi></div></div>`).join('');
+}
+function zoomSheet() { const box = $('#ppages'), pg = box && box.querySelector('.ppage'); if (!pg) return; const z = Math.min(1, (box.clientWidth - 28) / (pg.offsetWidth || 1)); box.style.setProperty('--pz', z.toFixed(3)); }
+addEventListener('resize', () => { if ($('#ppages')) zoomSheet(); });
+const SHEET_FONTS = ['400 10pt "Source Serif 4"', '700 10pt "Source Serif 4"', 'italic 400 10pt "Source Serif 4"', '400 10pt "Noto Serif Hebrew"', '700 10pt "Noto Serif Hebrew"'];
 function shabbatRd() { const t = todayRd(); return t + (6 - dow(t)); }
 async function renderShabbat() {
-  const rd = shabbatRd(), paper = lsGet('zmanim.paper', P.loc.tz === 'America/New_York' || /^America\//.test(P.loc.tz) ? 'letter' : 'a4');
-  $('#v-shabbat').innerHTML = `<div class="pbar"><a class="btn" href="#daily">← Checklist</a><button class="btn pri" id="pPrint" disabled>Print</button>
+  const rd = shabbatRd(), paper = lsGet('zmanim.paper', /^America\//.test(P.loc.tz) ? 'letter' : 'a4'), want = lsGet('zmanim.ptype', 'auto');
+  $('#v-shabbat').innerHTML = `<div class="pbar"><a class="btn" href="#daily">← ${txt('לימוד יומי')}</a><button class="btn pri" id="pPrint" disabled>Print</button>
       <label class="small">Paper <select id="pPaper"><option value="a4" ${paper === 'a4' ? 'selected' : ''}>A4</option><option value="letter" ${paper === 'letter' ? 'selected' : ''}>Letter</option></select></label>
+      <label class="small">Type <select id="pType"><option value="auto">Fewest pages</option>${SIZES.slice().reverse().map(z => `<option value="${z}" ${String(want) === String(z) ? 'selected' : ''}>${z}pt</option>`).join('')}</select></label>
       <span class="small" id="pInfo">Getting the texts…</span></div>
     <p class="small mute" id="pCut"></p>
-    <div class="pwrap"><article class="psheet" id="psheet"></article></div>`;
+    <div class="ppages" id="ppages"></div>`;
+  if (want === 'auto') $('#pType').value = 'auto';
   if (!WEBSITE) { $('#pInfo').textContent = 'The texts come from the Tanach Reader, which this preview can’t reach.'; $('#pCut').innerHTML = `Open the sheet on the website: <a href="${SITE}zmanim/#shabbat" target="_blank" rel="noopener">rafidavidneville-code.github.io/zmanim/#shabbat</a>`; return; }
   try {
     if (!SHEET || SHEET.rd !== rd) SHEET = await loadShabbat(rd);
     SHEET.cards = weekCards(isoOf(rd));
   } catch (e) { $('#pInfo').textContent = 'Couldn’t get the texts from the Tanach Reader. Check your connection and try again.'; return; }
-  if (!$('#psheet')) return;
+  if (!$('#ppages')) return;
+  $('#pInfo').textContent = 'Laying out the pages…';
+  try { await Promise.all(SHEET_FONTS.map(f => document.fonts.load(f, 'Aa אב'))); } catch (e) {}
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
-  const o = fitSheet(SHEET, paper), cut = [];
-  if (o.cards < SHEET.cards.length) cut.push(`${SHEET.cards.length - o.cards} of this week’s ${SHEET.cards.length} flashcards (the easiest)`);
-  if (o.noRashi) cut.push('רש״י'); else if (o.noRashiEn) cut.push('the English of רש״י');
-  if (o.noNachEn) cut.push('the English of the Nach');
-  $('#pInfo').textContent = `${o.pages} page${o.pages === 1 ? '' : 's'} · ${paper === 'a4' ? 'A4' : 'Letter'} · type ${LEVELS[o.lvl][0]}pt`;
-  $('#pCut').innerHTML = (o.pages > 4 ? 'Even shortened, this week’s sheet runs to ' + o.pages + ' pages. ' : '')
-    + (cut.length ? txt('To fit 4 pages, left out: ' + cut.join(', ') + '.') : '')
-    + (!VA ? (!WEBSITE ? ' Open the website and sign in to add this week’s flashcards.' : !ACCT.main ? ' Sign in to add this week’s flashcards.' : ' Open the Verb Atlas while signed in to add this week’s flashcards.') : !SHEET.cards.length ? ' No flashcards were studied this week.' : '');
+  if (!$('#ppages')) return;
+  const L = layoutSheet(SHEET, paper, want);
+  $('#ppages').innerHTML = sheetPagesHtml(SHEET, L); zoomSheet();
+  const n = L.pages.length;
+  $('#pInfo').textContent = `${n} page${n === 1 ? '' : 's'} · ${paper === 'a4' ? 'A4' : 'Letter'} · type ${L.size}pt`;
+  $('#pCut').innerHTML = (!VA ? (!WEBSITE ? 'Open the website and sign in to add this week’s flashcards.' : !ACCT.main ? 'Sign in to add this week’s flashcards.' : 'Open the Verb Atlas while signed in to add this week’s flashcards.') : !SHEET.cards.length ? 'No flashcards were studied this week.' : '');
   $('#pPrint').disabled = false;
   let ps = $('#pgsize'); if (!ps) { ps = document.createElement('style'); ps.id = 'pgsize'; document.head.appendChild(ps); }
-  ps.textContent = `@page{size:${paper === 'a4' ? 'A4' : 'letter'};margin:10mm}`;
+  ps.textContent = `@page{size:${paper === 'a4' ? 'A4' : 'letter'};margin:${PM}mm}`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id === 'pPrint') window.print(); });
-document.addEventListener('change', e => { if (e.target.id === 'pPaper') { lsSet('zmanim.paper', e.target.value); renderShabbat(); } });
+document.addEventListener('change', e => { if (e.target.id === 'pPaper') { lsSet('zmanim.paper', e.target.value); renderShabbat(); } if (e.target.id === 'pType') { lsSet('zmanim.ptype', e.target.value); renderShabbat(); } });
+
+/* ---------- what the home-screen widgets show (the Android widgets app, and Scriptable on an iPad) ----------
+   The widgets don't run the zmanim engine. This page works out what they show for the next 30 days, with your choices
+   and your location: the day's zmanim (one line per time, as on the Today page), the calendar (the day's holidays,
+   candle lighting, fasts and your own events) and לימוד יומי. It keeps that in your account at
+   users/<uid>/zmanim/widget ({ json: "{ data, t }" }), where the widgets read it, with the checklist's ticks (which the
+   Android widget can also change). It is sent when something in it has changed, and only from a phone or tablet, so a
+   computer elsewhere doesn't give your widgets its own location's times. */
+const WIDGET_DAYS = 30;
+const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
+function widgetDay(rd) {
+  const iso = isoOf(rd), groups = rowsFor(rd, false);
+  // a name appears with its opinion only when you follow two opinions for it
+  const seen = {}; for (const g of groups) for (const r of g.items) seen[r.nm] = (seen[r.nm] || 0) + 1;
+  const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm + (seen[r.nm] > 1 ? ' · ' + r.op : '')).join(' · '), fmtT(g.t, g.r), rT(g.t, g.r)]);
+  const chips = eventsFor(rd, P.israel).map(e => e.heShort || e.he);
+  if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift(al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת'); }
+  const ev = eventsFor(rd, P.israel); if (ev.omer) chips.push('ספירת העומר הלילה: ' + ev.omer);
+  const mine = eventsOn(rd).map(e => [e.allDay ? '' : e.start || '', e.title || '']);
+  const limud = dailyItems(rd).map(it => {
+    const line = it.k === 'cards' && rd !== todayRd() ? (it.he === 'כרטיסיות' ? 'Hebrew flashcards' : it.en) : it.lines.map(l => [l.he, l.en].filter(Boolean).join(' · ')).join(' · ');
+    return [it.k, it.he, line];
+  });
+  return { iso, date: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }), he: hebFull(rd), chips, times: cellTimeList(rd), z, mine, limud };
+}
+function widgetData() {
+  const t0 = todayRd(), days = [];
+  for (let rd = t0; rd < t0 + WIDGET_DAYS; rd++) days.push(widgetDay(rd));
+  return { v: 1, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, days };
+}
+// called at the end of each sync; remote = the account's copy, if any
+async function pushWidget(remote) {
+  if (!ACCT.main || !widgetDevice()) return;
+  const data = widgetData();
+  if (remote && JSON.stringify(remote.data) === JSON.stringify(data)) return;
+  try { await cloudPush('widget', { data, t: Date.now() }); }
+  catch (e) { if (e.message === 'RETRY') await cloudPush('widget', { data, t: Date.now() }); else throw e; }
+}
 
 
 /* ---------- start ---------- */

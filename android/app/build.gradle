@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+// The version follows the GitHub Actions run that builds it (.github/workflows/android.yml).
+def run = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+android {
+    namespace 'io.github.rafidavidneville.zmanimwidgets'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.github.rafidavidneville.zmanimwidgets'
+        minSdk 26
+        targetSdk 34
+        versionCode run
+        versionName "1.${run}"
+    }
+    // A fixed key, kept in the repository, so each new build installs over the last one.
+    signingConfigs {
+        release {
+            storeFile file('release.keystore')
+            storeType 'pkcs12'
+            storePassword 'zmanim-widgets'
+            keyAlias 'widgets'
+            keyPassword 'zmanim-widgets'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

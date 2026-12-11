@@ -1,0 +1,197 @@
+package io.github.rafidavidneville.zmanimwidgets
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+/**
+ * The account shared by the Tanach Reader, the Verb Atlas and the זמנים site (Firebase project
+ * accounts-for-ai-websites), reached over its REST API.
+ *
+ * The widgets don't work anything out themselves. The זמנים web app, whenever it runs on a phone or tablet,
+ * saves what they show for the next 30 days in the account, at users/<uid>/zmanim/widget, as
+ * { json: "{ data, t }" }. The widgets read that, and the checklist's ticks (users/<uid>/zmanim/ticks), which
+ * the לימוד יומי widget can also change. If the database rules only open the Tanach Reader's collection, the
+ * same documents are at users/<uid>/tanach/zmanim-<name>.
+ */
+object Store {
+    const val KEY = "AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc"
+    const val PROJECT = "accounts-for-ai-websites"
+    const val SITE = "https://rafidavidneville-code.github.io/zmanim/"
+    private const val DOCS = "https://firestore.googleapis.com/v1/projects/$PROJECT/databases/(default)/documents"
+
+    class ApiError(val code: Int, message: String) : Exception(message)
+
+    fun prefs(c: Context) = c.getSharedPreferences("zmanim", Context.MODE_PRIVATE)
+
+    private fun call(method: String, url: String, body: String? = null, type: String = "application/json", token: String? = null): String {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        try {
+            conn.requestMethod = method
+            conn.connectTimeout = 15000
+            conn.readTimeout = 15000
+            if (token != null) conn.setRequestProperty("Authorization", "Bearer $token")
+            if (body != null) {
+                conn.doOutput = true
+                conn.setRequestProperty("Content-Type", type)
+                conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            if (code !in 200..299) {
+                val msg = try {
+                    JSONObject(text).getJSONObject("error").optString("message", "HTTP $code")
+                } catch (e: Exception) {
+                    "HTTP $code"
+                }
+                throw ApiError(code, msg)
+            }
+            return text
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /* ---------- signing in ---------- */
+
+    fun signedIn(c: Context) = prefs(c).getString("refresh", null) != null
+    fun email(c: Context) = prefs(c).getString("email", "") ?: ""
+
+    fun signIn(c: Context, email: String, password: String) {
+        val body = JSONObject().put("email", email).put("password", password).put("returnSecureToken", true).toString()
+        val j = JSONObject(call("POST", "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$KEY", body))
+        prefs(c).edit().clear()
+            .putString("uid", j.getString("localId"))
+            .putString("email", j.optString("email", email))
+            .putString("refresh", j.getString("refreshToken"))
+            .putString("idToken", j.getString("idToken"))
+            .putLong("exp", System.currentTimeMillis() + j.optString("expiresIn", "3600").toLong() * 1000)
+            .apply()
+    }
+
+    fun signOut(c: Context) {
+        prefs(c).edit().clear().apply()
+    }
+
+    @Synchronized
+    private fun token(c: Context): String {
+        val p = prefs(c)
+        val t = p.getString("idToken", null)
+        if (t != null && p.getLong("exp", 0) > System.currentTimeMillis() + 60000) return t
+        val rt = p.getString("refresh", null) ?: throw ApiError(401, "Not signed in")
+        val j = JSONObject(call("POST", "https://securetoken.googleapis.com/v1/token?key=$KEY",
+            "grant_type=refresh_token&refresh_token=" + URLEncoder.encode(rt, "UTF-8"), "application/x-www-form-urlencoded"))
+        val id = j.getString("id_token")
+        p.edit()
+            .putString("idToken", id)
+            .putString("refresh", j.optString("refresh_token", rt))
+            .putLong("exp", System.currentTimeMillis() + j.optString("expires_in", "3600").toLong() * 1000)
+            .apply()
+        return id
+    }
+
+    /* ---------- the documents ---------- */
+
+    private fun docPath(c: Context, name: String): String {
+        val uid = prefs(c).getString("uid", "") ?: ""
+        return if (prefs(c).getString("coll", "zmanim") == "tanach") "users/$uid/tanach/zmanim-$name" else "users/$uid/zmanim/$name"
+    }
+
+    // the document's JSON string, or null if there isn't one
+    private fun getJsonDoc(c: Context, name: String): String? {
+        return try {
+            val r = JSONObject(call("GET", "$DOCS/" + docPath(c, name), token = token(c)))
+            r.optJSONObject("fields")?.optJSONObject("json")?.optString("stringValue")
+        } catch (e: ApiError) {
+            if (e.code == 404) null else throw e
+        }
+    }
+
+    /** Reads the widgets' data and the ticks from the account. Throws if it couldn't. */
+    @Synchronized
+    fun refresh(c: Context) {
+        if (!signedIn(c)) throw ApiError(401, "Not signed in")
+        var w: String? = null
+        try {
+            w = getJsonDoc(c, "widget")
+        } catch (e: ApiError) {
+            if (e.code == 403 && prefs(c).getString("coll", "zmanim") != "tanach") {
+                prefs(c).edit().putString("coll", "tanach").apply()
+                w = getJsonDoc(c, "widget")
+            } else {
+                throw e
+            }
+        }
+        val ticks = getJsonDoc(c, "ticks")
+        val ed = prefs(c).edit().putLong("at", System.currentTimeMillis())
+        if (w != null) ed.putString("widget", w)
+        if (ticks != null) ed.putString("ticks", ticks)
+        ed.apply()
+    }
+
+    fun lastRefresh(c: Context) = prefs(c).getLong("at", 0)
+    fun stale(c: Context) = signedIn(c) && System.currentTimeMillis() - lastRefresh(c) > 10 * 60 * 1000
+
+    /** What the widgets show: { v, tz, place, h24, israel, days: [ { iso, date, he, chips, times, z, mine, limud } ] } */
+    fun data(c: Context): JSONObject? {
+        val s = prefs(c).getString("widget", null) ?: return null
+        return try {
+            JSONObject(s).optJSONObject("data")
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /* ---------- the checklist's ticks: { data: { "2026-12-11": { aliyah: [1, time] } }, t } ---------- */
+
+    private fun ticks(c: Context): JSONObject = try {
+        JSONObject(prefs(c).getString("ticks", null) ?: "{}")
+    } catch (e: Exception) {
+        JSONObject()
+    }
+
+    fun ticked(c: Context, iso: String, k: String): Boolean {
+        val a = ticks(c).optJSONObject("data")?.optJSONObject(iso)?.optJSONArray(k) ?: return false
+        return a.optInt(0) == 1
+    }
+
+    fun setTickLocal(c: Context, iso: String, k: String, on: Boolean) {
+        val t = ticks(c)
+        val data = t.optJSONObject("data") ?: JSONObject().also { t.put("data", it) }
+        val day = data.optJSONObject(iso) ?: JSONObject().also { data.put(iso, it) }
+        val now = System.currentTimeMillis()
+        day.put(k, JSONArray().put(if (on) 1 else 0).put(now))
+        t.put("t", now)
+        prefs(c).edit().putString("ticks", t.toString()).apply()
+    }
+
+    /** Sends one tick to the account: the account's ticks as they are now, with this one changed. */
+    @Synchronized
+    fun pushTick(c: Context, iso: String, k: String) {
+        val mine = ticks(c).optJSONObject("data")?.optJSONObject(iso)?.optJSONArray(k) ?: return
+        val cur = getJsonDoc(c, "ticks")
+        val t = try {
+            JSONObject(cur ?: "{}")
+        } catch (e: Exception) {
+            JSONObject()
+        }
+        val data = t.optJSONObject("data") ?: JSONObject().also { t.put("data", it) }
+        val day = data.optJSONObject(iso) ?: JSONObject().also { data.put(iso, it) }
+        val theirs = day.optJSONArray(k)
+        if (theirs == null || theirs.optLong(1) <= mine.optLong(1)) {
+            day.put(k, mine)
+            t.put("t", System.currentTimeMillis())
+            val name = "projects/$PROJECT/databases/(default)/documents/" + docPath(c, "ticks")
+            val fields = JSONObject().put("json", JSONObject().put("stringValue", t.toString()))
+            val write = JSONObject()
+                .put("update", JSONObject().put("name", name).put("fields", fields))
+                .put("updateMask", JSONObject().put("fieldPaths", JSONArray().put("json")))
+            call("POST", "$DOCS:commit", JSONObject().put("writes", JSONArray().put(write)).toString(), token = token(c))
+        }
+        prefs(c).edit().putString("ticks", t.toString()).apply()
+    }
+}

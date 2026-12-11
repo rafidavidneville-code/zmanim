@@ -511,7 +511,7 @@ function updateSky() {
 /* ---------- Calendar ---------- */
 let cal = null, selRd = null, showAll = false;
 const SHORT = { 'מוצאי שבת': 'מוצ״ש', 'מוצאי יום טוב': 'מוצאי יו״ט', 'מוצאי שבת ויום טוב': 'מוצ״ש ויו״ט', 'מוצאי יום כיפור': 'מוצאי יוה״כ', 'הדלקת נרות': 'נרות' };
-function cellTimes(rd) {
+function cellTimeList(rd) {
   const c = dayCtx(rd), sp = specialEvents(rd, c), out = [], cf = P.cal;
   if (cf.cand) sp.filter(e => e.kind === 'cand' || (e.kind === 'end' && e.main)).forEach(e => out.push([e.kind === 'cand' ? 'נרות' : SHORT[e.nm] || e.nm, fmtT(e.t, e.r)]));
   if (cf.chan) sp.filter(e => e.kind === 'chanukah').forEach(e => out.push(['נר חנוכה', fmtT(e.t, e.r)]));
@@ -523,8 +523,9 @@ function cellTimes(rd) {
   if (cf.tz && P.sel.tzeis[0]) { const o = OP[P.sel.tzeis[0]]; out.push(['צאה״כ', fmtT(o.fn(c), o.r)]); }
   // times that fall at the same minute share one line
   const m = new Map(); for (const [l, t] of out) m.set(t, m.has(t) ? m.get(t) + ' · ' + l : l);
-  return [...m].map(([t, l]) => `<span class="ct" dir="rtl">${txt(l + ' ' + t)}</span>`).join('');
+  return [...m].map(([t, l]) => [l, t]);
 }
+const cellTimes = rd => cellTimeList(rd).map(([l, t]) => `<span class="ct" dir="rtl">${txt(l + ' ' + t)}</span>`).join('');
 const evCls = t => t === 'rc' ? 'ev rc' : t === 'modern' ? 'ev mod' : (t === 'minor' || t === 'chol') ? 'ev mn' : 'ev';
 const evLines = (rd, sep) => eventsFor(rd, P.israel).map(e => `<span class="${evCls(e.type)}">${txt(e.heShort || e.he)}</span>`).join(sep || '');
 function renderCal() {
@@ -712,7 +713,7 @@ const ago = t => { if (!t) return 'a while ago'; const m = Math.round((Date.now(
       are blocked, e.g. in the Claude app. Each is loaded only when needed.
    3. A name the user gave this spot, which always wins. */
 const PLACES = {}, placesP = {};
-const loadPlaces = key => placesP[key] || (placesP[key] = fetch(`${window.ZDAILY ? '../' : ''}places-${key}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(d => (PLACES[key] = d)));
+const loadPlaces = key => placesP[key] || (placesP[key] = fetch(`places-${key}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(d => (PLACES[key] = d)));
 const kmBetween = (a, b, c, d) => Math.hypot(a - c, (b - d) * Math.cos((a + c) / 2 * RAD)) * 111.2;
 const inIsrael = (lat, lng) => lat > 29.4 && lat < 33.4 && lng > 34.2 && lng < 35.95;
 const reach = pop => Math.max(0.8, 0.011 * Math.sqrt(pop || 400)); // rough radius of a town in km, from its population
@@ -919,7 +920,7 @@ function route() {
   const h = location.hash.slice(1);
   let v = 'today', fn = renderToday, scrollTo = null;
   if (h === 'calendar') { v = 'calendar'; fn = renderCal; }
-  else if (h === 'daily' || (!h && window.ZDAILY)) { v = 'daily'; fn = renderDaily; }
+  else if (h === 'daily') { v = 'daily'; fn = renderDaily; }
   else if (h === 'shabbat') { v = 'shabbat'; fn = renderShabbat; }
   else if (h === 'learn') { v = 'learn'; fn = renderLearnHome; }
   else if (h.startsWith('learn-') && BYSLUG[h.slice(6)]) { v = 'learn'; const k = BYSLUG[h.slice(6)]; fn = () => renderZman(k); }
@@ -930,7 +931,8 @@ function route() {
   if (v === 'learn' && pendingScroll) { scrollTo = pendingScroll; pendingScroll = null; }
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
   document.documentElement.classList.toggle('psh', v === 'shabbat');
-  document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const nv = v === 'shabbat' ? 'daily' : v;   // the Shabbat sheet belongs to לימוד יומי
+  document.querySelectorAll('nav a').forEach(a => a.dataset.v === nv ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   current = fn; fn();
   const y = restoreY; restoreY = null;
   const el = y == null && scrollTo && document.getElementById(scrollTo);

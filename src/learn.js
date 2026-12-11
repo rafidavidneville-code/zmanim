@@ -147,7 +147,7 @@ function renderDaily() {
     <div class="wk" aria-label="This week">${wk.join('')}</div>
     <p class="dprog"><b>${n} of ${items.length}</b> done${n === items.length ? ' · כל הכבוד!' : ''}</p>
     <ul class="chk">${items.map(i => chkItemHtml(i, iso, false)).join('')}</ul>
-    <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, this week’s flashcards and Shabbat’s נ״ך יומי, in at most 4 pages.</span></div>
+    <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, this week’s flashcards and Shabbat’s נ״ך יומי, all in English and Hebrew, on as few pages as possible.</span></div>
     ${acct}
     ${installHtml()}
     <details class="dremind"><summary>A daily reminder on your phone</summary>
@@ -155,16 +155,17 @@ function renderDaily() {
       <div class="arow"><label class="small">Time <input type="time" id="remT" value="${esc(lsGet('zmanim.remT', '20:00'))}"></label>
       <button class="btn" data-remind="g">Add to Google Calendar</button><button class="btn" data-remind="ics">Download (.ics)</button></div></details>`;
 }
-/* ----- on the home screen: the checklist installs as its own app (zmanim/daily/) ----- */
-let installEvt = null;
+/* ----- on the home screen: זמנים installs as an app, and לימוד יומי is one of its shortcuts ----- */
+let installEvt = null, appInstalled = false;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshDaily(); });
-addEventListener('appinstalled', () => { installEvt = null; refreshDaily(); });
+addEventListener('appinstalled', () => { installEvt = null; appInstalled = true; refreshDaily(); });
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+// in a browser tab, ask whether the app is installed on this device (Chrome on Android and on computers can tell)
+if (!standalone() && navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a => { if (a && a.length) { appInstalled = true; refreshDaily(); } }).catch(() => {});
 function installHtml() {
-  if (window.ZDAILY && standalone()) return '';
-  if (!WEBSITE) return '';
-  if (!window.ZDAILY) return `<p class="small"><a href="daily/#daily">Put this checklist on your phone’s home screen →</a> It opens as its own app, straight to today’s list.</p>`;
-  return `<div class="dinstall"><p class="small"><b>On your home screen:</b> ${installEvt ? '' : 'in Chrome, tap ⋮ and then “Add to Home screen” (or “Install app”). '}The checklist then opens as its own app, with its own icon.</p>${installEvt ? '<button class="btn pri" id="dInstall">Add to home screen</button>' : ''}</div>`;
+  if (standalone() || !WEBSITE) return '';
+  if (appInstalled) return `<div class="dinstall"><p class="small">${txt('זמנים is installed on this device, so open לימוד יומי there: tap the app’s icon and then לימוד יומי in the top bar, or long-press the icon and choose לימוד יומי. In Chrome you can also tap ⋮ and then “Open in זמנים”.')}</p></div>`;
+  return `<div class="dinstall"><p class="small"><b>On your home screen:</b> ${txt(installEvt ? 'install the זמנים app.' : 'in Chrome, tap ⋮ and then “Install app” (or “Add to Home screen”); on an iPad or iPhone, tap Share and then “Add to Home Screen”.')} ${txt('On Android, long-press the app’s icon and drag לימוד יומי onto your home screen for a shortcut straight to the checklist.')}</p>${installEvt ? '<button class="btn pri" id="dInstall">Install the app</button>' : ''}</div>`;
 }
 document.addEventListener('click', async e => { const b = e.target.closest('#dInstall'); if (b && installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (x) {} installEvt = null; refreshDaily(); } });
 function refreshDaily() {
@@ -181,7 +182,7 @@ document.addEventListener('click', e => {
   else if (d.remind) {
     const tm = ($('#remT') || {}).value || '20:00'; lsSet('zmanim.remT', tm);
     const ev = { id: 'daily-reminder', title: 'לימוד יומי · daily learning', date: isoOf(todayRd()), start: tm, end: '', allDay: false, repeat: 'daily', alert: 0,
-      notes: 'Today’s aliyah, flashcards and Nach Yomi: ' + SITE + 'zmanim/daily/' };
+      notes: 'Today’s aliyah, flashcards and Nach Yomi: ' + SITE + 'zmanim/#daily' };
     if (d.remind === 'g') window.open(gcalUrl(ev), '_blank', 'noopener'); else downloadIcs([ev], 'daily-learning.ics');
   }
 });

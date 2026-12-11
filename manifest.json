@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "זמנים",
   "short_name": "זמנים",
   "description": "Halachic times for your location, a Jewish calendar alongside the secular one, and the sources behind every zman.",
@@ -30,11 +31,49 @@
       "type": "image/svg+xml"
     }
   ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "handle_links": "preferred",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://rafidavidneville-code.github.io/zmanim/manifest.json"
+    }
+  ],
+  "prefer_related_applications": false,
   "shortcuts": [
     {
       "name": "לימוד יומי · today's checklist",
-      "short_name": "Checklist",
-      "url": "./daily/#daily",
+      "short_name": "לימוד יומי",
+      "url": "./#daily",
+      "icons": [
+        {
+          "src": "icons/daily-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Calendar",
+      "short_name": "Calendar",
+      "url": "./#calendar",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Shabbat sheet",
+      "short_name": "Shabbat sheet",
+      "url": "./#shabbat",
       "icons": [
         {
           "src": "icons/daily-192.png",
