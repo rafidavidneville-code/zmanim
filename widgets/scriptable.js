@@ -7,12 +7,13 @@
 //   2. Tap the name at the top and call it "Zmanim". Run it once (▶) and sign in with your זמנים account.
 //   3. On the home screen: press and hold, tap Edit → Add Widget, choose Scriptable, pick a size, and add it.
 //      Press and hold the new widget → Edit Widget → Script: pick one of the scripts this one makes when it runs —
-//      Zmanim (every זמן of the day: Large or Extra Large), Zmanim – לוח (this week, Sunday to Shabbat: Medium or
-//      larger), Zmanim – month (the month as a calendar: Medium or larger), Zmanim – לימוד יומי (the whole checklist:
-//      any size) or Zmanim – sun (the sun chart: any size). A widget in a size too small for all of it says so.
+//      Zmanim (every זמן of the day: Large or Extra Large), Zmanim – שבת (this week's Shabbat times: Small or
+//      Medium), Zmanim – month (the month as a calendar: Medium or larger), Zmanim – לימוד יומי (the whole checklist:
+//      Medium or larger) or Zmanim – sun (the sun chart: any size). A widget in a size too small for all of it says so.
+//   After that, nothing more to do: the scripts keep themselves up to date from the site.
 // Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it.
 
-const VERSION = 20261214;   // the site's copy is fetched now and then; a newer one is saved over this script
+const VERSION = 20261215;   // the site's copy is fetched now and then; a newer one is saved over this script
 
 const KEY = 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', PROJECT = 'accounts-for-ai-websites';
 const SITE = 'https://rafidavidneville-code.github.io/zmanim/';
@@ -188,53 +189,7 @@ function fitItems(items, size, heb, width, lines, shrink) {
 }
 const isoDow = iso => new Date(iso + 'T12:00:00Z').getUTCDay();
 const DAY2 = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sh'];
-// לוח: this week, Sunday to Shabbat, a row a day
-function weekWidget(d, fam) {
-  const all = d.days, today = todayIso(d.tz), i0 = all.findIndex(x => x.iso === today), s0 = i0 - isoDow(today), week = [];
-  for (let k = 0; k < 7; k++) if (all[s0 + k]) week.push(all[s0 + k]);
-  const [W, H] = SIZE[fam] || SIZE.large, compact = fam === 'medium', a = week[0], z = week[week.length - 1];
-  const range = a.mon === z.mon ? `${a.dn}–${z.dn} ${z.mon}` : `${a.dn} ${a.mon} – ${z.dn} ${z.mon}`;
-  const { w, body } = frame('לוח', compact ? '' : all[i0].he, compact ? 'This week · ' + range : 'This week · ' + range, SITE + '#calendar', compact);
-  const avail = H - HEAD(compact) - 8;
-  // [weekday, day number, first line, second line, its lines, padding]; the last three are one line each
-  const levels = [[8, 17, 14, 11, 2, 4], [8, 15, 13, 10.5, 1, 3], [8, 14, 12.5, 10, 1, 2], [0, 13, 12, 0, 0, 2], [0, 12, 11, 0, 0, 1.25], [0, 11.5, 10.5, 0, 0, 0.75]];
-  const dbW = l => l[4] ? 34 : 44, textW = l => W - 18 - dbW(l) - 12 - 6;
-  const rows = week.map(day => ({ day, head: [day.hdm, ...(day.chips || []).map(c => c[0])], red: (day.chips || []).some(c => c[1]),
-    more: [...(day.times || []).map(t => ISO(t[0] + ' ' + t[1])), ...(day.mine || []).map(m => ISO((m[0] ? m[0] + ' ' : '') + m[1]))] }));
-  const lines = (x, l) => !l[4] ? [fitItems([...x.head, ...x.more], l[2], true, textW(l), 1, 0.9), '']
-    : [fitItems(x.head, l[2], true, textW(l), 1, 0.9), x.more.length ? fitItems(x.more, l[3], false, textW(l), l[4], l[4] === 1 ? 0.9 : 1) : ''];
-  const rowH = (x, l) => {
-    if (!l[4]) return 2 * l[5] + Math.max(LH(l[1]), LH(l[2], 1)) + 1;
-    const t2 = lines(x, l)[1];
-    return 2 * l[5] + Math.max(LH(l[0]) + LH(l[1]), LH(l[2], 1) + (t2 ? Math.min(l[4], Math.ceil(TW(t2, l[3]) / (textW(l) * 0.94))) : 0) * LH(l[3])) + 1;
-  };
-  const l = levels.find(l => rows.reduce((s, x) => s + rowH(x, l), 0) <= avail) || levels[levels.length - 1];
-  rows.forEach((x, k) => {
-    if (k) sep(body);
-    const isToday = x.day.iso === today, op = x.day.iso < today ? 0.55 : 1;
-    const r = body.addStack(); r.centerAlignContent(); r.setPadding(l[5], 4, l[5], 6); r.cornerRadius = 7;
-    if (isToday) r.backgroundColor = C.tint;
-    const db = r.addStack(); db.size = new Size(dbW(l), 0);
-    if (l[4]) {
-      db.layoutVertically();
-      const t = db.addStack(); t.addSpacer(); text(t, isToday ? 'TODAY' : x.day.wd.toUpperCase(), Font.semiboldSystemFont(l[0]), isToday ? C.blue : C.mute, { op }); t.addSpacer();
-      const b = db.addStack(); b.addSpacer(); text(b, x.day.dn, NUM(l[1]), isToday ? C.blue : C.ink, { op }); b.addSpacer();
-    } else {
-      db.centerAlignContent(); text(db, DAY2[isoDow(x.day.iso)], Font.semiboldSystemFont(l[1] * 0.68), isToday ? C.blue : C.mute, { op }); db.addSpacer(3);
-      text(db, x.day.dn, NUM(l[1]), isToday ? C.blue : C.ink, { op }); db.addSpacer();
-    }
-    r.addSpacer(6);
-    const c = r.addStack(); c.layoutVertically();
-    const [t1, t2] = lines(x, l);
-    text(c, t1, HEB(l[2], true), x.red ? C.red : C.ink, { op, scale: 0.8 });
-    if (l[4] && t2) text(c, t2, Font.systemFont(l[3]), C.mute, { op, lines: l[4], scale: l[4] === 1 ? 0.8 : 1 });
-    r.addSpacer();
-  });
-  w.addSpacer();
-  w.refreshAfterDate = new Date(Date.now() + 3 * 3600000);
-  return w;
-}
-// לוח: the month, laid out like a calendar
+// the month, laid out like a calendar
 function monthWidget(d, fam) {
   const all = d.days, today = todayIso(d.tz), ym = today.slice(0, 7), byIso = {};
   for (const x of all) byIso[x.iso] = x;
@@ -245,7 +200,7 @@ function monthWidget(d, fam) {
   const h1 = hm(byIso[ym + '-01']), h2 = hm(byIso[ym + '-' + String(n).padStart(2, '0')]);
   const heb = !h1 || !h2 ? '' : h1[0] === h2[0] ? h1.join(' ') : h1[1] === h2[1] ? `${h1[0]}–${h2[0]} ${h2[1]}` : `${h1.join(' ')} – ${h2.join(' ')}`;
   const greg = new Intl.DateTimeFormat('en-GB', { month: compact ? 'short' : 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 15)));
-  const { w, body } = frame('לוח', compact ? '' : greg, compact ? greg + ' · ' + heb : heb, SITE + '#calendar', compact);
+  const { w, body } = frame('חודש', compact ? '' : greg, compact ? greg + ' · ' + heb : heb, SITE + '#calendar', compact);
   body.setPadding(compact ? 2 : 4, 9, 0, 9);
   const avail = H - HEAD(compact) - (compact ? 4 : 8), cw = (W - 18) / 7, hdrH = compact ? 11 : 15, rh = Math.floor((avail - hdrH) / weeks * 10) / 10;
   const hr = body.addStack();
@@ -280,6 +235,40 @@ function monthWidget(d, fam) {
   w.refreshAfterDate = new Date(Date.now() + 3 * 3600000);
   return w;
 }
+/* ---------- שבת: this week's Shabbat times (it moves on to the next week on Sunday) ---------- */
+function shabbatWidget(d, fam) {
+  const today = todayIso(d.tz), s = (d.shabbat || []).find(x => x.iso >= today), small = fam === 'small';
+  if (!s) return messageWidget('Open the זמנים app on this device once while signed in: it saves the Shabbat times for this widget.');
+  const [W, H] = SIZE[fam] || SIZE.medium;
+  const { w, body } = frame('שבת', small ? '' : s.date + ' · ' + s.he, small ? s.date : (d.place ? 'Times for ' + d.place : ''), SITE + '#calendar', small);
+  body.setPadding(small ? 4 : 5, 12, 0, 12);
+  // [Hebrew, short Hebrew (small), English, time]
+  const rows = [];
+  if (s.cand) rows.push(['הדלקת נרות', 'הדלקת נרות', 'Candle lighting · ' + s.fd, s.cand[0]]);
+  rows.push(['כניסת שבת · שקיעה', 'שקיעה', 'Shabbat begins at sunset', s.ss]);
+  if (s.end) rows.push([s.end[2] || 'מוצאי שבת', s.end[2] || 'מוצאי שבת', 'Shabbat ends · ' + s.sd + ' · ' + s.end[1], s.end[0]]);
+  if (s.after) rows.push(['הדלקת נרות · יום טוב', 'נרות יום טוב', 'יום טוב candles · ' + s.sd, s.after[0]]);
+  const avail = H - HEAD(small) - (small ? 8 : 10), titleH = small ? 19 : 22, pad = small ? 3 : 2;
+  const rowH = (avail - titleH) / rows.length, tm = Math.min(small ? 18 : 18, (rowH - 2 * pad - 1) / 1.22), he = Math.min(14, tm * 0.8);
+  const t = body.addStack(); t.centerAlignContent();
+  text(t, s.title, HEB(small ? 13 : 15, true), C.red, { scale: 0.7 });
+  if (!small && s.other.length) { t.addSpacer(6); text(t, s.other.join(' · '), HEB(12, false), C.blue, { scale: 0.7 }); }
+  t.addSpacer();
+  body.addSpacer(small ? 2 : 4);
+  rows.forEach((r, k) => {
+    if (k) sep(body);
+    const row = body.addStack(); row.centerAlignContent(); row.setPadding(pad, 0, pad, 0);
+    text(row, small ? r[1] : r[0], HEB(he, true), C.ink, { scale: 0.75 });
+    if (!small) { row.addSpacer(8); text(row, HB(r[2]), Font.systemFont(10.5), C.mute, { scale: 0.7 }); }
+    row.addSpacer();
+    text(row, r[3], NUM(tm), k === 0 ? C.blue : C.ink);
+  });
+  w.addSpacer();
+  // the times don't change during the week; it moves on to the next Shabbat on Sunday
+  w.refreshAfterDate = new Date(Math.min(Date.now() + 6 * 3600000, new Date(s.iso + 'T23:59:00').getTime() + 2 * 60000));
+  return w;
+}
+
 /* ---------- the sun: the Today page's sun chart, with the sun where it is now ---------- */
 const MIN = 60000;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -373,7 +362,14 @@ function sunWidget(d, fam) {
     if (lines <= 1) row.addSpacer();
   };
   const timeLine = (st, size) => { const row = st.addStack(); row.centerAlignContent(); text(row, r.time, NUM(size), C.ink); row.addSpacer(6); text(row, 'Now', Font.semiboldSystemFont(size * 0.5), C.blue); row.addSpacer(); };
-  const pic = (st, cw, ch) => { const im = st.addImage(sunChart(d, day, cw, ch, now)); im.imageSize = new Size(cw, ch); im.cornerRadius = 10; };
+  // the chart; on medium and larger widgets, tapping a part of the day opens the app's chart at that moment
+  const pic = (st, cw, ch) => {
+    const img = sunChart(d, day, cw, ch, now);
+    if (small) { const im = st.addImage(img); im.imageSize = new Size(cw, ch); im.cornerRadius = 10; return; }
+    const z = st.addStack(); z.size = new Size(cw, ch); z.backgroundImage = img; z.cornerRadius = 10;
+    const N = cw > 400 ? 24 : 12, [a, b] = day.sky, zw = (b - a) / N;
+    for (let k = 0; k < N; k++) { const c = z.addStack(); c.size = new Size(cw / N, ch); c.url = `${SITE}?t=${Math.round(a + (k + 0.5) * zw)}&w=${Math.round(zw)}#today`; }
+  };
   if (small) {
     pic(body, cwAll, avail - 30);
     body.addSpacer(3);
@@ -466,11 +462,11 @@ function messageWidget(t) { const { w, body } = frame('זמנים', '', '', SITE
 
 // The sizes each widget comes in, so that all of it fits. Scriptable offers every size, so a widget put in another
 // size says which to use.
-const SIZES_OK = { zmanim: ['large', 'extraLarge'], week: ['medium', 'large', 'extraLarge'], month: ['medium', 'large', 'extraLarge'], limud: ['medium', 'large', 'extraLarge'], sun: ['small', 'medium', 'large', 'extraLarge'] };
+const SIZES_OK = { zmanim: ['large', 'extraLarge'], shabbat: ['small', 'medium'], month: ['medium', 'large', 'extraLarge'], limud: ['medium', 'large', 'extraLarge'], sun: ['small', 'medium', 'large', 'extraLarge'] };
 const FAM_NAME = { small: 'Small', medium: 'Medium', large: 'Large', extraLarge: 'Extra Large' };
-const TITLES = { zmanim: 'זמנים', week: 'לוח', month: 'לוח', limud: 'לימוד יומי', sun: 'השמש' };
+const TITLES = { zmanim: 'זמנים', shabbat: 'שבת', month: 'חודש', limud: 'לימוד יומי', sun: 'השמש' };
 function sizeWidget(kind, fam) {
-  const ok = SIZES_OK[kind].map(f => FAM_NAME[f]), small = fam === 'small', what = { zmanim: 'every זמן of the day', week: 'the whole week', month: 'the whole month' }[kind] || 'all of it';
+  const ok = SIZES_OK[kind].map(f => FAM_NAME[f]), small = fam === 'small', what = { zmanim: 'every זמן of the day', month: 'the whole month' }[kind] || 'all of it';
   const { w, body } = frame(TITLES[kind], '', '', SITE, small); body.setPadding(8, 12, 0, 12);
   text(body, HB(`Too small for ${what}. This widget comes in ${ok.length > 1 ? ok.slice(0, -1).join(', ') + ' or ' + ok[ok.length - 1] : ok[0]}.`), Font.systemFont(small ? 12 : 13), C.ink, { lines: 5 });
   body.addSpacer(4); text(body, 'Remove this one and add it again in one of those sizes.', Font.systemFont(small ? 11 : 12), C.mute, { lines: 3 });
@@ -481,14 +477,14 @@ function build(kind, fam, c) {
   if (!d || !d.days || !d.days.length || (d.v || 1) < 2) return messageWidget('Open the זמנים app on this device once while signed in; it saves what this widget shows.');
   if (!d.days.some(x => x.iso === todayIso(d.tz))) return messageWidget('Open the זמנים app to bring this widget up to date.');
   if (SIZES_OK[kind] && fam && !SIZES_OK[kind].includes(fam)) return sizeWidget(kind, fam);
-  return kind === 'week' ? weekWidget(d, fam) : kind === 'month' ? monthWidget(d, fam) : kind === 'limud' ? limudWidget(d, fam, c.ticks) : kind === 'sun' ? sunWidget(d, fam) : zmanimWidget(d, fam);
+  return kind === 'shabbat' ? shabbatWidget(d, fam) : kind === 'month' ? monthWidget(d, fam) : kind === 'limud' ? limudWidget(d, fam, c.ticks) : kind === 'sun' ? sunWidget(d, fam) : zmanimWidget(d, fam);
 }
 // which widget: the Parameter if there is one, else the script's name ("Zmanim – לוח" and so on)
 function kindOf(param, name) {
   const s = (String(param || '').trim() || String(name || '')).toLowerCase();
   if (/sun|chart|diagram|sky|שמש/.test(s)) return 'sun';
   if (/month|חודש/.test(s)) return 'month';
-  if (/calendar|week|לוח|שבוע/.test(s)) return 'week';
+  if (/shabbat|שבת|calendar|week|לוח|שבוע/.test(s)) return 'shabbat';   // (the לוח widget has become the שבת one)
   if (/limud|checklist|לימוד/.test(s)) return 'limud';
   return 'zmanim';   // (also "Zmanim – all", from before: every זמן is now the only kind)
 }
@@ -496,7 +492,7 @@ function kindOf(param, name) {
 /* ---------- one script for each widget, so a widget is picked from the list of scripts ---------- */
 // Scriptable keeps a script's icon in comment lines at the very top; these are kept when the script updates itself.
 const META = /^\/\/ Variables used by Scriptable\.\n\/\/ These must be at the very top of the file\. Do not edit\.\n(?:\/\/ [^\n]*\n)?/;
-const COPIES = [['Zmanim – לוח', 'calendar-week', 'week'], ['Zmanim – month', 'calendar-alt', 'month'], ['Zmanim – לימוד יומי', 'check-square', 'limud'], ['Zmanim – sun', 'sun', 'sun']];
+const COPIES = [['Zmanim – שבת', 'star-of-david', 'shabbat'], ['Zmanim – month', 'calendar-alt', 'month'], ['Zmanim – לימוד יומי', 'check-square', 'limud'], ['Zmanim – sun', 'sun', 'sun']];
 const scriptFm = () => module.filename.includes('/Mobile Documents/') ? FileManager.iCloud() : FileManager.local();
 function makeCopies() {
   try {
@@ -519,8 +515,8 @@ function makeCopies() {
 // over this one. It takes effect the next time the script runs.
 async function selfUpdate() {
   try {
-    const lfm = FileManager.local(), stamp = lfm.joinPath(lfm.documentsDirectory(), 'zmanim-widget-checked.txt');
-    if (lfm.fileExists(stamp) && Date.now() - Number(lfm.readString(stamp)) < 12 * 3600000) return false;
+    const lfm = FileManager.local(), stamp = lfm.joinPath(lfm.documentsDirectory(), 'zmanim-widget-checked-2.txt');
+    if (lfm.fileExists(stamp) && Date.now() - Number(lfm.readString(stamp)) < 3600000) return false;
     lfm.writeString(stamp, String(Date.now()));
     const r = new Request(SITE + 'widgets/scriptable.js'); r.timeoutInterval = 10;
     const code = await r.loadString();
@@ -533,6 +529,21 @@ async function selfUpdate() {
     return true;
   } catch (e) { return false; }
 }
+// Bring the other Zmanim scripts (the ones this made, and any copy of it) up to this version, each keeping its icon,
+// so one update reaches every widget.
+function syncSiblings() {
+  try {
+    const sfm = scriptFm(), me = module.filename, dir = me.slice(0, me.lastIndexOf('/')), mine = sfm.readString(me).replace(META, '');
+    for (const f of sfm.listContents(dir)) {
+      if (!/\.js$/.test(f)) continue;
+      const path = sfm.joinPath(dir, f); if (path === me) continue;
+      let txt = ''; try { txt = sfm.readString(path) || ''; } catch (e) { continue; }   // (not downloaded from iCloud yet)
+      if (!txt.trimEnd().endsWith('// end of the Zmanim widget script')) continue;
+      const v = Number((txt.match(/^const VERSION = (\d+);/m) || [])[1] || 0);
+      if (v < VERSION) sfm.writeString(path, (txt.match(META) || [''])[0] + mine);
+    }
+  } catch (e) {}
+}
 
 /* ---------- running ---------- */
 let acct = loadAcct();
@@ -542,22 +553,22 @@ if (q.tick && q.iso && acct) {                       // a tap on an item of the 
   catch (e) { const a = new Alert(); a.title = 'Couldn’t tick it'; a.message = e.message; await a.presentAlert(); }
   Script.complete();
 } else if (config.runsInWidget) {
-  await selfUpdate(); makeCopies();
+  await selfUpdate(); makeCopies(); syncSiblings();
   const kind = kindOf(args.widgetParameter, Script.name());
   Script.setWidget(acct ? build(kind, config.widgetFamily, await load(acct)) : messageWidget('Open Scriptable and run this script to sign in.'));
   Script.complete();
 } else {                                             // run in the app: sign in, or try the widgets
-  const updated = await selfUpdate(), made = makeCopies();
+  const updated = await selfUpdate(), made = makeCopies(); syncSiblings();
   if (!acct) { try { acct = await signIn(); } catch (e) { const a = new Alert(); a.title = 'Couldn’t sign in'; a.message = /INVALID|EMAIL_NOT_FOUND/.test(e.message) ? 'That email and password don’t match.' : e.message; await a.presentAlert(); } }
   if (acct) {
     const c = await load(acct), a = new Alert();
     a.title = 'זמנים widgets';
     a.message = `Signed in as ${acct.email}.` + (c.widget ? ` The widgets have ${c.widget.data.days.length} days, for ${c.widget.data.place}.` : ' Nothing for the widgets in your account yet: open the זמנים app on this device while signed in.') + (c.err ? ' (' + c.err + ')' : '') + (updated ? ' This script has just updated itself to the newest version: it takes effect the next time it runs.' : '')
       + (made.length ? `\n\nMade a script for each widget: ${made.join(', ')}. When you edit a widget, pick one of them as its Script.` : '');
-    ['Preview זמנים', 'Preview לוח (this week)', 'Preview לוח (the month)', 'Preview לימוד יומי', 'Preview the sun'].forEach(x => a.addAction(x));
+    ['Preview זמנים', 'Preview שבת', 'Preview the month', 'Preview לימוד יומי', 'Preview the sun'].forEach(x => a.addAction(x));
     a.addDestructiveAction('Sign out'); a.addCancelAction('Done');
     const i = await a.presentAlert();
-    if (i >= 0 && i <= 4) await build(['zmanim', 'week', 'month', 'limud', 'sun'][i], 'large', c).presentLarge();
+    if (i >= 0 && i <= 4) { const k = ['zmanim', 'shabbat', 'month', 'limud', 'sun'][i], wd = build(k, k === 'shabbat' ? 'medium' : 'large', c); await (k === 'shabbat' ? wd.presentMedium() : wd.presentLarge()); }
     if (i === 5) { saveAcct(null); try { fm.remove(CACHE); } catch (e) {} }
   }
   Script.complete();

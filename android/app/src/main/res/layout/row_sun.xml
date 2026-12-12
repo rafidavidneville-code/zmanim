@@ -5,14 +5,30 @@
     android:layout_height="wrap_content"
     android:layoutDirection="ltr"
     android:orientation="vertical">
-    <ImageView
-        android:id="@+id/img"
+    <FrameLayout
+        android:id="@+id/chart"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:contentDescription="@string/w_sun_desc" />
+        android:layout_height="wrap_content">
+        <ImageView
+            android:id="@+id/img"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/w_sun_desc" />
+        <!-- tap a part of the day: the sun moves there -->
+        <LinearLayout
+            android:id="@+id/zones"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal" />
+    </FrameLayout>
     <TextView android:id="@+id/s1" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" android:textColor="@color/ink" android:fontFamily="@font/frank_bold" android:textSize="22sp" />
     <TextView android:id="@+id/s2" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="2" android:ellipsize="end" android:textAlignment="viewStart" android:textColor="@color/ink" android:textSize="12sp" />
     <TextView android:id="@+id/s3" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="2" android:ellipsize="end" android:textAlignment="viewStart" android:textColor="@color/mute" android:textSize="13sp" />
     <TextView android:id="@+id/s4" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" android:textColor="@color/ink" android:fontFamily="@font/frank_medium" android:textSize="13sp" />
     <TextView android:id="@+id/s5" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" android:textColor="@color/mute" android:textSize="11sp" />
+    <LinearLayout android:id="@+id/ctrl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
+        <TextView android:id="@+id/sPrev" android:includeFontPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_item" android:paddingStart="12dp" android:paddingTop="5dp" android:paddingEnd="12dp" android:paddingBottom="5dp" android:text="◀" android:textColor="@color/blue" android:textSize="13sp" android:contentDescription="The zman before" />
+        <TextView android:id="@+id/sNow" android:includeFontPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:background="@drawable/bg_item" android:paddingStart="12dp" android:paddingTop="5dp" android:paddingEnd="12dp" android:paddingBottom="5dp" android:text="Now" android:textColor="@color/blue" android:textSize="13sp" />
+        <TextView android:id="@+id/sNext" android:includeFontPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:background="@drawable/bg_item" android:paddingStart="12dp" android:paddingTop="5dp" android:paddingEnd="12dp" android:paddingBottom="5dp" android:text="▶" android:textColor="@color/blue" android:textSize="13sp" android:contentDescription="The next zman" />
+    </LinearLayout>
 </LinearLayout>

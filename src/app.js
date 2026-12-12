@@ -404,6 +404,9 @@ function renderToday() {
 
 /* ---------- interactive sun chart ---------- */
 let SKY = null, skyRO = null, _tzf = {};
+// a moment to show on the chart when the page opens (the iPad sun widget opens ?t=<ms>&w=<ms>#today): the nearest
+// זמן within half of w, else that moment
+let skyAsk = (() => { try { const q = new URLSearchParams(location.search), t = +q.get('t'); if (!t) return null; history.replaceState(null, '', location.pathname + location.hash); return { t, w: +q.get('w') || 0 }; } catch (e) { return null; } })();
 const fmtDur = ms => { const m = Math.round(ms / MIN), h = Math.floor(m / 60); return (h ? h + ' h ' : '') + (m % 60) + ' min'; };
 function tzOffsetMin(ms) {
   const tz = P.loc.tz;
@@ -418,6 +421,12 @@ function initSky(rd, now, rows) {
   const marks = rows.map((r, i) => ({ r, i })).filter(m => isFinite(m.r.t) && m.r.t >= a && m.r.t <= b);
   const S = SKY = { rd, now, marks, a, b, c, svg, scrub: null, snap: null, drag: false,
     al: OP[P.sel.alos[0] || 'a16_1'].fn(c), tz: c.tzP(), alt: t => sunAltitude(t, lat, lng) };
+  if (skyAsk && skyAsk.t >= a && skyAsk.t <= b) {
+    let m = null, best = skyAsk.w / 2 + 1;
+    for (const x of marks) { const d = Math.abs(x.r.t - skyAsk.t); if (d < best) { best = d; m = x; } }
+    S.scrub = m ? m.r.t : skyAsk.t; S.snap = m; skyAsk = null;
+    setTimeout(() => svg.scrollIntoView({ block: 'center' }), 60);
+  }
   const draw = () => {
     const W = svg.clientWidth, H = svg.clientHeight; if (!W || SKY !== S) return;
     const N = Math.max(60, Math.round(W / 3)), pts = [];

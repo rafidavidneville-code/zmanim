@@ -15,6 +15,8 @@ const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: 
 //   sun: the sun's height every 15 minutes from midnight to midnight (97 values, tenths of a degree), for the sun chart
 //   sky: [midnight, next midnight, sunrise, sunset, midday, עלות 16.1°, צאת 8.5°] (ms, null if none) — the sky's colours
 //   skyT: [הנץ, חצות, שקיעה] as the Today page writes them
+// and shabbat: [{ iso, fri, title, he, date, fd, sd, cand: [time, how], ss, end: [time, opinion, name], more, after, other }]
+//   — each week's Shabbat times here, for the שבת widget
 function widgetDay(rd, full = true) {
   const iso = isoOf(rd), groups = full ? rowsFor(rd, false) : [], ev = eventsFor(rd, P.israel);
   const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm).join(' · '), g.items.map(r => r.op).join(' · '), fmtT(g.t, g.r), rT(g.t, g.r), g.items.some(r => r.spec || r.tags.length) ? 1 : 0]);
@@ -42,7 +44,16 @@ function widgetData() {
   const t0 = todayRd(), g = gFromRd(t0), from = Math.min(rdFromG(g.y, g.m, 1), t0 - dow(t0));
   const to = Math.max(t0 + WIDGET_DAYS, rdFromG(g.m === 12 ? g.y + 1 : g.y, g.m === 12 ? 2 : g.m === 11 ? 1 : g.m + 2, 1)), days = [];
   for (let rd = from; rd < to; rd++) days.push(widgetDay(rd, rd >= t0 && rd < t0 + WIDGET_DAYS));
-  return { v: 2, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, scheme: P.scheme, days };
+  // each week's Shabbat times, here (for the שבת widget, which moves on to the next week on Sunday)
+  const shabbat = [];
+  for (let rd = t0 + (6 - dow(t0)); rd < to; rd += 7) {
+    const T = shabbatTimes(rd, null), ch = widgetDay(rd, false).chips || [];
+    shabbat.push({ iso: isoOf(rd), fri: isoOf(rd - 1), title: ch.length ? ch[0][0] : 'שבת', he: hebDM(rd), date: (gFromRd(rd - 1).m === gFromRd(rd).m ? gFromRd(rd - 1).d : gDate(rd - 1, { day: 'numeric', month: 'short' })) + '–' + gDate(rd, { day: 'numeric', month: 'short' }),
+      fd: gDate(rd - 1, { weekday: 'short', day: 'numeric', month: 'short' }), sd: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }),
+      cand: T.cand ? [T.cand.t, T.cand.op] : null, ss: T.ss, end: T.end ? [T.end.t, T.end.op, T.end.nm] : null, more: T.more.map(m => [m.t, m.op]), after: T.after ? [T.after.t, T.after.op] : null,
+      other: ch.slice(1).map(c => c[0]) });
+  }
+  return { v: 2, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, scheme: P.scheme, days, shabbat };
 }
 // called at the end of each sync; remote = the account's copy, if any
 async function pushWidget(remote) {
@@ -58,7 +69,7 @@ const APK = 'https://github.com/rafidavidneville-code/zmanim/releases/latest/dow
 function renderWidgets() {
   const signed = !!ACCT.main;
   $('#v-widgets').innerHTML = `<h1>Widgets for your home screen</h1>
-    <p>Five widgets, each in the sizes where all of it fits: ${txt('זמנים')} (every זמן of the day, the next one in bold: large), ${txt('לוח')} this week (Sunday to Shabbat, with Hebrew dates, chagim, Shabbat times and your events: medium or larger), ${txt('לוח')} the month (laid out like a calendar: medium or larger), ${txt('לימוד יומי')} (the whole checklist with your to-dos: medium or larger) and ${txt('השמש')} (the sun chart from the Today page, with the sun where it is now and the next זמן: any size). They show what this app keeps in your account, so ${signed ? 'open the app on your phone or tablet now and then (it saves the next 30 days each time, with your location and choices).' : '<b>sign in first</b>: <button class="linkbtn" id="wSign">Sign in</button>. Then open the app on your phone or tablet now and then; it saves the next 30 days each time.'}</p>
+    <p>Five widgets, each in the sizes where all of it fits: ${txt('זמנים')} (every זמן of the day, the next one in bold: large), ${txt('שבת')} (this week’s Shabbat times — candle lighting, sunset and the end of Shabbat — moving on to the next week every Sunday: small or medium), ${txt('חודש')} (the month laid out like a calendar: medium or larger), ${txt('לימוד יומי')} (the whole checklist with your to-dos: medium or larger) and ${txt('השמש')} (the sun chart from the Today page: any size; on Android tap the chart to move the sun, or ◀ Now ▶ to step between zmanim; on an iPad, tapping a part of the day opens the app’s chart at that moment). They show what this app keeps in your account, so ${signed ? 'open the app on your phone or tablet now and then (it saves the next 30 days each time, with your location and choices).' : '<b>sign in first</b>: <button class="linkbtn" id="wSign">Sign in</button>. Then open the app on your phone or tablet now and then; it saves the next 30 days each time.'}</p>
     <section class="wsec"><h2>Android</h2>
       <p>Chrome can’t put a web app’s widgets on the home screen, so they come in a small app of their own.</p>
       <ol><li><a href="${APK}">Download the widgets app</a> (zmanim-widgets.apk) and open it. Android will ask you to allow Chrome to install apps: allow it, then tap Install.</li>
@@ -74,9 +85,9 @@ function renderWidgets() {
         <li>Tap <b>+</b> at the top right. Tap once in the empty page and tap <b>Paste</b>. Scroll to the bottom: the very last line should be <code>// end of the Zmanim widget script</code>. If it isn’t, the copy was cut short: delete the script and paste again.</li>
         <li>Tap the name at the top (“Untitled Script”), type <b>Zmanim</b>, and tap <b>Done</b>.</li>
         <li>Tap <b>▶</b> at the bottom right and sign in with this account.</li>
-        <li>Running it also makes a script for each widget: <b>Zmanim</b> (every זמן: Large or Extra Large), <b>Zmanim – לוח</b> (this week: Medium or larger), <b>Zmanim – month</b> (the month: Medium or larger), <b>Zmanim – לימוד יומי</b> (Medium or larger) and <b>Zmanim – sun</b> (any size). A widget put in a size too small for all of it says which sizes to use: Scriptable itself offers every size.</li>
+        <li>Running it also makes a script for each widget: <b>Zmanim</b> (every זמן: Large or Extra Large), <b>Zmanim – שבת</b> (Small or Medium), <b>Zmanim – month</b> (Medium or larger), <b>Zmanim – לימוד יומי</b> (Medium or larger) and <b>Zmanim – sun</b> (any size). A widget put in a size too small for all of it says which sizes to use. From then on the scripts keep themselves up to date: nothing more to paste.</li>
         <li>Add a widget: on the home screen press and hold an empty spot → <b>Edit</b> → <b>Add Widget</b> → <b>Scriptable</b> → pick a size → <b>Add Widget</b>. Then press and hold the new widget → <b>Edit Widget</b> → <b>Script</b>, and pick the one you want from the list. Add a widget for each one you want; nothing needs typing.</li></ol>
-      <p class="small mute">Tapping a widget opens the website in Safari: iPadOS doesn’t let a widget, or one web app, open another home-screen web app. Inside the installed זמנים app, though, the Tanach Reader and the Verb Atlas open in the app itself. In the ${txt('לימוד יומי')} widget, medium or larger, tapping an item ticks it.</p></section>`;
+      <p class="small mute">Tapping a widget opens the website in Safari: iPadOS always opens Scriptable first for a moment (that is the flash of Scriptable you may see), and doesn’t let a widget, or one web app, open another home-screen web app. Leave Scriptable on its list of scripts, not in a script, and the moment shows the list instead of code. Inside the installed זמנים app, though, the Tanach Reader and the Verb Atlas open in the app itself. In the ${txt('לימוד יומי')} widget, medium or larger, tapping an item ticks it.</p></section>`;
   // fetch the script now, so the Copy button can copy it straight away (Safari only copies during the tap itself)
   wScript = null;
   fetch('widgets/scriptable.js', { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).then(t => { if (t && t.trimEnd().endsWith('// end of the Zmanim widget script')) wScript = t; }).catch(() => {});

@@ -2,13 +2,13 @@
 <resources>
     <string name="app_name">Zmanim widgets</string>
     <string name="w_zmanim">זמנים</string>
-    <string name="w_calendar">לוח · this week</string>
-    <string name="w_month">לוח · the month</string>
+    <string name="w_calendar">שבת · Shabbat times</string>
+    <string name="w_month">חודש · the month</string>
     <string name="w_limud">לימוד יומי</string>
     <string name="w_zmanim_desc">Every zman of the day, the next one in bold</string>
-    <string name="w_calendar_desc">This week, Sunday to Shabbat: Hebrew dates, chagim, Shabbat times and your events</string>
+    <string name="w_calendar_desc">This week\'s Shabbat: candle lighting, sunset and the end of Shabbat; moves on every Sunday</string>
     <string name="w_month_desc">The month laid out like a calendar, with Hebrew dates, chagim and your events</string>
     <string name="w_sun">השמש · the sun chart</string>
-    <string name="w_sun_desc">The sun through the day, where it is now, and the next zman</string>
+    <string name="w_sun_desc">The sun through the day: tap the chart to move the sun, or step between zmanim</string>
     <string name="w_limud_desc">The whole checklist: aliyah, flashcards, Nach Yomi and your to-dos; tap to tick</string>
 </resources>

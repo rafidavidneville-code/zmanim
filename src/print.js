@@ -182,8 +182,8 @@ function atPlace(pl, f) {
   try { P.loc = pl.loc; P.israel = !!pl.il; if (pl.cand && OP[pl.cand]) P.sel.candles = [pl.cand]; return f(); }
   finally { [P.loc, P.israel, P.sel.candles] = keep; }
 }
-function shabbatTimes(rd) {
-  return atPlace(sheetPlace(), () => {
+function shabbatTimes(rd, pl = sheetPlace()) {
+  return atPlace(pl, () => {
     const fri = rd - 1, cF = dayCtx(fri), cS = dayCtx(rd), sF = specialEvents(fri, cF), sS = specialEvents(rd, cS);
     const cand = sF.find(e => e.kind === 'cand'), ends = sS.filter(e => e.kind === 'end'), end = ends.find(e => e.main) || ends[0];
     const after = sS.find(e => e.kind === 'cand');   // יום טוב straight after שבת: its candles

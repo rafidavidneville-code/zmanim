@@ -1,6 +1,7 @@
 package io.github.rafidavidneville.zmanimwidgets
 
 import android.content.Context
+import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -131,6 +132,31 @@ object Store {
         if (w != null) ed.putString("widget", w)
         if (ticks != null) ed.putString("ticks", ticks)
         ed.apply()
+        checkUpdate(c)
+    }
+
+    // A newer build of this app on GitHub? (checked twice a day; Android lets an app only offer an update, which you
+    // then install with a tap)
+    const val APK = "https://github.com/rafidavidneville-code/zmanim/releases/latest/download/zmanim-widgets.apk"
+    fun checkUpdate(c: Context) {
+        val p = prefs(c)
+        if (System.currentTimeMillis() - p.getLong("updAt", 0) < 12 * 3600 * 1000L) return
+        p.edit().putLong("updAt", System.currentTimeMillis()).apply()
+        try {
+            val tag = JSONObject(call("GET", "https://api.github.com/repos/rafidavidneville-code/zmanim/releases/latest")).optString("tag_name")
+            val n = tag.removePrefix("widgets-").toIntOrNull() ?: return
+            p.edit().putInt("latest", n).apply()
+        } catch (e: Exception) {
+            // try again later
+        }
+    }
+    fun updateReady(c: Context): Boolean {
+        val mine = try {
+            val info = c.packageManager.getPackageInfo(c.packageName, 0)
+            @Suppress("DEPRECATION")
+            if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+        } catch (e: Exception) { return false }
+        return prefs(c).getInt("latest", 0) > mine
     }
 
     fun lastRefresh(c: Context) = prefs(c).getLong("at", 0)
