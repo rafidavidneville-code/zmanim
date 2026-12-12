@@ -155,6 +155,23 @@ function zmanimWidget(d, fam) {
   const nz = day.z[next]; w.refreshAfterDate = new Date(Math.min(nz ? nz[3] + 60000 : now + 3600000, now + 3600000));
   return w;
 }
+// An item that keeps its own direction (Hebrew or English) inside a line of the other, and a count of the rest
+const ISO = t => '\u2068' + t + '\u2069', CNT = n => '\u2066+' + n + '\u2069';
+// As many whole items as fit in this many lines of this width; the rest are counted ("+2"), so nothing is cut
+// in the middle. shrink: how far iOS may shrink the text to make it fit.
+function fitItems(items, size, heb, width, lines, shrink) {
+  const budget = width * (lines - 0.15 * (lines - 1)) / shrink;
+  let s = '';
+  for (let j = 0; j < items.length; j++) {
+    const next = s ? s + ' · ' + items[j] : items[j], rest = items.length - j - 1;
+    if (s && TW(next + (rest ? ' · ' + CNT(rest) : ''), size, heb) > budget) {
+      const withCount = s + ' · ' + CNT(items.length - j);
+      return TW(withCount, size, heb) <= budget ? withCount : s;   // (only the first item can be too long for its count)
+    }
+    s = next;
+  }
+  return s;
+}
 function calendarWidget(d, fam) {
   const all = d.days, i0 = all.findIndex(x => x.iso === todayIso(d.tz));
   const [W, H] = SIZE[fam] || SIZE.medium, small = fam === 'small';
@@ -163,14 +180,24 @@ function calendarWidget(d, fam) {
   const list = [];
   for (let i = i0; i < all.length; i++) {
     const day = all[i], chips = day.chips || [];
-    const more = [...(day.times || []).map(t => t[0] + ' ' + t[1]), ...(day.mine || []).map(m => (m[0] ? m[0] + ' ' : '') + m[1])];
-    if (chips.length || more.length || i === i0) list.push({ i, day, chips, red: chips.some(c => c[1]), more: more.join(' · ') });
+    // the Hebrew times first, then your events and to-dos
+    const more = [...(day.times || []).map(t => ISO(t[0] + ' ' + t[1])), ...(day.mine || []).map(m => ISO((m[0] ? m[0] + ' ' : '') + m[1]))];
+    if (chips.length || more.length || i === i0) list.push({ i, day, chips: chips.map(c => c[0]), red: chips.some(c => c[1]), more });
   }
   // [weekday, day number, first line, second line, lines of it, padding] — the last one is a single line
   const levels = [[8, 17, 14, 11, 2, 4], [8, 15, 13, 10.5, 1, 3], [0, 13, 12, 0, 0, 2]];
-  const textW = W - 18 - 34 - 12 - 6;
-  const rowH = (x, l) => !l[4] ? 2 * l[5] + Math.max(LH(l[1]), LH(l[2], 1)) + 1
-    : 2 * l[5] + Math.max(LH(l[0]) + LH(l[1]), LH(l[2], 1) + (x.more ? Math.min(l[4], Math.ceil(x.more.length * l[3] * 0.5 / textW)) : x.chips.length ? 1 : 0) * LH(l[3])) + 1;
+  const textW = l => W - 18 - (l[4] ? 34 : 24) - 12 - 6;
+  const lines = (x, l) => {
+    const head = x.chips.length ? x.chips : [x.day.hdm];
+    if (!l[4]) return [fitItems([...head, ...x.more], l[2], true, textW(l), 1, 0.9), ''];
+    return [fitItems(head, l[2], true, textW(l), 1, 0.9),
+      x.more.length ? fitItems(x.more, l[3], false, textW(l), l[4], l[4] === 1 ? 0.9 : 1) : x.chips.length ? x.day.hdm : ''];
+  };
+  const rowH = (x, l) => {
+    if (!l[4]) return 2 * l[5] + Math.max(LH(l[1]), LH(l[2], 1)) + 1;
+    const t2 = lines(x, l)[1];
+    return 2 * l[5] + Math.max(LH(l[0]) + LH(l[1]), LH(l[2], 1) + (t2 ? Math.min(l[4], Math.ceil(TW(t2, l[3]) / (textW(l) * 0.94))) : 0) * LH(l[3])) + 1;
+  };
   const fits = l => { let s = 0, n = 0; for (const x of list) { s += rowH(x, l); if (s > avail) break; n++; } return n; };
   const l = levels.find(l => fits(l) >= Math.min(list.length, l[4] === 2 ? 5 : 4)) || levels[levels.length - 1];
   const shown = list.slice(0, Math.max(1, fits(l)));
@@ -183,11 +210,10 @@ function calendarWidget(d, fam) {
     const b = db.addStack(); b.addSpacer(); text(b, x.day.dn, NUM(l[1]), x.i === i0 ? C.blue : C.ink); b.addSpacer();
     r.addSpacer(6);
     const c = r.addStack(); c.layoutVertically();
-    const line1 = x.chips.length ? x.chips.map(y => y[0]).join(' · ') : x.day.hdm;
-    if (!l[4]) text(c, [line1, x.more].filter(Boolean).join(' · '), HEB(l[2], true), x.red ? C.red : C.ink, { scale: 0.75 });
+    const [t1, t2] = lines(x, l);
+    if (!l[4]) text(c, t1, HEB(l[2], true), x.red ? C.red : C.ink, { scale: 0.75 });
     else {
-      text(c, line1, HEB(l[2], true), x.red ? C.red : C.ink, { scale: 0.8 });
-      const t2 = x.more || (x.chips.length ? x.day.hdm : '');
+      text(c, t1, HEB(l[2], true), x.red ? C.red : C.ink, { scale: 0.8 });
       if (t2) text(c, t2, Font.systemFont(l[3]), C.mute, { lines: l[4], scale: l[4] === 1 ? 0.8 : 1 });
     }
     r.addSpacer();

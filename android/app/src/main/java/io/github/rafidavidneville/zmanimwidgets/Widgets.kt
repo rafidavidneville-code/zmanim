@@ -12,6 +12,11 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.TypefaceSpan
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
@@ -344,7 +349,29 @@ object Widgets {
     /* ---------- לוח: the Hebrew date, then the coming days that have something on them ---------- */
 
     private class Lc(val wd: Float, val dn: Float, val l1: Float, val l2: Float, val l2max: Int, val pad: Float, val oneLine: Boolean)
-    private class CalDay(val k: Int, val chips: List<String>, val red: Boolean, val more: String)
+    private class CalDay(val k: Int, val chips: List<String>, val red: Boolean, val more: List<String>)
+
+    // An item that keeps its own direction (Hebrew or English) inside a line of the other, and a count of the rest
+    private fun iso(t: String) = "\u2068$t\u2069"
+    private fun cnt(n: Int) = "\u2066+$n\u2069"
+    private fun withCount(p: Pair<String, Int>) = if (p.second > 0) p.first + " · " + cnt(p.second) else p.first
+
+    // As many whole items as fit in this many lines of this width, and how many are left out (shown as "+2"), so
+    // nothing is cut in the middle.
+    private fun fitItems(m: Meas, items: List<String>, sp: Float, serif: Boolean, width: Float, lines: Int): Pair<String, Int> {
+        val budget = width * (0.94f * lines - 0.15f * (lines - 1))
+        var s = ""
+        for ((j, it) in items.withIndex()) {
+            val next = if (s.isEmpty()) it else "$s · $it"
+            val rest = items.size - j - 1
+            if (s.isNotEmpty() && m.w(next + (if (rest > 0) " · " + cnt(rest) else ""), sp, serif) > budget) {
+                // (only the first item can be too long for its count beside it)
+                return Pair(s, if (m.w(s + " · " + cnt(items.size - j), sp, serif) <= budget) items.size - j else 0)
+            }
+            s = next
+        }
+        return Pair(s, 0)
+    }
 
     fun calendar(c: Context, w: Float, h: Float): RemoteViews {
         val v = base(c, "לוח", Store.SITE + "#calendar", 12)
@@ -363,22 +390,37 @@ object Widgets {
             val times = day.optJSONArray("times") ?: JSONArray()
             for (j in 0 until times.length()) {
                 val t = times.optJSONArray(j) ?: continue
-                more.add(t.optString(0) + " " + t.optString(1))
+                more.add(iso(t.optString(0) + " " + t.optString(1)))
             }
             val mine = day.optJSONArray("mine") ?: JSONArray()
             for (j in 0 until mine.length()) {
                 val t = mine.optJSONArray(j) ?: continue
-                more.add((if (t.optString(0).isNotEmpty()) t.optString(0) + " " else "") + t.optString(1))
+                more.add(iso((if (t.optString(0).isNotEmpty()) t.optString(0) + " " else "") + t.optString(1)))
             }
             if (chips.isEmpty() && more.isEmpty() && k != i0) continue
-            list.add(CalDay(k, chips, isRed, more.joinToString(" · ")))
+            list.add(CalDay(k, chips, isRed, more))
         }
-        val textW = w - 20f - 12f - 42f - 8f
         val levels = listOf(Lc(10f, 20f, 14f, 12f, 2, 4f, false), Lc(9f, 16f, 13f, 11f, 1, 3f, false), Lc(0f, 13f, 12f, 0f, 0, 2f, true))
-        fun line1(x: CalDay) = if (x.chips.isNotEmpty()) x.chips.joinToString(" · ") else all[x.k].optString("hdm")
+        @Suppress("UNUSED_PARAMETER") fun textW(l: Lc) = w - 20f - 12f - 42f - 8f  // the date column is 42dp wide
+        fun oneLineSize(t1: String, l: Lc) = m.fit(t1, l.l1, l.l1 * 0.9f, true, textW(l))
+        fun head(x: CalDay) = if (x.chips.isNotEmpty()) x.chips else listOf(all[x.k].optString("hdm"))
+        // the row's two lines (one line: the chagim, then the rest after them, smaller)
+        fun lines(x: CalDay, l: Lc): Pair<String, String> {
+            if (l.oneLine) {
+                val (h1, hidden) = fitItems(m, head(x), l.l1 * 0.9f, true, textW(l), 1)
+                if (hidden > 0 || x.more.isEmpty()) return Pair(withCount(Pair(h1, hidden + x.more.size)), "")
+                val room = textW(l) - m.w("$h1 · ", oneLineSize(h1, l), true)
+                return Pair(h1, if (room < 40f) cnt(x.more.size) else withCount(fitItems(m, x.more, oneLineSize(h1, l) * 0.8f, false, room, 1)))
+            }
+            val t1 = withCount(fitItems(m, head(x), l.l1 * 0.85f, true, textW(l), 1))
+            val t2 = if (x.more.isEmpty()) (if (x.chips.isNotEmpty()) all[x.k].optString("hdm") else "")
+                else withCount(fitItems(m, x.more, if (l.l2max == 1) l.l2 * 0.9f else l.l2, false, textW(l), l.l2max))
+            return Pair(t1, t2)
+        }
         fun rowH(x: CalDay, l: Lc): Float {
             if (l.oneLine) return 2 * l.pad + maxOf(m.lineH(l.dn, true), m.lineH(l.l1, true)) + 1f
-            val n2 = if (x.more.isEmpty()) (if (x.chips.isNotEmpty()) 1 else 0) else m.lines(x.more, l.l2, false, textW, l.l2max)
+            val t2 = lines(x, l).second
+            val n2 = m.lines(t2, l.l2, false, textW(l), l.l2max)
             return 2 * l.pad + maxOf(m.lineH(l.wd, false) + m.lineH(l.dn, true), m.lineH(l.l1, true) + n2 * m.lineH(l.l2, false)) + 1f
         }
         fun fits(l: Lc): Int {
@@ -401,28 +443,37 @@ object Widgets {
             r.setViewPadding(R.id.row, m.px(4f), m.px(l.pad), m.px(8f), m.px(l.pad))
             r.setTextViewText(R.id.dn, day.optInt("dn").toString())
             r.setTextViewTextSize(R.id.dn, SP, l.dn)
+            val (t1, t2) = lines(x, l)
             if (l.oneLine) {
                 r.setViewVisibility(R.id.wd, View.GONE)
                 r.setViewVisibility(R.id.b, View.GONE)
-                val t = listOf(line1(x), x.more).filter { it.isNotEmpty() }.joinToString(" · ")
-                r.setTextViewText(R.id.a, t)
-                r.setTextViewTextSize(R.id.a, SP, m.fit(t, l.l1, 10.5f, true, textW))
+                // the chagim (red on a chag or fast), then the times and your events smaller and gray, on one line
+                val s1 = oneLineSize(t1, l)
+                val sp = SpannableStringBuilder(t1)
+                if (x.red) sp.setSpan(ForegroundColorSpan(red), 0, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                if (t2.isNotEmpty()) {
+                    val at = sp.length
+                    sp.append(" · ").append(t2)
+                    sp.setSpan(ForegroundColorSpan(c.getColor(R.color.mute)), at, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    sp.setSpan(RelativeSizeSpan(0.8f), at, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    sp.setSpan(TypefaceSpan("sans-serif"), at, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                r.setTextViewText(R.id.a, sp)
+                r.setTextViewTextSize(R.id.a, SP, s1)
             } else {
                 r.setTextViewText(R.id.wd, if (x.k == i0) "Today" else day.optString("wd"))
                 r.setTextViewTextSize(R.id.wd, SP, l.wd)
-                val t1 = line1(x)
                 r.setTextViewText(R.id.a, t1)
-                r.setTextViewTextSize(R.id.a, SP, m.fit(t1, l.l1, l.l1 * 0.82f, true, textW))
-                val t2 = if (x.more.isEmpty()) (if (x.chips.isNotEmpty()) day.optString("hdm") else "") else x.more
+                r.setTextViewTextSize(R.id.a, SP, m.fit(t1, l.l1, l.l1 * 0.85f, true, textW(l)))
                 if (t2.isEmpty()) {
                     r.setViewVisibility(R.id.b, View.GONE)
                 } else {
                     r.setTextViewText(R.id.b, t2)
-                    r.setTextViewTextSize(R.id.b, SP, if (l.l2max == 1) m.fit(t2, l.l2, 9.5f, false, textW) else l.l2)
+                    r.setTextViewTextSize(R.id.b, SP, if (l.l2max == 1) m.fit(t2, l.l2, l.l2 * 0.9f, false, textW(l)) else l.l2)
                     r.setInt(R.id.b, "setMaxLines", l.l2max)
                 }
+                if (x.red) r.setTextColor(R.id.a, red)
             }
-            if (x.red) r.setTextColor(R.id.a, red)
             v.addView(R.id.list, r)
             used += rowH(x, l)
         }
