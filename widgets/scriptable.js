@@ -1,11 +1,15 @@
 // זמנים widgets for iPad and iPhone, in the free Scriptable app (https://scriptable.app).
 // The widgets show what the זמנים web app keeps in your account (it saves the next 30 days whenever you open it on a
-// phone or tablet): today's zmanim, the calendar, or לימוד יומי. Set it up:
-//   1. In Scriptable, tap +, paste this whole script, and name it "Zmanim".
-//   2. Run it once (▶) and sign in with your זמנים account.
-//   3. On the home screen: long-press, tap Edit → Add Widget (or +), choose Scriptable, pick a size, and add it.
-//      Long-press the new widget → Edit Widget: Script = Zmanim; Parameter = zmanim, calendar or limud.
+// phone or tablet): today's zmanim, the calendar, or לימוד יומי. Set it up (once: after that the script keeps
+// itself up to date from the site):
+//   1. In Scriptable, delete any old "Zmanim" script first. Tap +, tap in the empty page, Paste. The last line must be
+//      "// end of the Zmanim widget script" — if it isn't, the copy was cut short: delete it and paste again.
+//   2. Tap the name at the top and call it "Zmanim". Run it once (▶) and sign in with your זמנים account.
+//   3. On the home screen: press and hold, tap Edit → Add Widget, choose Scriptable, pick a size, and add it.
+//      Press and hold the new widget → Edit Widget: Script = Zmanim; Parameter = zmanim, calendar or limud.
 // Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it.
+
+const VERSION = 20261212;   // the site's copy is fetched now and then; a newer one is saved over this script
 
 const KEY = 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', PROJECT = 'accounts-for-ai-websites';
 const SITE = 'https://rafidavidneville-code.github.io/zmanim/';
@@ -278,6 +282,26 @@ function build(kind, fam, c) {
   return kind === 'calendar' ? calendarWidget(d, fam) : kind === 'limud' ? limudWidget(d, fam, c.ticks) : zmanimWidget(d, fam);
 }
 
+/* ---------- keeping this script up to date ---------- */
+// At most every 12 hours, fetch this script from the site; if it's newer, complete, and free of syntax errors, save it
+// over this one. It takes effect the next time the script runs.
+async function selfUpdate() {
+  try {
+    const lfm = FileManager.local(), stamp = lfm.joinPath(lfm.documentsDirectory(), 'zmanim-widget-checked.txt');
+    if (lfm.fileExists(stamp) && Date.now() - Number(lfm.readString(stamp)) < 12 * 3600000) return false;
+    lfm.writeString(stamp, String(Date.now()));
+    const r = new Request(SITE + 'widgets/scriptable.js'); r.timeoutInterval = 10;
+    const code = await r.loadString();
+    if (!r.response || r.response.statusCode !== 200 || !code.trimEnd().endsWith('// end of the Zmanim widget script')) return false;
+    const v = Number((code.match(/^const VERSION = (\d+);/m) || [])[1] || 0);
+    if (!(v > VERSION)) return false;
+    try { new (Object.getPrototypeOf(async function () {}).constructor)(code); } catch (e) { if (e instanceof SyntaxError) return false; }
+    const me = module.filename, mfm = me.includes('/Mobile Documents/') ? FileManager.iCloud() : FileManager.local();
+    mfm.writeString(me, code);
+    return true;
+  } catch (e) { return false; }
+}
+
 /* ---------- running ---------- */
 let acct = loadAcct();
 const q = args.queryParameters || {};
@@ -286,15 +310,17 @@ if (q.tick && q.iso && acct) {                       // a tap on an item of the 
   catch (e) { const a = new Alert(); a.title = 'Couldn’t tick it'; a.message = e.message; await a.presentAlert(); }
   Script.complete();
 } else if (config.runsInWidget) {
+  await selfUpdate();
   const kind = String(args.widgetParameter || 'zmanim').trim().toLowerCase();
   Script.setWidget(acct ? build(kind, config.widgetFamily, await load(acct)) : messageWidget('Open Scriptable and run this script to sign in.'));
   Script.complete();
 } else {                                             // run in the app: sign in, or try the widgets
+  const updated = await selfUpdate();
   if (!acct) { try { acct = await signIn(); } catch (e) { const a = new Alert(); a.title = 'Couldn’t sign in'; a.message = /INVALID|EMAIL_NOT_FOUND/.test(e.message) ? 'That email and password don’t match.' : e.message; await a.presentAlert(); } }
   if (acct) {
     const c = await load(acct), a = new Alert();
     a.title = 'זמנים widgets';
-    a.message = `Signed in as ${acct.email}.` + (c.widget ? ` The widgets have ${c.widget.data.days.length} days, for ${c.widget.data.place}.` : ' Nothing for the widgets in your account yet: open the זמנים app on this device while signed in.') + (c.err ? ' (' + c.err + ')' : '');
+    a.message = `Signed in as ${acct.email}.` + (c.widget ? ` The widgets have ${c.widget.data.days.length} days, for ${c.widget.data.place}.` : ' Nothing for the widgets in your account yet: open the זמנים app on this device while signed in.') + (c.err ? ' (' + c.err + ')' : '') + (updated ? ' This script has just updated itself to the newest version: it takes effect the next time it runs.' : '');
     ['Preview זמנים', 'Preview לוח (calendar)', 'Preview לימוד יומי'].forEach(x => a.addAction(x));
     a.addDestructiveAction('Sign out'); a.addCancelAction('Done');
     const i = await a.presentAlert();
@@ -303,3 +329,5 @@ if (q.tick && q.iso && acct) {                       // a tap on an item of the 
   }
   Script.complete();
 }
+
+// end of the Zmanim widget script

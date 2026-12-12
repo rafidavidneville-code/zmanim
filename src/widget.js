@@ -53,18 +53,42 @@ function renderWidgets() {
         <li>Tap “Add” for each widget you want (or long-press the home screen → Widgets → Zmanim widgets).</li></ol>
       <p class="small mute">Tapping a widget opens this app (if it’s installed); tapping an item of ${txt('לימוד יומי')} ticks it.</p></section>
     <section class="wsec"><h2>iPad and iPhone</h2>
-      <p>Apple lets only real apps add widgets. The free <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a> app can run a small script as a widget:</p>
-      <ol><li>Install Scriptable from the App Store.</li>
-        <li><button class="btn" id="wCopy">Copy the widget script</button> then, in Scriptable, tap +, paste it, and name it “Zmanim”.</li>
-        <li>Run it once (▶) and sign in with this account.</li>
-        <li>On the home screen: long-press, tap Edit → Add Widget, choose Scriptable and a size. Long-press the new widget → Edit Widget: Script “Zmanim”, Parameter <code>zmanim</code>, <code>calendar</code> or <code>limud</code>.</li></ol>
+      <p>Apple lets only real apps add widgets. The free <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a> app can run a small script as a widget. You set it up once: after that the script keeps itself up to date from this site.</p>
+      <ol><li>Install <b>Scriptable</b> from the App Store.</li>
+        <li><button class="btn" id="wCopy">Copy the widget script</button>
+          <div class="small mute">If it says it couldn’t copy: <a href="${SITE}zmanim/widgets/scriptable.js" target="_blank" rel="noopener">open the script</a>, press and hold on the text, tap <b>Select All</b>, then <b>Copy</b>.</div></li>
+        <li>Open Scriptable. <b>If you already have a script called Zmanim, delete it first</b> (press and hold it → Delete). Pasting into the old script leaves two copies in it, and Scriptable then says “SyntaxError”.</li>
+        <li>Tap <b>+</b> at the top right. Tap once in the empty page and tap <b>Paste</b>. Scroll to the bottom: the very last line should be <code>// end of the Zmanim widget script</code>. If it isn’t, the copy was cut short: delete the script and paste again.</li>
+        <li>Tap the name at the top (“Untitled Script”), type <b>Zmanim</b>, and tap <b>Done</b>.</li>
+        <li>Tap <b>▶</b> at the bottom right and sign in with this account.</li>
+        <li>Add a widget: on the home screen press and hold an empty spot → <b>Edit</b> → <b>Add Widget</b> → <b>Scriptable</b> → pick a size → <b>Add Widget</b>. Then press and hold the new widget → <b>Edit Widget</b>: Script <b>Zmanim</b>, Parameter <code>zmanim</code>, <code>calendar</code> or <code>limud</code>. Add one widget for each.</li></ol>
       <p class="small mute">Tapping a widget opens the website in Safari (iPadOS doesn’t let widgets open home-screen web apps). In the ${txt('לימוד יומי')} widget, medium or larger, tapping an item ticks it.</p></section>`;
+  // fetch the script now, so the Copy button can copy it straight away (Safari only copies during the tap itself)
+  wScript = null;
+  fetch('widgets/scriptable.js', { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).then(t => { if (t && t.trimEnd().endsWith('// end of the Zmanim widget script')) wScript = t; }).catch(() => {});
+}
+let wScript = null;
+// copy with a hidden text box, the old way (works during a tap where the clipboard API isn't allowed)
+function copyOld(t) {
+  const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); return ok;
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'wSign') openAcct();
   if (b.id === 'wCopy') {
-    try { const s = await (await fetch('widgets/scriptable.js', { cache: 'no-cache' })).text(); await navigator.clipboard.writeText(s); zToast('Copied: now paste it into Scriptable'); }
-    catch (x) { zToast('Couldn’t copy it here. Open ' + SITE + 'zmanim/widgets/scriptable.js and copy it from there.'); }
+    const done = t => zToast('Copied the whole script (' + t.split('\n').length + ' lines). Now paste it into a new, empty script in Scriptable.');
+    const fail = () => zToast('Couldn’t copy it here: tap “open the script” just below, then Select All and Copy.');
+    if (wScript) {
+      const t = wScript;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done(t), () => copyOld(t) ? done(t) : fail());
+      else if (copyOld(t)) done(t); else fail();
+    } else if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      // not fetched yet: Safari lets the copy wait for the download if it's handed over during the tap
+      const p = fetch('widgets/scriptable.js', { cache: 'no-cache' }).then(r => r.text());
+      navigator.clipboard.write([new ClipboardItem({ 'text/plain': p.then(t => new Blob([t], { type: 'text/plain' })) })]).then(() => p.then(done), fail);
+    } else fail();
   }
 });
