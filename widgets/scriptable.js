@@ -7,12 +7,12 @@
 //   2. Tap the name at the top and call it "Zmanim". Run it once (▶) and sign in with your זמנים account.
 //   3. On the home screen: press and hold, tap Edit → Add Widget, choose Scriptable, pick a size, and add it.
 //      Press and hold the new widget → Edit Widget → Script: pick one of the scripts this one makes when it runs —
-//      Zmanim (today's zmanim), Zmanim – all (every זמן in one column), Zmanim – לוח (the calendar),
-//      Zmanim – לימוד יומי (the checklist) or Zmanim – sun (the sun chart). (Or keep Script = Zmanim and type one of
-//      zmanim, all, calendar, limud or sun as the Parameter.)
+//      Zmanim (every זמן of the day: Large or Extra Large), Zmanim – לוח (this week, Sunday to Shabbat: Medium or
+//      larger), Zmanim – month (the month as a calendar: Medium or larger), Zmanim – לימוד יומי (the whole checklist:
+//      any size) or Zmanim – sun (the sun chart: any size). A widget in a size too small for all of it says so.
 // Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it.
 
-const VERSION = 20261213;   // the site's copy is fetched now and then; a newer one is saved over this script
+const VERSION = 20261214;   // the site's copy is fetched now and then; a newer one is saved over this script
 
 const KEY = 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', PROJECT = 'accounts-for-ai-websites';
 const SITE = 'https://rafidavidneville-code.github.io/zmanim/';
@@ -129,29 +129,26 @@ function foot(w, t) { w.addSpacer(); if (!t) return; const f = w.addStack(); f.s
 /* Each widget is fitted to its size: it takes the largest type at which everything that matters fits, uses two
    columns on a wide widget when that shows more, and leaves off what doesn't fit rather than cutting a row in half.
    Names that are too long for their line shrink (minimumScaleFactor) before they are shortened. */
-function zmanimWidget(d, fam, everything) {
+function zmanimWidget(d, fam) {
   const all = d.days, i0 = all.findIndex(x => x.iso === todayIso(d.tz)), now = Date.now();
   let day = all[i0], next = day.z.findIndex(z => z[3] > now), when = day.date;
-  if (next < 0 && all[i0 + 1]) { day = all[i0 + 1]; next = 0; when = 'Tomorrow'; }
-  const [W, H] = SIZE[fam] || SIZE.medium, small = fam === 'small';
-  const { w, body } = frame('זמנים', when, day.hdm, SITE + '#today', small);
-  const avail = H - HEAD(small) - 8;
-  // [name, opinion (0: none), time, padding]
-  // everything: all the day's zmanim in one column, in smaller type if need be
-  const levels = [[15, 10, 19, 5], [14, 9.5, 17, 3], [14, 0, 17, 3], [12.5, 0, 15, 2], [11.5, 0, 13.5, 1], ...(everything ? [[10.5, 0, 12, 0.75], [9.5, 0, 11, 0.5]] : [])];
+  if (next < 0 && all[i0 + 1] && all[i0 + 1].z) { day = all[i0 + 1]; next = 0; when = 'Tomorrow'; }
+  const [W, H] = SIZE[fam] || SIZE.large;
+  const { w, body } = frame('זמנים', when, day.hdm, SITE + '#today', false);
+  const avail = H - HEAD(false) - 8, n = day.z.length;
+  // [name, opinion (0: beside the name, if there's room), time, padding]: the largest that shows every זמן of the day,
+  // in one column; never smaller than 10.5 points
+  const levels = [[15, 10, 19, 5], [14, 9.5, 17, 3], [14, 0, 17, 3], [13, 0, 15.5, 2], [12, 0, 14, 1.25], [11, 0, 13, 0.75], [10.5, 0, 12, 0.4]];
   const rowH = l => 2 * l[3] + Math.max(LH(l[0], 1) + (l[1] ? LH(l[1]) : 0), LH(l[2])) + 1;
-  const colsOk = !everything && COLW(W, 2) >= 140 ? [1, 2] : [1];
-  let start0 = everything ? 0 : Math.max(0, next - 1), want = day.z.length - start0, pick = null;
-  for (const l of levels) { for (const cols of colsOk) { const per = Math.floor(avail / rowH(l)); if (per * cols >= want) { pick = [l, cols, per]; break; } } if (pick) break; }
-  if (!pick) {   // not room for them all: from the last one gone, as many as fit
-    const l = levels[levels.length - 1]; pick = [l, colsOk[colsOk.length - 1], Math.max(1, Math.floor(avail / rowH(l)))];
-    start0 = Math.max(0, next - 1); want = day.z.length - start0;
+  let l = levels.find(l => n * rowH(l) <= avail), start = 0, list = day.z;
+  if (!l) {   // (more zmanim than ever fit: from the last one gone)
+    l = levels[levels.length - 1]; const per = Math.max(1, Math.floor((avail - 14) / rowH(l)));
+    start = Math.max(0, Math.min(next - 1, n - per)); list = day.z.slice(start, start + per);
   }
-  const [l, cols, per] = pick, cap = per * cols, start = Math.max(0, start0 - Math.max(0, cap - want)), list = day.z.slice(start, start + cap);
-  const cw = COLW(W, cols);
-  columns(body, list.length, cols, (st, j, last) => {
-    const z = list[j], k = start + j, isNext = k === next, op = next >= 0 && k < next ? 0.5 : 1;
-    const r = st.addStack(); r.centerAlignContent(); r.setPadding(l[3], 6, l[3], 6); r.cornerRadius = 7;
+  const cw = W - 18;
+  list.forEach((z, j) => {
+    const k = start + j, isNext = k === next, op = next >= 0 && k < next ? 0.5 : 1;
+    const r = body.addStack(); r.centerAlignContent(); r.setPadding(l[3], 6, l[3], 6); r.cornerRadius = 7;
     if (isNext) r.backgroundColor = C.tint;
     const left = r.addStack(); left.layoutVertically();
     const room = cw - 14 - TW(z[2], l[2]) - 8, name = TW(z[0], l[0], 1) * 0.7 > room && z[0].includes(' · ') ? z[0].split(' · ')[0] : z[0];
@@ -161,12 +158,13 @@ function zmanimWidget(d, fam, everything) {
     if (beside) nameRow.centerAlignContent();
     text(nameRow, name, HEB(l[0], true), z[4] ? C.red : C.ink, { op, scale: 0.7 });
     if (beside) { nameRow.addSpacer(6); text(nameRow, HB(z[1]), Font.systemFont(opSize), C.mute, { op }); }
-    if (l[1] && z[1]) text(left, z[1], Font.systemFont(l[1]), C.mute, { op, scale: 0.8 });
+    if (l[1] && z[1]) text(left, HB(z[1]), Font.systemFont(l[1]), C.mute, { op, scale: 0.8 });
     r.addSpacer();
     text(r, z[2], NUM(l[2]), isNext ? C.blue : C.ink, { op });
-    if (!last) sep(st);
-  }, cols > 1 ? cw : 0);
-  const used = Math.ceil(list.length / cols) * rowH(l);
+    if (j < list.length - 1) sep(body);
+  });
+  if (list.length < n) { const m = body.addStack(); m.setPadding(2, 6, 0, 6); text(m, `${n - list.length} more: tap to see the whole day`, Font.systemFont(10.5), C.mute); }
+  const used = list.length * rowH(l);
   if (avail - used >= 18) foot(w, [...(day.chips || []).map(c => c[0]), d.place].filter(Boolean).join(' · ')); else w.addSpacer();
   const nz = day.z[next]; w.refreshAfterDate = new Date(Math.min(nz ? nz[3] + 60000 : now + 3600000, now + 3600000));
   return w;
@@ -188,52 +186,96 @@ function fitItems(items, size, heb, width, lines, shrink) {
   }
   return s;
 }
-function calendarWidget(d, fam) {
-  const all = d.days, i0 = all.findIndex(x => x.iso === todayIso(d.tz));
-  const [W, H] = SIZE[fam] || SIZE.medium, small = fam === 'small';
-  const { w, body } = frame('לוח', all[i0].he, all[i0].date, SITE + '#calendar', small);
-  const avail = H - HEAD(small) - 8;
-  const list = [];
-  for (let i = i0; i < all.length; i++) {
-    const day = all[i], chips = day.chips || [];
-    // the Hebrew times first, then your events and to-dos
-    const more = [...(day.times || []).map(t => ISO(t[0] + ' ' + t[1])), ...(day.mine || []).map(m => ISO((m[0] ? m[0] + ' ' : '') + m[1]))];
-    if (chips.length || more.length || i === i0) list.push({ i, day, chips: chips.map(c => c[0]), red: chips.some(c => c[1]), more });
-  }
-  // [weekday, day number, first line, second line, lines of it, padding] — the last one is a single line
-  const levels = [[8, 17, 14, 11, 2, 4], [8, 15, 13, 10.5, 1, 3], [0, 13, 12, 0, 0, 2]];
-  const textW = l => W - 18 - (l[4] ? 34 : 24) - 12 - 6;
-  const lines = (x, l) => {
-    const head = x.chips.length ? x.chips : [x.day.hdm];
-    if (!l[4]) return [fitItems([...head, ...x.more], l[2], true, textW(l), 1, 0.9), ''];
-    return [fitItems(head, l[2], true, textW(l), 1, 0.9),
-      x.more.length ? fitItems(x.more, l[3], false, textW(l), l[4], l[4] === 1 ? 0.9 : 1) : x.chips.length ? x.day.hdm : ''];
-  };
+const isoDow = iso => new Date(iso + 'T12:00:00Z').getUTCDay();
+const DAY2 = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sh'];
+// לוח: this week, Sunday to Shabbat, a row a day
+function weekWidget(d, fam) {
+  const all = d.days, today = todayIso(d.tz), i0 = all.findIndex(x => x.iso === today), s0 = i0 - isoDow(today), week = [];
+  for (let k = 0; k < 7; k++) if (all[s0 + k]) week.push(all[s0 + k]);
+  const [W, H] = SIZE[fam] || SIZE.large, compact = fam === 'medium', a = week[0], z = week[week.length - 1];
+  const range = a.mon === z.mon ? `${a.dn}–${z.dn} ${z.mon}` : `${a.dn} ${a.mon} – ${z.dn} ${z.mon}`;
+  const { w, body } = frame('לוח', compact ? '' : all[i0].he, compact ? 'This week · ' + range : 'This week · ' + range, SITE + '#calendar', compact);
+  const avail = H - HEAD(compact) - 8;
+  // [weekday, day number, first line, second line, its lines, padding]; the last three are one line each
+  const levels = [[8, 17, 14, 11, 2, 4], [8, 15, 13, 10.5, 1, 3], [8, 14, 12.5, 10, 1, 2], [0, 13, 12, 0, 0, 2], [0, 12, 11, 0, 0, 1.25], [0, 11.5, 10.5, 0, 0, 0.75]];
+  const dbW = l => l[4] ? 34 : 44, textW = l => W - 18 - dbW(l) - 12 - 6;
+  const rows = week.map(day => ({ day, head: [day.hdm, ...(day.chips || []).map(c => c[0])], red: (day.chips || []).some(c => c[1]),
+    more: [...(day.times || []).map(t => ISO(t[0] + ' ' + t[1])), ...(day.mine || []).map(m => ISO((m[0] ? m[0] + ' ' : '') + m[1]))] }));
+  const lines = (x, l) => !l[4] ? [fitItems([...x.head, ...x.more], l[2], true, textW(l), 1, 0.9), '']
+    : [fitItems(x.head, l[2], true, textW(l), 1, 0.9), x.more.length ? fitItems(x.more, l[3], false, textW(l), l[4], l[4] === 1 ? 0.9 : 1) : ''];
   const rowH = (x, l) => {
     if (!l[4]) return 2 * l[5] + Math.max(LH(l[1]), LH(l[2], 1)) + 1;
     const t2 = lines(x, l)[1];
     return 2 * l[5] + Math.max(LH(l[0]) + LH(l[1]), LH(l[2], 1) + (t2 ? Math.min(l[4], Math.ceil(TW(t2, l[3]) / (textW(l) * 0.94))) : 0) * LH(l[3])) + 1;
   };
-  const fits = l => { let s = 0, n = 0; for (const x of list) { s += rowH(x, l); if (s > avail) break; n++; } return n; };
-  const l = levels.find(l => fits(l) >= Math.min(list.length, l[4] === 2 ? 5 : 4)) || levels[levels.length - 1];
-  const shown = list.slice(0, Math.max(1, fits(l)));
-  shown.forEach((x, k) => {
+  const l = levels.find(l => rows.reduce((s, x) => s + rowH(x, l), 0) <= avail) || levels[levels.length - 1];
+  rows.forEach((x, k) => {
     if (k) sep(body);
+    const isToday = x.day.iso === today, op = x.day.iso < today ? 0.55 : 1;
     const r = body.addStack(); r.centerAlignContent(); r.setPadding(l[5], 4, l[5], 6); r.cornerRadius = 7;
-    if (x.i === i0) r.backgroundColor = C.tint;
-    const db = r.addStack(); db.layoutVertically(); db.size = new Size(l[4] ? 34 : 24, 0);
-    if (l[4]) { const a = db.addStack(); a.addSpacer(); text(a, x.i === i0 ? 'TODAY' : x.day.wd.toUpperCase(), Font.semiboldSystemFont(l[0]), x.i === i0 ? C.blue : C.mute); a.addSpacer(); }
-    const b = db.addStack(); b.addSpacer(); text(b, x.day.dn, NUM(l[1]), x.i === i0 ? C.blue : C.ink); b.addSpacer();
+    if (isToday) r.backgroundColor = C.tint;
+    const db = r.addStack(); db.size = new Size(dbW(l), 0);
+    if (l[4]) {
+      db.layoutVertically();
+      const t = db.addStack(); t.addSpacer(); text(t, isToday ? 'TODAY' : x.day.wd.toUpperCase(), Font.semiboldSystemFont(l[0]), isToday ? C.blue : C.mute, { op }); t.addSpacer();
+      const b = db.addStack(); b.addSpacer(); text(b, x.day.dn, NUM(l[1]), isToday ? C.blue : C.ink, { op }); b.addSpacer();
+    } else {
+      db.centerAlignContent(); text(db, DAY2[isoDow(x.day.iso)], Font.semiboldSystemFont(l[1] * 0.68), isToday ? C.blue : C.mute, { op }); db.addSpacer(3);
+      text(db, x.day.dn, NUM(l[1]), isToday ? C.blue : C.ink, { op }); db.addSpacer();
+    }
     r.addSpacer(6);
     const c = r.addStack(); c.layoutVertically();
     const [t1, t2] = lines(x, l);
-    if (!l[4]) text(c, t1, HEB(l[2], true), x.red ? C.red : C.ink, { scale: 0.75 });
-    else {
-      text(c, t1, HEB(l[2], true), x.red ? C.red : C.ink, { scale: 0.8 });
-      if (t2) text(c, t2, Font.systemFont(l[3]), C.mute, { lines: l[4], scale: l[4] === 1 ? 0.8 : 1 });
-    }
+    text(c, t1, HEB(l[2], true), x.red ? C.red : C.ink, { op, scale: 0.8 });
+    if (l[4] && t2) text(c, t2, Font.systemFont(l[3]), C.mute, { op, lines: l[4], scale: l[4] === 1 ? 0.8 : 1 });
     r.addSpacer();
   });
+  w.addSpacer();
+  w.refreshAfterDate = new Date(Date.now() + 3 * 3600000);
+  return w;
+}
+// לוח: the month, laid out like a calendar
+function monthWidget(d, fam) {
+  const all = d.days, today = todayIso(d.tz), ym = today.slice(0, 7), byIso = {};
+  for (const x of all) byIso[x.iso] = x;
+  const [y, m] = ym.split('-').map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), weeks = Math.ceil((lead + n) / 7);
+  const [W, H] = SIZE[fam] || SIZE.large, compact = fam === 'medium', wide = fam === 'extraLarge';
+  // the Hebrew months it spans: "כסלו–טבת תשפ״ז"
+  const hm = x => { if (!x || !x.he) return null; const p = x.he.split(' '); return [p.slice(1, -1).join(' '), p[p.length - 1]]; };
+  const h1 = hm(byIso[ym + '-01']), h2 = hm(byIso[ym + '-' + String(n).padStart(2, '0')]);
+  const heb = !h1 || !h2 ? '' : h1[0] === h2[0] ? h1.join(' ') : h1[1] === h2[1] ? `${h1[0]}–${h2[0]} ${h2[1]}` : `${h1.join(' ')} – ${h2.join(' ')}`;
+  const greg = new Intl.DateTimeFormat('en-GB', { month: compact ? 'short' : 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 15)));
+  const { w, body } = frame('לוח', compact ? '' : greg, compact ? greg + ' · ' + heb : heb, SITE + '#calendar', compact);
+  body.setPadding(compact ? 2 : 4, 9, 0, 9);
+  const avail = H - HEAD(compact) - (compact ? 4 : 8), cw = (W - 18) / 7, hdrH = compact ? 11 : 15, rh = Math.floor((avail - hdrH) / weeks * 10) / 10;
+  const hr = body.addStack();
+  for (let k = 0; k < 7; k++) { const c = hr.addStack(); c.size = new Size(cw, hdrH); c.centerAlignContent(); text(c, compact ? DAY2[k][0] : wide ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Shabbat'][k] : DAY2[k], Font.semiboldSystemFont(compact ? 8.5 : 10), k === 6 ? C.red : C.mute); }
+  // the day's words, short: the parsha on Shabbat, else the first chag or fast, else your first event or to-do
+  const note = x => { const ch = (x.chips || []).map(c => c[0]); if (ch.length && /^שבת פרשת /.test(ch[0])) ch[0] = ch[0].slice(9); else if (ch[0] === 'שבת') ch.shift(); return [...ch, ...(x.mine || []).map(e => e[1])]; };
+  for (let r = 0; r < weeks; r++) {
+    const row = body.addStack();
+    for (let k = 0; k < 7; k++) {
+      const dn = r * 7 + k - lead + 1, cell = row.addStack(); cell.size = new Size(cw, rh); cell.layoutVertically(); cell.centerAlignContent();
+      if (dn < 1 || dn > n) continue;
+      const iso = ym + '-' + String(dn).padStart(2, '0'), x = byIso[iso] || { dn }, isToday = iso === today, red = (x.chips || []).some(c => c[1]) || k === 6;
+      const hd = x.hdm ? x.hdm.split(' ')[0] : '', words = note(x), col = isToday ? C.onBlue : red ? C.red : C.ink;
+      if (compact) {   // one line: the day and its Hebrew date
+        cell.addSpacer();
+        const t = cell.addStack(); t.centerAlignContent(); t.setPadding(1, 3, 1, 3); t.cornerRadius = 5; if (isToday) t.backgroundColor = C.blue;
+        text(t, dn, NUM(10), col); if (hd) { t.addSpacer(2); text(t, hd, HEB(8.5, false), isToday ? C.onBlue : C.mute); }
+        if (words.length && !isToday) { t.addSpacer(1); text(t, '•', Font.boldSystemFont(8), C.blue); }
+        cell.addSpacer();
+      } else {
+        cell.addSpacer(2);
+        const t = cell.addStack(); t.centerAlignContent(); t.setPadding(1, 5, 1, 5); t.cornerRadius = 6; if (isToday) t.backgroundColor = C.blue;
+        text(t, dn, NUM(wide ? 14 : 14), col);
+        if (wide && hd) { t.addSpacer(4); text(t, hd, HEB(10.5, false), isToday ? C.onBlue : C.mute); }
+        if (!wide && hd) text(cell, hd, HEB(9.5, false), C.mute);
+        if (words.length) text(cell, wide ? words.slice(0, 2).join(' · ') : words[0], HEB(wide ? 9 : 8, true), red && (x.chips || []).length ? C.red : C.blue, { scale: 0.6, lines: wide && rh > 44 ? 2 : 1 });
+        cell.addSpacer();
+      }
+    }
+  }
   w.addSpacer();
   w.refreshAfterDate = new Date(Date.now() + 3 * 3600000);
   return w;
@@ -382,21 +424,20 @@ function limudWidget(d, fam, ticks) {
   const { w, body } = frame('לימוד יומי', small ? `${done}/${n}` : (done === n && done ? 'כל הכבוד! ' : '') + `${done} of ${n} done`, small ? '' : day.hdm, SITE + '#daily', small);
   const avail = H - HEAD(small) - 8;
   // [card, two lines, name size, what-to-learn size (0: none), box, padding, gap, narrowest column]
-  const levels = [[1, 1, 15, 11, 20, 7, 4, 200], [1, 0, 14, 11, 18, 4, 4, 200], [0, 0, 13, 10.5, 16, 2, 2, 140], [0, 0, 12, 0, 14, 1, 1, 120]];
+  // the whole list, in one column; never smaller than 11 points
+  const levels = [[1, 1, 15, 11, 20, 7, 4], [1, 0, 14, 11, 18, 4, 4], [0, 0, 13, 10.5, 16, 2, 2], [0, 0, 12, 0, 14, 1, 1], [0, 0, 11, 0, 13, 0.5, 0.5]];
   // a row: its name on one line, or two when it would be cut (and then without what to learn beside it)
   const shape = (l, cw, it) => {
     const tw = cw - 14 - l[4] - 7, heb = /[֐-׿]/.test(it[1]);
-    const nameLines = TW(it[1], l[2], heb) * 0.8 > tw ? 2 : 1;
-    const subLines = !l[3] || !it[2] ? 0 : l[1] ? Math.min(2, Math.ceil(TW(it[2], l[3]) / tw)) : (nameLines === 1 && cw >= 180 && tw - TW(it[1], l[2], heb) * (heb ? 1.2 : 1) > 70 ? 1 : 0);
+    // (English in the Hebrew font is wider than the rough estimate)
+    const nameW = TW(it[1], l[2], heb) * (heb ? 1 : 1.18), nameLines = nameW * 0.82 > tw ? 2 : 1;
+    const subLines = !l[3] || !it[2] ? 0 : l[1] ? Math.min(2, Math.ceil(TW(it[2], l[3]) / tw)) : (nameLines === 1 && cw >= 180 && tw - nameW * (heb ? 1.2 : 1) > 70 ? 1 : 0);
     const h = l[6] + 2 * l[5] + Math.max(l[4], nameLines * LH(l[2], 1) + (l[1] ? subLines * LH(l[3]) : 0)) + (l[0] ? 2 : 0);
     return { nameLines, subLines, h };
   };
-  const tallest = (l, cols, count) => { const cw = COLW(W, cols), per = Math.ceil(count / cols); let t = 0; for (let c = 0; c < cols; c++) { let s = 0; for (let j = c * per; j < Math.min(count, (c + 1) * per); j++) s += shape(l, cw, items[j]).h; t = Math.max(t, s); } return t; };
-  let pick = null;
-  for (const l of levels) { for (const cols of [1, 2]) if ((cols === 1 || COLW(W, 2) >= l[7]) && tallest(l, cols, n) <= avail) { pick = [l, cols]; break; } if (pick) break; }
-  const last = levels[levels.length - 1], [l, cols] = pick || [last, COLW(W, 2) >= last[7] ? 2 : 1];
-  let shown = n; if (!pick) while (shown > 1 && tallest(l, cols, shown) > avail - 16) shown--;
-  const cw = COLW(W, cols);
+  const cols = 1, cw = COLW(W, 1), tallest = (l, count) => { let t = 0; for (let j = 0; j < count; j++) t += shape(l, cw, items[j]).h; return t; };
+  const pick = levels.find(l => tallest(l, n) <= avail), l = pick || levels[levels.length - 1];
+  let shown = n; if (!pick) while (shown > 1 && tallest(l, shown) > avail - 16) shown--;
   columns(body, shown, cols, (st, j, isLast, first) => {
     const [k, he, en] = items[j], ok = on(k), url = small ? null : `scriptable:///run/${encodeURIComponent(Script.name())}?tick=${encodeURIComponent(k)}&iso=${iso}`, sh = shape(l, cw, items[j]);
     if (!first) st.addSpacer(l[6]);
@@ -416,33 +457,46 @@ function limudWidget(d, fam, ticks) {
     }
     r.addSpacer();
   }, cols > 1 ? cw : 0);
-  if (shown < n) { const m = body.addStack(); m.setPadding(3, 4, 0, 4); text(m, `+ ${n - shown} more · tap to open the checklist`, Font.systemFont(11), C.mute); }
+  if (shown < n) { const m = body.addStack(); m.setPadding(3, 4, 0, 4); text(m, `+ ${n - shown} more: a larger size shows them all`, Font.systemFont(11), C.mute); }
   w.addSpacer();
   w.refreshAfterDate = new Date(Date.now() + 1800000);
   return w;
 }
 function messageWidget(t) { const { w, body } = frame('זמנים', '', '', SITE); body.setPadding(10, 14, 0, 14); text(body, t, Font.systemFont(13), C.ink, { lines: 5 }); w.addSpacer(); return w; }
 
+// The sizes each widget comes in, so that all of it fits. Scriptable offers every size, so a widget put in another
+// size says which to use.
+const SIZES_OK = { zmanim: ['large', 'extraLarge'], week: ['medium', 'large', 'extraLarge'], month: ['medium', 'large', 'extraLarge'], limud: ['medium', 'large', 'extraLarge'], sun: ['small', 'medium', 'large', 'extraLarge'] };
+const FAM_NAME = { small: 'Small', medium: 'Medium', large: 'Large', extraLarge: 'Extra Large' };
+const TITLES = { zmanim: 'זמנים', week: 'לוח', month: 'לוח', limud: 'לימוד יומי', sun: 'השמש' };
+function sizeWidget(kind, fam) {
+  const ok = SIZES_OK[kind].map(f => FAM_NAME[f]), small = fam === 'small', what = { zmanim: 'every זמן of the day', week: 'the whole week', month: 'the whole month' }[kind] || 'all of it';
+  const { w, body } = frame(TITLES[kind], '', '', SITE, small); body.setPadding(8, 12, 0, 12);
+  text(body, HB(`Too small for ${what}. This widget comes in ${ok.length > 1 ? ok.slice(0, -1).join(', ') + ' or ' + ok[ok.length - 1] : ok[0]}.`), Font.systemFont(small ? 12 : 13), C.ink, { lines: 5 });
+  body.addSpacer(4); text(body, 'Remove this one and add it again in one of those sizes.', Font.systemFont(small ? 11 : 12), C.mute, { lines: 3 });
+  w.addSpacer(); return w;
+}
 function build(kind, fam, c) {
   const d = c.widget && c.widget.data;
   if (!d || !d.days || !d.days.length || (d.v || 1) < 2) return messageWidget('Open the זמנים app on this device once while signed in; it saves what this widget shows.');
   if (!d.days.some(x => x.iso === todayIso(d.tz))) return messageWidget('Open the זמנים app to bring this widget up to date.');
-  return kind === 'calendar' ? calendarWidget(d, fam) : kind === 'limud' ? limudWidget(d, fam, c.ticks) : kind === 'sun' ? sunWidget(d, fam) : zmanimWidget(d, fam, kind === 'all');
+  if (SIZES_OK[kind] && fam && !SIZES_OK[kind].includes(fam)) return sizeWidget(kind, fam);
+  return kind === 'week' ? weekWidget(d, fam) : kind === 'month' ? monthWidget(d, fam) : kind === 'limud' ? limudWidget(d, fam, c.ticks) : kind === 'sun' ? sunWidget(d, fam) : zmanimWidget(d, fam);
 }
 // which widget: the Parameter if there is one, else the script's name ("Zmanim – לוח" and so on)
 function kindOf(param, name) {
   const s = (String(param || '').trim() || String(name || '')).toLowerCase();
   if (/sun|chart|diagram|sky|שמש/.test(s)) return 'sun';
-  if (/calendar|לוח/.test(s)) return 'calendar';
+  if (/month|חודש/.test(s)) return 'month';
+  if (/calendar|week|לוח|שבוע/.test(s)) return 'week';
   if (/limud|checklist|לימוד/.test(s)) return 'limud';
-  if (/\ball\b|full|every|כל/.test(s)) return 'all';
-  return 'zmanim';
+  return 'zmanim';   // (also "Zmanim – all", from before: every זמן is now the only kind)
 }
 
 /* ---------- one script for each widget, so a widget is picked from the list of scripts ---------- */
 // Scriptable keeps a script's icon in comment lines at the very top; these are kept when the script updates itself.
 const META = /^\/\/ Variables used by Scriptable\.\n\/\/ These must be at the very top of the file\. Do not edit\.\n(?:\/\/ [^\n]*\n)?/;
-const COPIES = [['Zmanim – all', 'list', 'all'], ['Zmanim – לוח', 'calendar-alt', 'calendar'], ['Zmanim – לימוד יומי', 'check-square', 'limud'], ['Zmanim – sun', 'sun', 'sun']];
+const COPIES = [['Zmanim – לוח', 'calendar-week', 'week'], ['Zmanim – month', 'calendar-alt', 'month'], ['Zmanim – לימוד יומי', 'check-square', 'limud'], ['Zmanim – sun', 'sun', 'sun']];
 const scriptFm = () => module.filename.includes('/Mobile Documents/') ? FileManager.iCloud() : FileManager.local();
 function makeCopies() {
   try {
@@ -500,10 +554,10 @@ if (q.tick && q.iso && acct) {                       // a tap on an item of the 
     a.title = 'זמנים widgets';
     a.message = `Signed in as ${acct.email}.` + (c.widget ? ` The widgets have ${c.widget.data.days.length} days, for ${c.widget.data.place}.` : ' Nothing for the widgets in your account yet: open the זמנים app on this device while signed in.') + (c.err ? ' (' + c.err + ')' : '') + (updated ? ' This script has just updated itself to the newest version: it takes effect the next time it runs.' : '')
       + (made.length ? `\n\nMade a script for each widget: ${made.join(', ')}. When you edit a widget, pick one of them as its Script.` : '');
-    ['Preview זמנים', 'Preview זמנים – all', 'Preview לוח (calendar)', 'Preview לימוד יומי', 'Preview the sun'].forEach(x => a.addAction(x));
+    ['Preview זמנים', 'Preview לוח (this week)', 'Preview לוח (the month)', 'Preview לימוד יומי', 'Preview the sun'].forEach(x => a.addAction(x));
     a.addDestructiveAction('Sign out'); a.addCancelAction('Done');
     const i = await a.presentAlert();
-    if (i >= 0 && i <= 4) await build(['zmanim', 'all', 'calendar', 'limud', 'sun'][i], 'large', c).presentLarge();
+    if (i >= 0 && i <= 4) await build(['zmanim', 'week', 'month', 'limud', 'sun'][i], 'large', c).presentLarge();
     if (i === 5) { saveAcct(null); try { fm.remove(CACHE); } catch (e) {} }
   }
   Script.complete();

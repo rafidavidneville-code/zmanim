@@ -138,8 +138,8 @@ class LimudWidget : BaseWidget() {
     override fun draw(c: Context, w: Float, h: Float) = Widgets.limud(c, w, h)
 }
 
-class ZmanimAllWidget : BaseWidget() {
-    override fun draw(c: Context, w: Float, h: Float) = Widgets.zmanim(c, w, h, true)
+class MonthWidget : BaseWidget() {
+    override fun draw(c: Context, w: Float, h: Float) = Widgets.month(c, w, h)
 }
 
 class SunWidget : BaseWidget() {
@@ -180,7 +180,7 @@ object Widgets {
         }
     }
 
-    private fun providers(): List<BaseWidget> = listOf(ZmanimWidget(), ZmanimAllWidget(), CalendarWidget(), LimudWidget(), SunWidget())
+    private fun providers(): List<BaseWidget> = listOf(ZmanimWidget(), CalendarWidget(), MonthWidget(), LimudWidget(), SunWidget())
 
     // Redraw every 15 minutes or so while any widget is on the home screen (not waking the phone for it)
     fun schedule(c: Context) {
@@ -248,8 +248,8 @@ object Widgets {
     }
 
     // the header, compact on a small widget; returns its height in dp
-    private fun header(v: RemoteViews, m: Meas, w: Float, h: Float, title: String, sub1: String, sub2: String): Float {
-        val compact = h < 150f || w < 150f
+    private fun header(v: RemoteViews, m: Meas, w: Float, h: Float, title: String, sub1: String, sub2: String, small: Boolean = false): Float {
+        val compact = small || h < 150f || w < 150f
         val ts = if (compact) 16f else 21f
         v.setTextViewTextSize(R.id.title, SP, ts)
         val subW = w - 30f - m.w(title, ts, true) - 10f
@@ -328,8 +328,8 @@ object Widgets {
 
     private class Lz(val name: Float, val op: Float, val time: Float, val pad: Float)
 
-    // everything: all the day's zmanim in one column (smaller type if need be)
-    fun zmanim(c: Context, w: Float, h: Float, everything: Boolean = false): RemoteViews {
+    // every זמן of the day, in one column (smaller type if need be, but no smaller than 10.5)
+    fun zmanim(c: Context, w: Float, h: Float, everything: Boolean = true): RemoteViews {
         val v = base(c, "זמנים", Store.SITE + "#today", 11)
         val (d, i0) = today(c, v) ?: return v
         val m = Meas(c)
@@ -348,7 +348,7 @@ object Widgets {
         val hd = header(v, m, w, h, "זמנים", when0, day.optString("hdm"))
         val avail = h - hd - 4f - 6f
         val levels = listOf(Lz(15f, 11f, 21f, 4f), Lz(14f, 10f, 18f, 3f), Lz(14f, 0f, 18f, 3f), Lz(12.5f, 0f, 15.5f, 2f), Lz(11.5f, 0f, 14f, 1.5f)) +
-            (if (everything) listOf(Lz(10.5f, 0f, 12.5f, 1f), Lz(9.5f, 0f, 11f, 0.5f)) else emptyList())
+            (if (everything) listOf(Lz(11f, 0f, 13f, 1f), Lz(10.5f, 0f, 12.5f, 0.5f)) else emptyList())
         fun rowH(l: Lz) = 2 * l.pad + maxOf(m.lineH(l.name, true) + (if (l.op > 0) m.lineH(l.op, false) + 1f else 0f), m.lineH(l.time, true)) + 1f
         fun colW(cols: Int) = (w - 20f - 8f * (cols - 1)) / cols
         val n = z.length()
@@ -415,6 +415,14 @@ object Widgets {
             rows.add(r)
         }
         place(c, v, rows, cols)
+        if (rows.size < n) {   // (only if the widget was made shorter than it should be)
+            val r = RemoteViews(c.packageName, R.layout.row_msg)
+            r.setTextViewText(R.id.a, "${n - rows.size} more: make the widget taller to see every זמן")
+            r.setTextViewTextSize(R.id.a, SP, 11f)
+            r.setViewPadding(R.id.a, m.px(6f), m.px(2f), m.px(6f), 0)
+            v.addView(R.id.list, r)
+            return v
+        }
         // the day's chagim and the place, if there's room for them
         val used = ceil(rows.size / cols.toDouble()).toFloat() * rowH(l)
         val (chips, _) = pairs(day.optJSONArray("chips"))
@@ -422,7 +430,7 @@ object Widgets {
         return v
     }
 
-    /* ---------- לוח: the Hebrew date, then the coming days that have something on them ---------- */
+    /* ---------- לוח: this week, Sunday to Shabbat, a row a day; and the month, laid out like a calendar ---------- */
 
     private class Lc(val wd: Float, val dn: Float, val l1: Float, val l2: Float, val l2max: Int, val pad: Float, val oneLine: Boolean)
     private class CalDay(val k: Int, val chips: List<String>, val red: Boolean, val more: List<String>)
@@ -449,117 +457,178 @@ object Widgets {
         return Pair(s, 0)
     }
 
+    private val DAY2 = listOf("Su", "Mo", "Tu", "We", "Th", "Fr", "Sh")
+    private fun dowOf(iso: String) = try { LocalDate.parse(iso).dayOfWeek.value % 7 } catch (e: Exception) { 0 }   // 0 = Sunday
+
     fun calendar(c: Context, w: Float, h: Float): RemoteViews {
         val v = base(c, "לוח", Store.SITE + "#calendar", 12)
         val (d, i0) = today(c, v) ?: return v
         val m = Meas(c)
         val all = days(d)
-        val hd = header(v, m, w, h, "לוח", all[i0].optString("he"), all[i0].optString("date"))
+        val todayIso = all[i0].optString("iso")
+        val s0 = i0 - dowOf(todayIso)
+        val week = (0 until 7).mapNotNull { all.getOrNull(s0 + it)?.let { day -> s0 + it to day } }
+        val a0 = week.first().second
+        val z0 = week.last().second
+        val range = if (a0.optString("mon") == z0.optString("mon")) "${a0.optInt("dn")}–${z0.optInt("dn")} ${z0.optString("mon")}"
+            else "${a0.optInt("dn")} ${a0.optString("mon")} – ${z0.optInt("dn")} ${z0.optString("mon")}"
+        val hd = header(v, m, w, h, "לוח", all[i0].optString("he"), "This week · $range", h < 260f)
         val avail = h - hd - 4f - 6f
         val red = c.getColor(R.color.red)
-        // the days with something on them (and today, always): chagim, times, your events and to-dos
-        val list = mutableListOf<CalDay>()
-        for (k in i0 until all.size) {
-            val day = all[k]
+        val mute = c.getColor(R.color.mute)
+        val list = week.map { (k, day) ->
             val (chips, isRed) = pairs(day.optJSONArray("chips"))
             val more = mutableListOf<String>()
             val times = day.optJSONArray("times") ?: JSONArray()
-            for (j in 0 until times.length()) {
-                val t = times.optJSONArray(j) ?: continue
-                more.add(iso(t.optString(0) + " " + t.optString(1)))
-            }
+            for (j in 0 until times.length()) times.optJSONArray(j)?.let { more.add(iso(it.optString(0) + " " + it.optString(1))) }
             val mine = day.optJSONArray("mine") ?: JSONArray()
-            for (j in 0 until mine.length()) {
-                val t = mine.optJSONArray(j) ?: continue
-                more.add(iso((if (t.optString(0).isNotEmpty()) t.optString(0) + " " else "") + t.optString(1)))
-            }
-            if (chips.isEmpty() && more.isEmpty() && k != i0) continue
-            list.add(CalDay(k, chips, isRed, more))
+            for (j in 0 until mine.length()) mine.optJSONArray(j)?.let { more.add(iso((if (it.optString(0).isNotEmpty()) it.optString(0) + " " else "") + it.optString(1))) }
+            CalDay(k, listOf(day.optString("hdm")) + chips, isRed, more)
         }
-        val levels = listOf(Lc(10f, 20f, 14f, 12f, 2, 4f, false), Lc(9f, 16f, 13f, 11f, 1, 3f, false), Lc(0f, 13f, 12f, 0f, 0, 2f, true))
-        @Suppress("UNUSED_PARAMETER") fun textW(l: Lc) = w - 20f - 12f - 42f - 8f  // the date column is 42dp wide
-        fun oneLineSize(t1: String, l: Lc) = m.fit(t1, l.l1, l.l1 * 0.9f, true, textW(l))
-        fun head(x: CalDay) = if (x.chips.isNotEmpty()) x.chips else listOf(all[x.k].optString("hdm"))
-        // the row's two lines (one line: the chagim, then the rest after them, smaller)
+        // [weekday, day, first line, second line, its lines, padding]; the last three are one line each
+        val levels = listOf(Lc(10f, 20f, 14f, 12f, 2, 4f, false), Lc(9f, 16f, 13f, 11f, 1, 3f, false), Lc(9f, 15f, 12.5f, 10.5f, 1, 2f, false),
+            Lc(0f, 13f, 12f, 0f, 0, 2f, true), Lc(0f, 12f, 11f, 0f, 0, 1.5f, true), Lc(0f, 11.5f, 10.5f, 0f, 0, 0.75f, true))
+        val textW = w - 20f - 12f - 42f - 8f   // (the date column is 42dp wide)
         fun lines(x: CalDay, l: Lc): Pair<String, String> {
-            if (l.oneLine) {
-                val (h1, hidden) = fitItems(m, head(x), l.l1 * 0.9f, true, textW(l), 1)
-                if (hidden > 0 || x.more.isEmpty()) return Pair(withCount(Pair(h1, hidden + x.more.size)), "")
-                val room = textW(l) - m.w("$h1 · ", oneLineSize(h1, l), true)
-                return Pair(h1, if (room < 40f) cnt(x.more.size) else withCount(fitItems(m, x.more, oneLineSize(h1, l) * 0.8f, false, room, 1)))
-            }
-            val t1 = withCount(fitItems(m, head(x), l.l1 * 0.85f, true, textW(l), 1))
-            val t2 = if (x.more.isEmpty()) (if (x.chips.isNotEmpty()) all[x.k].optString("hdm") else "")
-                else withCount(fitItems(m, x.more, if (l.l2max == 1) l.l2 * 0.9f else l.l2, false, textW(l), l.l2max))
+            if (l.oneLine) return Pair(withCount(fitItems(m, x.chips + x.more, l.l1 * 0.9f, true, textW, 1)), "")
+            val t1 = withCount(fitItems(m, x.chips, l.l1 * 0.85f, true, textW, 1))
+            val t2 = if (x.more.isEmpty()) "" else withCount(fitItems(m, x.more, if (l.l2max == 1) l.l2 * 0.9f else l.l2, false, textW, l.l2max))
             return Pair(t1, t2)
         }
         fun rowH(x: CalDay, l: Lc): Float {
             if (l.oneLine) return 2 * l.pad + maxOf(m.lineH(l.dn, true), m.lineH(l.l1, true)) + 1f
-            val t2 = lines(x, l).second
-            val n2 = m.lines(t2, l.l2, false, textW(l), l.l2max)
+            val n2 = m.lines(lines(x, l).second, l.l2, false, textW, l.l2max)
             return 2 * l.pad + maxOf(m.lineH(l.wd, false) + m.lineH(l.dn, true), m.lineH(l.l1, true) + n2 * m.lineH(l.l2, false)) + 1f
         }
-        fun fits(l: Lc): Int {
-            var s = 0f
-            var n = 0
-            for (x in list) {
-                s += rowH(x, l)
-                if (s > avail) break
-                n++
-            }
-            return n
-        }
-        // the largest type that still shows a good few days
-        val l = levels.firstOrNull { fits(it) >= minOf(list.size, if (it.l2max == 2) 5 else 4) } ?: levels.last()
-        val shown = maxOf(1, fits(l))
-        var used = 0f
-        for (x in list.take(shown)) {
+        // the largest type that shows the whole week
+        val l = levels.firstOrNull { lv -> list.sumOf { rowH(it, lv).toDouble() } <= avail } ?: levels.last()
+        for (x in list) {
             val day = all[x.k]
-            val r = RemoteViews(c.packageName, if (x.k == i0) R.layout.row_c_today else R.layout.row_c)
+            val isToday = x.k == i0
+            val r = RemoteViews(c.packageName, if (isToday) R.layout.row_c_today else R.layout.row_c)
             r.setViewPadding(R.id.row, m.px(4f), m.px(l.pad), m.px(8f), m.px(l.pad))
-            r.setTextViewText(R.id.dn, day.optInt("dn").toString())
-            r.setTextViewTextSize(R.id.dn, SP, l.dn)
             val (t1, t2) = lines(x, l)
             if (l.oneLine) {
                 r.setViewVisibility(R.id.wd, View.GONE)
                 r.setViewVisibility(R.id.b, View.GONE)
-                // the chagim (red on a chag or fast), then the times and your events smaller and gray, on one line
-                val s1 = oneLineSize(t1, l)
-                val sp = SpannableStringBuilder(t1)
-                if (x.red) sp.setSpan(ForegroundColorSpan(red), 0, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                if (t2.isNotEmpty()) {
-                    val at = sp.length
-                    sp.append(" · ").append(t2)
-                    sp.setSpan(ForegroundColorSpan(c.getColor(R.color.mute)), at, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    sp.setSpan(RelativeSizeSpan(0.8f), at, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    sp.setSpan(TypefaceSpan("sans-serif"), at, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
-                r.setTextViewText(R.id.a, sp)
-                r.setTextViewTextSize(R.id.a, SP, s1)
-            } else {
-                r.setTextViewText(R.id.wd, if (x.k == i0) "Today" else day.optString("wd"))
-                r.setTextViewTextSize(R.id.wd, SP, l.wd)
+                r.setTextViewText(R.id.dn, styled(SpannableStringBuilder(), DAY2[dowOf(day.optString("iso"))] + " ", mute, 0.62f, sans = true).append(day.optInt("dn").toString()))
+                r.setTextViewTextSize(R.id.dn, SP, l.dn)
                 r.setTextViewText(R.id.a, t1)
-                r.setTextViewTextSize(R.id.a, SP, m.fit(t1, l.l1, l.l1 * 0.85f, true, textW(l)))
-                if (t2.isEmpty()) {
-                    r.setViewVisibility(R.id.b, View.GONE)
-                } else {
+                r.setTextViewTextSize(R.id.a, SP, m.fit(t1, l.l1, l.l1 * 0.9f, true, textW))
+            } else {
+                r.setTextViewText(R.id.wd, if (isToday) "Today" else day.optString("wd"))
+                r.setTextViewTextSize(R.id.wd, SP, l.wd)
+                r.setTextViewText(R.id.dn, day.optInt("dn").toString())
+                r.setTextViewTextSize(R.id.dn, SP, l.dn)
+                r.setTextViewText(R.id.a, t1)
+                r.setTextViewTextSize(R.id.a, SP, m.fit(t1, l.l1, l.l1 * 0.85f, true, textW))
+                if (t2.isEmpty()) r.setViewVisibility(R.id.b, View.GONE) else {
                     r.setTextViewText(R.id.b, t2)
-                    r.setTextViewTextSize(R.id.b, SP, if (l.l2max == 1) m.fit(t2, l.l2, l.l2 * 0.9f, false, textW(l)) else l.l2)
+                    r.setTextViewTextSize(R.id.b, SP, if (l.l2max == 1) m.fit(t2, l.l2, l.l2 * 0.9f, false, textW) else l.l2)
                     r.setInt(R.id.b, "setMaxLines", l.l2max)
                 }
-                if (x.red) r.setTextColor(R.id.a, red)
             }
+            if (x.red) r.setTextColor(R.id.a, red)
             v.addView(R.id.list, r)
-            used += rowH(x, l)
         }
-        if (avail - used >= footH(m)) foot(v, d.optString("place"))
+        return v
+    }
+
+    fun month(c: Context, w: Float, h: Float): RemoteViews {
+        val v = base(c, "לוח", Store.SITE + "#calendar", 16)
+        val (d, i0) = today(c, v) ?: return v
+        val m = Meas(c)
+        val all = days(d)
+        val byIso = all.associateBy { it.optString("iso") }
+        val today = LocalDate.parse(all[i0].optString("iso"))
+        val first = today.withDayOfMonth(1)
+        val n = today.lengthOfMonth()
+        val lead = first.dayOfWeek.value % 7
+        val weeks = (lead + n + 6) / 7
+        // the Hebrew months it spans: "כסלו–טבת תשפ״ז"
+        fun hm(x: JSONObject?): Pair<String, String>? {
+            val p = x?.optString("he")?.split(" ") ?: return null
+            return if (p.size < 3) null else Pair(p.subList(1, p.size - 1).joinToString(" "), p.last())
+        }
+        val h1 = hm(byIso[first.toString()])
+        val h2 = hm(byIso[today.withDayOfMonth(n).toString()])
+        val heb = if (h1 == null || h2 == null) "" else if (h1.first == h2.first) "${h1.first} ${h1.second}"
+            else if (h1.second == h2.second) "${h1.first}–${h2.first} ${h2.second}" else "${h1.first} ${h1.second} – ${h2.first} ${h2.second}"
+        val greg = first.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
+        val hd = header(v, m, w, h, "לוח", greg, heb, h < 300f)
+        val red = c.getColor(R.color.red)
+        val mute = c.getColor(R.color.mute)
+        val blue = c.getColor(R.color.blue)
+        val white = c.getColor(R.color.onBlue)
+        val avail = h - hd - 4f - 6f
+        val cellW = (w - 20f) / 7f - 2f
+        val hdrSp = if (cellW < 34f) 9f else 10f
+        val hdrH = m.lineH(hdrSp, false) + 4f
+        val cellH = (avail - hdrH) / weeks - 2f
+        // what fits in a cell: one line (day and Hebrew date); two (the Hebrew date under the day); or three (and the day's words)
+        val numSp = minOf(15f, maxOf(10f, cellH * 0.42f))
+        val oneLine = cellH < m.lineH(numSp, true) + m.lineH(numSp * 0.66f, true) + 2f
+        val three = !oneLine && cellH >= m.lineH(numSp, true) + m.lineH(numSp * 0.66f, true) + m.lineH(numSp * 0.6f, true) + 2f
+        // the weekday letters
+        val hr = RemoteViews(c.packageName, R.layout.row_mweek)
+        val ids = listOf(R.id.m0, R.id.m1, R.id.m2, R.id.m3, R.id.m4, R.id.m5, R.id.m6)
+        for (k in 0 until 7) {
+            hr.setTextViewText(ids[k], styled(SpannableStringBuilder(), if (cellW < 34f) DAY2[k].take(1) else DAY2[k], if (k == 6) red else mute, sans = true))
+            hr.setTextViewTextSize(ids[k], SP, hdrSp)
+            hr.setViewPadding(ids[k], 0, m.px(1f), 0, m.px(2f))
+        }
+        v.addView(R.id.list, hr)
+        // the day's words, short: the parsha on Shabbat, else the first chag or fast, else your first event or to-do
+        fun words(x: JSONObject): List<String> {
+            val (chips, _) = pairs(x.optJSONArray("chips"))
+            val ch = chips.toMutableList()
+            if (ch.isNotEmpty() && ch[0].startsWith("שבת פרשת ")) ch[0] = ch[0].removePrefix("שבת פרשת ") else if (ch.firstOrNull() == "שבת") ch.removeAt(0)
+            val mine = x.optJSONArray("mine") ?: JSONArray()
+            return ch + (0 until mine.length()).mapNotNull { mine.optJSONArray(it)?.optString(1) }
+        }
+        for (r in 0 until weeks) {
+            val row = RemoteViews(c.packageName, R.layout.row_mweek)
+            for (k in 0 until 7) {
+                val dn = r * 7 + k - lead + 1
+                if (dn < 1 || dn > n) { row.setTextViewText(ids[k], ""); continue }
+                val date = first.withDayOfMonth(dn)
+                val x = byIso[date.toString()]
+                val isToday = date == today
+                val (_, chipRed) = pairs(x?.optJSONArray("chips"))
+                val isRed = chipRed || k == 6
+                val hdm = x?.optString("hdm")?.split(" ")?.firstOrNull() ?: ""
+                val ws = if (x == null) emptyList() else words(x)
+                val sp = SpannableStringBuilder()
+                styled(sp, dn.toString(), if (isToday) white else if (isRed) red else null)
+                var linesUsed = m.lineH(numSp, true)
+                if (hdm.isNotEmpty()) {
+                    styled(sp, (if (oneLine) " " else "\n") + hdm, if (isToday) white else mute, 0.66f)
+                    if (!oneLine) linesUsed += m.lineH(numSp * 0.66f, true)
+                }
+                if (ws.isNotEmpty()) {
+                    val word = ws[0]
+                    val rel = minOf(0.6f, 0.6f * (cellW - 4f) / maxOf(1f, m.w(word, numSp * 0.6f, true)))
+                    if (three && rel >= 0.42f) {
+                        styled(sp, "\n" + word, if (isToday) white else if (isRed && (x?.optJSONArray("chips")?.length() ?: 0) > 0) red else blue, rel)
+                        linesUsed += m.lineH(numSp * 0.6f, true)
+                    } else {
+                        styled(sp, if (oneLine) "•" else " •", if (isToday) white else blue, 0.7f)
+                    }
+                }
+                row.setTextViewText(ids[k], sp)
+                row.setTextViewTextSize(ids[k], SP, numSp)
+                val pad = maxOf(0f, (cellH - linesUsed) / 2f)
+                row.setViewPadding(ids[k], 0, m.px(pad), 0, m.px(pad))
+                if (isToday) row.setInt(ids[k], "setBackgroundResource", R.drawable.bg_today_cell)
+            }
+            v.addView(R.id.list, row)
+        }
         return v
     }
 
     /* ---------- לימוד יומי: today's learning and to-dos, as on the checklist page, ticked with a tap ---------- */
 
-    private class Ll(val card: Boolean, val big: Boolean, val name: Float, val sub: Float, val pad: Float, val gap: Float, val minCol: Float)
+    private class Ll(val card: Boolean, val big: Boolean, val name: Float, val sub: Float, val pad: Float, val gap: Float)
 
     fun limud(c: Context, w: Float, h: Float): RemoteViews {
         val v = base(c, "לימוד יומי", Store.SITE + "#daily", 13)
@@ -573,8 +642,9 @@ object Widgets {
         for (j in 0 until n) if (Store.ticked(c, iso, items.optJSONArray(j)?.optString(0) ?: "")) done++
         val hd = header(v, m, w, h, "לימוד יומי", (if (done == n && n > 0) "כל הכבוד! " else "") + "$done of $n done", day.optString("hdm"))
         val avail = h - hd - 4f - 6f
-        // big cards with two lines; one-line cards; plain rows; plain rows without what to learn
-        val levels = listOf(Ll(true, true, 15f, 12f, 7f, 5f, 200f), Ll(true, false, 14f, 11f, 4f, 4f, 200f), Ll(false, false, 13f, 10.5f, 2f, 2f, 140f), Ll(false, false, 12f, 0f, 1f, 1f, 120f))
+        // the whole list, in one column: big cards with two lines; one-line cards; plain rows; plain rows without what to
+        // learn, down to 11sp
+        val levels = listOf(Ll(true, true, 15f, 12f, 7f, 5f), Ll(true, false, 14f, 11f, 4f, 4f), Ll(false, false, 13f, 10.5f, 2f, 2f), Ll(false, false, 12f, 0f, 1f, 1f), Ll(false, false, 11f, 0f, 0.5f, 0.5f))
         fun colW(cols: Int) = (w - 20f - 8f * (cols - 1)) / cols
         // a name too long for its line, even a little smaller, takes two lines (and then nothing beside it)
         fun twoLines(l: Ll, cw: Float, j: Int): Boolean {
@@ -604,12 +674,9 @@ object Widgets {
             }
             return t
         }
-        var pick: Pair<Ll, Int>? = null
-        loop@ for (l in levels) for (cols in listOf(1, 2)) {
-            if ((cols == 1 || colW(2) >= l.minCol) && tallest(l, cols, n) <= avail) { pick = Pair(l, cols); break@loop }
-        }
-        val l = pick?.first ?: levels.last()
-        val cols = pick?.second ?: (if (colW(2) >= l.minCol) 2 else 1)
+        val cols = 1
+        val pick = levels.firstOrNull { tallest(it, 1, n) <= avail }
+        val l = pick ?: levels.last()
         val cw = colW(cols)
         // when not all fit: as many as do, and a line saying how many more
         var shownN = n
@@ -654,7 +721,7 @@ object Widgets {
         place(c, v, rows, cols)
         if (shownN < n) {
             val r = RemoteViews(c.packageName, R.layout.row_msg)
-            r.setTextViewText(R.id.a, "+ ${n - shownN} more · tap to open the checklist")
+            r.setTextViewText(R.id.a, "+ ${n - shownN} more: make the widget taller to see them all")
             r.setTextViewTextSize(R.id.a, SP, 12f)
             r.setViewPadding(R.id.a, m.px(6f), m.px(3f), m.px(6f), 0)
             v.addView(R.id.list, r)

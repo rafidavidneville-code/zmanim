@@ -158,10 +158,10 @@ class MainActivity : Activity() {
             label("Add a widget", 18f, true)
             val m = AppWidgetManager.getInstance(this)
             val widgets = listOf(
-                Pair("זמנים: today’s zmanim", ZmanimWidget::class.java),
-                Pair("לוח: the calendar", CalendarWidget::class.java),
+                Pair("זמנים: every zman of the day", ZmanimWidget::class.java),
+                Pair("לוח: this week", CalendarWidget::class.java),
+                Pair("לוח: the month", MonthWidget::class.java),
                 Pair("לימוד יומי: the checklist", LimudWidget::class.java),
-                Pair("זמנים: every one, in one column", ZmanimAllWidget::class.java),
                 Pair("השמש: the sun chart", SunWidget::class.java))
             if (m.isRequestPinAppWidgetSupported) {
                 for ((name, cls) in widgets) button("Add $name") { m.requestPinAppWidget(ComponentName(this, cls), null, null) }

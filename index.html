@@ -4053,7 +4053,7 @@ document.addEventListener('change', e => {
    users/<uid>/zmanim/widget ({ json: "{ data, t }" }), where the widgets read it, with the checklist's ticks (which the
    Android widget can also change). It is sent when something in it has changed, and only from a phone or tablet, so a
    computer elsewhere doesn't give your widgets its own location's times. */
-const WIDGET_DAYS = 30;
+const WIDGET_DAYS = 30;   // full days (zmanim, the sun, לימוד יומי) from today; the calendar's days cover this month and the next
 const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 // one day, as the widgets draw it (format 2):
 //   z: [[names, opinions, time, ms, special]] — one entry per box of the Today page (zmanim at the same minute share it)
@@ -4063,19 +4063,19 @@ const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: 
 //   sun: the sun's height every 15 minutes from midnight to midnight (97 values, tenths of a degree), for the sun chart
 //   sky: [midnight, next midnight, sunrise, sunset, midday, עלות 16.1°, צאת 8.5°] (ms, null if none) — the sky's colours
 //   skyT: [הנץ, חצות, שקיעה] as the Today page writes them
-function widgetDay(rd) {
-  const iso = isoOf(rd), groups = rowsFor(rd, false), ev = eventsFor(rd, P.israel);
+function widgetDay(rd, full = true) {
+  const iso = isoOf(rd), groups = full ? rowsFor(rd, false) : [], ev = eventsFor(rd, P.israel);
   const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm).join(' · '), g.items.map(r => r.op).join(' · '), fmtT(g.t, g.r), rT(g.t, g.r), g.items.some(r => r.spec || r.tags.length) ? 1 : 0]);
   const chips = ev.map(e => [e.heShort || e.he, ['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? 1 : 0]);
   if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift([al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת', 1]); }
   if (ev.omer) chips.push(['ספירת העומר הלילה: ' + ev.omer, 0]);
   const mine = eventsOn(rd).map(e => [e.allDay ? '' : e.start || '', (e.todo ? (ticked(iso, 'todo-' + e.id) ? '☑ ' : '☐ ') : '') + (e.title || '')]);
-  const limud = dailyItems(rd).map(it => {
+  const limud = !full ? [] : dailyItems(rd).map(it => {
     const line = it.k === 'cards' && rd !== todayRd() ? (it.he === 'כרטיסיות' ? 'Hebrew flashcards' : it.en) : it.lines.map(l => [l.he, l.en].filter(Boolean).join(' · ')).join(' · ');
     return it.todo ? [it.k, it.he, line, 1] : [it.k, it.he, line];
   });
   return { iso, date: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }), wd: gDate(rd, { weekday: 'short' }), dn: gFromRd(rd).d, mon: gDate(rd, { month: 'short' }),
-    he: hebFull(rd), hdm: hebDM(rd), chips, times: cellTimeList(rd), z, mine, limud, ...widgetSky(rd) };
+    he: hebFull(rd), hdm: hebDM(rd), chips, times: cellTimeList(rd), mine, ...(full ? { z, limud, ...widgetSky(rd) } : {}) };
 }
 function widgetSky(rd) {
   const c = dayCtx(rd), a = localMidnight(rd), b = localMidnight(rd + 1), { lat, lng } = P.loc, ms = t => isFinite(t) ? Math.round(t) : null;
@@ -4084,8 +4084,12 @@ function widgetSky(rd) {
     skyT: [isFinite(c.sr) ? fmtT(c.sr, 'c') : '', isFinite(c.noon) ? fmtT(c.noon) : '', isFinite(c.ss) ? fmtT(c.ss, 'f') : ''] };
 }
 function widgetData() {
-  const t0 = todayRd(), days = [];
-  for (let rd = t0; rd < t0 + WIDGET_DAYS; rd++) days.push(widgetDay(rd));
+  // the calendar widgets show this week (from Sunday) and this month as a grid, so the days start at the 1st of the
+  // month (or this week's Sunday, if earlier) and run to the end of next month; days before today and after the next
+  // 30 carry only what the calendar needs
+  const t0 = todayRd(), g = gFromRd(t0), from = Math.min(rdFromG(g.y, g.m, 1), t0 - dow(t0));
+  const to = Math.max(t0 + WIDGET_DAYS, rdFromG(g.m === 12 ? g.y + 1 : g.y, g.m === 12 ? 2 : g.m === 11 ? 1 : g.m + 2, 1)), days = [];
+  for (let rd = from; rd < to; rd++) days.push(widgetDay(rd, rd >= t0 && rd < t0 + WIDGET_DAYS));
   return { v: 2, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, scheme: P.scheme, days };
 }
 // called at the end of each sync; remote = the account's copy, if any
@@ -4102,7 +4106,7 @@ const APK = 'https://github.com/rafidavidneville-code/zmanim/releases/latest/dow
 function renderWidgets() {
   const signed = !!ACCT.main;
   $('#v-widgets').innerHTML = `<h1>Widgets for your home screen</h1>
-    <p>Five widgets: ${txt('זמנים')} (today’s zmanim, the next one in bold), ${txt('זמנים')} – all (every זמן of the day in one column), ${txt('לוח')} (the Hebrew date, coming chagim, Shabbat times and your own events), ${txt('לימוד יומי')} (today’s checklist) and ${txt('השמש')} (the sun chart from the Today page, with the sun where it is now and the next זמן). They show what this app keeps in your account, so ${signed ? 'open the app on your phone or tablet now and then (it saves the next 30 days each time, with your location and choices).' : '<b>sign in first</b>: <button class="linkbtn" id="wSign">Sign in</button>. Then open the app on your phone or tablet now and then; it saves the next 30 days each time.'}</p>
+    <p>Five widgets, each in the sizes where all of it fits: ${txt('זמנים')} (every זמן of the day, the next one in bold: large), ${txt('לוח')} this week (Sunday to Shabbat, with Hebrew dates, chagim, Shabbat times and your events: medium or larger), ${txt('לוח')} the month (laid out like a calendar: medium or larger), ${txt('לימוד יומי')} (the whole checklist with your to-dos: medium or larger) and ${txt('השמש')} (the sun chart from the Today page, with the sun where it is now and the next זמן: any size). They show what this app keeps in your account, so ${signed ? 'open the app on your phone or tablet now and then (it saves the next 30 days each time, with your location and choices).' : '<b>sign in first</b>: <button class="linkbtn" id="wSign">Sign in</button>. Then open the app on your phone or tablet now and then; it saves the next 30 days each time.'}</p>
     <section class="wsec"><h2>Android</h2>
       <p>Chrome can’t put a web app’s widgets on the home screen, so they come in a small app of their own.</p>
       <ol><li><a href="${APK}">Download the widgets app</a> (zmanim-widgets.apk) and open it. Android will ask you to allow Chrome to install apps: allow it, then tap Install.</li>
@@ -4118,7 +4122,7 @@ function renderWidgets() {
         <li>Tap <b>+</b> at the top right. Tap once in the empty page and tap <b>Paste</b>. Scroll to the bottom: the very last line should be <code>// end of the Zmanim widget script</code>. If it isn’t, the copy was cut short: delete the script and paste again.</li>
         <li>Tap the name at the top (“Untitled Script”), type <b>Zmanim</b>, and tap <b>Done</b>.</li>
         <li>Tap <b>▶</b> at the bottom right and sign in with this account.</li>
-        <li>Running it the first time also makes a script for each widget: <b>Zmanim</b> (today’s zmanim), <b>Zmanim – all</b> (every זמן, one column), <b>Zmanim – לוח</b>, <b>Zmanim – לימוד יומי</b> and <b>Zmanim – sun</b>.</li>
+        <li>Running it also makes a script for each widget: <b>Zmanim</b> (every זמן: Large or Extra Large), <b>Zmanim – לוח</b> (this week: Medium or larger), <b>Zmanim – month</b> (the month: Medium or larger), <b>Zmanim – לימוד יומי</b> (Medium or larger) and <b>Zmanim – sun</b> (any size). A widget put in a size too small for all of it says which sizes to use: Scriptable itself offers every size.</li>
         <li>Add a widget: on the home screen press and hold an empty spot → <b>Edit</b> → <b>Add Widget</b> → <b>Scriptable</b> → pick a size → <b>Add Widget</b>. Then press and hold the new widget → <b>Edit Widget</b> → <b>Script</b>, and pick the one you want from the list. Add a widget for each one you want; nothing needs typing.</li></ol>
       <p class="small mute">Tapping a widget opens the website in Safari: iPadOS doesn’t let a widget, or one web app, open another home-screen web app. Inside the installed זמנים app, though, the Tanach Reader and the Verb Atlas open in the app itself. In the ${txt('לימוד יומי')} widget, medium or larger, tapping an item ticks it.</p></section>`;
   // fetch the script now, so the Copy button can copy it straight away (Safari only copies during the tap itself)
