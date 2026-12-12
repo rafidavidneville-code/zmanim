@@ -291,6 +291,9 @@ section.block{margin-top:40px}
 .todayev{margin-top:26px}.todayev h2{margin:0;font-size:22px}
 .evform{display:grid;gap:12px}.evform label{display:grid;gap:4px;font-weight:600;font-size:14px}.evform label.tg{display:flex;align-items:center;gap:8px;align-self:end;min-height:44px;border-radius:10px;padding:0 12px;flex:0 0 auto}.evform p:empty{display:none}
 .evrow{display:flex;flex-wrap:wrap;gap:12px}.evrow>label{flex:1 1 140px}
+#appview{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#appview[hidden]{display:none}
+.avbar{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--card)}.avt{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#appview iframe{flex:1;width:100%;border:0;background:var(--bg)}html.avon,html.avon body{overflow:hidden}
 .evform [hidden]{display:none!important}.evform .evrow{align-items:end}.evform label .mute{font-weight:400}
 .evdays{display:flex;flex-wrap:wrap;gap:6px}.evform label.evday{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-weight:600;font-size:14px;min-height:40px;cursor:pointer}
 .evday input{width:18px;height:18px;min-height:0;padding:0;accent-color:var(--blue)}.evday:has(input:checked){background:var(--tint,#e8eefb);border-color:var(--blue)}
@@ -3679,6 +3682,26 @@ let installEvt = null, appInstalled = false;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshDaily(); });
 addEventListener('appinstalled', () => { installEvt = null; appInstalled = true; refreshDaily(); });
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+// On an iPad or iPhone a home-screen web app can't hand a link to another one (Apple doesn't allow it), and a link that
+// leaves it opens Safari. So there the Tanach Reader and the Verb Atlas open inside this app instead, full screen, with
+// a Back button: they're the same site, so the same account and everything saved in them is there.
+const iosApp = () => !!standalone() && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+function openInApp(url, title) {
+  let v = $('#appview');
+  if (!v) { v = document.createElement('div'); v.id = 'appview'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); document.body.appendChild(v); }
+  v.innerHTML = `<div class="avbar"><button class="btn" id="avBack">← Back</button><span class="avt">${esc(title)}</span><a class="small" href="${esc(url)}" target="_blank" rel="noopener">Open in Safari</a></div><iframe src="${esc(url)}" title="${esc(title)}"></iframe>`;
+  v.hidden = false; document.documentElement.classList.add('avon');
+  history.pushState({ appview: 1 }, '');
+}
+function closeInApp() { const v = $('#appview'); if (!v || v.hidden) return false; v.hidden = true; v.innerHTML = ''; document.documentElement.classList.remove('avon'); return true; }
+document.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('#avBack')) { if (history.state && history.state.appview) history.back(); else closeInApp(); return; }
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.closest('#appview') || !iosApp()) return;
+  const u = new URL(a.getAttribute('href'), location.href);
+  if (u.origin !== location.origin || !/^\/(tanach|grammar)\//.test(u.pathname)) return;
+  e.preventDefault(); openInApp(u.href, /^\/tanach\//.test(u.pathname) ? 'Tanach Reader' : 'Verb Atlas');
+});
+window.addEventListener('popstate', () => { closeInApp(); });
 // in a browser tab, ask whether the app is installed on this device (Chrome on Android and on computers can tell)
 if (!standalone() && navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a => { if (a && a.length) { appInstalled = true; refreshDaily(); } }).catch(() => {});
 function installHtml() {
@@ -4097,7 +4120,7 @@ function renderWidgets() {
         <li>Tap <b>▶</b> at the bottom right and sign in with this account.</li>
         <li>Running it the first time also makes a script for each widget: <b>Zmanim</b> (today’s zmanim), <b>Zmanim – all</b> (every זמן, one column), <b>Zmanim – לוח</b>, <b>Zmanim – לימוד יומי</b> and <b>Zmanim – sun</b>.</li>
         <li>Add a widget: on the home screen press and hold an empty spot → <b>Edit</b> → <b>Add Widget</b> → <b>Scriptable</b> → pick a size → <b>Add Widget</b>. Then press and hold the new widget → <b>Edit Widget</b> → <b>Script</b>, and pick the one you want from the list. Add a widget for each one you want; nothing needs typing.</li></ol>
-      <p class="small mute">Tapping a widget opens the website in Safari (iPadOS doesn’t let widgets open home-screen web apps). In the ${txt('לימוד יומי')} widget, medium or larger, tapping an item ticks it.</p></section>`;
+      <p class="small mute">Tapping a widget opens the website in Safari: iPadOS doesn’t let a widget, or one web app, open another home-screen web app. Inside the installed זמנים app, though, the Tanach Reader and the Verb Atlas open in the app itself. In the ${txt('לימוד יומי')} widget, medium or larger, tapping an item ticks it.</p></section>`;
   // fetch the script now, so the Copy button can copy it straight away (Safari only copies during the tap itself)
   wScript = null;
   fetch('widgets/scriptable.js', { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).then(t => { if (t && t.trimEnd().endsWith('// end of the Zmanim widget script')) wScript = t; }).catch(() => {});

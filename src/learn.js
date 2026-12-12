@@ -170,6 +170,26 @@ let installEvt = null, appInstalled = false;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshDaily(); });
 addEventListener('appinstalled', () => { installEvt = null; appInstalled = true; refreshDaily(); });
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+// On an iPad or iPhone a home-screen web app can't hand a link to another one (Apple doesn't allow it), and a link that
+// leaves it opens Safari. So there the Tanach Reader and the Verb Atlas open inside this app instead, full screen, with
+// a Back button: they're the same site, so the same account and everything saved in them is there.
+const iosApp = () => !!standalone() && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+function openInApp(url, title) {
+  let v = $('#appview');
+  if (!v) { v = document.createElement('div'); v.id = 'appview'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); document.body.appendChild(v); }
+  v.innerHTML = `<div class="avbar"><button class="btn" id="avBack">← Back</button><span class="avt">${esc(title)}</span><a class="small" href="${esc(url)}" target="_blank" rel="noopener">Open in Safari</a></div><iframe src="${esc(url)}" title="${esc(title)}"></iframe>`;
+  v.hidden = false; document.documentElement.classList.add('avon');
+  history.pushState({ appview: 1 }, '');
+}
+function closeInApp() { const v = $('#appview'); if (!v || v.hidden) return false; v.hidden = true; v.innerHTML = ''; document.documentElement.classList.remove('avon'); return true; }
+document.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('#avBack')) { if (history.state && history.state.appview) history.back(); else closeInApp(); return; }
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.closest('#appview') || !iosApp()) return;
+  const u = new URL(a.getAttribute('href'), location.href);
+  if (u.origin !== location.origin || !/^\/(tanach|grammar)\//.test(u.pathname)) return;
+  e.preventDefault(); openInApp(u.href, /^\/tanach\//.test(u.pathname) ? 'Tanach Reader' : 'Verb Atlas');
+});
+window.addEventListener('popstate', () => { closeInApp(); });
 // in a browser tab, ask whether the app is installed on this device (Chrome on Android and on computers can tell)
 if (!standalone() && navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a => { if (a && a.length) { appInstalled = true; refreshDaily(); } }).catch(() => {});
 function installHtml() {

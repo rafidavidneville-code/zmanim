@@ -72,7 +72,7 @@ function renderWidgets() {
         <li>Tap <b>▶</b> at the bottom right and sign in with this account.</li>
         <li>Running it the first time also makes a script for each widget: <b>Zmanim</b> (today’s zmanim), <b>Zmanim – all</b> (every זמן, one column), <b>Zmanim – לוח</b>, <b>Zmanim – לימוד יומי</b> and <b>Zmanim – sun</b>.</li>
         <li>Add a widget: on the home screen press and hold an empty spot → <b>Edit</b> → <b>Add Widget</b> → <b>Scriptable</b> → pick a size → <b>Add Widget</b>. Then press and hold the new widget → <b>Edit Widget</b> → <b>Script</b>, and pick the one you want from the list. Add a widget for each one you want; nothing needs typing.</li></ol>
-      <p class="small mute">Tapping a widget opens the website in Safari (iPadOS doesn’t let widgets open home-screen web apps). In the ${txt('לימוד יומי')} widget, medium or larger, tapping an item ticks it.</p></section>`;
+      <p class="small mute">Tapping a widget opens the website in Safari: iPadOS doesn’t let a widget, or one web app, open another home-screen web app. Inside the installed זמנים app, though, the Tanach Reader and the Verb Atlas open in the app itself. In the ${txt('לימוד יומי')} widget, medium or larger, tapping an item ticks it.</p></section>`;
   // fetch the script now, so the Copy button can copy it straight away (Safari only copies during the tap itself)
   wScript = null;
   fetch('widgets/scriptable.js', { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).then(t => { if (t && t.trimEnd().endsWith('// end of the Zmanim widget script')) wScript = t; }).catch(() => {});
