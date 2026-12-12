@@ -1,9 +1,13 @@
 
 /* ---------- your own calendar events ----------
-   EVENTS: [{ id, title, date: 'YYYY-MM-DD', allDay, start: 'HH:MM', end: 'HH:MM', repeat, until, alert, notes, todo, u, del }]
-   todo: a to-do, which also goes on that day's לימוד יומי checklist (ticked there like the rest, key 'todo-<id>').
-   repeat: none | daily | weekdays | weekly | monthly | yearly | hebrew (every year on the same Hebrew date: birthdays,
-   yahrzeits). alert: minutes before (−1 = none; all-day events: before 09:00 that day).
+   EVENTS: [{ id, title, date: 'YYYY-MM-DD', allDay, start: 'HH:MM', end: 'HH:MM', repeat, days, until, alert, notes, todo, u, del }]
+   todo: a to-do, which also goes on the לימוד יומי checklist of each day it's on (ticked there like the rest, key
+   'todo-<id>'). A to-do has no time and no alert.
+   date … until: the period. With repeat 'none' and an until date the event or to-do is on every day of the period
+   (a trip, a week of something); with a repeat, until is the last day it can repeat (none: no end).
+   repeat: none | daily | days (on the days of the week in days: [0 = Sunday … 6 = Shabbat]) | weekly | monthly |
+   yearly | hebrew (every year on the same Hebrew date: birthdays, yahrzeits). The older 'weekdays' (Sun–Fri) is still
+   read, and becomes days [0–5] when edited. alert: minutes before (−1 = none; all-day events: before 09:00 that day).
    The phone sends the notification: each event can be added to Google Calendar (Android) or downloaded as an .ics
    file with the alert set, and the whole list can be downloaded at once. Kept in the account with the rest
    (merged by id, the newest change first; a deletion is remembered for half a year). */
@@ -19,14 +23,17 @@ function mergeEvents(a, b) {
   return [...m.values()].sort((x, y) => (x.date + (x.start || '')).localeCompare(y.date + (y.start || '')) || x.id.localeCompare(y.id));
 }
 const liveEvents = () => EVENTS.filter(e => !e.del);
-const REPEATS = [['none', 'Does not repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday (Sun–Fri)'], ['weekly', 'Every week'], ['monthly', 'Every month'], ['yearly', 'Every year'], ['hebrew', 'Every year on the Hebrew date']];
+const REPEATS = [['none', 'Does not repeat'], ['daily', 'Every day'], ['days', 'On certain days of the week'], ['weekly', 'Every week'], ['monthly', 'Every month'], ['yearly', 'Every year'], ['hebrew', 'Every year on the Hebrew date']];
+const WDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Shabbat'];
 const ALERTS = [[-1, 'No alert'], [0, 'At the time'], [5, '5 minutes before'], [10, '10 minutes before'], [15, '15 minutes before'], [30, '30 minutes before'], [60, '1 hour before'], [120, '2 hours before'], [1440, '1 day before']];
 // does the event happen on day rd?
 function occursOn(e, rd) {
   const r0 = rdOfIso(e.date); if (rd < r0 || (e.until && rd > rdOfIso(e.until))) return false;
+  if (e.repeat === 'days') return (e.days || []).includes(dow(rd));
   if (rd === r0) return true;
   const g0 = gFromRd(r0), g = gFromRd(rd);
   switch (e.repeat) {
+    case 'none': case undefined: case '': return !!e.until;   // a period: every day of it
     case 'daily': return true;
     case 'weekdays': return dow(rd) !== 6;
     case 'weekly': return dow(rd) === dow(r0);
@@ -44,13 +51,31 @@ function hmonthMatch(h0, h) {
 }
 const eventsOn = rd => liveEvents().filter(e => occursOn(e, rd)).sort((a, b) => (a.allDay ? '' : a.start || '').localeCompare(b.allDay ? '' : b.start || ''));
 const evTime = e => e.allDay ? 'All day' : e.start + (e.end ? '–' + e.end : '');
+const evRepeats = e => (e.repeat && e.repeat !== 'none') || !!e.until;
+// in words: when it happens
+function whenSummary(e) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(e.date || '')) return '';
+  const r0 = rdOfIso(e.date), D = rd => gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }) + (gFromRd(rd).y !== gFromRd(todayRd()).y ? ' ' + gFromRd(rd).y : '');
+  const u = e.until && e.until > e.date ? rdOfIso(e.until) : null, till = u ? ' until ' + D(u) : ', with no end';
+  const names = l => l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+  switch (e.repeat) {
+    case 'daily': return 'Every day from ' + D(r0) + till + '.';
+    case 'days': { const l = [...new Set(e.days || [])].sort(); return l.length ? (l.length === 7 ? 'Every day' : 'Every ' + names(l.map(d => WDAYS[d]))) + ' from ' + D(r0) + till + '.' : 'Choose the days of the week.'; }
+    case 'weekly': return 'Every ' + WDAYS[dow(r0)] + ' from ' + D(r0) + till + '.';
+    case 'monthly': return 'On the ' + gFromRd(r0).d + ordinal(gFromRd(r0).d) + ' of every month from ' + D(r0) + till + '.';
+    case 'yearly': return 'Every year on ' + gDate(r0, { day: 'numeric', month: 'long' }) + (u ? till : '') + '.';
+    case 'hebrew': return hebNote(e);
+    default: return u ? 'Every day from ' + D(r0) + ' to ' + D(u) + ' (' + (u - r0 + 1) + ' days).' : 'Just on ' + D(r0) + '.';
+  }
+}
+const ordinal = n => (n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th';
 // lines in a calendar day
 const todoBox = (e, rd) => e.todo ? (ticked(isoOf(rd), 'todo-' + e.id) ? '☑ ' : '☐ ') : '';
 const myEvLines = (rd, max = 3) => { const l = eventsOn(rd); return l.slice(0, max).map(e => `<span class="myev${e.todo ? ' todo' : ''}">${todoBox(e, rd)}${e.allDay ? '' : '<b>' + esc(e.start) + '</b> '}${txt(e.title)}</span>`).join('') + (l.length > max ? `<span class="myev more">+${l.length - max} more</span>` : ''); };
 function myEvList(rd) {
   const l = eventsOn(rd);
   return `<div class="myevs"><div class="myevh"><h4>Your events and to-dos</h4><span class="arow"><button class="btn" data-evnew="${rd}">＋ Event</button><button class="btn" data-evnew="${rd}" data-evtodo>＋ To-do</button></span></div>
-    ${l.length ? '<ul>' + l.map(e => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${e.todo ? todoBox(e, rd) + (e.allDay ? 'To-do' : esc(e.start)) : esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${e.repeat && e.repeat !== 'none' ? '<span class="r" title="Repeats">↻</span>' : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">Nothing planned.</p>'}</div>`;
+    ${l.length ? '<ul>' + l.map(e => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${e.todo ? todoBox(e, rd) + 'To-do' : esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${evRepeats(e) ? `<span class="r" title="${esc(whenSummary(e))}">↻</span>` : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">Nothing planned.</p>'}</div>`;
 }
 // the next events from today, for the Today page and the calendar
 function upcoming(days = 14, max = 6) {
@@ -64,23 +89,27 @@ const upcomingHtml = () => { const u = upcoming(); return u.length ? `<section c
 let evDraft = null;
 function openEvent(id, rd, todo) {
   const e = id ? EVENTS.find(x => x.id === id) : null;
-  evDraft = e ? Object.assign({}, e) : { id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', date: isoOf(rd != null ? rd : todayRd()), allDay: !!todo, start: '09:00', end: todo ? '' : '10:00', repeat: 'none', until: '', alert: todo ? -1 : 30, notes: '', todo: !!todo };
-  const occ = rd != null ? rd : rdOfIso(evDraft.date), what = evDraft.todo ? 'to-do' : 'event';
+  const d0 = rd != null ? rd : todayRd();
+  evDraft = e ? Object.assign({}, e) : { id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', date: isoOf(d0), allDay: !!todo, start: '09:00', end: todo ? '' : '10:00', repeat: 'none', days: [dow(d0)], until: '', alert: todo ? -1 : 30, notes: '', todo: !!todo };
+  if (evDraft.repeat === 'weekdays') Object.assign(evDraft, { repeat: 'days', days: [0, 1, 2, 3, 4, 5] });
+  if (!Array.isArray(evDraft.days) || !evDraft.days.length) evDraft.days = [dow(rdOfIso(evDraft.date) || d0)];
+  const occ = rd != null ? rd : rdOfIso(evDraft.date), what = evDraft.todo ? 'to-do' : 'event', td = evDraft.todo;
   openSheet(`<div class="sh-h"><div><h2 id="sheetT">${e ? (evDraft.todo ? 'To-do' : 'Event') : 'New ' + what}</h2></div>${closeX}</div>
     <form id="evform" class="evform" novalidate>
       <label>Title<input id="evTitle" value="${esc(evDraft.title)}" maxlength="120" required placeholder="${evDraft.todo ? 'What to do' : 'What’s happening'}"></label>
-      <label class="tg evtodo"><input type="checkbox" id="evTodo" ${evDraft.todo ? 'checked' : ''}>${txt('A to-do: put it on the לימוד יומי checklist for the day')}</label>
-      <div class="evrow"><label>Date<input type="date" id="evDate" value="${esc(evDraft.date)}" required></label>
-        <label class="tg"><input type="checkbox" id="evAll" ${evDraft.allDay ? 'checked' : ''}>All day</label></div>
-      <div class="evrow" id="evTimes" ${evDraft.allDay ? 'hidden' : ''}><label>Starts<input type="time" id="evStart" value="${esc(evDraft.start || '')}"></label><label>Ends<input type="time" id="evEnd" value="${esc(evDraft.end || '')}"></label></div>
-      <div class="evrow"><label>Repeats<select id="evRep">${REPEATS.map(([k, n]) => `<option value="${k}" ${evDraft.repeat === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-        <label>Until<input type="date" id="evUntil" value="${esc(evDraft.until || '')}"></label></div>
-      <p class="small mute" id="evHeb">${esc(hebNote(evDraft))}</p>
-      <label>Alert<select id="evAlert">${ALERTS.map(([k, n]) => `<option value="${k}" ${+evDraft.alert === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="tg evtodo"><input type="checkbox" id="evTodo" ${td ? 'checked' : ''}><span>${txt('A to-do: put it on the לימוד יומי checklist of each day it’s on')}</span></label>
+      <div class="evrow"><label>From<input type="date" id="evDate" value="${esc(evDraft.date)}" required></label>
+        <label><span>Until <span class="mute">(optional)</span></span><input type="date" id="evUntil" value="${esc(evDraft.until || '')}"></label></div>
+      <div class="evrow evtime" ${td ? 'hidden' : ''}><label class="tg"><input type="checkbox" id="evAll" ${evDraft.allDay ? 'checked' : ''}>All day</label></div>
+      <div class="evrow evtime" id="evTimes" ${td || evDraft.allDay ? 'hidden' : ''}><label>Starts<input type="time" id="evStart" value="${esc(evDraft.start || '')}"></label><label>Ends<input type="time" id="evEnd" value="${esc(evDraft.end || '')}"></label></div>
+      <label>Repeats<select id="evRep">${REPEATS.map(([k, n]) => `<option value="${k}" ${evDraft.repeat === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <div class="evdays" id="evDays" role="group" aria-label="Days of the week" ${evDraft.repeat === 'days' ? '' : 'hidden'}>${WDAYS.map((n, i) => `<label class="evday"><input type="checkbox" value="${i}" ${evDraft.days.includes(i) ? 'checked' : ''}>${n}</label>`).join('')}</div>
+      <p class="small evwhen" id="evWhen">${esc(whenSummary(evDraft))}</p>
+      <label class="evtime" ${td ? 'hidden' : ''}>Alert<select id="evAlert">${ALERTS.map(([k, n]) => `<option value="${k}" ${+evDraft.alert === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label>Notes<textarea id="evNotes" rows="3" maxlength="1000">${esc(evDraft.notes || '')}</textarea></label>
       <p class="amsg warn" id="evMsg" hidden></p>
       <div class="arow"><button class="btn pri" type="submit">Save</button>${e ? '<button class="btn" type="button" id="evDel">Delete</button>' : ''}</div>
-      <div class="evphone"><p class="small"><b>Get a notification on your phone:</b> after saving, add the event to your phone’s calendar, which sends the alert.</p>
+      <div class="evphone evtime" ${td ? 'hidden' : ''}><p class="small"><b>Get a notification on your phone:</b> after saving, add the event to your phone’s calendar, which sends the alert.</p>
         <div class="arow"><button class="btn" type="button" data-evg="${occ}">Add to Google Calendar</button><button class="btn" type="button" data-evics>Download for any calendar (.ics)</button></div>
         <p class="small mute">On Android, Google Calendar uses its own default alert, so set the alert there if it differs. ${evDraft.repeat === 'hebrew' ? 'A Hebrew-date event goes to Google Calendar for one year at a time; the .ics file holds the next 20 years.' : ''}</p></div>
     </form>`);
@@ -90,13 +119,18 @@ function hebNote(e) { if (e.repeat !== 'hebrew' || !e.date) return ''; const r =
 function nextHebrew(e, from) { for (let rd = Math.max(from, rdOfIso(e.date)); rd < from + 400; rd++) if (occursOn(e, rd)) return rd; return rdOfIso(e.date); }
 function readDraft() {
   const v = id => ($('#' + id) || {}).value;
-  Object.assign(evDraft, { title: (v('evTitle') || '').trim(), todo: !!($('#evTodo') && $('#evTodo').checked), date: v('evDate'), allDay: $('#evAll').checked, start: v('evStart') || '', end: v('evEnd') || '', repeat: v('evRep'), until: v('evUntil') || '', alert: +v('evAlert'), notes: (v('evNotes') || '').trim() });
-  if (evDraft.until && evDraft.until < evDraft.date) evDraft.until = '';
+  const todo = !!($('#evTodo') && $('#evTodo').checked);
+  Object.assign(evDraft, { title: (v('evTitle') || '').trim(), todo, date: v('evDate'), allDay: todo || $('#evAll').checked, start: v('evStart') || '', end: v('evEnd') || '', repeat: v('evRep'),
+    days: [...document.querySelectorAll('#evDays input:checked')].map(x => +x.value), until: v('evUntil') || '', alert: todo ? -1 : +v('evAlert'), notes: (v('evNotes') || '').trim() });
+  if (evDraft.until && evDraft.until <= evDraft.date) evDraft.until = '';
   return evDraft;
 }
 function saveDraft() {
   const e = readDraft(), m = $('#evMsg');
-  if (!e.title || !/^\d{4}-\d\d-\d\d$/.test(e.date) || (!e.allDay && !/^\d\d:\d\d$/.test(e.start))) { m.textContent = !e.title ? (e.todo ? 'Write what to do.' : 'Give the event a title.') : !e.allDay ? 'Choose a date and a start time.' : 'Choose a date.'; m.hidden = false; return false; }
+  const bad = !e.title ? (e.todo ? 'Write what to do.' : 'Give the event a title.') : !/^\d{4}-\d\d-\d\d$/.test(e.date) ? 'Choose the date it starts.'
+    : !e.allDay && !/^\d\d:\d\d$/.test(e.start) ? 'Choose a start time, or tick All day.' : e.repeat === 'days' && !e.days.length ? 'Choose at least one day of the week.' : '';
+  if (bad) { m.textContent = bad; m.hidden = false; return false; }
+  if (e.repeat !== 'days') delete e.days;
   if (!e.allDay && e.end && e.end <= e.start) e.end = '';
   e.u = Date.now(); delete e.del;
   const i = EVENTS.findIndex(x => x.id === e.id); if (i < 0) EVENTS.push(Object.assign({}, e)); else EVENTS[i] = Object.assign({}, e);
@@ -109,22 +143,28 @@ const icsDate = (iso, hm) => iso.replace(/-/g, '') + (hm ? 'T' + hm.replace(':',
 const addMin = (hm, n) => { const t = (+hm.slice(0, 2)) * 60 + (+hm.slice(3)) + n; return pad2(Math.floor((t % 1440) / 60)) + ':' + pad2(t % 60); };
 const nextIso = iso => isoOf(rdOfIso(iso) + 1);
 const RRULE = { daily: 'FREQ=DAILY', weekdays: 'FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH,FR', weekly: 'FREQ=WEEKLY', monthly: 'FREQ=MONTHLY', yearly: 'FREQ=YEARLY' };
-const rrule = e => RRULE[e.repeat] ? 'RRULE:' + RRULE[e.repeat] + (e.until ? ';UNTIL=' + icsDate(e.until) + (e.allDay ? '' : 'T235959') : '') : '';
+const BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+// a timed event over a period repeats daily; an all-day one is one long event (see icsEvent)
+const ruleOf = e => e.repeat === 'days' ? 'FREQ=WEEKLY;BYDAY=' + [...new Set(e.days || [])].sort().map(d => BYDAY[d]).join(',') : (!e.repeat || e.repeat === 'none') && e.until && !e.allDay ? 'FREQ=DAILY' : RRULE[e.repeat];
+const rrule = e => ruleOf(e) ? 'RRULE:' + ruleOf(e) + (e.until ? ';UNTIL=' + icsDate(e.until) + (e.allDay ? '' : 'T235959') : '') : '';
+// the first day it happens (for days of the week, the first chosen day on or after the start)
+const firstIso = e => { if (e.repeat !== 'days') return e.date; for (let rd = rdOfIso(e.date), k = 0; k < 7; k++, rd++) if (occursOn(e, rd)) return isoOf(rd); return e.date; };
+const longAllDay = e => e.allDay && (!e.repeat || e.repeat === 'none') && e.until && e.until > e.date;
 // Google Calendar's "new event" page, filled in (opens the app on Android)
 function gcalUrl(e, occRd) {
-  const date = e.repeat === 'hebrew' ? isoOf(nextHebrew(e, occRd != null ? occRd : todayRd())) : e.date;
-  const end = e.allDay ? icsDate(nextIso(date)) : icsDate(date, e.end || addMin(e.start, 60));
+  const date = e.repeat === 'hebrew' ? isoOf(nextHebrew(e, occRd != null ? occRd : todayRd())) : firstIso(e);
+  const end = e.allDay ? icsDate(nextIso(longAllDay(e) ? e.until : date)) : icsDate(date, e.end || addMin(e.start, 60));
   const q = new URLSearchParams({ action: 'TEMPLATE', text: e.title, dates: (e.allDay ? icsDate(date) : icsDate(date, e.start)) + '/' + end, details: e.notes || '', ctz: P.loc.tz });
-  if (rrule(e)) q.set('recur', rrule(e));
+  if (rrule(e) && !longAllDay(e)) q.set('recur', rrule(e));
   return 'https://calendar.google.com/calendar/render?' + q.toString();
 }
 const icsText = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 const fold = l => { const out = []; let s = l; while (s.length > 74) { out.push(s.slice(0, 74)); s = ' ' + s.slice(74); } out.push(s); return out.join('\r\n'); };
 function icsEvent(e, date, uidSuffix) {
   const L2 = ['BEGIN:VEVENT', 'UID:' + e.id + (uidSuffix || '') + '@zmanim', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), 'SUMMARY:' + icsText(e.title)];
-  if (e.allDay) L2.push('DTSTART;VALUE=DATE:' + icsDate(date), 'DTEND;VALUE=DATE:' + icsDate(nextIso(date)));
+  if (e.allDay) L2.push('DTSTART;VALUE=DATE:' + icsDate(date), 'DTEND;VALUE=DATE:' + icsDate(nextIso(!uidSuffix && longAllDay(e) ? e.until : date)));
   else L2.push(`DTSTART;TZID=${P.loc.tz}:${icsDate(date, e.start)}`, `DTEND;TZID=${P.loc.tz}:${icsDate(date, e.end || addMin(e.start, 60))}`);
-  if (!uidSuffix && rrule(e)) L2.push(rrule(e));
+  if (!uidSuffix && rrule(e) && !longAllDay(e)) L2.push(rrule(e));
   if (e.notes) L2.push('DESCRIPTION:' + icsText(e.notes));
   if (+e.alert >= 0) L2.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(e.title), 'TRIGGER:' + (e.allDay ? (+e.alert >= 1440 ? '-PT15H' : 'PT9H') : '-PT' + (+e.alert) + 'M'), 'END:VALARM');
   L2.push('END:VEVENT'); return L2;
@@ -133,7 +173,7 @@ function icsFor(list) {
   const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//zmanim//rafidavidneville-code//EN', 'CALSCALE:GREGORIAN'];
   for (const e of list) {
     if (e.repeat === 'hebrew') { let rd = nextHebrew(e, Math.max(todayRd(), rdOfIso(e.date))); for (let k = 0; k < 20; k++) { out.push(...icsEvent(e, isoOf(rd), '-' + isoOf(rd))); rd = nextHebrew(e, rd + 300); } }
-    else out.push(...icsEvent(e, e.date));
+    else out.push(...icsEvent(e, firstIso(e)));
   }
   out.push('END:VCALENDAR'); return out.map(fold).join('\r\n') + '\r\n';
 }
@@ -162,6 +202,12 @@ document.addEventListener('submit', e => { if (e.target.id !== 'evform') return;
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'evAll') { const x = $('#evTimes'); if (x) x.hidden = t.checked; }
-  if (t.id === 'evTodo') { const h = $('#sheetT'); if (h) h.textContent = /^New/.test(h.textContent) ? 'New ' + (t.checked ? 'to-do' : 'event') : t.checked ? 'To-do' : 'Event'; }
-  if ((t.id === 'evRep' || t.id === 'evDate') && evDraft) { readDraft(); const h = $('#evHeb'); if (h) h.textContent = hebNote(evDraft); }
+  if (t.id === 'evTodo') {
+    const h = $('#sheetT'); if (h) h.textContent = /^New/.test(h.textContent) ? 'New ' + (t.checked ? 'to-do' : 'event') : t.checked ? 'To-do' : 'Event';
+    // a to-do has no time and no alert
+    document.querySelectorAll('#evform .evtime').forEach(x => { x.hidden = t.checked; });
+    if (!t.checked) { const x = $('#evTimes'); if (x) x.hidden = $('#evAll').checked; }
+  }
+  if (t.id === 'evRep') { const x = $('#evDays'); if (x) x.hidden = t.value !== 'days'; }
+  if (evDraft && t.closest && t.closest('#evform') && /^ev(Rep|Date|Until)$|^$/.test(t.id)) { readDraft(); const w = $('#evWhen'); if (w) w.textContent = whenSummary(evDraft); }
 });

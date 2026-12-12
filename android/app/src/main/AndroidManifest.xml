@@ -33,5 +33,13 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_limud" />
         </receiver>
+        <receiver android:name=".ZmanimAllWidget" android:exported="true" android:label="@string/w_zmanim_all">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_zmanim_all" />
+        </receiver>
+        <receiver android:name=".SunWidget" android:exported="true" android:label="@string/w_sun">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_sun" />
+        </receiver>
     </application>
 </manifest>

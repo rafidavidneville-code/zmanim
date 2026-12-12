@@ -1,5 +1,6 @@
 package io.github.rafidavidneville.zmanimwidgets
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -7,15 +8,24 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.DashPathEffect
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
 import android.util.SizeF
 import android.util.TypedValue
@@ -23,13 +33,19 @@ import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.concurrent.thread
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.roundToInt
 
 const val ACTION_TICK = "io.github.rafidavidneville.zmanimwidgets.TICK"
+const val ACTION_REFRESH = "io.github.rafidavidneville.zmanimwidgets.REFRESH"
 private const val SP = TypedValue.COMPLEX_UNIT_SP
 
 /**
@@ -41,11 +57,13 @@ private const val SP = TypedValue.COMPLEX_UNIT_SP
  */
 abstract class BaseWidget : AppWidgetProvider() {
     abstract fun draw(c: Context, w: Float, h: Float): RemoteViews
+    // how many sizes to draw for (each drawing of the sun chart carries a picture, and pictures are limited)
+    open val maxSizes = 16
 
     fun build(c: Context, opts: Bundle?): RemoteViews {
         if (Build.VERSION.SDK_INT >= 31 && opts != null) {
             val sizes = sizesOf(opts)
-            if (sizes.isNotEmpty()) return RemoteViews(sizes.distinct().take(16).associateWith { draw(c, it.width, it.height) })
+            if (sizes.isNotEmpty()) return RemoteViews(sizes.distinct().take(maxSizes).associateWith { draw(c, it.width, it.height) })
         }
         val minW = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
         val maxW = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0) ?: 0
@@ -63,8 +81,12 @@ abstract class BaseWidget : AppWidgetProvider() {
         return l ?: emptyList()
     }
 
+    override fun onEnabled(c: Context) = Widgets.schedule(c)
+    override fun onDisabled(c: Context) = Widgets.schedule(c)
+
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
         for (id in ids) m.updateAppWidget(id, build(c, m.getAppWidgetOptions(id)))
+        Widgets.schedule(c)
         if (!Store.stale(c)) return
         val p = goAsync()
         thread {
@@ -85,6 +107,7 @@ abstract class BaseWidget : AppWidgetProvider() {
 
     override fun onReceive(c: Context, i: Intent) {
         super.onReceive(c, i)
+        if (i.action == ACTION_REFRESH) { Widgets.updateAll(c); return }   // every 15 minutes: the sun and the next זמן move on
         if (i.action != ACTION_TICK) return
         val iso = i.getStringExtra("iso") ?: return
         val k = i.getStringExtra("k") ?: return
@@ -115,6 +138,15 @@ class LimudWidget : BaseWidget() {
     override fun draw(c: Context, w: Float, h: Float) = Widgets.limud(c, w, h)
 }
 
+class ZmanimAllWidget : BaseWidget() {
+    override fun draw(c: Context, w: Float, h: Float) = Widgets.zmanim(c, w, h, true)
+}
+
+class SunWidget : BaseWidget() {
+    override val maxSizes = 4
+    override fun draw(c: Context, w: Float, h: Float) = Widgets.sun(c, w, h)
+}
+
 /** Text measured as the home screen will draw it (sizes in sp, lengths in dp). */
 class Meas(c: Context) {
     private val dm = c.resources.displayMetrics
@@ -143,10 +175,40 @@ class Meas(c: Context) {
 object Widgets {
     fun updateAll(c: Context) {
         val m = AppWidgetManager.getInstance(c)
-        val all: List<BaseWidget> = listOf(ZmanimWidget(), CalendarWidget(), LimudWidget())
-        for (w in all) {
+        for (w in providers()) {
             for (id in m.getAppWidgetIds(ComponentName(c, w.javaClass))) m.updateAppWidget(id, w.build(c, m.getAppWidgetOptions(id)))
         }
+    }
+
+    private fun providers(): List<BaseWidget> = listOf(ZmanimWidget(), ZmanimAllWidget(), CalendarWidget(), LimudWidget(), SunWidget())
+
+    // Redraw every 15 minutes or so while any widget is on the home screen (not waking the phone for it)
+    fun schedule(c: Context) {
+        val am = c.getSystemService(AlarmManager::class.java) ?: return
+        val pi = PendingIntent.getBroadcast(c, 7, Intent(c, ZmanimWidget::class.java).setAction(ACTION_REFRESH),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val m = AppWidgetManager.getInstance(c)
+        if (providers().any { m.getAppWidgetIds(ComponentName(c, it.javaClass)).isNotEmpty() }) {
+            am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + AlarmManager.INTERVAL_FIFTEEN_MINUTES,
+                AlarmManager.INTERVAL_FIFTEEN_MINUTES, pi)
+        } else {
+            am.cancel(pi)
+        }
+    }
+
+    // Hebrew words inside an English line, each kept whole and in order (Unicode isolates), the line left to right
+    private val hebRun = Regex("[\\u0590-\\u05FF]+(?:[\\s־][\\u0590-\\u05FF]+)*")
+    fun hb(t: String) = "\u200E" + hebRun.replace(t) { "\u2068${it.value}\u2069" }
+
+    private fun styled(sp: SpannableStringBuilder, text: String, color: Int? = null, rel: Float? = null, sans: Boolean = false, bold: Boolean = false): SpannableStringBuilder {
+        val at = sp.length
+        sp.append(text)
+        val end = sp.length
+        if (color != null) sp.setSpan(ForegroundColorSpan(color), at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (rel != null) sp.setSpan(RelativeSizeSpan(rel), at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (sans) sp.setSpan(TypefaceSpan("sans-serif"), at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (bold) sp.setSpan(StyleSpan(Typeface.BOLD), at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return sp
     }
 
     /* ---------- opening the זמנים web app ---------- */
@@ -266,7 +328,8 @@ object Widgets {
 
     private class Lz(val name: Float, val op: Float, val time: Float, val pad: Float)
 
-    fun zmanim(c: Context, w: Float, h: Float): RemoteViews {
+    // everything: all the day's zmanim in one column (smaller type if need be)
+    fun zmanim(c: Context, w: Float, h: Float, everything: Boolean = false): RemoteViews {
         val v = base(c, "זמנים", Store.SITE + "#today", 11)
         val (d, i0) = today(c, v) ?: return v
         val m = Meas(c)
@@ -284,18 +347,23 @@ object Widgets {
         }
         val hd = header(v, m, w, h, "זמנים", when0, day.optString("hdm"))
         val avail = h - hd - 4f - 6f
-        val levels = listOf(Lz(15f, 11f, 21f, 4f), Lz(14f, 10f, 18f, 3f), Lz(14f, 0f, 18f, 3f), Lz(12.5f, 0f, 15.5f, 2f), Lz(11.5f, 0f, 14f, 1.5f))
+        val levels = listOf(Lz(15f, 11f, 21f, 4f), Lz(14f, 10f, 18f, 3f), Lz(14f, 0f, 18f, 3f), Lz(12.5f, 0f, 15.5f, 2f), Lz(11.5f, 0f, 14f, 1.5f)) +
+            (if (everything) listOf(Lz(10.5f, 0f, 12.5f, 1f), Lz(9.5f, 0f, 11f, 0.5f)) else emptyList())
         fun rowH(l: Lz) = 2 * l.pad + maxOf(m.lineH(l.name, true) + (if (l.op > 0) m.lineH(l.op, false) + 1f else 0f), m.lineH(l.time, true)) + 1f
         fun colW(cols: Int) = (w - 20f - 8f * (cols - 1)) / cols
         val n = z.length()
-        val start0 = if (next > 0) next - 1 else 0   // the last one gone stays, faded
-        val want = n - start0
-        val colsOk = listOf(1, 2).filter { it == 1 || colW(it) >= 140f }
+        var start0 = if (everything) 0 else if (next > 0) next - 1 else 0   // the last one gone stays, faded
+        var want = n - start0
+        val colsOk = if (everything) listOf(1) else listOf(1, 2).filter { it == 1 || colW(it) >= 140f }
         // the largest type that shows everything still to come, in one column if it can
         var pick: Triple<Lz, Int, Int>? = null
         loop@ for (l in levels) for (cols in colsOk) {
             val per = floor(avail / rowH(l)).toInt()
             if (per * cols >= want) { pick = Triple(l, cols, per); break@loop }
+        }
+        if (pick == null) {   // not room for them all: from the last one gone, as many as fit
+            start0 = if (next > 0) next - 1 else 0
+            want = n - start0
         }
         val chosen = pick ?: levels.last().let { Triple(it, colsOk.last(), maxOf(1, floor(avail / rowH(it)).toInt())) }
         val l = chosen.first
@@ -322,11 +390,19 @@ object Widgets {
                 name = name.split(" · ")[0]
                 ns = m.fit(name, l.name, l.name * 0.8f, true, nameW)
             }
-            r.setTextViewText(R.id.a, name)
-            r.setTextViewTextSize(R.id.a, SP, ns)
             val op = e.optString(1)
+            // no line for the opinion: beside the name if there's room (so two times for one זמן can be told apart)
+            val opSize = maxOf(8.5f, ns * 0.72f)
+            if (l.op <= 0f && op.isNotEmpty() && m.w(name, ns, true) + 8f + m.w(op, opSize, false) <= nameW) {
+                val sp = SpannableStringBuilder("\u200E\u2068$name\u2069  ")
+                styled(sp, hb(op), c.getColor(R.color.mute), opSize / ns, sans = true)
+                r.setTextViewText(R.id.a, sp)
+            } else {
+                r.setTextViewText(R.id.a, name)
+            }
+            r.setTextViewTextSize(R.id.a, SP, ns)
             if (l.op > 0 && op.isNotEmpty()) {
-                r.setTextViewText(R.id.b, op)
+                r.setTextViewText(R.id.b, hb(op))
                 r.setTextViewTextSize(R.id.b, SP, m.fit(op, l.op, 9f, false, nameW))
                 r.setViewVisibility(R.id.b, View.VISIBLE)
             } else {
@@ -585,6 +661,261 @@ object Widgets {
         } else if (avail - tallest(l, cols, n) >= footH(m)) {
             foot(v, day.optString("date") + " · tap one to tick it")
         }
+        return v
+    }
+
+    /* ---------- השמש: the Today page's sun chart, with the sun where it is now ---------- */
+
+    private const val MINUTE = 60000L
+    private fun dur(ms: Long): String {
+        val mm = (ms / 60000.0).roundToInt()
+        return (if (mm >= 60) "${mm / 60} h " else "") + "${mm % 60} min"
+    }
+
+    // the day's sky: [midnight, next midnight, sunrise, sunset, midday, עלות 16.1°, צאת 8.5°], and the sun's height
+    // every 15 minutes (tenths of a degree)
+    private class Sky(day: JSONObject) {
+        private val s = day.optJSONArray("sky")
+        private val h = day.optJSONArray("sun")
+        private fun at(i: Int): Long? = if (s == null || s.isNull(i)) null else s.optLong(i)
+        val ok = s != null && h != null && h.length() == 97
+        val a = at(0) ?: 0L
+        val b = at(1) ?: 1L
+        val sr = at(2)
+        val ss = at(3)
+        val noon = at(4)
+        val al = at(5)
+        val tz = at(6)
+        val alt = FloatArray(97) { (h?.optInt(it) ?: 0) / 10f }
+        fun altAt(t: Long): Float {
+            val f = ((t - a).toFloat() / (b - a) * 96f).coerceIn(0f, 96f)
+            val i = minOf(95, f.toInt())
+            return alt[i] + (alt[i + 1] - alt[i]) * (f - i)
+        }
+    }
+
+    private fun sunChart(c: Context, d: JSONObject, day: JSONObject, sky: Sky, wDp: Float, hDp: Float, now: Long): Bitmap {
+        val sc = minOf(c.resources.displayMetrics.density, 2f)
+        val bw = maxOf(2, (wDp * sc).toInt())
+        val bh = maxOf(2, (hDp * sc).toInt())
+        val bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
+        bmp.density = (sc * 160).roundToInt()
+        val cv = Canvas(bmp)
+        val fw = bw.toFloat()
+        val fh = bh.toFloat()
+        cv.clipPath(android.graphics.Path().apply { addRoundRect(RectF(0f, 0f, fw, fh), 10f * sc, 10f * sc, android.graphics.Path.Direction.CW) })
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val mx = sky.alt.max()
+        val mn = sky.alt.min()
+        val foot = (if (hDp < 90f) 13f else 17f) * sc
+        val top = 7f * sc
+        val span = fh - foot - top
+        val hi = maxOf(mx, 1f)
+        val lo = minOf(mn, -1f)
+        val hy = minOf(top + span * 0.78f, maxOf(top + span * 0.42f, top + span * hi / (hi - lo)))
+        val su = (hy - top) / hi
+        val sd = (fh - foot - hy) / -lo
+        fun x(t: Long) = (t - sky.a).toFloat() / (sky.b - sky.a) * fw
+        fun y(v: Float) = if (v >= 0f) hy - v * su else hy - v * sd
+        fun at(base: Long?, m: Int) = base?.let { it + m * MINUTE }
+        // the sky's colours through the day, as on the Today page
+        var stops = listOf(sky.a to 0xFF0B1533, sky.al to 0xFF26306A, at(sky.sr, -20) to 0xFF8A6FAE, sky.sr to 0xFFF3A866, at(sky.sr, 60) to 0xFF9FD2F6,
+            sky.noon to 0xFF78BDF0, at(sky.ss, -60) to 0xFF9FD2F6, sky.ss to 0xFFF08B5B, at(sky.ss, 20) to 0xFF7A5A9E, sky.tz to 0xFF26306A, sky.b to 0xFF0B1533)
+            .mapNotNull { (t, col) -> if (t != null && t >= sky.a && t <= sky.b) t to col.toInt() else null }.sortedBy { it.first }
+        if (sky.sr == null) {
+            val col = (if (mx > 0f) 0xFF78BDF0 else 0xFF0B1533).toInt()
+            stops = listOf(sky.a to col, sky.b to col)
+        }
+        p.shader = LinearGradient(0f, 0f, fw, 0f, stops.map { it.second }.toIntArray(),
+            stops.map { (it.first - sky.a).toFloat() / (sky.b - sky.a) }.toFloatArray(), Shader.TileMode.CLAMP)
+        cv.drawRect(0f, 0f, fw, fh, p)
+        p.shader = null
+        p.color = Color.argb(148, 6, 10, 26)
+        cv.drawRect(0f, hy, fw, fh, p)
+        p.color = Color.argb(153, 255, 255, 255)
+        cv.drawRect(0f, hy - 0.5f * sc, fw, hy + 0.5f * sc, p)
+        // the sun's path: solid above the horizon, dashed below
+        val path = android.graphics.Path()
+        for (i in 0..96) {
+            val px = i / 96f * fw
+            val py = y(sky.alt[i])
+            if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+        }
+        p.style = Paint.Style.STROKE
+        p.strokeJoin = Paint.Join.ROUND
+        cv.save()
+        cv.clipRect(0f, 0f, fw, hy)
+        p.color = Color.WHITE
+        p.strokeWidth = (if (wDp < 200f) 2f else 2.5f) * sc
+        cv.drawPath(path, p)
+        cv.restore()
+        cv.save()
+        cv.clipRect(0f, hy, fw, fh)
+        p.color = Color.argb(115, 255, 255, 255)
+        p.strokeWidth = (if (wDp < 200f) 1.5f else 2f) * sc
+        p.pathEffect = DashPathEffect(floatArrayOf(3f * sc, 4f * sc), 0f)
+        cv.drawPath(path, p)
+        cv.restore()
+        p.pathEffect = null
+        // the zmanim: white dots, pink for the special ones
+        val r = (if (wDp < 200f) 2.5f else 3.4f) * sc
+        val z = day.optJSONArray("z") ?: JSONArray()
+        for (k in 0 until z.length()) {
+            val e = z.optJSONArray(k) ?: continue
+            val t = e.optLong(3)
+            if (t < sky.a || t > sky.b) continue
+            p.style = Paint.Style.FILL
+            p.color = if (e.optInt(4) == 1) 0xFFFFB3A8.toInt() else Color.WHITE
+            cv.drawCircle(x(t), y(sky.altAt(t)), r, p)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 1.2f * sc
+            p.color = Color.argb(166, 8, 12, 30)
+            cv.drawCircle(x(t), y(sky.altAt(t)), r, p)
+        }
+        // the hours
+        p.style = Paint.Style.FILL
+        p.color = Color.argb(204, 255, 255, 255)
+        p.textSize = (if (hDp < 90f) 8.5f else 10f) * sc
+        p.textAlign = Paint.Align.CENTER
+        p.typeface = Typeface.DEFAULT
+        val h24 = d.optBoolean("h24", false)
+        val step = if (wDp < 420f) 6 else 3
+        for (hh in step until 24 step step) {
+            val label = if (h24) hh.toString().padStart(2, '0') else "${if (hh % 12 == 0) 12 else hh % 12}${if (hh < 12) "am" else "pm"}"
+            cv.drawText(label, x(sky.a + hh * 3600000L), fh - foot / 2f + p.textSize * 0.35f, p)
+        }
+        // the sun now
+        if (now in sky.a..sky.b) {
+            val nx = x(now)
+            val v = sky.altAt(now)
+            val ny = y(v)
+            val up = v > -0.833f
+            val rr = (if (wDp < 200f) 6f else 8.5f) * sc
+            p.style = Paint.Style.STROKE
+            p.color = Color.argb(217, 255, 255, 255)
+            p.strokeWidth = 1.5f * sc
+            p.pathEffect = DashPathEffect(floatArrayOf(4f * sc, 4f * sc), 0f)
+            cv.drawLine(nx, 0f, nx, fh - foot, p)
+            p.pathEffect = null
+            p.style = Paint.Style.FILL
+            if (up) {
+                p.color = Color.argb(71, 255, 216, 107)
+                cv.drawCircle(nx, ny, 2 * rr, p)
+            }
+            p.color = (if (up) 0xFFFFD86B else 0xFF1B2550).toInt()
+            cv.drawCircle(nx, ny, rr, p)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 2.2f * sc
+            p.color = (if (up) 0xFFFFF6D0 else 0xFFCFD8FF).toInt()
+            cv.drawCircle(nx, ny, rr, p)
+        }
+        return bmp
+    }
+
+    fun sun(c: Context, w: Float, h: Float): RemoteViews {
+        val v = base(c, "השמש", Store.SITE + "#today", 15)
+        val (d, i0) = today(c, v) ?: return v
+        val m = Meas(c)
+        val all = days(d)
+        val day = all[i0]
+        val now = System.currentTimeMillis()
+        val hd = header(v, m, w, h, "השמש", day.optString("date"), day.optString("hdm"))
+        val sky = Sky(day)
+        if (!sky.ok) { message(c, v, "Open the זמנים app on this phone once: it then saves the sun chart for this widget"); return v }
+        val ink = c.getColor(R.color.ink)
+        val mute = c.getColor(R.color.mute)
+        val blue = c.getColor(R.color.blue)
+        val red = c.getColor(R.color.red)
+        // what the Today page writes under the chart
+        val alt = sky.altAt(now)
+        val sr = sky.sr
+        val ss = sky.ss
+        val phase = hb(when {
+            sr != null && ss != null && now >= sr && now < ss -> "שעה זמנית ${((now - sr) / ((ss - sr) / 12.0)).toInt() + 1} of 12 (גר״א)"
+            sky.al != null && sr != null && now >= sky.al && now < sr -> "Between עלות השחר and הנץ החמה"
+            sky.tz != null && ss != null && now >= ss && now < sky.tz -> "Between שקיעה and צאת הכוכבים"
+            else -> "Night"
+        })
+        val z = day.optJSONArray("z") ?: JSONArray()
+        val first = (0 until z.length()).mapNotNull { z.optJSONArray(it) }.firstOrNull { it.optLong(3) > now }
+        val tomorrow = first == null && i0 + 1 < all.size   // after the last זמן of the day: tomorrow's first
+        val next: JSONArray? = first ?: if (tomorrow) all[i0 + 1].optJSONArray("z")?.optJSONArray(0) else null
+        val zone = try { ZoneId.of(d.optString("tz", "UTC")) } catch (e: Exception) { ZoneId.systemDefault() }
+        val time = Instant.ofEpochMilli(now).atZone(zone)
+            .format(DateTimeFormatter.ofPattern(if (d.optBoolean("h24", false)) "H:mm" else "h:mm a", Locale.ENGLISH)).lowercase()
+        val sunLine = "Sun " + String.format(Locale.ENGLISH, "%.1f", abs(alt)) + "° " + (if (alt >= 0f) "above" else "below") + " the horizon"
+        val skyT = day.optJSONArray("skyT")
+        val dayLine = listOf("הנץ", "חצות", "שקיעה").mapIndexedNotNull { j, n -> skyT?.optString(j)?.takeIf { it.isNotEmpty() }?.let { "$n $it" } }.joinToString(" · ")
+        val light = if (sr != null && ss != null) dur(ss - sr) + " of daylight" else ""
+        fun nextText(full: Boolean, twoLines: Boolean): CharSequence {
+            val sp = SpannableStringBuilder("\u200E")
+            val nx = next ?: return sp
+            if (full) styled(sp, "Next ", mute)
+            styled(sp, "\u2068" + nx.optString(0).split(" · ")[0] + "\u2069", if (nx.optInt(4) == 1) red else ink, bold = true)
+            styled(sp, "  " + nx.optString(2), blue, bold = true)
+            if (full) styled(sp, (if (twoLines) "\n" else " · ") + (if (tomorrow) "tomorrow" else "in " + dur(nx.optLong(3) - now)), mute)
+            return sp
+        }
+        val avail = h - hd - 4f - 8f
+        val cw = w - 20f
+        val wide = w >= 250f && (h < 200f || w >= 450f)
+        val row = RemoteViews(c.packageName, if (wide) R.layout.row_sun_side else R.layout.row_sun)
+        val chartW: Float
+        val chartH: Float
+        if (wide) {
+            val side = if (w >= 450f) 210f else 132f
+            chartW = cw - side - 10f
+            chartH = avail
+            val big = if (w >= 450f) 24f else 20f
+            row.setTextViewText(R.id.s1, styled(SpannableStringBuilder(time + "  "), "Now", blue, 0.5f, sans = true))
+            row.setTextViewTextSize(R.id.s1, SP, big)
+            row.setTextViewText(R.id.s2, SpannableStringBuilder(hb(sunLine)).append(" · ").append(phase))
+            row.setTextViewTextSize(R.id.s2, SP, 11.5f)
+            row.setInt(R.id.s2, "setMaxLines", if (w >= 450f) 3 else 2)
+            row.setTextViewText(R.id.s3, nextText(true, true))
+            row.setTextViewTextSize(R.id.s3, SP, 12f)
+            val used = m.lineH(big, true) + 2f + 2 * m.lineH(11.5f, false) + 4f + 2 * m.lineH(12f, false)
+            if (avail - used >= 2 * m.lineH(12f, false) + 8f) {
+                row.setTextViewText(R.id.s4, dayLine)
+                row.setTextViewTextSize(R.id.s4, SP, m.fit(dayLine, 13f, 10f, true, side))
+                row.setTextViewText(R.id.s5, light)
+            } else {
+                row.setViewVisibility(R.id.s4, View.GONE)
+                row.setViewVisibility(R.id.s5, View.GONE)
+            }
+        } else {
+            chartW = cw
+            val compact = avail < 175f
+            if (compact) {
+                row.setTextViewText(R.id.s1, styled(SpannableStringBuilder(time + "  "), "${abs(alt).roundToInt()}° ${if (alt >= 0f) "up" else "down"}", mute, 0.6f, sans = true))
+                row.setTextViewTextSize(R.id.s1, SP, 15f)
+                row.setViewVisibility(R.id.s2, View.GONE)
+                row.setTextViewText(R.id.s3, nextText(false, false))
+                row.setTextViewTextSize(R.id.s3, SP, 12f)
+                row.setInt(R.id.s3, "setMaxLines", 1)
+                row.setViewVisibility(R.id.s4, View.GONE)
+                row.setViewVisibility(R.id.s5, View.GONE)
+                chartH = avail - (6f + m.lineH(15f, true) + 4f + m.lineH(12f, false)) - 2f
+            } else {
+                row.setTextViewText(R.id.s1, styled(SpannableStringBuilder(time + "  "), "Now", blue, 0.5f, sans = true))
+                val line2 = SpannableStringBuilder(hb(sunLine)).append(" · ").append(phase)
+                row.setTextViewText(R.id.s2, line2)
+                row.setTextViewText(R.id.s3, nextText(true, false))
+                row.setTextViewText(R.id.s4, dayLine)
+                row.setTextViewText(R.id.s5, light)
+                val n2 = m.lines(line2.toString(), 12f, false, cw, 2)
+                val n3 = m.lines(nextText(true, false).toString(), 13f, false, cw, 2)
+                var textH = 6f + m.lineH(22f, true) + 2f + n2 * m.lineH(12f, false) + 4f + n3 * m.lineH(13f, false)
+                val extra = 4f + m.lineH(13f, true) + 2f + m.lineH(11f, false)
+                if (avail - textH - extra >= 90f) textH += extra else {
+                    row.setViewVisibility(R.id.s4, View.GONE)
+                    row.setViewVisibility(R.id.s5, View.GONE)
+                }
+                chartH = avail - textH - 2f
+            }
+        }
+        row.setImageViewBitmap(R.id.img, sunChart(c, d, day, sky, chartW, maxOf(50f, chartH), now))
+        v.addView(R.id.list, row)
         return v
     }
 }

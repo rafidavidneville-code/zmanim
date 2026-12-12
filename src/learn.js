@@ -122,7 +122,7 @@ function dailyItems(rd) {
       : [{ en: 'All of Nach is done. Until Simchat Torah, catch up on any perakim you missed.' }] });
   // your to-dos for the day, from the calendar
   for (const e of eventsOn(rd).filter(x => x.todo)) items.push({ k: 'todo-' + e.id, he: e.title, en: '', todo: e,
-    lines: [e.allDay ? '' : e.start + (e.end ? '–' + e.end : ''), e.notes || ''].filter(Boolean).map(t => ({ en: t })) });
+    lines: [e.notes || ''].filter(Boolean).map(t => ({ en: t })) });
   for (const it of items) it.done = !!(ticked(iso, it.k) || (it.auto && !(TICKS[iso] && TICKS[iso][it.k])));
   return items;
 }
@@ -155,7 +155,7 @@ function renderDaily() {
     <div class="wk" aria-label="This week">${wk.join('')}</div>
     <p class="dprog"><b>${n} of ${items.length}</b> done${n === items.length ? ' · כל הכבוד!' : ''}</p>
     <ul class="chk">${items.map(i => chkItemHtml(i, iso, false)).join('')}</ul>
-    <p class="daddtodo"><button class="btn" data-evnew="${rd}" data-evtodo>＋ Add a to-do for ${rd === t ? 'today' : gDate(rd, { weekday: 'long', day: 'numeric', month: 'short' })}</button></p>
+    <p class="daddtodo"><a class="btn" href="#calendar" data-calrd="${rd}">＋ Add to-dos on the Calendar</a> <span class="small mute">for any day, a period, or every week</span></p>
     <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, this week’s flashcards and Shabbat’s נ״ך יומי, all in English and Hebrew, on as few pages as possible.</span></div>
     ${acct}
     ${installHtml()}
@@ -195,4 +195,9 @@ document.addEventListener('click', e => {
       notes: 'Today’s aliyah, flashcards and Nach Yomi: ' + SITE + 'zmanim/#daily' };
     if (d.remind === 'g') window.open(gcalUrl(ev), '_blank', 'noopener'); else downloadIcs([ev], 'daily-learning.ics');
   }
+});
+// "Add to-dos on the Calendar": open the calendar on that day
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('[data-calrd]'); if (!a) return;
+  selRd = +a.dataset.calrd; const g = gFromRd(selRd); cal = { y: g.y, m: g.m };
 });

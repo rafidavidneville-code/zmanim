@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the sun widget, wide: the chart, and beside it what the Today page writes under it -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layoutDirection="ltr"
+    android:orientation="horizontal">
+    <ImageView
+        android:id="@+id/img"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/w_sun_desc" />
+    <LinearLayout android:id="@+id/side" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+        <TextView android:id="@+id/s1" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" android:textColor="@color/ink" android:fontFamily="@font/frank_bold" android:textSize="22sp" />
+        <TextView android:id="@+id/s2" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="2" android:ellipsize="end" android:textAlignment="viewStart" android:textColor="@color/ink" android:textSize="12sp" />
+        <TextView android:id="@+id/s3" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="2" android:ellipsize="end" android:textAlignment="viewStart" android:textColor="@color/mute" android:textSize="13sp" />
+        <TextView android:id="@+id/s4" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" android:textColor="@color/ink" android:fontFamily="@font/frank_medium" android:textSize="13sp" />
+        <TextView android:id="@+id/s5" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" android:textColor="@color/mute" android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

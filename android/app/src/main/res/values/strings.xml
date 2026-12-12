@@ -6,5 +6,9 @@
     <string name="w_limud">לימוד יומי</string>
     <string name="w_zmanim_desc">Today\'s zmanim, the next one in bold</string>
     <string name="w_calendar_desc">The Hebrew date, coming chagim, Shabbat times and your events</string>
+    <string name="w_zmanim_all">זמנים · every one, one column</string>
+    <string name="w_sun">השמש · the sun chart</string>
+    <string name="w_zmanim_all_desc">All of today\'s zmanim in one column</string>
+    <string name="w_sun_desc">The sun through the day, where it is now, and the next zman</string>
     <string name="w_limud_desc">Today\'s aliyah, flashcards and Nach Yomi; tap to tick</string>
 </resources>
