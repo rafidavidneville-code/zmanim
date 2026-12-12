@@ -84,7 +84,12 @@ const C = { bg: dyn('#ffffff', '#0c1222'), ink: dyn('#141a2e', '#e8ecf6'), mute:
 const HEB = (size, bold) => new Font(bold ? 'NewPeninimMT-Bold' : 'NewPeninimMT', size);
 const NUM = size => new Font('Georgia-Bold', size);
 const todayIso = tz => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-const ROWS = { small: 4, medium: 4, large: 7, extraLarge: 7 };
+// the widget's size in points (iPads differ a little; these err on the small side), and how tall a line of type is
+const SIZE = { small: [155, 155], medium: [330, 155], large: [330, 345], extraLarge: [690, 345] };
+const LH = (size, heb) => size * (heb ? 1.28 : 1.22);
+const HEAD = small => small ? 30 : 40;
+const TW = (t, size, heb) => String(t || '').length * size * (heb ? 0.5 : 0.48);
+const COLW = (W, cols) => (W - 18 - 8 * (cols - 1)) / cols;
 function text(stack, t, font, color, o = {}) {
   const x = stack.addText(String(t)); x.font = font; x.textColor = color; x.lineLimit = o.lines || 1;
   if (o.op != null) x.textOpacity = o.op; if (o.right) x.rightAlignText(); if (o.scale) x.minimumScaleFactor = o.scale;
@@ -92,59 +97,101 @@ function text(stack, t, font, color, o = {}) {
 }
 function frame(title, l1, l2, url, small) {
   const w = new ListWidget(); w.backgroundColor = C.bg; w.url = url; w.setPadding(0, 0, 0, 0);
-  const h = w.addStack(); h.backgroundColor = C.field; h.centerAlignContent(); h.setPadding(7, 14, 7, 14);
-  text(h, title, HEB(small ? 17 : 20, true), Color.white());
-  h.addSpacer();
+  const h = w.addStack(); h.backgroundColor = C.field; h.centerAlignContent(); h.setPadding(small ? 5 : 7, 14, small ? 5 : 7, 14);
+  text(h, title, HEB(small ? 17 : 20, true), Color.white(), { scale: 0.8 });
+  h.addSpacer(8);
   const r = h.addStack(); r.layoutVertically();
-  for (const l of [l1, l2]) if (l) { const row = r.addStack(); row.addSpacer(); text(row, l, Font.systemFont(11), C.sub, { scale: 0.8 }); }
-  const body = w.addStack(); body.layoutVertically(); body.setPadding(5, 9, 0, 9);
+  const lines = small ? [l2 || l1] : [l1, l2];
+  for (const l of lines) if (l) { const row = r.addStack(); row.addSpacer(); text(row, l, Font.systemFont(11), C.sub, { scale: 0.7 }); }
+  const body = w.addStack(); body.layoutVertically(); body.setPadding(4, 9, 0, 9);
   return { w, body };
+}
+// rows into the body: one column, or two side by side (down the first, then the second)
+function columns(body, n, cols, draw, colW) {
+  if (cols < 2) { for (let i = 0; i < n; i++) draw(body, i, i === n - 1, i === 0); return; }
+  const pair = body.addStack(), per = Math.ceil(n / 2);
+  for (let c = 0; c < 2; c++) {
+    if (c) pair.addSpacer(8);
+    const col = pair.addStack(); col.layoutVertically(); if (colW) col.size = new Size(colW, 0);
+    for (let i = c * per; i < Math.min(n, (c + 1) * per); i++) draw(col, i, i === Math.min(n, (c + 1) * per) - 1, i === c * per);
+  }
 }
 function sep(body) { const s = body.addStack(); s.size = new Size(0, 1); s.backgroundColor = C.line; }
 function foot(w, t) { w.addSpacer(); if (!t) return; const f = w.addStack(); f.setPadding(0, 14, 8, 14); text(f, t, Font.systemFont(10), C.mute); f.addSpacer(); }
 
+/* Each widget is fitted to its size: it takes the largest type at which everything that matters fits, uses two
+   columns on a wide widget when that shows more, and leaves off what doesn't fit rather than cutting a row in half.
+   Names that are too long for their line shrink (minimumScaleFactor) before they are shortened. */
 function zmanimWidget(d, fam) {
   const all = d.days, i0 = all.findIndex(x => x.iso === todayIso(d.tz)), now = Date.now();
   let day = all[i0], next = day.z.findIndex(z => z[3] > now), when = day.date;
   if (next < 0 && all[i0 + 1]) { day = all[i0 + 1]; next = 0; when = 'Tomorrow'; }
-  const { w, body } = frame('זמנים', when, day.hdm, SITE + '#today', fam === 'small'), n = ROWS[fam] || 4, full = fam !== 'small' && fam !== 'medium';
-  const from = Math.min(Math.max(0, next - 1), Math.max(0, day.z.length - n));
-  day.z.slice(from, from + n).forEach((z, j) => {
-    const k = from + j, isNext = k === next, past = next >= 0 && k < next, op = past ? 0.5 : 1;
-    const r = body.addStack(); r.centerAlignContent(); r.setPadding(full ? 5 : 3, 7, full ? 5 : 3, 7); r.cornerRadius = 8;
+  const [W, H] = SIZE[fam] || SIZE.medium, small = fam === 'small';
+  const { w, body } = frame('זמנים', when, day.hdm, SITE + '#today', small);
+  const avail = H - HEAD(small) - 8;
+  // [name, opinion (0: none), time, padding]
+  const levels = [[15, 10, 19, 5], [14, 9.5, 17, 3], [14, 0, 17, 3], [12.5, 0, 15, 2], [11.5, 0, 13.5, 1]];
+  const rowH = l => 2 * l[3] + Math.max(LH(l[0], 1) + (l[1] ? LH(l[1]) : 0), LH(l[2])) + 1;
+  const colsOk = COLW(W, 2) >= 140 ? [1, 2] : [1], start0 = Math.max(0, next - 1), want = day.z.length - start0;
+  let pick = null;
+  for (const l of levels) { for (const cols of colsOk) { const per = Math.floor(avail / rowH(l)); if (per * cols >= want) { pick = [l, cols, per]; break; } } if (pick) break; }
+  if (!pick) { const l = levels[levels.length - 1]; pick = [l, colsOk[colsOk.length - 1], Math.max(1, Math.floor(avail / rowH(l)))]; }
+  const [l, cols, per] = pick, cap = per * cols, start = Math.max(0, start0 - Math.max(0, cap - want)), list = day.z.slice(start, start + cap);
+  const cw = COLW(W, cols);
+  columns(body, list.length, cols, (st, j, last) => {
+    const z = list[j], k = start + j, isNext = k === next, op = next >= 0 && k < next ? 0.5 : 1;
+    const r = st.addStack(); r.centerAlignContent(); r.setPadding(l[3], 6, l[3], 6); r.cornerRadius = 7;
     if (isNext) r.backgroundColor = C.tint;
     const left = r.addStack(); left.layoutVertically();
-    text(left, fam === 'small' ? z[0].split(' · ')[0] : z[0], HEB(fam === 'small' ? 13 : 15, true), z[4] ? C.red : C.ink, { op, scale: 0.75 });
-    if (full && z[1]) text(left, z[1], Font.systemFont(10), C.mute, { op });
+    const room = cw - 14 - TW(z[2], l[2]) - 8, name = TW(z[0], l[0], 1) * 0.7 > room && z[0].includes(' · ') ? z[0].split(' · ')[0] : z[0];
+    text(left, name, HEB(l[0], true), z[4] ? C.red : C.ink, { op, scale: 0.7 });
+    if (l[1] && z[1]) text(left, z[1], Font.systemFont(l[1]), C.mute, { op, scale: 0.8 });
     r.addSpacer();
-    text(r, z[2], NUM(fam === 'small' ? 15 : 19), isNext ? C.blue : C.ink, { op });
-    if (j < n - 1) sep(body);
-  });
-  if (full) foot(w, [...(day.chips || []).map(c => c[0]), d.place].filter(Boolean).join(' · ')); else w.addSpacer();
+    text(r, z[2], NUM(l[2]), isNext ? C.blue : C.ink, { op });
+    if (!last) sep(st);
+  }, cols > 1 ? cw : 0);
+  const used = Math.ceil(list.length / cols) * rowH(l);
+  if (avail - used >= 18) foot(w, [...(day.chips || []).map(c => c[0]), d.place].filter(Boolean).join(' · ')); else w.addSpacer();
   const nz = day.z[next]; w.refreshAfterDate = new Date(Math.min(nz ? nz[3] + 60000 : now + 3600000, now + 3600000));
   return w;
 }
 function calendarWidget(d, fam) {
   const all = d.days, i0 = all.findIndex(x => x.iso === todayIso(d.tz));
-  const { w, body } = frame('לוח', all[i0].he, all[i0].date, SITE + '#calendar', fam === 'small'), n = fam === 'small' ? 2 : fam === 'medium' ? 3 : 7;
-  let k = 0;
-  for (let i = i0; i < all.length && k < n; i++) {
-    const day = all[i], chips = day.chips || [], red = chips.some(c => c[1]);
+  const [W, H] = SIZE[fam] || SIZE.medium, small = fam === 'small';
+  const { w, body } = frame('לוח', all[i0].he, all[i0].date, SITE + '#calendar', small);
+  const avail = H - HEAD(small) - 8;
+  const list = [];
+  for (let i = i0; i < all.length; i++) {
+    const day = all[i], chips = day.chips || [];
     const more = [...(day.times || []).map(t => t[0] + ' ' + t[1]), ...(day.mine || []).map(m => (m[0] ? m[0] + ' ' : '') + m[1])];
-    if (!chips.length && !more.length && i !== i0) continue;
+    if (chips.length || more.length || i === i0) list.push({ i, day, chips, red: chips.some(c => c[1]), more: more.join(' · ') });
+  }
+  // [weekday, day number, first line, second line, lines of it, padding] — the last one is a single line
+  const levels = [[8, 17, 14, 11, 2, 4], [8, 15, 13, 10.5, 1, 3], [0, 13, 12, 0, 0, 2]];
+  const textW = W - 18 - 34 - 12 - 6;
+  const rowH = (x, l) => !l[4] ? 2 * l[5] + Math.max(LH(l[1]), LH(l[2], 1)) + 1
+    : 2 * l[5] + Math.max(LH(l[0]) + LH(l[1]), LH(l[2], 1) + (x.more ? Math.min(l[4], Math.ceil(x.more.length * l[3] * 0.5 / textW)) : x.chips.length ? 1 : 0) * LH(l[3])) + 1;
+  const fits = l => { let s = 0, n = 0; for (const x of list) { s += rowH(x, l); if (s > avail) break; n++; } return n; };
+  const l = levels.find(l => fits(l) >= Math.min(list.length, l[4] === 2 ? 5 : 4)) || levels[levels.length - 1];
+  const shown = list.slice(0, Math.max(1, fits(l)));
+  shown.forEach((x, k) => {
     if (k) sep(body);
-    const r = body.addStack(); r.centerAlignContent(); r.setPadding(3, 4, 3, 6); r.cornerRadius = 8;
-    if (i === i0) r.backgroundColor = C.tint;
-    const db = r.addStack(); db.layoutVertically(); db.size = new Size(34, 0);
-    const a = db.addStack(); a.addSpacer(); text(a, i === i0 ? 'TODAY' : day.wd.toUpperCase(), Font.semiboldSystemFont(8), i === i0 ? C.blue : C.mute); a.addSpacer();
-    const b = db.addStack(); b.addSpacer(); text(b, day.dn, NUM(17), i === i0 ? C.blue : C.ink); b.addSpacer();
+    const r = body.addStack(); r.centerAlignContent(); r.setPadding(l[5], 4, l[5], 6); r.cornerRadius = 7;
+    if (x.i === i0) r.backgroundColor = C.tint;
+    const db = r.addStack(); db.layoutVertically(); db.size = new Size(l[4] ? 34 : 24, 0);
+    if (l[4]) { const a = db.addStack(); a.addSpacer(); text(a, x.i === i0 ? 'TODAY' : x.day.wd.toUpperCase(), Font.semiboldSystemFont(l[0]), x.i === i0 ? C.blue : C.mute); a.addSpacer(); }
+    const b = db.addStack(); b.addSpacer(); text(b, x.day.dn, NUM(l[1]), x.i === i0 ? C.blue : C.ink); b.addSpacer();
     r.addSpacer(6);
     const c = r.addStack(); c.layoutVertically();
-    text(c, chips.length ? chips.map(x => x[0]).join(' · ') : day.hdm, HEB(14, true), red ? C.red : C.ink, { scale: 0.8 });
-    if (more.length) text(c, more.join(' · '), Font.systemFont(11), C.mute, { lines: fam === 'small' ? 1 : 2 });
+    const line1 = x.chips.length ? x.chips.map(y => y[0]).join(' · ') : x.day.hdm;
+    if (!l[4]) text(c, [line1, x.more].filter(Boolean).join(' · '), HEB(l[2], true), x.red ? C.red : C.ink, { scale: 0.75 });
+    else {
+      text(c, line1, HEB(l[2], true), x.red ? C.red : C.ink, { scale: 0.8 });
+      const t2 = x.more || (x.chips.length ? x.day.hdm : '');
+      if (t2) text(c, t2, Font.systemFont(l[3]), C.mute, { lines: l[4], scale: l[4] === 1 ? 0.8 : 1 });
+    }
     r.addSpacer();
-    k++;
-  }
+  });
   w.addSpacer();
   w.refreshAfterDate = new Date(Date.now() + 3 * 3600000);
   return w;
@@ -152,27 +199,47 @@ function calendarWidget(d, fam) {
 function limudWidget(d, fam, ticks) {
   const iso = todayIso(d.tz), day = d.days.find(x => x.iso === iso), items = day.limud || [];
   const on = k => !!(ticks && ticks.data && ticks.data[iso] && ticks.data[iso][k] && ticks.data[iso][k][0]);
-  const done = items.filter(x => on(x[0])).length;
-  const small = fam === 'small', medium = fam === 'medium';
-  const { w, body } = frame('לימוד יומי', small ? `${done}/${items.length}` : (done === items.length && done ? 'כל הכבוד! ' : '') + `${done} of ${items.length} done`, small ? '' : day.hdm, SITE + '#daily', small);
-  items.forEach(([k, he, en], j) => {
-    const ok = on(k), url = fam === 'small' ? null : `scriptable:///run/${encodeURIComponent(Script.name())}?tick=${k}&iso=${iso}`;
-    if (j) body.addSpacer(4);
-    const r = body.addStack(); r.centerAlignContent(); r.setPadding(small || medium ? 5 : 7, 8, small || medium ? 5 : 7, 8); r.cornerRadius = 10; r.borderWidth = 1; r.borderColor = C.line;
-    r.backgroundColor = ok ? C.tint : C.bg; if (url) r.url = url;
-    const box = r.addStack(); box.size = new Size(20, 20); box.cornerRadius = 6; box.centerAlignContent();
-    if (ok) { box.backgroundColor = C.blue; text(box, '✓', Font.boldSystemFont(13), C.onBlue); } else { box.borderWidth = 2; box.borderColor = C.blue; }
-    r.addSpacer(8);
-    if (medium) {   // the name, then what to learn, on one line
-      text(r, he, HEB(14, true), ok ? C.mute : C.ink); r.addSpacer(8); text(r, en, Font.systemFont(11), C.mute, { scale: 0.85 });
-    } else {
+  const done = items.filter(x => on(x[0])).length, n = items.length;
+  const [W, H] = SIZE[fam] || SIZE.medium, small = fam === 'small';
+  const { w, body } = frame('לימוד יומי', small ? `${done}/${n}` : (done === n && done ? 'כל הכבוד! ' : '') + `${done} of ${n} done`, small ? '' : day.hdm, SITE + '#daily', small);
+  const avail = H - HEAD(small) - 8;
+  // [card, two lines, name size, what-to-learn size (0: none), box, padding, gap, narrowest column]
+  const levels = [[1, 1, 15, 11, 20, 7, 4, 200], [1, 0, 14, 11, 18, 4, 4, 200], [0, 0, 13, 10.5, 16, 2, 2, 140], [0, 0, 12, 0, 14, 1, 1, 120]];
+  // a row: its name on one line, or two when it would be cut (and then without what to learn beside it)
+  const shape = (l, cw, it) => {
+    const tw = cw - 14 - l[4] - 7, heb = /[֐-׿]/.test(it[1]);
+    const nameLines = TW(it[1], l[2], heb) * 0.8 > tw ? 2 : 1;
+    const subLines = !l[3] || !it[2] ? 0 : l[1] ? Math.min(2, Math.ceil(TW(it[2], l[3]) / tw)) : (nameLines === 1 && cw >= 180 && tw - TW(it[1], l[2], heb) * (heb ? 1.2 : 1) > 70 ? 1 : 0);
+    const h = l[6] + 2 * l[5] + Math.max(l[4], nameLines * LH(l[2], 1) + (l[1] ? subLines * LH(l[3]) : 0)) + (l[0] ? 2 : 0);
+    return { nameLines, subLines, h };
+  };
+  const tallest = (l, cols, count) => { const cw = COLW(W, cols), per = Math.ceil(count / cols); let t = 0; for (let c = 0; c < cols; c++) { let s = 0; for (let j = c * per; j < Math.min(count, (c + 1) * per); j++) s += shape(l, cw, items[j]).h; t = Math.max(t, s); } return t; };
+  let pick = null;
+  for (const l of levels) { for (const cols of [1, 2]) if ((cols === 1 || COLW(W, 2) >= l[7]) && tallest(l, cols, n) <= avail) { pick = [l, cols]; break; } if (pick) break; }
+  const last = levels[levels.length - 1], [l, cols] = pick || [last, COLW(W, 2) >= last[7] ? 2 : 1];
+  let shown = n; if (!pick) while (shown > 1 && tallest(l, cols, shown) > avail - 16) shown--;
+  const cw = COLW(W, cols);
+  columns(body, shown, cols, (st, j, isLast, first) => {
+    const [k, he, en] = items[j], ok = on(k), url = small ? null : `scriptable:///run/${encodeURIComponent(Script.name())}?tick=${encodeURIComponent(k)}&iso=${iso}`, sh = shape(l, cw, items[j]);
+    if (!first) st.addSpacer(l[6]);
+    const r = st.addStack(); r.centerAlignContent(); r.setPadding(l[5], 7, l[5], 7); r.cornerRadius = 9;
+    if (l[0]) { r.borderWidth = 1; r.borderColor = C.line; r.backgroundColor = ok ? C.tint : C.bg; }
+    if (url) r.url = url;
+    const box = r.addStack(); box.size = new Size(l[4], l[4]); box.cornerRadius = l[4] * 0.3; box.centerAlignContent();
+    if (ok) { box.backgroundColor = C.blue; text(box, '✓', Font.boldSystemFont(l[4] * 0.62), C.onBlue); } else { box.borderWidth = 2; box.borderColor = C.blue; }
+    r.addSpacer(7);
+    if (l[1] || sh.nameLines > 1) {
       const c = r.addStack(); c.layoutVertically();
-      text(c, he, HEB(small ? 13 : 15, true), ok ? C.mute : C.ink, { scale: 0.8 });
-      if (!small) text(c, en, Font.systemFont(11), C.mute, { lines: 2 });
+      text(c, he, HEB(l[2], true), ok ? C.mute : C.ink, { lines: sh.nameLines, scale: 0.8 });
+      if (l[1] && sh.subLines) text(c, en, Font.systemFont(l[3]), C.mute, { lines: sh.subLines });
+    } else {
+      text(r, he, HEB(l[2], true), ok ? C.mute : C.ink, { scale: 0.8 });
+      if (sh.subLines) { r.addSpacer(6); text(r, en, Font.systemFont(l[3]), C.mute, { scale: 0.75 }); }
     }
     r.addSpacer();
-  });
-  foot(w, fam === 'small' ? '' : day.date + ' · tap one to tick it');
+  }, cols > 1 ? cw : 0);
+  if (shown < n) { const m = body.addStack(); m.setPadding(3, 4, 0, 4); text(m, `+ ${n - shown} more · tap to open the checklist`, Font.systemFont(11), C.mute); }
+  w.addSpacer();
   w.refreshAfterDate = new Date(Date.now() + 1800000);
   return w;
 }

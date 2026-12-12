@@ -13,6 +13,7 @@
     android:paddingEnd="10dp"
     android:paddingBottom="7dp">
     <TextView
+        android:includeFontPadding="false"
         android:id="@+id/box"
         android:layout_width="26dp"
         android:layout_height="26dp"
@@ -29,6 +30,7 @@
         android:orientation="vertical"
         android:paddingStart="10dp">
         <TextView
+            android:includeFontPadding="false"
             android:id="@+id/a"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -39,6 +41,7 @@
             android:textColor="@color/mute"
             android:textSize="15sp" />
         <TextView
+            android:includeFontPadding="false"
             android:id="@+id/b"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

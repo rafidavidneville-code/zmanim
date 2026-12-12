@@ -18,6 +18,7 @@
         android:paddingEnd="14dp"
         android:paddingBottom="7dp">
         <TextView
+            android:includeFontPadding="false"
             android:id="@+id/title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -27,6 +28,7 @@
             android:textColor="#FFFFFF"
             android:textSize="21sp" />
         <TextView
+            android:includeFontPadding="false"
             android:id="@+id/sub"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -49,6 +51,7 @@
         android:paddingTop="4dp"
         android:paddingRight="10dp" />
     <TextView
+        android:includeFontPadding="false"
         android:id="@+id/foot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

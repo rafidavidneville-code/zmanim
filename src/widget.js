@@ -11,17 +11,17 @@ const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: 
 //   z: [[names, opinions, time, ms, special]] — one entry per box of the Today page (zmanim at the same minute share it)
 //   chips: [[text, red]] — Shabbat, chagim, fasts (red, as on the Today page) and the like
 //   times: [[label, time]] — the calendar's times (candles, מוצאי שבת, fasts …); mine: [[time, title]] — your events
-//   limud: [[key, Hebrew name, what to learn]]
+//   limud: [[key, Hebrew name, what to learn]] and the day's to-dos [['todo-<id>', title, time · notes, 1]]
 function widgetDay(rd) {
   const iso = isoOf(rd), groups = rowsFor(rd, false), ev = eventsFor(rd, P.israel);
   const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm).join(' · '), g.items.map(r => r.op).join(' · '), fmtT(g.t, g.r), rT(g.t, g.r), g.items.some(r => r.spec || r.tags.length) ? 1 : 0]);
   const chips = ev.map(e => [e.heShort || e.he, ['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? 1 : 0]);
   if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift([al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת', 1]); }
   if (ev.omer) chips.push(['ספירת העומר הלילה: ' + ev.omer, 0]);
-  const mine = eventsOn(rd).map(e => [e.allDay ? '' : e.start || '', e.title || '']);
+  const mine = eventsOn(rd).map(e => [e.allDay ? '' : e.start || '', (e.todo ? (ticked(iso, 'todo-' + e.id) ? '☑ ' : '☐ ') : '') + (e.title || '')]);
   const limud = dailyItems(rd).map(it => {
     const line = it.k === 'cards' && rd !== todayRd() ? (it.he === 'כרטיסיות' ? 'Hebrew flashcards' : it.en) : it.lines.map(l => [l.he, l.en].filter(Boolean).join(' · ')).join(' · ');
-    return [it.k, it.he, line];
+    return it.todo ? [it.k, it.he, line, 1] : [it.k, it.he, line];
   });
   return { iso, date: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }), wd: gDate(rd, { weekday: 'short' }), dn: gFromRd(rd).d, mon: gDate(rd, { month: 'short' }),
     he: hebFull(rd), hdm: hebDM(rd), chips, times: cellTimeList(rd), z, mine, limud };

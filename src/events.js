@@ -1,6 +1,7 @@
 
 /* ---------- your own calendar events ----------
-   EVENTS: [{ id, title, date: 'YYYY-MM-DD', allDay, start: 'HH:MM', end: 'HH:MM', repeat, until, alert, notes, u, del }]
+   EVENTS: [{ id, title, date: 'YYYY-MM-DD', allDay, start: 'HH:MM', end: 'HH:MM', repeat, until, alert, notes, todo, u, del }]
+   todo: a to-do, which also goes on that day's לימוד יומי checklist (ticked there like the rest, key 'todo-<id>').
    repeat: none | daily | weekdays | weekly | monthly | yearly | hebrew (every year on the same Hebrew date: birthdays,
    yahrzeits). alert: minutes before (−1 = none; all-day events: before 09:00 that day).
    The phone sends the notification: each event can be added to Google Calendar (Android) or downloaded as an .ics
@@ -44,11 +45,12 @@ function hmonthMatch(h0, h) {
 const eventsOn = rd => liveEvents().filter(e => occursOn(e, rd)).sort((a, b) => (a.allDay ? '' : a.start || '').localeCompare(b.allDay ? '' : b.start || ''));
 const evTime = e => e.allDay ? 'All day' : e.start + (e.end ? '–' + e.end : '');
 // lines in a calendar day
-const myEvLines = (rd, max = 3) => { const l = eventsOn(rd); return l.slice(0, max).map(e => `<span class="myev">${e.allDay ? '' : '<b>' + esc(e.start) + '</b> '}${txt(e.title)}</span>`).join('') + (l.length > max ? `<span class="myev more">+${l.length - max} more</span>` : ''); };
+const todoBox = (e, rd) => e.todo ? (ticked(isoOf(rd), 'todo-' + e.id) ? '☑ ' : '☐ ') : '';
+const myEvLines = (rd, max = 3) => { const l = eventsOn(rd); return l.slice(0, max).map(e => `<span class="myev${e.todo ? ' todo' : ''}">${todoBox(e, rd)}${e.allDay ? '' : '<b>' + esc(e.start) + '</b> '}${txt(e.title)}</span>`).join('') + (l.length > max ? `<span class="myev more">+${l.length - max} more</span>` : ''); };
 function myEvList(rd) {
   const l = eventsOn(rd);
-  return `<div class="myevs"><div class="myevh"><h4>Your events</h4><button class="btn" data-evnew="${rd}">＋ New event</button></div>
-    ${l.length ? '<ul>' + l.map(e => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${e.repeat && e.repeat !== 'none' ? '<span class="r" title="Repeats">↻</span>' : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">Nothing planned.</p>'}</div>`;
+  return `<div class="myevs"><div class="myevh"><h4>Your events and to-dos</h4><span class="arow"><button class="btn" data-evnew="${rd}">＋ Event</button><button class="btn" data-evnew="${rd}" data-evtodo>＋ To-do</button></span></div>
+    ${l.length ? '<ul>' + l.map(e => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${e.todo ? todoBox(e, rd) + (e.allDay ? 'To-do' : esc(e.start)) : esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${e.repeat && e.repeat !== 'none' ? '<span class="r" title="Repeats">↻</span>' : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">Nothing planned.</p>'}</div>`;
 }
 // the next events from today, for the Today page and the calendar
 function upcoming(days = 14, max = 6) {
@@ -60,13 +62,14 @@ const upcomingHtml = () => { const u = upcoming(); return u.length ? `<section c
 
 /* ----- the editor ----- */
 let evDraft = null;
-function openEvent(id, rd) {
+function openEvent(id, rd, todo) {
   const e = id ? EVENTS.find(x => x.id === id) : null;
-  evDraft = e ? Object.assign({}, e) : { id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', date: isoOf(rd != null ? rd : todayRd()), allDay: false, start: '09:00', end: '10:00', repeat: 'none', until: '', alert: 30, notes: '' };
-  const occ = rd != null ? rd : rdOfIso(evDraft.date);
-  openSheet(`<div class="sh-h"><div><h2 id="sheetT">${e ? 'Event' : 'New event'}</h2></div>${closeX}</div>
+  evDraft = e ? Object.assign({}, e) : { id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', date: isoOf(rd != null ? rd : todayRd()), allDay: !!todo, start: '09:00', end: todo ? '' : '10:00', repeat: 'none', until: '', alert: todo ? -1 : 30, notes: '', todo: !!todo };
+  const occ = rd != null ? rd : rdOfIso(evDraft.date), what = evDraft.todo ? 'to-do' : 'event';
+  openSheet(`<div class="sh-h"><div><h2 id="sheetT">${e ? (evDraft.todo ? 'To-do' : 'Event') : 'New ' + what}</h2></div>${closeX}</div>
     <form id="evform" class="evform" novalidate>
-      <label>Title<input id="evTitle" value="${esc(evDraft.title)}" maxlength="120" required placeholder="What’s happening"></label>
+      <label>Title<input id="evTitle" value="${esc(evDraft.title)}" maxlength="120" required placeholder="${evDraft.todo ? 'What to do' : 'What’s happening'}"></label>
+      <label class="tg evtodo"><input type="checkbox" id="evTodo" ${evDraft.todo ? 'checked' : ''}>${txt('A to-do: put it on the לימוד יומי checklist for the day')}</label>
       <div class="evrow"><label>Date<input type="date" id="evDate" value="${esc(evDraft.date)}" required></label>
         <label class="tg"><input type="checkbox" id="evAll" ${evDraft.allDay ? 'checked' : ''}>All day</label></div>
       <div class="evrow" id="evTimes" ${evDraft.allDay ? 'hidden' : ''}><label>Starts<input type="time" id="evStart" value="${esc(evDraft.start || '')}"></label><label>Ends<input type="time" id="evEnd" value="${esc(evDraft.end || '')}"></label></div>
@@ -87,13 +90,13 @@ function hebNote(e) { if (e.repeat !== 'hebrew' || !e.date) return ''; const r =
 function nextHebrew(e, from) { for (let rd = Math.max(from, rdOfIso(e.date)); rd < from + 400; rd++) if (occursOn(e, rd)) return rd; return rdOfIso(e.date); }
 function readDraft() {
   const v = id => ($('#' + id) || {}).value;
-  Object.assign(evDraft, { title: (v('evTitle') || '').trim(), date: v('evDate'), allDay: $('#evAll').checked, start: v('evStart') || '', end: v('evEnd') || '', repeat: v('evRep'), until: v('evUntil') || '', alert: +v('evAlert'), notes: (v('evNotes') || '').trim() });
+  Object.assign(evDraft, { title: (v('evTitle') || '').trim(), todo: !!($('#evTodo') && $('#evTodo').checked), date: v('evDate'), allDay: $('#evAll').checked, start: v('evStart') || '', end: v('evEnd') || '', repeat: v('evRep'), until: v('evUntil') || '', alert: +v('evAlert'), notes: (v('evNotes') || '').trim() });
   if (evDraft.until && evDraft.until < evDraft.date) evDraft.until = '';
   return evDraft;
 }
 function saveDraft() {
   const e = readDraft(), m = $('#evMsg');
-  if (!e.title || !/^\d{4}-\d\d-\d\d$/.test(e.date) || (!e.allDay && !/^\d\d:\d\d$/.test(e.start))) { m.textContent = !e.title ? 'Give the event a title.' : !e.allDay ? 'Choose a date and a start time.' : 'Choose a date.'; m.hidden = false; return false; }
+  if (!e.title || !/^\d{4}-\d\d-\d\d$/.test(e.date) || (!e.allDay && !/^\d\d:\d\d$/.test(e.start))) { m.textContent = !e.title ? (e.todo ? 'Write what to do.' : 'Give the event a title.') : !e.allDay ? 'Choose a date and a start time.' : 'Choose a date.'; m.hidden = false; return false; }
   if (!e.allDay && e.end && e.end <= e.start) e.end = '';
   e.u = Date.now(); delete e.del;
   const i = EVENTS.findIndex(x => x.id === e.id); if (i < 0) EVENTS.push(Object.assign({}, e)); else EVENTS[i] = Object.assign({}, e);
@@ -148,16 +151,17 @@ async function downloadIcs(list, name) {
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.evnew != null) openEvent(null, +d.evnew);
+  if (d.evnew != null) openEvent(null, +d.evnew, 'evtodo' in d);
   else if (d.evopen) openEvent(d.evopen, d.evrd != null ? +d.evrd : null);
-  else if (b.id === 'evDel') { const ev = EVENTS.find(x => x.id === evDraft.id); if (ev) { ev.del = 1; ev.u = Date.now(); saveEvents(); } closeSheet(); afterEventChange(); zToast('Event deleted'); }
+  else if (b.id === 'evDel') { const ev = EVENTS.find(x => x.id === evDraft.id); if (ev) { ev.del = 1; ev.u = Date.now(); saveEvents(); } closeSheet(); afterEventChange(); zToast(evDraft.todo ? 'To-do deleted' : 'Event deleted'); }
   else if (d.evg != null) { if (!saveDraft()) return; window.open(gcalUrl(evDraft, +d.evg), '_blank', 'noopener'); afterEventChange(); }
   else if ('evics' in d) { if (!saveDraft()) return; downloadIcs([evDraft], (evDraft.title.replace(/[^\w\u0590-\u05ff -]+/g, '').trim() || 'event') + '.ics'); afterEventChange(); }
   else if ('evexport' in d) { const l = liveEvents(); if (!l.length) { zToast('No events yet'); return; } downloadIcs(l, 'my-events.ics'); }
 });
-document.addEventListener('submit', e => { if (e.target.id !== 'evform') return; e.preventDefault(); if (saveDraft()) { closeSheet(); afterEventChange(); zToast('Event saved'); } });
+document.addEventListener('submit', e => { if (e.target.id !== 'evform') return; e.preventDefault(); if (saveDraft()) { closeSheet(); afterEventChange(); if (typeof refreshDaily === 'function') refreshDaily(); zToast(evDraft.todo ? 'To-do saved: it’s on לימוד יומי for the day' : 'Event saved'); } });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'evAll') { const x = $('#evTimes'); if (x) x.hidden = t.checked; }
+  if (t.id === 'evTodo') { const h = $('#sheetT'); if (h) h.textContent = /^New/.test(h.textContent) ? 'New ' + (t.checked ? 'to-do' : 'event') : t.checked ? 'To-do' : 'Event'; }
   if ((t.id === 'evRep' || t.id === 'evDate') && evDraft) { readDraft(); const h = $('#evHeb'); if (h) h.textContent = hebNote(evDraft); }
 });

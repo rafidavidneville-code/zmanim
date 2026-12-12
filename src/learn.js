@@ -120,6 +120,9 @@ function dailyItems(rd) {
   items.push({ k: 'nach', he: 'נ״ך יומי', en: `Nach Yomi · day ${nach.day} of ${nach.days}`,
     lines: nach.chs.length ? [{ he: nachLabel(nach.chs, true), en: nachLabel(nach.chs, false) + ` · ${nach.pesukim} pesukim`, href: `${TANACH}#${nach.chs[0].b}-${nach.chs[0].c}` }]
       : [{ en: 'All of Nach is done. Until Simchat Torah, catch up on any perakim you missed.' }] });
+  // your to-dos for the day, from the calendar
+  for (const e of eventsOn(rd).filter(x => x.todo)) items.push({ k: 'todo-' + e.id, he: e.title, en: '', todo: e,
+    lines: [e.allDay ? '' : e.start + (e.end ? '–' + e.end : ''), e.notes || ''].filter(Boolean).map(t => ({ en: t })) });
   for (const it of items) it.done = !!(ticked(iso, it.k) || (it.auto && !(TICKS[iso] && TICKS[iso][it.k])));
   return items;
 }
@@ -129,8 +132,8 @@ let dailyRd = null;
 function chkItemHtml(it, iso, compact) {
   const lines = it.lines.map(l => `<div class="cl">${l.he ? `<bdi class="he">${esc(l.he)}</bdi>${l.en ? ' · ' : ''}` : ''}${l.en ? esc(l.en) : ''}${l.href && !compact ? ` <a href="${l.href}"${l.href[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${l.link || (l.href[0] === '#' ? 'Open' : 'Open in the Tanach Reader')} →</a>` : ''}</div>`).join('');
   const list = !compact && it.list && it.list.length ? `<details class="clist"><summary>Today’s cards (${it.list.length})</summary><table class="ctab">${it.list.map(([en, he]) => `<tr><td>${esc(en)}</td><td class="he" dir="rtl">${esc(he)}</td></tr>`).join('')}</table></details>` : '';
-  return `<li class="ci${it.done ? ' done' : ''}"><button class="cbox" data-tick="${it.k}" data-iso="${iso}" aria-pressed="${it.done}" aria-label="${esc(it.en)}: ${it.done ? 'done' : 'not done'}">${it.done ? '✓' : ''}</button>
-    <div class="cbody"><div class="cn">${L(it.he)} <span class="cen">${esc(it.en)}</span></div>${lines}${it.note && !compact ? `<div class="cl small mute">${esc(it.note)}</div>` : ''}${it.href && !compact ? `<a class="small" href="${it.href}">Open the Shabbat sheet →</a>` : ''}${list}</div></li>`;
+  return `<li class="ci${it.done ? ' done' : ''}${it.todo ? ' todo' : ''}"><button class="cbox" data-tick="${it.k}" data-iso="${iso}" aria-pressed="${it.done}" aria-label="${esc(it.en || it.he)}: ${it.done ? 'done' : 'not done'}">${it.done ? '✓' : ''}</button>
+    <div class="cbody"><div class="cn">${L(it.he)} <span class="cen">${it.todo ? 'To-do' : esc(it.en)}</span>${it.todo && !compact ? ` <button class="linkbtn small" data-evopen="${esc(it.todo.id)}" data-evrd="${rdOfIso(iso)}">Edit</button>` : ''}</div>${lines}${it.note && !compact ? `<div class="cl small mute">${esc(it.note)}</div>` : ''}${it.href && !compact ? `<a class="small" href="${it.href}">Open the Shabbat sheet →</a>` : ''}${list}</div></li>`;
 }
 // the card on the Today page
 function dailyCard(rd) {
@@ -152,6 +155,7 @@ function renderDaily() {
     <div class="wk" aria-label="This week">${wk.join('')}</div>
     <p class="dprog"><b>${n} of ${items.length}</b> done${n === items.length ? ' · כל הכבוד!' : ''}</p>
     <ul class="chk">${items.map(i => chkItemHtml(i, iso, false)).join('')}</ul>
+    <p class="daddtodo"><button class="btn" data-evnew="${rd}" data-evtodo>＋ Add a to-do for ${rd === t ? 'today' : gDate(rd, { weekday: 'long', day: 'numeric', month: 'short' })}</button></p>
     <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, this week’s flashcards and Shabbat’s נ״ך יומי, all in English and Hebrew, on as few pages as possible.</span></div>
     ${acct}
     ${installHtml()}

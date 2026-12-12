@@ -283,6 +283,7 @@ section.block{margin-top:40px}
 .myevs{margin:14px 0}.myevh{display:flex;align-items:center;gap:10px;justify-content:space-between}.myevh h4{margin:0;font-size:17px}
 .myevs ul,.upc ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .myevrow{width:100%;display:flex;gap:12px;align-items:baseline;text-align:start;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px;font:inherit}
+.myev.todo{background:var(--bg);border:1px dashed var(--line)}.ci .cn .linkbtn{font:600 13px Assistant,system-ui,sans-serif;margin-inline-start:4px}.ci.todo .cen{color:var(--blue);font-weight:600}.daddtodo{margin:10px 0 0}.evtodo{font-weight:600}
 .myevrow .t{flex:none;font-weight:700;color:var(--blue);font-size:14px}.myevrow .n{flex:1;min-width:0}.myevrow .r{color:var(--mute)}
 .myev{display:block;font-size:12px;line-height:1.3;margin-top:2px;padding:1px 4px;border-radius:4px;background:var(--tint);text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.myev.more{background:none;color:var(--mute)}
 .agenda .myev{display:inline-block;margin:2px 6px 0 0;font-size:13px}
@@ -2515,7 +2516,7 @@ function renderCal() {
   const tgl = [['cand', 'נרות ומוצאי שבת'], ['chan', 'נר חנוכה'], ['fast', 'צומות'], ['moed', 'זמני החג'], ['sr', 'הנץ החמה'], ['shema', 'סוף זמן ק״ש'], ['ss', 'שקיעה'], ['tz', 'צאת הכוכבים']];
   $('#v-calendar').innerHTML = `
   <div class="calhead"><h2>${title}<span class="sub"><bdi class="he">${sub}</bdi></span></h2>
-    <button class="btn" data-mon="-1" aria-label="Previous month">←</button><button class="btn" data-mon="0">This month</button><button class="btn" data-mon="1" aria-label="Next month">→</button><button class="btn pri" data-evnew="${selRd}">＋ Event</button></div>
+    <button class="btn" data-mon="-1" aria-label="Previous month">←</button><button class="btn" data-mon="0">This month</button><button class="btn" data-mon="1" aria-label="Next month">→</button><button class="btn pri" data-evnew="${selRd}">＋ Event</button><button class="btn" data-evnew="${selRd}" data-evtodo>＋ To-do</button></div>
   ${upcomingHtml()}
   <div class="toggles" aria-label="Show in each day">${tgl.map(([k, l]) => `<label class="tg"><input type="checkbox" data-cal="${k}" ${P.cal[k] ? 'checked' : ''}>${txt(l)}</label>`).join('')}</div>
   <div class="grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', txt('שבת')].map(d => `<div class="dh">${d}</div>`).join('')}${cells}</div>
@@ -3290,7 +3291,8 @@ document.addEventListener('click', async e => {
 
 
 /* ---------- your own calendar events ----------
-   EVENTS: [{ id, title, date: 'YYYY-MM-DD', allDay, start: 'HH:MM', end: 'HH:MM', repeat, until, alert, notes, u, del }]
+   EVENTS: [{ id, title, date: 'YYYY-MM-DD', allDay, start: 'HH:MM', end: 'HH:MM', repeat, until, alert, notes, todo, u, del }]
+   todo: a to-do, which also goes on that day's לימוד יומי checklist (ticked there like the rest, key 'todo-<id>').
    repeat: none | daily | weekdays | weekly | monthly | yearly | hebrew (every year on the same Hebrew date: birthdays,
    yahrzeits). alert: minutes before (−1 = none; all-day events: before 09:00 that day).
    The phone sends the notification: each event can be added to Google Calendar (Android) or downloaded as an .ics
@@ -3334,11 +3336,12 @@ function hmonthMatch(h0, h) {
 const eventsOn = rd => liveEvents().filter(e => occursOn(e, rd)).sort((a, b) => (a.allDay ? '' : a.start || '').localeCompare(b.allDay ? '' : b.start || ''));
 const evTime = e => e.allDay ? 'All day' : e.start + (e.end ? '–' + e.end : '');
 // lines in a calendar day
-const myEvLines = (rd, max = 3) => { const l = eventsOn(rd); return l.slice(0, max).map(e => `<span class="myev">${e.allDay ? '' : '<b>' + esc(e.start) + '</b> '}${txt(e.title)}</span>`).join('') + (l.length > max ? `<span class="myev more">+${l.length - max} more</span>` : ''); };
+const todoBox = (e, rd) => e.todo ? (ticked(isoOf(rd), 'todo-' + e.id) ? '☑ ' : '☐ ') : '';
+const myEvLines = (rd, max = 3) => { const l = eventsOn(rd); return l.slice(0, max).map(e => `<span class="myev${e.todo ? ' todo' : ''}">${todoBox(e, rd)}${e.allDay ? '' : '<b>' + esc(e.start) + '</b> '}${txt(e.title)}</span>`).join('') + (l.length > max ? `<span class="myev more">+${l.length - max} more</span>` : ''); };
 function myEvList(rd) {
   const l = eventsOn(rd);
-  return `<div class="myevs"><div class="myevh"><h4>Your events</h4><button class="btn" data-evnew="${rd}">＋ New event</button></div>
-    ${l.length ? '<ul>' + l.map(e => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${e.repeat && e.repeat !== 'none' ? '<span class="r" title="Repeats">↻</span>' : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">Nothing planned.</p>'}</div>`;
+  return `<div class="myevs"><div class="myevh"><h4>Your events and to-dos</h4><span class="arow"><button class="btn" data-evnew="${rd}">＋ Event</button><button class="btn" data-evnew="${rd}" data-evtodo>＋ To-do</button></span></div>
+    ${l.length ? '<ul>' + l.map(e => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${e.todo ? todoBox(e, rd) + (e.allDay ? 'To-do' : esc(e.start)) : esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${e.repeat && e.repeat !== 'none' ? '<span class="r" title="Repeats">↻</span>' : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">Nothing planned.</p>'}</div>`;
 }
 // the next events from today, for the Today page and the calendar
 function upcoming(days = 14, max = 6) {
@@ -3350,13 +3353,14 @@ const upcomingHtml = () => { const u = upcoming(); return u.length ? `<section c
 
 /* ----- the editor ----- */
 let evDraft = null;
-function openEvent(id, rd) {
+function openEvent(id, rd, todo) {
   const e = id ? EVENTS.find(x => x.id === id) : null;
-  evDraft = e ? Object.assign({}, e) : { id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', date: isoOf(rd != null ? rd : todayRd()), allDay: false, start: '09:00', end: '10:00', repeat: 'none', until: '', alert: 30, notes: '' };
-  const occ = rd != null ? rd : rdOfIso(evDraft.date);
-  openSheet(`<div class="sh-h"><div><h2 id="sheetT">${e ? 'Event' : 'New event'}</h2></div>${closeX}</div>
+  evDraft = e ? Object.assign({}, e) : { id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', date: isoOf(rd != null ? rd : todayRd()), allDay: !!todo, start: '09:00', end: todo ? '' : '10:00', repeat: 'none', until: '', alert: todo ? -1 : 30, notes: '', todo: !!todo };
+  const occ = rd != null ? rd : rdOfIso(evDraft.date), what = evDraft.todo ? 'to-do' : 'event';
+  openSheet(`<div class="sh-h"><div><h2 id="sheetT">${e ? (evDraft.todo ? 'To-do' : 'Event') : 'New ' + what}</h2></div>${closeX}</div>
     <form id="evform" class="evform" novalidate>
-      <label>Title<input id="evTitle" value="${esc(evDraft.title)}" maxlength="120" required placeholder="What’s happening"></label>
+      <label>Title<input id="evTitle" value="${esc(evDraft.title)}" maxlength="120" required placeholder="${evDraft.todo ? 'What to do' : 'What’s happening'}"></label>
+      <label class="tg evtodo"><input type="checkbox" id="evTodo" ${evDraft.todo ? 'checked' : ''}>${txt('A to-do: put it on the לימוד יומי checklist for the day')}</label>
       <div class="evrow"><label>Date<input type="date" id="evDate" value="${esc(evDraft.date)}" required></label>
         <label class="tg"><input type="checkbox" id="evAll" ${evDraft.allDay ? 'checked' : ''}>All day</label></div>
       <div class="evrow" id="evTimes" ${evDraft.allDay ? 'hidden' : ''}><label>Starts<input type="time" id="evStart" value="${esc(evDraft.start || '')}"></label><label>Ends<input type="time" id="evEnd" value="${esc(evDraft.end || '')}"></label></div>
@@ -3377,13 +3381,13 @@ function hebNote(e) { if (e.repeat !== 'hebrew' || !e.date) return ''; const r =
 function nextHebrew(e, from) { for (let rd = Math.max(from, rdOfIso(e.date)); rd < from + 400; rd++) if (occursOn(e, rd)) return rd; return rdOfIso(e.date); }
 function readDraft() {
   const v = id => ($('#' + id) || {}).value;
-  Object.assign(evDraft, { title: (v('evTitle') || '').trim(), date: v('evDate'), allDay: $('#evAll').checked, start: v('evStart') || '', end: v('evEnd') || '', repeat: v('evRep'), until: v('evUntil') || '', alert: +v('evAlert'), notes: (v('evNotes') || '').trim() });
+  Object.assign(evDraft, { title: (v('evTitle') || '').trim(), todo: !!($('#evTodo') && $('#evTodo').checked), date: v('evDate'), allDay: $('#evAll').checked, start: v('evStart') || '', end: v('evEnd') || '', repeat: v('evRep'), until: v('evUntil') || '', alert: +v('evAlert'), notes: (v('evNotes') || '').trim() });
   if (evDraft.until && evDraft.until < evDraft.date) evDraft.until = '';
   return evDraft;
 }
 function saveDraft() {
   const e = readDraft(), m = $('#evMsg');
-  if (!e.title || !/^\d{4}-\d\d-\d\d$/.test(e.date) || (!e.allDay && !/^\d\d:\d\d$/.test(e.start))) { m.textContent = !e.title ? 'Give the event a title.' : !e.allDay ? 'Choose a date and a start time.' : 'Choose a date.'; m.hidden = false; return false; }
+  if (!e.title || !/^\d{4}-\d\d-\d\d$/.test(e.date) || (!e.allDay && !/^\d\d:\d\d$/.test(e.start))) { m.textContent = !e.title ? (e.todo ? 'Write what to do.' : 'Give the event a title.') : !e.allDay ? 'Choose a date and a start time.' : 'Choose a date.'; m.hidden = false; return false; }
   if (!e.allDay && e.end && e.end <= e.start) e.end = '';
   e.u = Date.now(); delete e.del;
   const i = EVENTS.findIndex(x => x.id === e.id); if (i < 0) EVENTS.push(Object.assign({}, e)); else EVENTS[i] = Object.assign({}, e);
@@ -3438,17 +3442,18 @@ async function downloadIcs(list, name) {
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.evnew != null) openEvent(null, +d.evnew);
+  if (d.evnew != null) openEvent(null, +d.evnew, 'evtodo' in d);
   else if (d.evopen) openEvent(d.evopen, d.evrd != null ? +d.evrd : null);
-  else if (b.id === 'evDel') { const ev = EVENTS.find(x => x.id === evDraft.id); if (ev) { ev.del = 1; ev.u = Date.now(); saveEvents(); } closeSheet(); afterEventChange(); zToast('Event deleted'); }
+  else if (b.id === 'evDel') { const ev = EVENTS.find(x => x.id === evDraft.id); if (ev) { ev.del = 1; ev.u = Date.now(); saveEvents(); } closeSheet(); afterEventChange(); zToast(evDraft.todo ? 'To-do deleted' : 'Event deleted'); }
   else if (d.evg != null) { if (!saveDraft()) return; window.open(gcalUrl(evDraft, +d.evg), '_blank', 'noopener'); afterEventChange(); }
   else if ('evics' in d) { if (!saveDraft()) return; downloadIcs([evDraft], (evDraft.title.replace(/[^\w\u0590-\u05ff -]+/g, '').trim() || 'event') + '.ics'); afterEventChange(); }
   else if ('evexport' in d) { const l = liveEvents(); if (!l.length) { zToast('No events yet'); return; } downloadIcs(l, 'my-events.ics'); }
 });
-document.addEventListener('submit', e => { if (e.target.id !== 'evform') return; e.preventDefault(); if (saveDraft()) { closeSheet(); afterEventChange(); zToast('Event saved'); } });
+document.addEventListener('submit', e => { if (e.target.id !== 'evform') return; e.preventDefault(); if (saveDraft()) { closeSheet(); afterEventChange(); if (typeof refreshDaily === 'function') refreshDaily(); zToast(evDraft.todo ? 'To-do saved: it’s on לימוד יומי for the day' : 'Event saved'); } });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'evAll') { const x = $('#evTimes'); if (x) x.hidden = t.checked; }
+  if (t.id === 'evTodo') { const h = $('#sheetT'); if (h) h.textContent = /^New/.test(h.textContent) ? 'New ' + (t.checked ? 'to-do' : 'event') : t.checked ? 'To-do' : 'Event'; }
   if ((t.id === 'evRep' || t.id === 'evDate') && evDraft) { readDraft(); const h = $('#evHeb'); if (h) h.textContent = hebNote(evDraft); }
 });
 
@@ -3574,6 +3579,9 @@ function dailyItems(rd) {
   items.push({ k: 'nach', he: 'נ״ך יומי', en: `Nach Yomi · day ${nach.day} of ${nach.days}`,
     lines: nach.chs.length ? [{ he: nachLabel(nach.chs, true), en: nachLabel(nach.chs, false) + ` · ${nach.pesukim} pesukim`, href: `${TANACH}#${nach.chs[0].b}-${nach.chs[0].c}` }]
       : [{ en: 'All of Nach is done. Until Simchat Torah, catch up on any perakim you missed.' }] });
+  // your to-dos for the day, from the calendar
+  for (const e of eventsOn(rd).filter(x => x.todo)) items.push({ k: 'todo-' + e.id, he: e.title, en: '', todo: e,
+    lines: [e.allDay ? '' : e.start + (e.end ? '–' + e.end : ''), e.notes || ''].filter(Boolean).map(t => ({ en: t })) });
   for (const it of items) it.done = !!(ticked(iso, it.k) || (it.auto && !(TICKS[iso] && TICKS[iso][it.k])));
   return items;
 }
@@ -3583,8 +3591,8 @@ let dailyRd = null;
 function chkItemHtml(it, iso, compact) {
   const lines = it.lines.map(l => `<div class="cl">${l.he ? `<bdi class="he">${esc(l.he)}</bdi>${l.en ? ' · ' : ''}` : ''}${l.en ? esc(l.en) : ''}${l.href && !compact ? ` <a href="${l.href}"${l.href[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${l.link || (l.href[0] === '#' ? 'Open' : 'Open in the Tanach Reader')} →</a>` : ''}</div>`).join('');
   const list = !compact && it.list && it.list.length ? `<details class="clist"><summary>Today’s cards (${it.list.length})</summary><table class="ctab">${it.list.map(([en, he]) => `<tr><td>${esc(en)}</td><td class="he" dir="rtl">${esc(he)}</td></tr>`).join('')}</table></details>` : '';
-  return `<li class="ci${it.done ? ' done' : ''}"><button class="cbox" data-tick="${it.k}" data-iso="${iso}" aria-pressed="${it.done}" aria-label="${esc(it.en)}: ${it.done ? 'done' : 'not done'}">${it.done ? '✓' : ''}</button>
-    <div class="cbody"><div class="cn">${L(it.he)} <span class="cen">${esc(it.en)}</span></div>${lines}${it.note && !compact ? `<div class="cl small mute">${esc(it.note)}</div>` : ''}${it.href && !compact ? `<a class="small" href="${it.href}">Open the Shabbat sheet →</a>` : ''}${list}</div></li>`;
+  return `<li class="ci${it.done ? ' done' : ''}${it.todo ? ' todo' : ''}"><button class="cbox" data-tick="${it.k}" data-iso="${iso}" aria-pressed="${it.done}" aria-label="${esc(it.en || it.he)}: ${it.done ? 'done' : 'not done'}">${it.done ? '✓' : ''}</button>
+    <div class="cbody"><div class="cn">${L(it.he)} <span class="cen">${it.todo ? 'To-do' : esc(it.en)}</span>${it.todo && !compact ? ` <button class="linkbtn small" data-evopen="${esc(it.todo.id)}" data-evrd="${rdOfIso(iso)}">Edit</button>` : ''}</div>${lines}${it.note && !compact ? `<div class="cl small mute">${esc(it.note)}</div>` : ''}${it.href && !compact ? `<a class="small" href="${it.href}">Open the Shabbat sheet →</a>` : ''}${list}</div></li>`;
 }
 // the card on the Today page
 function dailyCard(rd) {
@@ -3606,6 +3614,7 @@ function renderDaily() {
     <div class="wk" aria-label="This week">${wk.join('')}</div>
     <p class="dprog"><b>${n} of ${items.length}</b> done${n === items.length ? ' · כל הכבוד!' : ''}</p>
     <ul class="chk">${items.map(i => chkItemHtml(i, iso, false)).join('')}</ul>
+    <p class="daddtodo"><button class="btn" data-evnew="${rd}" data-evtodo>＋ Add a to-do for ${rd === t ? 'today' : gDate(rd, { weekday: 'long', day: 'numeric', month: 'short' })}</button></p>
     <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, this week’s flashcards and Shabbat’s נ״ך יומי, all in English and Hebrew, on as few pages as possible.</span></div>
     ${acct}
     ${installHtml()}
@@ -3972,17 +3981,17 @@ const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: 
 //   z: [[names, opinions, time, ms, special]] — one entry per box of the Today page (zmanim at the same minute share it)
 //   chips: [[text, red]] — Shabbat, chagim, fasts (red, as on the Today page) and the like
 //   times: [[label, time]] — the calendar's times (candles, מוצאי שבת, fasts …); mine: [[time, title]] — your events
-//   limud: [[key, Hebrew name, what to learn]]
+//   limud: [[key, Hebrew name, what to learn]] and the day's to-dos [['todo-<id>', title, time · notes, 1]]
 function widgetDay(rd) {
   const iso = isoOf(rd), groups = rowsFor(rd, false), ev = eventsFor(rd, P.israel);
   const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm).join(' · '), g.items.map(r => r.op).join(' · '), fmtT(g.t, g.r), rT(g.t, g.r), g.items.some(r => r.spec || r.tags.length) ? 1 : 0]);
   const chips = ev.map(e => [e.heShort || e.he, ['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? 1 : 0]);
   if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift([al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת', 1]); }
   if (ev.omer) chips.push(['ספירת העומר הלילה: ' + ev.omer, 0]);
-  const mine = eventsOn(rd).map(e => [e.allDay ? '' : e.start || '', e.title || '']);
+  const mine = eventsOn(rd).map(e => [e.allDay ? '' : e.start || '', (e.todo ? (ticked(iso, 'todo-' + e.id) ? '☑ ' : '☐ ') : '') + (e.title || '')]);
   const limud = dailyItems(rd).map(it => {
     const line = it.k === 'cards' && rd !== todayRd() ? (it.he === 'כרטיסיות' ? 'Hebrew flashcards' : it.en) : it.lines.map(l => [l.he, l.en].filter(Boolean).join(' · ')).join(' · ');
-    return [it.k, it.he, line];
+    return it.todo ? [it.k, it.he, line, 1] : [it.k, it.he, line];
   });
   return { iso, date: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }), wd: gDate(rd, { weekday: 'short' }), dn: gFromRd(rd).d, mon: gDate(rd, { month: 'short' }),
     he: hebFull(rd), hdm: hebDM(rd), chips, times: cellTimeList(rd), z, mine, limud };

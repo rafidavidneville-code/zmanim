@@ -7,8 +7,13 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
@@ -16,12 +21,42 @@ import org.json.JSONObject
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.concurrent.thread
+import kotlin.math.ceil
+import kotlin.math.floor
 
 const val ACTION_TICK = "io.github.rafidavidneville.zmanimwidgets.TICK"
+private const val SP = TypedValue.COMPLEX_UNIT_SP
 
-/** The three widgets. Each draws from the data the זמנים web app keeps in the account (see Store). */
+/**
+ * The three widgets. Each draws from the data the זמנים web app keeps in the account (see Store), in the site's
+ * look. A widget is drawn for each size it can have on the home screen (Android 12 and later tell us every size;
+ * before that, its portrait and landscape sizes), and each drawing is fitted to its size: the text is measured, the
+ * rows get smaller type and less padding when space is short, a wide widget gets two columns, and a row is never cut
+ * in half — what doesn't fit is left off (and the לימוד יומי widget says how many more there are).
+ */
 abstract class BaseWidget : AppWidgetProvider() {
-    abstract fun build(c: Context, opts: Bundle?): RemoteViews
+    abstract fun draw(c: Context, w: Float, h: Float): RemoteViews
+
+    fun build(c: Context, opts: Bundle?): RemoteViews {
+        if (Build.VERSION.SDK_INT >= 31 && opts != null) {
+            val sizes = sizesOf(opts)
+            if (sizes.isNotEmpty()) return RemoteViews(sizes.distinct().take(16).associateWith { draw(c, it.width, it.height) })
+        }
+        val minW = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+        val maxW = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0) ?: 0
+        val minH = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+        val maxH = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
+        if (minW <= 0 || maxH <= 0) return draw(c, 250f, 180f)
+        // landscape (wide and short), portrait (narrow and tall); a little less than reported, to be safe
+        return RemoteViews(draw(c, maxW - 4f, minH - 6f), draw(c, minW - 4f, maxH - 6f))
+    }
+
+    @Suppress("DEPRECATION")
+    private fun sizesOf(opts: Bundle): List<SizeF> {
+        val l: List<SizeF>? = if (Build.VERSION.SDK_INT >= 33) opts.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java)
+            else opts.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+        return l ?: emptyList()
+    }
 
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
         for (id in ids) m.updateAppWidget(id, build(c, m.getAppWidgetOptions(id)))
@@ -64,15 +99,40 @@ abstract class BaseWidget : AppWidgetProvider() {
 }
 
 class ZmanimWidget : BaseWidget() {
-    override fun build(c: Context, opts: Bundle?) = Widgets.zmanim(c, opts)
+    override fun draw(c: Context, w: Float, h: Float) = Widgets.zmanim(c, w, h)
 }
 
 class CalendarWidget : BaseWidget() {
-    override fun build(c: Context, opts: Bundle?) = Widgets.calendar(c, opts)
+    override fun draw(c: Context, w: Float, h: Float) = Widgets.calendar(c, w, h)
 }
 
 class LimudWidget : BaseWidget() {
-    override fun build(c: Context, opts: Bundle?) = Widgets.limud(c, opts)
+    override fun draw(c: Context, w: Float, h: Float) = Widgets.limud(c, w, h)
+}
+
+/** Text measured as the home screen will draw it (sizes in sp, lengths in dp). */
+class Meas(c: Context) {
+    private val dm = c.resources.displayMetrics
+    val dpPx = dm.density
+    private val spPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1f, dm)
+    private val frank: Typeface = try { c.resources.getFont(R.font.frank_bold) } catch (e: Exception) { Typeface.DEFAULT_BOLD }
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private fun set(sp: Float, serif: Boolean) {
+        paint.typeface = if (serif) frank else Typeface.DEFAULT
+        paint.textSize = sp * spPx
+    }
+    fun w(text: String, sp: Float, serif: Boolean): Float { set(sp, serif); return paint.measureText(text) / dpPx }
+    fun lineH(sp: Float, serif: Boolean): Float { set(sp, serif); val f = paint.fontMetrics; return (f.descent - f.ascent) / dpPx }
+    // how many lines the text takes at this width (at most max)
+    fun lines(text: String, sp: Float, serif: Boolean, width: Float, max: Int): Int =
+        if (text.isEmpty()) 0 else minOf(max, maxOf(1, ceil(w(text, sp, serif) / maxOf(1f, width * 0.94f)).toInt()))
+    fun px(dp: Float) = (dp * dpPx).toInt()
+    // the largest size, from sp down to lo, at which the text fits the width
+    fun fit(text: String, sp: Float, lo: Float, serif: Boolean, width: Float): Float {
+        var s = sp
+        while (s > lo && w(text, s, serif) > width) s -= 0.5f
+        return s
+    }
 }
 
 object Widgets {
@@ -107,15 +167,7 @@ object Widgets {
         PendingIntent.getActivity(c, 1, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    /* ---------- pieces ---------- */
-
-    private fun heightDp(opts: Bundle?): Int = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
-
-    // how many rows of rowDp fit under the header and above the footer
-    private fun rowsFit(opts: Bundle?, rowDp: Int): Int {
-        val h = heightDp(opts)
-        return if (h <= 0) 5 else maxOf(1, (h - 66) / rowDp)
-    }
+    /* ---------- the frame: header, list, footer ---------- */
 
     private fun base(c: Context, title: String, url: String, req: Int): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget)
@@ -123,9 +175,35 @@ object Widgets {
         v.setTextViewText(R.id.title, title)
         v.setTextViewText(R.id.sub, "")
         v.setTextViewText(R.id.foot, "")
-        v.setViewVisibility(R.id.foot, View.VISIBLE)
+        v.setViewVisibility(R.id.foot, View.GONE)
         v.setOnClickPendingIntent(R.id.root, openSite(c, url, req))
         return v
+    }
+
+    // the header, compact on a small widget; returns its height in dp
+    private fun header(v: RemoteViews, m: Meas, w: Float, h: Float, title: String, sub1: String, sub2: String): Float {
+        val compact = h < 150f || w < 150f
+        val ts = if (compact) 16f else 21f
+        v.setTextViewTextSize(R.id.title, SP, ts)
+        val subW = w - 30f - m.w(title, ts, true) - 10f
+        val twoLines = !compact && sub2.isNotEmpty()
+        val sub = if (twoLines) "$sub1\n$sub2" else if (sub2.isEmpty()) sub1 else "$sub1 · $sub2"
+        val longest = if (twoLines) (if (m.w(sub1, 12f, false) > m.w(sub2, 12f, false)) sub1 else sub2) else sub
+        val ss = m.fit(longest, 12f, 9.5f, false, subW)
+        v.setTextViewText(R.id.sub, sub)
+        v.setTextViewTextSize(R.id.sub, SP, ss)
+        v.setInt(R.id.sub, "setMaxLines", if (twoLines) 2 else 1)
+        val pad = if (compact) 4f else 7f
+        v.setViewPadding(R.id.head, m.px(16f), m.px(pad), m.px(14f), m.px(pad))
+        return 2 * pad + maxOf(m.lineH(ts, true), (if (twoLines) 2 else 1) * m.lineH(ss, false))
+    }
+
+    private fun footH(m: Meas) = m.lineH(11f, false) + 11f
+
+    private fun foot(v: RemoteViews, text: String) {
+        if (text.isEmpty()) return
+        v.setTextViewText(R.id.foot, text)
+        v.setViewVisibility(R.id.foot, View.VISIBLE)
     }
 
     // nothing to show yet: say why, and open this app on a tap
@@ -170,11 +248,23 @@ object Widgets {
         return Pair(d, i0)
     }
 
+    // rows into the list, in one column or two (down the first column, then the second)
+    private fun place(c: Context, v: RemoteViews, rows: List<RemoteViews>, cols: Int) {
+        if (cols < 2) { for (r in rows) v.addView(R.id.list, r); return }
+        val pair = RemoteViews(c.packageName, R.layout.row_pair)
+        val per = ceil(rows.size / 2.0).toInt()
+        rows.forEachIndexed { i, r -> pair.addView(if (i < per) R.id.colA else R.id.colB, r) }
+        v.addView(R.id.list, pair)
+    }
+
     /* ---------- זמנים: like the Today page — the next זמן tinted, the past ones faded ---------- */
 
-    fun zmanim(c: Context, opts: Bundle?): RemoteViews {
+    private class Lz(val name: Float, val op: Float, val time: Float, val pad: Float)
+
+    fun zmanim(c: Context, w: Float, h: Float): RemoteViews {
         val v = base(c, "זמנים", Store.SITE + "#today", 11)
         val (d, i0) = today(c, v) ?: return v
+        val m = Meas(c)
         val all = days(d)
         val now = System.currentTimeMillis()
         var day = all[i0]
@@ -187,43 +277,86 @@ object Widgets {
             next = 0
             when0 = "Tomorrow"
         }
-        v.setTextViewText(R.id.sub, when0 + "\n" + day.optString("hdm"))
-        val compact = heightDp(opts) in 1..219
-        val fit = rowsFit(opts, if (compact) 29 else 40)
-        val start = if (next > 0) next - 1 else 0
-        val from = minOf(start, maxOf(0, z.length() - fit))
+        val hd = header(v, m, w, h, "זמנים", when0, day.optString("hdm"))
+        val avail = h - hd - 4f - 6f
+        val levels = listOf(Lz(15f, 11f, 21f, 4f), Lz(14f, 10f, 18f, 3f), Lz(14f, 0f, 18f, 3f), Lz(12.5f, 0f, 15.5f, 2f), Lz(11.5f, 0f, 14f, 1.5f))
+        fun rowH(l: Lz) = 2 * l.pad + maxOf(m.lineH(l.name, true) + (if (l.op > 0) m.lineH(l.op, false) + 1f else 0f), m.lineH(l.time, true)) + 1f
+        fun colW(cols: Int) = (w - 20f - 8f * (cols - 1)) / cols
+        val n = z.length()
+        val start0 = if (next > 0) next - 1 else 0   // the last one gone stays, faded
+        val want = n - start0
+        val colsOk = listOf(1, 2).filter { it == 1 || colW(it) >= 140f }
+        // the largest type that shows everything still to come, in one column if it can
+        var pick: Triple<Lz, Int, Int>? = null
+        loop@ for (l in levels) for (cols in colsOk) {
+            val per = floor(avail / rowH(l)).toInt()
+            if (per * cols >= want) { pick = Triple(l, cols, per); break@loop }
+        }
+        val chosen = pick ?: levels.last().let { Triple(it, colsOk.last(), maxOf(1, floor(avail / rowH(it)).toInt())) }
+        val l = chosen.first
+        val cols = chosen.second
+        val cap = chosen.third * cols
+        val start = maxOf(0, start0 - maxOf(0, cap - want))   // room to spare: the earlier ones too
+        val end = minOf(n, start + cap)
+        val cw = colW(cols)
         val red = c.getColor(R.color.red)
-        for (k in from until minOf(z.length(), from + fit)) {
+        val rows = mutableListOf<RemoteViews>()
+        for (k in start until end) {
             val e = z.optJSONArray(k) ?: continue
             val layout = when {
-                k == next -> if (compact) R.layout.row_zc_next else R.layout.row_z_next
-                next >= 0 && k < next -> if (compact) R.layout.row_zc_past else R.layout.row_z_past
-                else -> if (compact) R.layout.row_zc else R.layout.row_z
+                k == next -> R.layout.row_z_next
+                next >= 0 && k < next -> R.layout.row_z_past
+                else -> R.layout.row_z
             }
             val r = RemoteViews(c.packageName, layout)
-            r.setTextViewText(R.id.a, if (compact) e.optString(0).split(" · ")[0] else e.optString(0))
-            if (!compact) r.setTextViewText(R.id.b, e.optString(1))
-            r.setTextViewText(R.id.t, e.optString(2))
+            val time = e.optString(2)
+            val nameW = cw - 16f - m.w(time, l.time, true) - 10f
+            var name = e.optString(0)
+            var ns = m.fit(name, l.name, l.name * 0.8f, true, nameW)
+            if (m.w(name, ns, true) > nameW && name.contains(" · ")) {
+                name = name.split(" · ")[0]
+                ns = m.fit(name, l.name, l.name * 0.8f, true, nameW)
+            }
+            r.setTextViewText(R.id.a, name)
+            r.setTextViewTextSize(R.id.a, SP, ns)
+            val op = e.optString(1)
+            if (l.op > 0 && op.isNotEmpty()) {
+                r.setTextViewText(R.id.b, op)
+                r.setTextViewTextSize(R.id.b, SP, m.fit(op, l.op, 9f, false, nameW))
+                r.setViewVisibility(R.id.b, View.VISIBLE)
+            } else {
+                r.setViewVisibility(R.id.b, View.GONE)
+            }
+            r.setTextViewText(R.id.t, time)
+            r.setTextViewTextSize(R.id.t, SP, l.time)
+            r.setViewPadding(R.id.row, m.px(8f), m.px(l.pad), m.px(8f), m.px(l.pad))
             if (e.optInt(4) == 1) r.setTextColor(R.id.a, red)
-            v.addView(R.id.list, r)
+            rows.add(r)
         }
+        place(c, v, rows, cols)
+        // the day's chagim and the place, if there's room for them
+        val used = ceil(rows.size / cols.toDouble()).toFloat() * rowH(l)
         val (chips, _) = pairs(day.optJSONArray("chips"))
-        v.setTextViewText(R.id.foot, (if (chips.isEmpty()) "" else chips.joinToString(" · ") + "  ·  ") + d.optString("place"))
+        if (avail - used >= footH(m)) foot(v, (if (chips.isEmpty()) "" else chips.joinToString(" · ") + "  ·  ") + d.optString("place"))
         return v
     }
 
     /* ---------- לוח: the Hebrew date, then the coming days that have something on them ---------- */
 
-    fun calendar(c: Context, opts: Bundle?): RemoteViews {
+    private class Lc(val wd: Float, val dn: Float, val l1: Float, val l2: Float, val l2max: Int, val pad: Float, val oneLine: Boolean)
+    private class CalDay(val k: Int, val chips: List<String>, val red: Boolean, val more: String)
+
+    fun calendar(c: Context, w: Float, h: Float): RemoteViews {
         val v = base(c, "לוח", Store.SITE + "#calendar", 12)
         val (d, i0) = today(c, v) ?: return v
+        val m = Meas(c)
         val all = days(d)
-        v.setTextViewText(R.id.sub, all[i0].optString("he") + "\n" + all[i0].optString("date"))
-        val fit = rowsFit(opts, 44)
+        val hd = header(v, m, w, h, "לוח", all[i0].optString("he"), all[i0].optString("date"))
+        val avail = h - hd - 4f - 6f
         val red = c.getColor(R.color.red)
-        var n = 0
+        // the days with something on them (and today, always): chagim, times, your events and to-dos
+        val list = mutableListOf<CalDay>()
         for (k in i0 until all.size) {
-            if (n >= fit) break
             val day = all[k]
             val (chips, isRed) = pairs(day.optJSONArray("chips"))
             val more = mutableListOf<String>()
@@ -238,47 +371,169 @@ object Widgets {
                 more.add((if (t.optString(0).isNotEmpty()) t.optString(0) + " " else "") + t.optString(1))
             }
             if (chips.isEmpty() && more.isEmpty() && k != i0) continue
-            val r = RemoteViews(c.packageName, if (k == i0) R.layout.row_c_today else R.layout.row_c)
-            r.setTextViewText(R.id.wd, if (k == i0) "Today" else day.optString("wd"))
-            r.setTextViewText(R.id.dn, day.optInt("dn").toString())
-            val line1 = if (chips.isNotEmpty()) chips.joinToString(" · ") else day.optString("hdm")
-            r.setTextViewText(R.id.a, line1)
-            if (isRed) r.setTextColor(R.id.a, red)
-            r.setTextViewText(R.id.b, if (more.isEmpty()) (if (chips.isNotEmpty()) day.optString("hdm") else "") else more.joinToString(" · "))
-            v.addView(R.id.list, r)
-            n++
+            list.add(CalDay(k, chips, isRed, more.joinToString(" · ")))
         }
-        v.setTextViewText(R.id.foot, d.optString("place"))
+        val textW = w - 20f - 12f - 42f - 8f
+        val levels = listOf(Lc(10f, 20f, 14f, 12f, 2, 4f, false), Lc(9f, 16f, 13f, 11f, 1, 3f, false), Lc(0f, 13f, 12f, 0f, 0, 2f, true))
+        fun line1(x: CalDay) = if (x.chips.isNotEmpty()) x.chips.joinToString(" · ") else all[x.k].optString("hdm")
+        fun rowH(x: CalDay, l: Lc): Float {
+            if (l.oneLine) return 2 * l.pad + maxOf(m.lineH(l.dn, true), m.lineH(l.l1, true)) + 1f
+            val n2 = if (x.more.isEmpty()) (if (x.chips.isNotEmpty()) 1 else 0) else m.lines(x.more, l.l2, false, textW, l.l2max)
+            return 2 * l.pad + maxOf(m.lineH(l.wd, false) + m.lineH(l.dn, true), m.lineH(l.l1, true) + n2 * m.lineH(l.l2, false)) + 1f
+        }
+        fun fits(l: Lc): Int {
+            var s = 0f
+            var n = 0
+            for (x in list) {
+                s += rowH(x, l)
+                if (s > avail) break
+                n++
+            }
+            return n
+        }
+        // the largest type that still shows a good few days
+        val l = levels.firstOrNull { fits(it) >= minOf(list.size, if (it.l2max == 2) 5 else 4) } ?: levels.last()
+        val shown = maxOf(1, fits(l))
+        var used = 0f
+        for (x in list.take(shown)) {
+            val day = all[x.k]
+            val r = RemoteViews(c.packageName, if (x.k == i0) R.layout.row_c_today else R.layout.row_c)
+            r.setViewPadding(R.id.row, m.px(4f), m.px(l.pad), m.px(8f), m.px(l.pad))
+            r.setTextViewText(R.id.dn, day.optInt("dn").toString())
+            r.setTextViewTextSize(R.id.dn, SP, l.dn)
+            if (l.oneLine) {
+                r.setViewVisibility(R.id.wd, View.GONE)
+                r.setViewVisibility(R.id.b, View.GONE)
+                val t = listOf(line1(x), x.more).filter { it.isNotEmpty() }.joinToString(" · ")
+                r.setTextViewText(R.id.a, t)
+                r.setTextViewTextSize(R.id.a, SP, m.fit(t, l.l1, 10.5f, true, textW))
+            } else {
+                r.setTextViewText(R.id.wd, if (x.k == i0) "Today" else day.optString("wd"))
+                r.setTextViewTextSize(R.id.wd, SP, l.wd)
+                val t1 = line1(x)
+                r.setTextViewText(R.id.a, t1)
+                r.setTextViewTextSize(R.id.a, SP, m.fit(t1, l.l1, l.l1 * 0.82f, true, textW))
+                val t2 = if (x.more.isEmpty()) (if (x.chips.isNotEmpty()) day.optString("hdm") else "") else x.more
+                if (t2.isEmpty()) {
+                    r.setViewVisibility(R.id.b, View.GONE)
+                } else {
+                    r.setTextViewText(R.id.b, t2)
+                    r.setTextViewTextSize(R.id.b, SP, if (l.l2max == 1) m.fit(t2, l.l2, 9.5f, false, textW) else l.l2)
+                    r.setInt(R.id.b, "setMaxLines", l.l2max)
+                }
+            }
+            if (x.red) r.setTextColor(R.id.a, red)
+            v.addView(R.id.list, r)
+            used += rowH(x, l)
+        }
+        if (avail - used >= footH(m)) foot(v, d.optString("place"))
         return v
     }
 
-    /* ---------- לימוד יומי: today's three, as on the checklist page, ticked with a tap ---------- */
+    /* ---------- לימוד יומי: today's learning and to-dos, as on the checklist page, ticked with a tap ---------- */
 
-    fun limud(c: Context, opts: Bundle?): RemoteViews {
+    private class Ll(val card: Boolean, val big: Boolean, val name: Float, val sub: Float, val pad: Float, val gap: Float, val minCol: Float)
+
+    fun limud(c: Context, w: Float, h: Float): RemoteViews {
         val v = base(c, "לימוד יומי", Store.SITE + "#daily", 13)
         val (d, i0) = today(c, v) ?: return v
+        val m = Meas(c)
         val day = days(d)[i0]
         val iso = day.optString("iso")
         val items = day.optJSONArray("limud") ?: JSONArray()
-        val short = heightDp(opts) in 1..229   // one line a card, and no footer
+        val n = items.length()
         var done = 0
-        for (j in 0 until items.length()) {
+        for (j in 0 until n) if (Store.ticked(c, iso, items.optJSONArray(j)?.optString(0) ?: "")) done++
+        val hd = header(v, m, w, h, "לימוד יומי", (if (done == n && n > 0) "כל הכבוד! " else "") + "$done of $n done", day.optString("hdm"))
+        val avail = h - hd - 4f - 6f
+        // big cards with two lines; one-line cards; plain rows; plain rows without what to learn
+        val levels = listOf(Ll(true, true, 15f, 12f, 7f, 5f, 200f), Ll(true, false, 14f, 11f, 4f, 4f, 200f), Ll(false, false, 13f, 10.5f, 2f, 2f, 140f), Ll(false, false, 12f, 0f, 1f, 1f, 120f))
+        fun colW(cols: Int) = (w - 20f - 8f * (cols - 1)) / cols
+        // a name too long for its line, even a little smaller, takes two lines (and then nothing beside it)
+        fun twoLines(l: Ll, cw: Float, j: Int): Boolean {
+            val box = if (l.big) 26f else 22f
+            return m.w(items.optJSONArray(j)?.optString(1) ?: "", l.name * 0.82f, true) > cw - 20f - box - 10f
+        }
+        fun rowH(l: Ll, cw: Float, j: Int): Float {
+            val item = items.optJSONArray(j)
+            val box = if (l.big) 26f else 22f
+            val nameH = (if (twoLines(l, cw, j)) 2 else 1) * m.lineH(l.name, true)
+            val text = if (l.big) {
+                val sub = item?.optString(2) ?: ""
+                nameH + (if (sub.isEmpty()) 0f else m.lines(sub, l.sub, false, cw - 20f - box - 10f, 2) * m.lineH(l.sub, false))
+            } else {
+                nameH
+            }
+            return l.gap + 2 * l.pad + maxOf(if (l.card) box else box - 4f, text) + (if (l.card) 2f else 0f)
+        }
+        fun tallest(l: Ll, cols: Int, count: Int): Float {
+            val cw = colW(cols)
+            val per = ceil(count / cols.toDouble()).toInt()
+            var t = 0f
+            for (col in 0 until cols) {
+                var s = 0f
+                for (j in col * per until minOf(count, (col + 1) * per)) s += rowH(l, cw, j)
+                t = maxOf(t, s)
+            }
+            return t
+        }
+        var pick: Pair<Ll, Int>? = null
+        loop@ for (l in levels) for (cols in listOf(1, 2)) {
+            if ((cols == 1 || colW(2) >= l.minCol) && tallest(l, cols, n) <= avail) { pick = Pair(l, cols); break@loop }
+        }
+        val l = pick?.first ?: levels.last()
+        val cols = pick?.second ?: (if (colW(2) >= l.minCol) 2 else 1)
+        val cw = colW(cols)
+        // when not all fit: as many as do, and a line saying how many more
+        var shownN = n
+        if (pick == null) {
+            val room = avail - m.lineH(12f, false) - 6f
+            shownN = n
+            while (shownN > 1 && tallest(l, cols, shownN) > room) shownN--
+        }
+        val rows = mutableListOf<RemoteViews>()
+        for (j in 0 until shownN) {
             val item = items.optJSONArray(j) ?: continue
             val k = item.optString(0)
             val on = Store.ticked(c, iso, k)
-            if (on) done++
-            val r = RemoteViews(c.packageName, if (short) (if (on) R.layout.row_lc_done else R.layout.row_lc) else (if (on) R.layout.row_l_done else R.layout.row_l))
-            r.setTextViewText(R.id.a, item.optString(1))
-            r.setTextViewText(R.id.b, item.optString(2))
+            val r = RemoteViews(c.packageName, if (l.big) (if (on) R.layout.row_l_done else R.layout.row_l) else (if (on) R.layout.row_lc_done else R.layout.row_lc))
+            val name = item.optString(1)
+            val sub = item.optString(2)
+            val box = if (l.big) 26f else 22f
+            val textW = cw - 20f - box - 10f
+            if (!l.card) {
+                r.setInt(R.id.row, "setBackgroundResource", 0)
+                r.setViewPadding(R.id.row, m.px(4f), m.px(l.pad), m.px(4f), m.px(l.pad))
+            } else if (!l.big) {
+                r.setViewPadding(R.id.row, m.px(8f), m.px(l.pad), m.px(8f), m.px(l.pad))
+            }
+            val two = twoLines(l, cw, j)
+            val ns = if (two) l.name else m.fit(name, l.name, l.name * 0.82f, true, if (l.big) textW else textW * 0.62f)
+            r.setTextViewText(R.id.a, name)
+            r.setTextViewTextSize(R.id.a, SP, ns)
+            if (two) r.setInt(R.id.a, "setMaxLines", 2)
+            val nameUsed = m.w(name, ns, true)
+            if (l.sub <= 0f || sub.isEmpty() || (!l.big && (two || cw < 180f || textW - nameUsed - 8f < 50f))) {
+                r.setViewVisibility(R.id.b, View.GONE)
+            } else {
+                r.setTextViewText(R.id.b, sub)
+                r.setTextViewTextSize(R.id.b, SP, if (l.big) l.sub else m.fit(sub, l.sub, 9f, false, textW - nameUsed - 8f))
+            }
             val tick = Intent(c, LimudWidget::class.java).setAction(ACTION_TICK)
                 .putExtra("iso", iso).putExtra("k", k).putExtra("on", !on)
             r.setOnClickPendingIntent(R.id.row, PendingIntent.getBroadcast(c, 100 + j, tick, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-            v.addView(R.id.list, r)
+            rows.add(r)
         }
-        val n = items.length()
-        v.setTextViewText(R.id.sub, (if (done == n && n > 0) "כל הכבוד!  " else "") + "$done of $n done\n" + day.optString("hdm"))
-        v.setTextViewText(R.id.foot, day.optString("date") + " · tap one to tick it")
-        if (short) v.setViewVisibility(R.id.foot, View.GONE)
+        place(c, v, rows, cols)
+        if (shownN < n) {
+            val r = RemoteViews(c.packageName, R.layout.row_msg)
+            r.setTextViewText(R.id.a, "+ ${n - shownN} more · tap to open the checklist")
+            r.setTextViewTextSize(R.id.a, SP, 12f)
+            r.setViewPadding(R.id.a, m.px(6f), m.px(3f), m.px(6f), 0)
+            v.addView(R.id.list, r)
+        } else if (avail - tallest(l, cols, n) >= footH(m)) {
+            foot(v, day.optString("date") + " · tap one to tick it")
+        }
         return v
     }
 }
