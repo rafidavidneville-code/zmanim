@@ -8,6 +8,8 @@
    3. Every flashcard seen in the Verb Atlas this week (Sunday to Shabbat), the hardest first: English left, Hebrew
       right, in two or three columns that run down each page.
    4. Shabbat's Nach Yomi, English beside Hebrew, a few pesukim to a row.
+   5. At the foot, Shabbat's times — candle lighting, sunset (Shabbat begins) and מוצאי שבת — for the place named
+      there: your location, or one of your places or a city chosen above the sheet (kept on this device).
    Each part (and רש״י) can be switched off; the choice is kept in your settings (P.sheetParts).
    The texts come from the Tanach Reader's data files (same site on github.io). The sheet is laid out here page by page,
    just as it prints: every row is measured, and the rows are packed onto pages (a row of pesukim that doesn't fit at
@@ -166,7 +168,54 @@ function sheetRows(S, fr) {
       flush();
     }
   }
+  if (on.times && S.times) rows.push({ h: timesHtml(S.times) });
   return rows;
+}
+
+/* ----- Shabbat's times at the foot of the sheet, for your location or another place ----- */
+// the place: null = your location; else { key, loc: { name, lat, lng, elev, tz }, il, cand } (kept on this device)
+const sheetPlace = () => { const p = lsGet('zmanim.sheetPlace', null); return p && p.loc && validTz(p.loc.tz) ? p : null; };
+// work something out as if at another place (its location, Israel or not, and its candle-lighting custom)
+function atPlace(pl, f) {
+  if (!pl) return f();
+  const keep = [P.loc, P.israel, P.sel.candles];
+  try { P.loc = pl.loc; P.israel = !!pl.il; if (pl.cand && OP[pl.cand]) P.sel.candles = [pl.cand]; return f(); }
+  finally { [P.loc, P.israel, P.sel.candles] = keep; }
+}
+function shabbatTimes(rd) {
+  return atPlace(sheetPlace(), () => {
+    const fri = rd - 1, cF = dayCtx(fri), cS = dayCtx(rd), sF = specialEvents(fri, cF), sS = specialEvents(rd, cS);
+    const cand = sF.find(e => e.kind === 'cand'), ends = sS.filter(e => e.kind === 'end'), end = ends.find(e => e.main) || ends[0];
+    const after = sS.find(e => e.kind === 'cand');   // יום טוב straight after שבת: its candles
+    const f = e => e && { t: fmtT(e.t, e.r), op: e.op, nm: e.nm };
+    return { name: P.loc.name || 'your location', fri, rd, cand: f(cand), ss: fmtT(cF.ss, 'f'), end: f(end), more: ends.filter(e => e !== end).map(f), after: f(after) };
+  });
+}
+function timesHtml(T) {
+  const D = rd => gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' });
+  const cell = (he, en, t, note) => `<div class="pt-c"><div class="pt-he" dir="rtl" lang="he">${esc(he)}</div><div class="pt-t">${t}</div><div class="pt-en">${en}${note ? ` · <span class="pt-op">${note}</span>` : ''}</div></div>`;
+  const cells = [];
+  if (T.cand) cells.push(cell('הדלקת נרות', 'Candle lighting, ' + D(T.fri), T.cand.t, txt(T.cand.op)));
+  cells.push(cell('כניסת שבת · שקיעה', 'Shabbat begins at sunset, ' + D(T.fri), T.ss, ''));
+  if (T.end) cells.push(cell(T.end.nm, 'Shabbat ends, ' + D(T.rd), T.end.t, txt(T.end.op) + (T.more.length ? ' (also ' + T.more.map(m => m.t + ' ' + txt(m.op)).join(', ') + ')' : '')));
+  if (T.after) cells.push(cell('הדלקת נרות', 'יום טוב candles, ' + D(T.rd), T.after.t, txt(T.after.op)));
+  return `<div class="ptimes"><div class="ph2"><span>Shabbat times for <span dir="auto">${esc(T.name)}</span></span><bdi dir="rtl" lang="he">זמני שבת</bdi></div><div class="pt-g">${cells.join('')}</div></div>`;
+}
+// the choice of place above the sheet
+function placeSelect() {
+  const pl = sheetPlace(), key = pl ? pl.key : 'here', il = CITIES.filter(x => x.il), wo = CITIES.filter(x => !x.il);
+  const o = (v, label) => `<option value="${v}" ${v === key ? 'selected' : ''}>${esc(label)}</option>`;
+  const known = key === 'here' || (key[0] === 'p' && P.places[+key.slice(1)] && P.places[+key.slice(1)].name === pl.loc.name) || (key[0] === 'c' && CITIES[+key.slice(1)] && CITIES[+key.slice(1)].name === pl.loc.name);
+  return `<label class="ptg ptplace">Times for <select id="pPlace" aria-label="The place for the Shabbat times">
+    ${known ? '' : `<option value="${esc(key)}" selected>${esc(pl.loc.name)}</option>`}${o('here', 'Here · ' + (P.loc.name || 'your location'))}
+    ${P.places.length ? `<optgroup label="Your places">${P.places.map((p, i) => o('p' + i, p.name)).join('')}</optgroup>` : ''}
+    <optgroup label="Israel">${il.map(c => o('c' + CITIES.indexOf(c), c.name)).join('')}</optgroup>
+    <optgroup label="Rest of the world">${wo.map(c => o('c' + CITIES.indexOf(c), c.name + ', ' + c.country)).join('')}</optgroup></select></label>`;
+}
+function choosePlace(v) {
+  if (v === 'here') { lsSet('zmanim.sheetPlace', null); return; }
+  if (v[0] === 'p') { const p = P.places[+v.slice(1)]; if (p) lsSet('zmanim.sheetPlace', { key: v, loc: { name: p.name, lat: p.lat, lng: p.lng, elev: p.elev, tz: p.tz }, il: p.il != null ? !!p.il : inIsrael(p.lat, p.lng), cand: p.cand }); return; }
+  if (v[0] === 'c') { const c = CITIES[+v.slice(1)]; if (c) lsSet('zmanim.sheetPlace', { key: v, loc: { name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, il: !!c.il, cand: 'c' + c.candles }); }
 }
 // heights in px of the page-one header, every row and smaller part, and each item of a two- or three-column part
 function measureRows(sand, S, rows) {
@@ -265,7 +314,7 @@ function sheetPagesHtml(S, L) {
 }
 function zoomSheet() { const box = $('#ppages'), pg = box && box.querySelector('.ppage'); if (!pg) return; const z = Math.min(1, (box.clientWidth - 28) / (pg.offsetWidth || 1)); box.style.setProperty('--pz', z.toFixed(3)); }
 addEventListener('resize', () => { if ($('#ppages')) zoomSheet(); });
-const SHEET_PARTS = [['shevii', 'שביעי'], ['rashi', 'רש״י'], ['divrei', 'Divrei Torah'], ['cards', 'Flashcards'], ['nach', 'נ״ך יומי']];
+const SHEET_PARTS = [['shevii', 'שביעי'], ['rashi', 'רש״י'], ['divrei', 'Divrei Torah'], ['cards', 'Flashcards'], ['nach', 'נ״ך יומי'], ['times', 'Shabbat times']];
 const SHEET_FONTS = ['400 10pt "Source Serif 4"', '700 10pt "Source Serif 4"', 'italic 400 10pt "Source Serif 4"', '400 10pt "Noto Serif Hebrew"', '700 10pt "Noto Serif Hebrew"'];
 function shabbatRd() { const t = todayRd(); return t + (6 - dow(t)); }
 async function renderShabbat() {
@@ -274,7 +323,7 @@ async function renderShabbat() {
       <label class="small">Paper <select id="pPaper"><option value="a4" ${paper === 'a4' ? 'selected' : ''}>A4</option><option value="letter" ${paper === 'letter' ? 'selected' : ''}>Letter</option></select></label>
       <label class="small">Type <select id="pType"><option value="auto">Fewest pages</option>${SIZES.slice().reverse().map(z => `<option value="${z}" ${String(want) === String(z) ? 'selected' : ''}>${z}pt</option>`).join('')}</select></label>
       <span class="small" id="pInfo">Getting the texts…</span></div>
-    <div class="ptog" role="group" aria-label="What goes on the sheet">${SHEET_PARTS.map(([k, l]) => `<label class="ptg"><input type="checkbox" data-part="${k}"${P.sheetParts[k] ? ' checked' : ''}${k === 'rashi' && !P.sheetParts.shevii ? ' disabled' : ''}> ${txt(l)}<span class="pn-n" data-n="${k}"></span></label>`).join('')}</div>
+    <div class="ptog" role="group" aria-label="What goes on the sheet">${SHEET_PARTS.map(([k, l]) => `<label class="ptg"><input type="checkbox" data-part="${k}"${P.sheetParts[k] ? ' checked' : ''}${k === 'rashi' && !P.sheetParts.shevii ? ' disabled' : ''}> ${txt(l)}<span class="pn-n" data-n="${k}"></span></label>`).join('')}${P.sheetParts.times ? placeSelect() : ''}</div>
     <p class="small mute" id="pCut"></p>
     <div class="ppages" id="ppages"></div>`;
   if (want === 'auto') $('#pType').value = 'auto';
@@ -282,6 +331,7 @@ async function renderShabbat() {
   try {
     if (!SHEET || SHEET.rd !== rd) SHEET = await loadShabbat(rd);
     SHEET.cards = weekCards(isoOf(rd));
+    SHEET.times = shabbatTimes(rd);
   } catch (e) { $('#pInfo').textContent = 'Couldn’t get the texts from the Tanach Reader. Check your connection and try again.'; return; }
   if (!$('#ppages')) return;
   $('#pInfo').textContent = 'Laying out the pages…';
@@ -307,5 +357,6 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
 document.addEventListener('change', e => {
   if (e.target.id === 'pPaper') { lsSet('zmanim.paper', e.target.value); renderShabbat(); }
   if (e.target.id === 'pType') { lsSet('zmanim.ptype', e.target.value); renderShabbat(); }
+  if (e.target.id === 'pPlace') { choosePlace(e.target.value); renderShabbat(); }
   if (e.target.dataset && e.target.dataset.part) { P.sheetParts = Object.assign({}, P.sheetParts, { [e.target.dataset.part]: e.target.checked }); save(); renderShabbat(); }
 });

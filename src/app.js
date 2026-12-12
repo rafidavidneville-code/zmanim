@@ -69,7 +69,7 @@ function defaults() {
   sel.candles = ['c' + c.candles];
   return { loc: { name: c.name, lat: c.lat, lng: c.lng, elev: c.elev, tz: c.tz }, israel: c.il, h24: c.country !== 'USA', sel, motzUse: '',
     cal: { cand: true, chan: true, fast: true, moed: true, sr: false, ss: false, shema: false, tz: false }, useGeo: false, geoFix: null, places: [], spotNames: [], sheetLang: 'both', scheme: 'techelet', mode: 'auto',
-    sheetParts: { shevii: true, rashi: true, divrei: true, cards: true, nach: true } };   // what goes on the Shabbat sheet
+    sheetParts: { shevii: true, rashi: true, divrei: true, cards: true, nach: true, times: true } };   // what goes on the Shabbat sheet
 }
 const validTz = tz => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch (e) { return false; } };
 let P = defaults();
