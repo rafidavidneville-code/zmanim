@@ -73,9 +73,12 @@ const ordinal = n => (n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd'
 const todoBox = (e, rd) => e.todo ? (ticked(isoOf(rd), 'todo-' + e.id) ? '☑ ' : '☐ ') : '';
 const myEvLines = (rd, max = 3) => { const l = eventsOn(rd); return l.slice(0, max).map(e => `<span class="myev${e.todo ? ' todo' : ''}">${todoBox(e, rd)}${e.allDay ? '' : '<b>' + esc(e.start) + '</b> '}${txt(e.title)}</span>`).join('') + (l.length > max ? `<span class="myev more">+${l.length - max} more</span>` : ''); };
 function myEvList(rd) {
-  const l = eventsOn(rd);
-  return `<div class="myevs"><div class="myevh"><h4>Your events and to-dos</h4><span class="arow"><button class="btn" data-evnew="${rd}">＋ Event</button><button class="btn" data-evnew="${rd}" data-evtodo>＋ To-do</button></span></div>
-    ${l.length ? '<ul>' + l.map(e => `<li${e.todo ? ' class="evtodo-li"' : ''}>${e.todo ? tickBox(e, rd) : ''}<button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${e.todo ? 'To-do' : esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${evRepeats(e) ? `<span class="r" title="${esc(whenSummary(e))}">↻</span>` : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">Nothing planned.</p>'}</div>`;
+  // the day's events, then its to-do list: לימוד יומי and your to-dos together, ticked here as on the checklist
+  const evs = eventsOn(rd).filter(e => !e.todo), iso = isoOf(rd), items = dailyItems(rd), done = items.filter(i => i.done).length;
+  return `<div class="myevs"><div class="myevh"><h4>Events</h4><button class="btn" data-evnew="${rd}">＋ Event</button></div>
+    ${evs.length ? '<ul>' + evs.map(e => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${evRepeats(e) ? `<span class="r" title="${esc(whenSummary(e))}">↻</span>` : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">No events.</p>'}
+    <div class="myevh myevh2"><h4>To do <span class="small mute">${done} of ${items.length} done</span></h4><button class="btn" data-evnew="${rd}" data-evtodo>＋ To-do</button></div>
+    <ul class="chk compact calchk">${items.map(i => chkItemHtml(i, iso, false)).join('')}</ul></div>`;
 }
 // the next events from today, for the Today page and the calendar
 function upcoming(days = 14, max = 6) {

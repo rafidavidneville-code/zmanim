@@ -281,7 +281,7 @@ section.block{margin-top:40px}
 .dinstall{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--tint)}.dinstall p{margin:0 0 8px}
 .dremind{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.dremind summary{cursor:pointer;font-weight:600}
 /* your events */
-.myevs{margin:14px 0}.myevh{display:flex;align-items:center;gap:10px;justify-content:space-between}.myevh h4{margin:0;font-size:17px}
+.myevs{margin:14px 0}.myevh2{margin-top:18px}.myevh h4 .small{font-weight:400;margin-left:6px}.calchk{margin-top:8px}.myevh{display:flex;align-items:center;gap:10px;justify-content:space-between}.myevh h4{margin:0;font-size:17px}
 .myevs ul,.upc ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .myevrow{width:100%;display:flex;gap:12px;align-items:baseline;text-align:start;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px;font:inherit}
 .myev.todo{background:var(--bg);border:1px dashed var(--line)}.ci .cn .linkbtn{font:600 13px Assistant,system-ui,sans-serif;margin-inline-start:4px}.ci.todo .cen{color:var(--blue);font-weight:600}.daddtodo{margin:10px 0 0}.evtodo{font-weight:600}
@@ -3389,9 +3389,12 @@ const ordinal = n => (n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd'
 const todoBox = (e, rd) => e.todo ? (ticked(isoOf(rd), 'todo-' + e.id) ? '☑ ' : '☐ ') : '';
 const myEvLines = (rd, max = 3) => { const l = eventsOn(rd); return l.slice(0, max).map(e => `<span class="myev${e.todo ? ' todo' : ''}">${todoBox(e, rd)}${e.allDay ? '' : '<b>' + esc(e.start) + '</b> '}${txt(e.title)}</span>`).join('') + (l.length > max ? `<span class="myev more">+${l.length - max} more</span>` : ''); };
 function myEvList(rd) {
-  const l = eventsOn(rd);
-  return `<div class="myevs"><div class="myevh"><h4>Your events and to-dos</h4><span class="arow"><button class="btn" data-evnew="${rd}">＋ Event</button><button class="btn" data-evnew="${rd}" data-evtodo>＋ To-do</button></span></div>
-    ${l.length ? '<ul>' + l.map(e => `<li${e.todo ? ' class="evtodo-li"' : ''}>${e.todo ? tickBox(e, rd) : ''}<button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${e.todo ? 'To-do' : esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${evRepeats(e) ? `<span class="r" title="${esc(whenSummary(e))}">↻</span>` : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">Nothing planned.</p>'}</div>`;
+  // the day's events, then its to-do list: לימוד יומי and your to-dos together, ticked here as on the checklist
+  const evs = eventsOn(rd).filter(e => !e.todo), iso = isoOf(rd), items = dailyItems(rd), done = items.filter(i => i.done).length;
+  return `<div class="myevs"><div class="myevh"><h4>Events</h4><button class="btn" data-evnew="${rd}">＋ Event</button></div>
+    ${evs.length ? '<ul>' + evs.map(e => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${evRepeats(e) ? `<span class="r" title="${esc(whenSummary(e))}">↻</span>` : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">No events.</p>'}
+    <div class="myevh myevh2"><h4>To do <span class="small mute">${done} of ${items.length} done</span></h4><button class="btn" data-evnew="${rd}" data-evtodo>＋ To-do</button></div>
+    <ul class="chk compact calchk">${items.map(i => chkItemHtml(i, iso, false)).join('')}</ul></div>`;
 }
 // the next events from today, for the Today page and the calendar
 function upcoming(days = 14, max = 6) {
@@ -3742,8 +3745,8 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.tick) {
     const it = dailyItems(rdOfIso(d.iso)).find(i => i.k === d.tick); setTick(d.iso, d.tick, !(it && it.done)); refreshDaily();
-    // a to-do ticked on the calendar or the Today page: show it there too
-    if (b.classList.contains('evtick')) { if ($('#v-calendar') && $('#v-calendar').classList.contains('on')) renderCal(); else if ($('#v-today') && $('#v-today').classList.contains('on')) renderToday(); }
+    // ticked on the Calendar page: show it there too
+    if ($('#v-calendar') && $('#v-calendar').classList.contains('on')) renderCal();
   }
   else if (d.dstep != null) { dailyRd = d.dstep === '0' ? todayRd() : dailyRd + +d.dstep; renderDaily(); }
   else if (d.drd) { dailyRd = +d.drd; renderDaily(); }

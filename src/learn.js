@@ -207,8 +207,8 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.tick) {
     const it = dailyItems(rdOfIso(d.iso)).find(i => i.k === d.tick); setTick(d.iso, d.tick, !(it && it.done)); refreshDaily();
-    // a to-do ticked on the calendar or the Today page: show it there too
-    if (b.classList.contains('evtick')) { if ($('#v-calendar') && $('#v-calendar').classList.contains('on')) renderCal(); else if ($('#v-today') && $('#v-today').classList.contains('on')) renderToday(); }
+    // ticked on the Calendar page: show it there too
+    if ($('#v-calendar') && $('#v-calendar').classList.contains('on')) renderCal();
   }
   else if (d.dstep != null) { dailyRd = d.dstep === '0' ? todayRd() : dailyRd + +d.dstep; renderDaily(); }
   else if (d.drd) { dailyRd = +d.drd; renderDaily(); }
