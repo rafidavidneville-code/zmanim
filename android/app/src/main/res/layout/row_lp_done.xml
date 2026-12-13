@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- לימוד יומי when the list is long for the widget: a plain line, a small box, close together -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="1dp"
+        android:gravity="center_vertical"
+    android:layoutDirection="ltr"
+    android:orientation="horizontal"
+    android:paddingStart="4dp"
+    android:paddingTop="1dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="1dp">
+    <TextView
+        android:includeFontPadding="false"
+        android:id="@+id/box"
+        android:layout_width="15dp"
+        android:layout_height="15dp"
+        android:background="@drawable/box_done"
+        android:gravity="center"
+        android:text="✓"
+        android:textColor="@color/onBlue"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+    <TextView
+        android:includeFontPadding="false"
+        android:id="@+id/a"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/frank_bold"
+        android:maxLines="1"
+        android:paddingStart="6dp"
+        android:textColor="@color/mute"
+        android:textSize="14sp" />
+    <TextView
+        android:includeFontPadding="false"
+        android:id="@+id/b"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingStart="8dp"
+        android:textAlignment="viewStart"
+        android:textColor="@color/mute"
+        android:textSize="11sp" />
+</LinearLayout>

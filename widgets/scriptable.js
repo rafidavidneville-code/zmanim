@@ -14,7 +14,7 @@
 // Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it (iPadOS
 // opens Scriptable for a moment to do it).
 
-const VERSION = 20261219;   // the site's copy is fetched now and then; a newer one is saved over this script
+const VERSION = 20261220;   // the site's copy is fetched now and then; a newer one is saved over this script
 
 const KEY = 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', PROJECT = 'accounts-for-ai-websites';
 const SITE = 'https://rafidavidneville-code.github.io/zmanim/';
@@ -96,8 +96,11 @@ const C = { bg: dyn('#ffffff', '#0c1222'), ink: dyn('#141a2e', '#e8ecf6'), mute:
 const HEB = (size, bold) => new Font(bold ? 'NewPeninimMT-Bold' : 'NewPeninimMT', size);
 const NUM = size => new Font('Georgia-Bold', size);
 const todayIso = tz => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-// the widget's size in points, from Apple's table for this screen (the nearest listed one), a little less to be safe;
-// and how tall a line of type is. What's left over goes between the rows, so nothing is empty at the bottom.
+// the widget's size in points, from Apple's table for this screen (the nearest listed one), 4% lower and 2% narrower to
+// be safe (content taller than the widget is cut off, top and bottom); and how tall a line of type is.
+// Rows are given fixed heights that share out the height (their text centred, shrinking if it must), so the layout
+// fills the widget without relying on flexible spacers: on iPadOS each of those is at least 8 points, and a few of
+// them between rows pushed the content past the widget's edges.
 const SIZE = (() => {
   const fallback = { small: [155, 155], medium: [330, 155], large: [330, 345], extraLarge: [690, 345] };
   try {
@@ -107,13 +110,17 @@ const SIZE = (() => {
         [834, 1112, 150, 328.5, 328.5, 689], [810, 1080, 146, 320.5, 320.5, 673], [768, 1024, 141, 305.5, 305.5, 634.5], [744, 1133, 141, 305.5, 305.5, 634.5]]
       : [[440, 956, 170, 364, 382, 0], [430, 932, 170, 364, 382, 0], [428, 926, 170, 364, 382, 0], [414, 896, 169, 360, 379, 0], [414, 736, 159, 348, 357, 0], [402, 874, 158, 338, 354, 0],
         [393, 852, 158, 338, 354, 0], [390, 844, 158, 338, 354, 0], [375, 812, 155, 329, 345, 0], [375, 667, 148, 321, 324, 0], [360, 780, 155, 329, 345, 0], [320, 568, 141, 292, 311, 0]];
-    const t = T.reduce((p, q) => Math.abs(q[0] - a) + Math.abs(q[1] - b) < Math.abs(p[0] - a) + Math.abs(p[1] - b) ? q : p), k = 2;
-    return { small: [t[2] - k, t[2] - k], medium: [t[3] - k, t[2] - k], large: [t[3] - k, t[4] - k], extraLarge: [(t[5] || 2 * t[3] + 30) - k, t[4] - k] };
+    const t = T.reduce((p, q) => Math.abs(q[0] - a) + Math.abs(q[1] - b) < Math.abs(p[0] - a) + Math.abs(p[1] - b) ? q : p);
+    const wd = x => Math.floor(x * 0.98), ht = x => Math.floor(x * 0.96);
+    return { small: [wd(t[2]), ht(t[2])], medium: [wd(t[3]), ht(t[2])], large: [wd(t[3]), ht(t[4])], extraLarge: [wd(t[5] || 2 * t[3] + 30), ht(t[4])] };
   } catch (e) { return fallback; }
 })();
 const LH = (size, heb) => size * (heb ? 1.28 : 1.22);
 const HEAD = small => small ? 30 : 40;
 const BOT = small => small ? 12 : 14;   // the margin under the last row: comfortably clear of the widget's rounded edge
+const SP = 8;   // the least a flexible spacer takes on iPadOS: the one at the end (which keeps everything at the top) is part of that margin
+// the end of a widget: the margin under the last row, and a flexible spacer that takes up whatever is left
+function close(w, body, top, side, small) { body.setPadding(top, side, BOT(small) - SP, side); w.addSpacer(); }
 const TW = (t, size, heb) => String(t || '').length * size * (heb ? 0.5 : 0.48);
 const COLW = (W, cols) => (W - 18 - 8 * (cols - 1)) / cols;
 function text(stack, t, font, color, o = {}) {
@@ -143,7 +150,8 @@ function columns(body, n, cols, draw, colW) {
   }
 }
 function sep(body) { const s = body.addStack(); s.size = new Size(0, 1); s.backgroundColor = C.line; }
-function foot(w, t, spacer = true) { if (spacer) w.addSpacer(); if (!t) return; const f = w.addStack(); f.setPadding(2, 14, BOT(false) - 2, 14); text(f, t, Font.systemFont(10), C.mute); f.addSpacer(); }
+const FOOT = 22;   // the footer line's height, beyond the margin under the rows
+function foot(w, t) { w.addSpacer(); if (!t) return; const f = w.addStack(); f.setPadding(2, 14, BOT(false) - 2, 14); text(f, t, Font.systemFont(10), C.mute); f.addSpacer(); }
 
 /* Each widget is fitted to its size: it takes the largest type at which everything that matters fits, uses two
    columns on a wide widget when that shows more, and leaves off what doesn't fit rather than cutting a row in half.
@@ -164,10 +172,12 @@ function zmanimWidget(d, fam) {
     l = levels[levels.length - 1]; const per = Math.max(1, Math.floor((avail - 14) / rowH(l)));
     start = Math.max(0, Math.min(next - 1, n - per)); list = day.z.slice(start, start + per);
   }
-  const cw = W - 18;
+  const cw = W - 18, moreH = list.length < n ? 15 : 0, withFoot = avail - list.length * rowH(l) - moreH >= FOOT + 4;
+  // each row an equal share of the height (with its line under it): no gap left at the bottom, nothing pushed off
+  const rh = (avail - moreH - (withFoot ? FOOT : 0) - (list.length - 1)) / list.length;
   list.forEach((z, j) => {
     const k = start + j, isNext = k === next, op = next >= 0 && k < next ? 0.5 : 1;
-    const r = body.addStack(); r.centerAlignContent(); r.setPadding(l[3], 6, l[3], 6); r.cornerRadius = 7;
+    const r = body.addStack(); r.centerAlignContent(); r.setPadding(l[3], 6, l[3], 6); r.cornerRadius = 7; r.size = new Size(0, rh);
     if (isNext) r.backgroundColor = C.tint;
     const left = r.addStack(); left.layoutVertically();
     const room = cw - 14 - TW(z[2], l[2]) - 8, name = TW(z[0], l[0], 1) * 0.7 > room && z[0].includes(' · ') ? z[0].split(' · ')[0] : z[0];
@@ -179,13 +189,11 @@ function zmanimWidget(d, fam) {
     if (beside) { nameRow.addSpacer(6); text(nameRow, HB(z[1]), Font.systemFont(opSize), C.mute, { op }); }
     if (l[1] && z[1]) text(left, HB(z[1]), Font.systemFont(l[1]), C.mute, { op, scale: 0.8 });
     r.addSpacer();
-    text(r, z[2], NUM(l[2]), isNext ? C.blue : C.ink, { op });
-    if (j < list.length - 1) { body.addSpacer(); sep(body); body.addSpacer(); }   // the spare height, shared out between the rows
+    text(r, z[2], NUM(l[2]), isNext ? C.blue : C.ink, { op, scale: 0.7 });
+    if (j < list.length - 1) sep(body);
   });
   if (list.length < n) { const m = body.addStack(); m.setPadding(2, 6, 0, 6); text(m, `${n - list.length} more: tap to see the whole day`, Font.systemFont(10.5), C.mute); }
-  const used = list.length * rowH(l);
-  if (avail - used >= 18) foot(w, [...(day.chips || []).map(c => c[0]), d.place].filter(Boolean).join(' · '), list.length < 2);
-  else { body.setPadding(4, 9, BOT(false), 9); if (list.length < 2) w.addSpacer(); }
+  if (withFoot) foot(w, [...(day.chips || []).map(c => c[0]), d.place].filter(Boolean).join(' · ')); else close(w, body, 4, 9, false);
   const nz = day.z[next]; w.refreshAfterDate = new Date(Math.min(nz ? nz[3] + 60000 : now + 3600000, now + 3600000));
   return w;
 }
@@ -229,21 +237,18 @@ function monthWidget(d, fam, ticks) {
   // (a to-do's box from the ticks as they are now, not as the data was saved)
   const box = (x, e) => e[2] && String(e[2]).startsWith('todo-') ? (on(x.iso, e[2]) ? '☑ ' : '☐ ') + String(e[1]).replace(/^[☐☑] /, '') : e[1];
   const note = x => { const ch = (x.chips || []).map(c => c[0]); if (ch.length && /^שבת פרשת /.test(ch[0])) ch[0] = ch[0].slice(9); else if (ch[0] === 'שבת') ch.shift(); return [...ch, ...(x.mine || []).map(e => box(x, e))]; };
-  body.setPadding(compact ? 2 : 4, 9, BOT(compact), 9);
   for (let r = 0; r < weeks; r++) {
-    if (r) body.addSpacer();   // the spare height, shared out between the weeks
     const row = body.addStack();
     for (let k = 0; k < 7; k++) {
       const dn = r * 7 + k - lead + 1, cell = row.addStack(); cell.size = new Size(cw, rh); cell.layoutVertically(); cell.centerAlignContent();
       if (dn < 1 || dn > n) continue;
       const iso = ym + '-' + String(dn).padStart(2, '0'), x = byIso[iso] || { dn }, isToday = iso === today, red = (x.chips || []).some(c => c[1]) || k === 6;
       const hd = x.hdm ? x.hdm.split(' ')[0] : '', words = note(x), col = isToday ? C.onBlue : red ? C.red : C.ink;
-      if (compact) {   // one line: the day and its Hebrew date
-        cell.addSpacer();
+      if (compact) {   // one line: the day and its Hebrew date, in the middle of the cell
+        cell.addSpacer(Math.max(0, (rh - 15) / 2));
         const t = cell.addStack(); t.centerAlignContent(); t.setPadding(1, 3, 1, 3); t.cornerRadius = 5; if (isToday) t.backgroundColor = C.blue;
         text(t, dn, NUM(10), col); if (hd) { t.addSpacer(2); text(t, hd, HEB(8.5, false), isToday ? C.onBlue : C.mute); }
         if (words.length && !isToday) { t.addSpacer(1); text(t, '•', Font.boldSystemFont(8), C.blue); }
-        cell.addSpacer();
       } else {
         cell.addSpacer(2);
         const t = cell.addStack(); t.centerAlignContent(); t.setPadding(1, 5, 1, 5); t.cornerRadius = 6; if (isToday) t.backgroundColor = C.blue;
@@ -251,10 +256,10 @@ function monthWidget(d, fam, ticks) {
         if (wide && hd) { t.addSpacer(4); text(t, hd, HEB(10.5, false), isToday ? C.onBlue : C.mute); }
         if (!wide && hd) text(cell, hd, HEB(9.5, false), C.mute);
         if (words.length) text(cell, wide ? words.slice(0, 2).join(' · ') : words[0], HEB(wide ? 9 : 8, true), red && (x.chips || []).length ? C.red : C.blue, { scale: 0.6, lines: wide && rh > 44 ? 2 : 1 });
-        cell.addSpacer();
       }
     }
   }
+  close(w, body, compact ? 2 : 4, 9, compact);
   w.refreshAfterDate = new Date(Date.now() + 15 * MIN);   // (to-dos ticked elsewhere)
   return w;
 }
@@ -264,7 +269,6 @@ function shabbatWidget(d, fam) {
   if (!s) return messageWidget('Open the זמנים app on this device once while signed in: it saves the Shabbat times for this widget.');
   const [W, H] = SIZE[fam] || SIZE.medium;
   const { w, body } = frame('שבת', small ? '' : s.date + ' · ' + s.he, small ? s.date : (d.place ? 'Times for ' + d.place : ''), SITE + '#calendar', small);
-  body.setPadding(small ? 4 : 5, 12, BOT(small), 12);
   // [Hebrew, short Hebrew (small), English, time]
   const rows = [];
   if (s.cand) rows.push(['הדלקת נרות', 'הדלקת נרות', 'Candle lighting · ' + s.fd, s.cand[0]]);
@@ -272,20 +276,21 @@ function shabbatWidget(d, fam) {
   if (s.end) rows.push([s.end[2] || 'מוצאי שבת', s.end[2] || 'מוצאי שבת', 'Shabbat ends · ' + s.sd + ' · ' + s.end[1], s.end[0]]);
   if (s.after) rows.push(['הדלקת נרות · יום טוב', 'נרות יום טוב', 'יום טוב candles · ' + s.sd, s.after[0]]);
   const avail = H - HEAD(small) - (small ? 4 : 5) - BOT(small), titleH = small ? 19 : 22, pad = small ? 3 : 2;
-  const rowH = (avail - titleH) / rows.length, tm = Math.min(small ? 18 : 18, (rowH - 2 * pad - 1) / 1.22), he = Math.min(14, tm * 0.8);
-  const t = body.addStack(); t.centerAlignContent();
+  const rowH = (avail - titleH - (rows.length - 1)) / rows.length, tm = Math.min(small ? 18 : 18, (rowH - 2 * pad - 1) / 1.22), he = Math.min(14, tm * 0.8);
+  const t = body.addStack(); t.centerAlignContent(); t.size = new Size(0, titleH - (small ? 2 : 4));
   text(t, s.title, HEB(small ? 13 : 15, true), C.red, { scale: 0.7 });
   if (!small && s.other.length) { t.addSpacer(6); text(t, s.other.join(' · '), HEB(12, false), C.blue, { scale: 0.7 }); }
   t.addSpacer();
   body.addSpacer(small ? 2 : 4);
   rows.forEach((r, k) => {
-    if (k) { body.addSpacer(); sep(body); body.addSpacer(); }   // the spare height, shared out between the rows
-    const row = body.addStack(); row.centerAlignContent(); row.setPadding(pad, 0, pad, 0);
+    if (k) sep(body);
+    const row = body.addStack(); row.centerAlignContent(); row.setPadding(pad, 0, pad, 0); row.size = new Size(0, rowH);   // an equal share of the height
     text(row, small ? r[1] : r[0], HEB(he, true), C.ink, { scale: 0.75 });
     if (!small) { row.addSpacer(8); text(row, HB(r[2]), Font.systemFont(10.5), C.mute, { scale: 0.7 }); }
     row.addSpacer();
-    text(row, r[3], NUM(tm), k === 0 ? C.blue : C.ink);
+    text(row, r[3], NUM(tm), k === 0 ? C.blue : C.ink, { scale: 0.7 });
   });
+  close(w, body, small ? 4 : 5, 12, small);
   // the times don't change during the week; it moves on to the next Shabbat on Sunday
   w.refreshAfterDate = new Date(Math.min(Date.now() + 6 * 3600000, new Date(s.iso + 'T23:59:00').getTime() + 2 * 60000));
   return w;
@@ -393,8 +398,8 @@ function sunWidget(d, fam) {
     for (let k = 0; k < N; k++) { const c = z.addStack(); c.size = new Size(cw / N, ch); c.url = `${SITE}?t=${Math.round(a + (k + 0.5) * zw)}&w=${Math.round(zw)}#today`; }
   };
   if (small) {
-    pic(body, cwAll, avail - 30);
-    body.addSpacer(3); body.addSpacer();
+    pic(body, cwAll, avail - 36);
+    body.addSpacer(3);
     const row = body.addStack(); row.centerAlignContent(); text(row, r.time, NUM(13), C.ink); row.addSpacer(5); text(row, r.short, Font.systemFont(10.5), C.mute); row.addSpacer();
     if (r.next) {   // the next זמן: its name and time
       const nr = body.addStack(); nr.centerAlignContent();
@@ -404,19 +409,18 @@ function sunWidget(d, fam) {
     const row = body.addStack(), side = 128; row.topAlignContent();
     pic(row, cwAll - side - 10, avail);
     row.addSpacer(10);
-    const t = row.addStack(); t.layoutVertically(); t.size = new Size(side, 0);
-    timeLine(t, 20); t.addSpacer(2);
-    text(t, r.sun, Font.systemFont(10.5), C.ink, { lines: 2 });
-    text(t, r.phase, Font.systemFont(10.5), C.mute, { scale: 0.7 }); t.addSpacer(4);
-    nextLine(t, 11, 2);
-    t.addSpacer();
+    const t = row.addStack(); t.layoutVertically(); t.size = new Size(side, avail);
+    timeLine(t, 18); t.addSpacer(2);
+    text(t, r.sun, Font.systemFont(10), C.ink, { lines: 2, scale: 0.8 });
+    text(t, r.phase, Font.systemFont(10), C.mute, { scale: 0.7 }); t.addSpacer(3);
+    nextLine(t, 10.5, 2);
   } else {
     const wide = fam === 'extraLarge', side = wide ? 220 : 0;
     const row = body.addStack(); row.topAlignContent();
     const textH = 112, ch = wide ? avail : avail - textH - 6;
     pic(row, cwAll - (wide ? side + 14 : 0), ch);
     let t = body;
-    if (wide) { row.addSpacer(14); t = row.addStack(); t.layoutVertically(); t.size = new Size(side, 0); } else { body.addSpacer(6); body.addSpacer(); }
+    if (wide) { row.addSpacer(14); t = row.addStack(); t.layoutVertically(); t.size = new Size(side, 0); } else body.addSpacer(6);
     timeLine(t, 24); t.addSpacer(2);
     text(t, r.sun + ' · ' + r.phase, Font.systemFont(12), C.ink, { lines: wide ? 3 : 1, scale: 0.75 }); t.addSpacer(6);
     nextLine(t, 13, wide ? 2 : 1); t.addSpacer(6);
@@ -426,10 +430,9 @@ function sunWidget(d, fam) {
       t.addSpacer(10);
       const rest = day.z.filter(z => z[3] > now).slice(r.next && !r.next.when.startsWith('tomorrow') ? 1 : 0, 6);
       for (const z of rest) { const zr = t.addStack(); zr.centerAlignContent(); text(zr, z[0].split(' · ')[0], HEB(12.5, true), z[4] ? C.red : C.ink, { scale: 0.7 }); zr.addSpacer(); text(zr, z[2], NUM(12.5), C.ink); t.addSpacer(3); }
-      t.addSpacer();
     }
   }
-  body.setPadding(4, 9, BOT(small), 9);
+  close(w, body, 4, 9, small);
   w.refreshAfterDate = new Date(now + 10 * MIN);
   return w;
 }
@@ -443,7 +446,8 @@ function limudWidget(d, fam, ticks) {
   const avail = H - HEAD(small) - 4 - BOT(small);
   // [card, two lines, name size, what-to-learn size (0: none), box, padding, gap, narrowest column]
   // the whole list, in one column; never smaller than 11 points
-  const levels = [[1, 1, 15, 11, 20, 7, 4], [1, 1, 15, 11, 20, 5, 3], [1, 1, 14, 10.5, 18, 4, 3], [1, 0, 14, 11, 18, 4, 4], [0, 0, 13, 10.5, 16, 2, 2], [0, 0, 12, 0, 14, 1, 1], [0, 0, 11, 0, 13, 0.5, 0.5]];
+  const levels = [[1, 1, 15, 11, 20, 7, 4], [1, 1, 15, 11, 20, 5, 3], [1, 1, 14, 10.5, 18, 4, 3], [1, 0, 14, 11, 18, 4, 4], [0, 0, 13, 10.5, 16, 2, 2], [0, 0, 12, 0, 14, 1, 1], [0, 0, 11, 0, 13, 0.5, 0.5],
+    [0, 0, 10.5, 0, 12, 0.25, 0.25], [0, 0, 10, 0, 11, 0, 0]];
   // a row: its name on one line, or two when it would be cut (and then without what to learn beside it)
   const shape = (l, cw, it) => {
     const tw = cw - 14 - l[4] - 7, heb = /[֐-׿]/.test(it[1]);
@@ -454,32 +458,35 @@ function limudWidget(d, fam, ticks) {
     return { nameLines, subLines, h };
   };
   const cols = 1, cw = COLW(W, 1), tallest = (l, count) => { let t = -l[6]; for (let j = 0; j < count; j++) t += shape(l, cw, items[j]).h; return t; };   // (no gap above the first)
+  // (at the smallest, the items may be squeezed to 85% of their height, their text shrinking, before any is left off)
   const pick = levels.find(l => tallest(l, n) <= avail), l = pick || levels[levels.length - 1];
-  let shown = n; if (!pick) while (shown > 1 && tallest(l, shown) > avail - 16) shown--;
-  // the room to spare goes into the items (a little more padding each, up to 8 pt a side), so they don't end up far
-  // apart; what's left after that goes between them
-  const extra = Math.max(0, Math.min(8, (avail - (shown < n ? 16 : 0) - tallest(l, shown)) / shown / 2 * 0.8));
+  let shown = n; if (!pick && tallest(l, n) * 0.85 > avail) while (shown > 1 && tallest(l, shown) * 0.85 > avail - 16) shown--;
+  // each item a fixed height: its own, scaled so the list fills the height (up to half as tall again; then the gaps
+  // grow a little, up to 10 points more); if the list would be too tall, the items and their text shrink instead
+  const moreH = shown < n ? 16 : 0, own = j => shape(l, cw, items[j]).h - l[6], sum = Array.from({ length: shown }, (_, j) => own(j)).reduce((a, b) => a + b, 0);
+  const room = avail - moreH - (shown - 1) * l[6], f = Math.max(0.85, Math.min(1.5, room / sum)), gapX = shown > 1 ? Math.max(0, Math.min(10, (room - sum * f) / (shown - 1))) : 0;
   columns(body, shown, cols, (st, j, isLast, first) => {
     const [k, he, en] = items[j], ok = on(k), url = small ? null : `scriptable:///run/${encodeURIComponent(Script.name())}?tick=${encodeURIComponent(k)}&iso=${iso}`, sh = shape(l, cw, items[j]);
-    if (!first) { st.addSpacer(l[6]); st.addSpacer(); }   // the spare height, shared out between the items
-    const r = st.addStack(); r.centerAlignContent(); r.setPadding(l[5] + extra, 7, l[5] + extra, 7); r.cornerRadius = 9;
+    if (!first) st.addSpacer(l[6] + gapX);
+    const r = st.addStack(); r.centerAlignContent(); r.setPadding(l[5], 7, l[5], 7); r.cornerRadius = 9; r.size = new Size(0, own(j) * f);
     if (l[0]) { r.borderWidth = 1; r.borderColor = C.line; r.backgroundColor = ok ? C.tint : C.bg; }
     if (url) r.url = url;
-    const box = r.addStack(); box.size = new Size(l[4], l[4]); box.cornerRadius = l[4] * 0.3; box.centerAlignContent();
-    if (ok) { box.backgroundColor = C.blue; text(box, '✓', Font.boldSystemFont(l[4] * 0.62), C.onBlue); } else { box.borderWidth = 2; box.borderColor = C.blue; }
+    const bs = Math.min(l[4], own(j) * f - 2 * l[5] - 1);   // (no taller than its row)
+    const box = r.addStack(); box.size = new Size(bs, bs); box.cornerRadius = bs * 0.3; box.centerAlignContent();
+    if (ok) { box.backgroundColor = C.blue; text(box, '✓', Font.boldSystemFont(bs * 0.62), C.onBlue); } else { box.borderWidth = bs < 13 ? 1.5 : 2; box.borderColor = C.blue; }
     r.addSpacer(7);
     if (l[1] || sh.nameLines > 1) {
       const c = r.addStack(); c.layoutVertically();
       text(c, he, HEB(l[2], true), ok ? C.mute : C.ink, { lines: sh.nameLines, scale: 0.8 });
       if (l[1] && sh.subLines) text(c, en, Font.systemFont(l[3]), C.mute, { lines: sh.subLines });
     } else {
-      text(r, he, HEB(l[2], true), ok ? C.mute : C.ink, { scale: 0.8 });
-      if (sh.subLines) { r.addSpacer(6); text(r, en, Font.systemFont(l[3]), C.mute, { scale: 0.75 }); }
+      text(r, he, HEB(l[2], true), ok ? C.mute : C.ink, { scale: 0.7 });
+      if (sh.subLines) { r.addSpacer(6); text(r, en, Font.systemFont(l[3]), C.mute, { scale: 0.7 }); }
     }
     r.addSpacer();
   }, cols > 1 ? cw : 0);
   if (shown < n) { const m = body.addStack(); m.setPadding(3, 4, 0, 4); text(m, `+ ${n - shown} more: a larger size shows them all`, Font.systemFont(11), C.mute); }
-  body.setPadding(4, 9, BOT(small), 9); if (shown < 2) w.addSpacer();
+  close(w, body, 4, 9, small);
   w.refreshAfterDate = new Date(Date.now() + 5 * MIN);   // (ticks made in the app or on the phone come in at the next refresh)
   return w;
 }

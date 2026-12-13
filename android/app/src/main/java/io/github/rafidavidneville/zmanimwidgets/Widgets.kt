@@ -691,18 +691,20 @@ object Widgets {
         for (j in 0 until n) if (Store.ticked(c, iso, items.optJSONArray(j)?.optString(0) ?: "")) done++
         val hd = header(v, m, w, h, "לימוד יומי", (if (done == n && n > 0) "כל הכבוד! " else "") + "$done of $n done", day.optString("hdm"))
         val avail = h - hd - 4f - BOT - 2f
-        // the whole list, in one column: big cards with two lines; one-line cards; plain rows; plain rows without what to
-        // learn, down to 11sp
-        val levels = listOf(Ll(true, true, 15f, 12f, 7f, 5f), Ll(true, true, 15f, 12f, 5f, 5f), Ll(true, true, 14f, 11f, 4f, 5f), Ll(true, false, 14f, 11f, 4f, 4f), Ll(false, false, 13f, 10.5f, 2f, 2f), Ll(false, false, 12f, 0f, 1f, 1f), Ll(false, false, 11f, 0f, 0.5f, 0.5f))
+        // the whole list, in one column: big cards with two lines; one-line cards; plain lines close together (a small
+        // box), smaller and closer as the list gets longer, down to 10sp. (gap: the row's own top margin in its layout)
+        val levels = listOf(Ll(true, true, 15f, 12f, 7f, 5f), Ll(true, true, 15f, 12f, 5f, 5f), Ll(true, true, 14f, 11f, 4f, 5f), Ll(true, false, 14f, 11f, 4f, 4f), Ll(true, false, 13f, 10.5f, 2f, 4f),
+            Ll(false, false, 13f, 10.5f, 2f, 1f), Ll(false, false, 12f, 0f, 1.5f, 1f), Ll(false, false, 11f, 0f, 1f, 1f), Ll(false, false, 10.5f, 0f, 0.5f, 1f), Ll(false, false, 10f, 0f, 0f, 1f))
+        fun boxOf(l: Ll) = if (l.big) 26f else if (l.card) 22f else 15f
         fun colW(cols: Int) = (w - 20f - 8f * (cols - 1)) / cols
         // a name too long for its line, even a little smaller, takes two lines (and then nothing beside it)
         fun twoLines(l: Ll, cw: Float, j: Int): Boolean {
-            val box = if (l.big) 26f else 22f
+            val box = boxOf(l)
             return m.w(items.optJSONArray(j)?.optString(1) ?: "", l.name * 0.82f, true) > cw - 20f - box - 10f
         }
         fun rowH(l: Ll, cw: Float, j: Int): Float {
             val item = items.optJSONArray(j)
-            val box = if (l.big) 26f else 22f
+            val box = boxOf(l)
             val nameH = (if (twoLines(l, cw, j)) 2 else 1) * m.lineH(l.name, true)
             val text = if (l.big) {
                 val sub = item?.optString(2) ?: ""
@@ -710,7 +712,7 @@ object Widgets {
             } else {
                 nameH
             }
-            return l.gap + 2 * l.pad + maxOf(if (l.card) box else box - 4f, text) + (if (l.card) 2f else 0f)
+            return l.gap + 2 * l.pad + maxOf(box, text) + (if (l.card) 2f else 0f)
         }
         fun tallest(l: Ll, cols: Int, count: Int): Float {
             val cw = colW(cols)
@@ -724,7 +726,9 @@ object Widgets {
             return t
         }
         val cols = 1
-        val pick = levels.firstOrNull { tallest(it, 1, n) <= avail }
+        // (with a little to spare: text can come out a touch taller than measured, and then the last item would be cut)
+        val fits = { t: Float, room: Float -> t * 1.05f + 2f <= room }
+        val pick = levels.firstOrNull { fits(tallest(it, 1, n), avail) }
         val l = pick ?: levels.last()
         val cw = colW(cols)
         // when not all fit: as many as do, and a line saying how many more
@@ -732,28 +736,20 @@ object Widgets {
         if (pick == null) {
             val room = avail - m.lineH(12f, false) - 6f
             shownN = n
-            while (shownN > 1 && tallest(l, cols, shownN) > room) shownN--
+            while (shownN > 1 && !fits(tallest(l, cols, shownN), room)) shownN--
         }
-        // the room to spare goes into the items (a little more padding each, up to 8dp a side), so they don't end up far
-        // apart; what's left after that goes between them
-        val extra = maxOf(0f, minOf(8f, (avail - (if (shownN < n) m.lineH(12f, false) + 6f else 0f) - tallest(l, cols, shownN)) / maxOf(1, shownN) / 2f * 0.8f))
         val rows = mutableListOf<RemoteViews>()
         for (j in 0 until shownN) {
             val item = items.optJSONArray(j) ?: continue
             val k = item.optString(0)
             val on = Store.ticked(c, iso, k)
-            val r = RemoteViews(c.packageName, if (l.big) (if (on) R.layout.row_l_done else R.layout.row_l) else (if (on) R.layout.row_lc_done else R.layout.row_lc))
+            val r = RemoteViews(c.packageName, if (l.big) (if (on) R.layout.row_l_done else R.layout.row_l) else if (l.card) (if (on) R.layout.row_lc_done else R.layout.row_lc) else (if (on) R.layout.row_lp_done else R.layout.row_lp))
             val name = item.optString(1)
             val sub = item.optString(2)
-            val box = if (l.big) 26f else 22f
+            val box = boxOf(l)
             val textW = cw - 20f - box - 10f
-            if (!l.card) {
-                r.setInt(R.id.row, "setBackgroundResource", 0)
-                r.setViewPadding(R.id.row, m.px(4f), m.px(l.pad + extra), m.px(4f), m.px(l.pad + extra))
-            } else {
-                val side = if (l.big) 10f else 8f
-                r.setViewPadding(R.id.row, m.px(side), m.px(l.pad + extra), m.px(side), m.px(l.pad + extra))
-            }
+            val side = if (l.big) 10f else if (l.card) 8f else 4f
+            r.setViewPadding(R.id.row, m.px(side), m.px(l.pad), m.px(side), m.px(l.pad))
             val two = twoLines(l, cw, j)
             val ns = if (two) l.name else m.fit(name, l.name, l.name * 0.82f, true, if (l.big) textW else textW * 0.62f)
             r.setTextViewText(R.id.a, name)
