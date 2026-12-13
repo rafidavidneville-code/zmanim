@@ -314,8 +314,8 @@ section.block{margin-top:40px}
 .pfont .phe{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;font-size:.99em;line-height:1.42;text-align:right;direction:rtl}
 .pfont sup{font-size:.66em;font-weight:600;color:#000;line-height:0;vertical-align:baseline;position:relative;top:-.5em}
 .pfont b{font-weight:700}
-.pnum{display:inline-block;min-width:1.2em;box-sizing:border-box;text-align:center;border:.75pt solid #000;border-radius:1em;padding:0 .22em;margin-inline-end:.3em;font:700 .66em/1.32 "Frank Ruhl Libre","Noto Serif Hebrew",serif;vertical-align:.18em;direction:rtl}
-.pbadge{display:inline-block;border:.75pt solid #000;border-radius:9pt;padding:0 1.6mm;margin-inline-end:1.5mm;font:700 .72em/1.4 "Noto Serif Hebrew","Frank Ruhl Libre",serif;vertical-align:.12em;white-space:nowrap}
+.pnum{font:700 .74em/1 "Frank Ruhl Libre","Noto Serif Hebrew",serif;margin-inline-end:.35em}
+.pbadge{margin-inline-end:1.4mm;font:700 .86em/1 "Noto Serif Hebrew","Frank Ruhl Libre",serif;white-space:nowrap}.pbu{text-decoration:underline;text-decoration-thickness:.6pt;text-underline-offset:.22em}
 .pr .pbadge{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif}
 .pbody{display:flow-root}
 .prow{display:grid;column-gap:3.5mm;padding:.7mm 0 .8mm}.prow>div{min-width:0}.pv+.pv,.pr+.pv,.pnr+.pnr{border-top:.5pt dotted #000}
@@ -3892,13 +3892,14 @@ function dvParas(d) {
 }
 const sup = n => `<sup>${n}</sup>`;
 const shabbatTitle = S => S.al && S.al.parts.length ? 'שבת פרשת ' + S.al.parts.map(p => p.he).join('־') : 'שבת';
-/* The look is the Tanach Reader's sheets in their eco print: black only, no shading or boxes — the title over a double
-   rule, headings centred between lines, each passage under a reference line (an outlined badge, the place in Hebrew,
-   the English reference) with a rule beneath, pesukim set apart by dotted lines with their numbers in rings, רש״י in
-   Rashi script with its badge, a dvar Torah under a rule with its byline over a dotted line. */
+/* The look is the Tanach Reader's sheets in their eco print: black only, no shading, boxes or bubbles — the title over a
+   double rule, headings centred between lines, each passage under a reference line (an underlined label and a colon,
+   the place in Hebrew, the English reference) with a rule beneath, pesukim set apart by dotted lines with their
+   numbers in bold, רש״י in Rashi script under its underlined label, a dvar Torah under a rule with its byline over a dotted line. */
 const sheetHead = S => `<div class="phead"><bdi class="pt" dir="rtl" lang="he">${esc(shabbatTitle(S))}</bdi><div class="pd">${gDate(S.rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · <bdi dir="rtl" lang="he">${esc(hebFull(S.rd))}</bdi></div><div class="prule"></div></div>`;
-const ring = n => `<span class="pnum">${n}</span>`;
-const badge = t => `<span class="pbadge">${t}</span>`;
+// no bubbles: a pasuk's number is plain bold; a label is underlined and followed by a colon
+const ring = n => `<b class="pnum">${n}</b>`;
+const badge = t => `<span class="pbadge"><span class="pbu">${t}</span>:</span>`;
 const cardHtml = c => `<div class="pcard"><div class="pen">${cardEn(c.en)}</div><div class="phe" dir="rtl" lang="he">${esc(c.he)}</div></div>`;
 // the sheet as rows, top to bottom; fr = the English share of the width in each section (pesukim, רש״י, Nach)
 function sheetRows(S, fr) {

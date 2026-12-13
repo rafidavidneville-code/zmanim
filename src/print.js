@@ -123,13 +123,14 @@ function dvParas(d) {
 }
 const sup = n => `<sup>${n}</sup>`;
 const shabbatTitle = S => S.al && S.al.parts.length ? 'שבת פרשת ' + S.al.parts.map(p => p.he).join('־') : 'שבת';
-/* The look is the Tanach Reader's sheets in their eco print: black only, no shading or boxes — the title over a double
-   rule, headings centred between lines, each passage under a reference line (an outlined badge, the place in Hebrew,
-   the English reference) with a rule beneath, pesukim set apart by dotted lines with their numbers in rings, רש״י in
-   Rashi script with its badge, a dvar Torah under a rule with its byline over a dotted line. */
+/* The look is the Tanach Reader's sheets in their eco print: black only, no shading, boxes or bubbles — the title over a
+   double rule, headings centred between lines, each passage under a reference line (an underlined label and a colon,
+   the place in Hebrew, the English reference) with a rule beneath, pesukim set apart by dotted lines with their
+   numbers in bold, רש״י in Rashi script under its underlined label, a dvar Torah under a rule with its byline over a dotted line. */
 const sheetHead = S => `<div class="phead"><bdi class="pt" dir="rtl" lang="he">${esc(shabbatTitle(S))}</bdi><div class="pd">${gDate(S.rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · <bdi dir="rtl" lang="he">${esc(hebFull(S.rd))}</bdi></div><div class="prule"></div></div>`;
-const ring = n => `<span class="pnum">${n}</span>`;
-const badge = t => `<span class="pbadge">${t}</span>`;
+// no bubbles: a pasuk's number is plain bold; a label is underlined and followed by a colon
+const ring = n => `<b class="pnum">${n}</b>`;
+const badge = t => `<span class="pbadge"><span class="pbu">${t}</span>:</span>`;
 const cardHtml = c => `<div class="pcard"><div class="pen">${cardEn(c.en)}</div><div class="phe" dir="rtl" lang="he">${esc(c.he)}</div></div>`;
 // the sheet as rows, top to bottom; fr = the English share of the width in each section (pesukim, רש״י, Nach)
 function sheetRows(S, fr) {
