@@ -71,7 +71,7 @@ function nachLabel(chs, he) {
 let TICKS = lsGet('zmanim.ticks', {}) || {};
 function saveTicks(note = true) {
   const cut = isoOf(todayRd() - 400); for (const d in TICKS) if (d < cut) delete TICKS[d];
-  lsSet('zmanim.ticks', TICKS); if (note) acctNote();
+  lsSet('zmanim.ticks', TICKS); if (note) { ticksPushSoon(); acctNote(); }
 }
 function mergeTicks(a, b) {
   const out = JSON.parse(JSON.stringify(a || {}));

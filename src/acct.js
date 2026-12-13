@@ -174,6 +174,18 @@ function applyRemoteSettings(d) {
 }
 // what came in from another device: show it
 function cloudTookIn() { if (typeof rerender === 'function') rerender(); }
+// A tick made here goes to the account at once (only the ticks: quick), for the widgets and your other devices; the
+// full sync follows as usual
+let ticksPushT = 0;
+function ticksPushSoon() { if (!ACCT.main) return; clearTimeout(ticksPushT); ticksPushT = setTimeout(ticksPush, 200); }
+async function ticksPush() {
+  if (!ACCT.main || ZA.uid !== ACCT.main.uid) return;
+  try {
+    const j = await fsReq(docUrl('ticks')), rm = j && j.fields && j.fields.json ? JSON.parse(j.fields.json.stringValue) : null;
+    const merged = mergeTicks(TICKS, rm && rm.data);
+    if (!rm || JSON.stringify(merged) !== JSON.stringify(rm.data)) await cloudPush('ticks', { data: merged, t: Date.now() });
+  } catch (e) {}   // (the full sync tries again)
+}
 // Ticks made elsewhere (on a widget, or on another device) come in within 20 seconds while this page is open, and at
 // once on coming back to it: only the ticks are read, which is quick. Not while you're typing or a panel is open.
 async function ticksPoll() {

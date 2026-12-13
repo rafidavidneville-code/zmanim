@@ -127,20 +127,46 @@ object Store {
                 throw e
             }
         }
-        val ticks = getJsonDoc(c, "ticks")
         val ed = prefs(c).edit().putLong("at", System.currentTimeMillis())
         if (w != null) ed.putString("widget", w)
-        if (ticks != null) ed.putString("ticks", ticks)
         ed.apply()
+        refreshTicks(c)
         checkUpdate(c)
     }
 
-    // A newer build of this app on GitHub? (checked twice a day; Android lets an app only offer an update, which you
+    /** Reads only the ticks (a small document): every minute while the phone is in use, so a tick made in the app or on
+     *  the iPad shows here within a minute or two. A tick made here that the account hasn't got yet (made offline) is
+     *  kept, and sent again. Returns whether the ticks here changed. */
+    @Synchronized
+    fun refreshTicks(c: Context): Boolean {
+        if (!signedIn(c)) return false
+        val remote = getJsonDoc(c, "ticks") ?: return false
+        val theirs = try { JSONObject(remote) } catch (e: Exception) { return false }
+        val before = prefs(c).getString("ticks", null)
+        val out = JSONObject(theirs.toString())
+        val od = out.optJSONObject("data") ?: JSONObject().also { out.put("data", it) }
+        val unsent = mutableListOf<Pair<String, String>>()
+        val md = ticks(c).optJSONObject("data")
+        if (md != null) for (iso in md.keys()) {
+            val day = md.optJSONObject(iso) ?: continue
+            for (k in day.keys()) {
+                val a = day.optJSONArray(k) ?: continue
+                val d2 = od.optJSONObject(iso) ?: JSONObject().also { od.put(iso, it) }
+                val b = d2.optJSONArray(k)
+                if (b == null || a.optLong(1) > b.optLong(1)) { d2.put(k, a); unsent.add(Pair(iso, k)) }
+            }
+        }
+        prefs(c).edit().putString("ticks", out.toString()).putLong("ticksAt", System.currentTimeMillis()).apply()
+        for ((iso, k) in unsent) try { pushTick(c, iso, k) } catch (e: Exception) { /* next time */ }
+        return before == null || JSONObject(before).optJSONObject("data")?.toString() != od.toString()
+    }
+
+    // A newer build of this app on GitHub? (checked every 3 hours; Android lets an app only offer an update, which you
     // then install with a tap)
     const val APK = "https://github.com/rafidavidneville-code/zmanim/releases/latest/download/zmanim-widgets.apk"
     fun checkUpdate(c: Context) {
         val p = prefs(c)
-        if (System.currentTimeMillis() - p.getLong("updAt", 0) < 12 * 3600 * 1000L) return
+        if (System.currentTimeMillis() - p.getLong("updAt", 0) < 3 * 3600 * 1000L) return
         p.edit().putLong("updAt", System.currentTimeMillis()).apply()
         try {
             val tag = JSONObject(call("GET", "https://api.github.com/repos/rafidavidneville-code/zmanim/releases/latest")).optString("tag_name")

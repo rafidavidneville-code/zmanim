@@ -109,14 +109,9 @@ abstract class BaseWidget : AppWidgetProvider() {
 
     override fun onReceive(c: Context, i: Intent) {
         super.onReceive(c, i)
-        if (i.action == ACTION_REFRESH) {   // every few minutes while the phone is in use: the sun and the next זמן move on,
-            Widgets.updateAll(c)              // and ticks made in the app or on the iPad come in
-            Widgets.schedule(c)
-            if (!Store.signedIn(c) || System.currentTimeMillis() - Store.lastRefresh(c) < 2 * 60 * 1000L) return
-            val p = goAsync()
-            thread {
-                try { Store.refresh(c); Widgets.updateAll(c) } catch (e: Exception) { /* keep what we have */ } finally { p.finish() }
-            }
+        if (i.action == ACTION_REFRESH) {   // every minute while the phone is in use: ticks made in the app or on the iPad
+            Widgets.schedule(c)               // come in; every few minutes the sun and the next זמן move on
+            Widgets.tick(c, goAsync())
             return
         }
         if (i.action != ACTION_TICK) return
@@ -134,6 +129,15 @@ abstract class BaseWidget : AppWidgetProvider() {
                 p.finish()
             }
         }
+    }
+}
+
+/** After the phone restarts or this app is updated, Android has cleared the alarm: set it again and catch up. */
+class Restart : android.content.BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        Widgets.schedule(c)
+        Store.prefs(c).edit().putLong("drawnAt", 0).apply()
+        Widgets.tick(c, goAsync())
     }
 }
 
@@ -202,15 +206,29 @@ object Widgets {
 
     private fun providers(): List<BaseWidget> = listOf(ZmanimWidget(), CalendarWidget(), MonthWidget(), LimudWidget(), SunWidget())
 
-    // Every 3 minutes while any widget is on the home screen: redraw, and bring in what changed in the account. The alarm
-    // doesn't wake the phone: while it sleeps, it waits, and goes off when the phone is next used.
+    // Every minute or so, while the phone is in use: read the account's ticks (and, every 10 minutes, everything), and
+    // redraw when something changed or 3 minutes have passed. Done in the background; then the broadcast is finished.
+    fun tick(c: Context, p: android.content.BroadcastReceiver.PendingResult) {
+        thread {
+            try {
+                val prefs = Store.prefs(c)
+                var changed = false
+                if (Store.signedIn(c)) changed = try { if (Store.stale(c)) { Store.refresh(c); true } else Store.refreshTicks(c) } catch (e: Exception) { false }
+                val now = System.currentTimeMillis()
+                if (changed || now - prefs.getLong("drawnAt", 0) >= 3 * 60 * 1000L) { updateAll(c); prefs.edit().putLong("drawnAt", now).apply() }
+            } finally { p.finish() }
+        }
+    }
+
+    // The alarm for that: one at a time, set again each time. It doesn't wake the phone: while the phone sleeps it waits,
+    // and goes off when the phone is next used.
     fun schedule(c: Context) {
         val am = c.getSystemService(AlarmManager::class.java) ?: return
         val pi = PendingIntent.getBroadcast(c, 7, Intent(c, ZmanimWidget::class.java).setAction(ACTION_REFRESH),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val m = AppWidgetManager.getInstance(c)
         if (providers().any { m.getAppWidgetIds(ComponentName(c, it.javaClass)).isNotEmpty() }) {
-            am.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 3 * 60 * 1000L, pi)
+            am.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 60 * 1000L, pi)
         } else {
             am.cancel(pi)
         }
