@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.content.res.Resources
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -294,12 +295,17 @@ object Widgets {
         return 2 * pad + maxOf(m.lineH(ts, true), (if (twoLines) 2 else 1) * m.lineH(ss, false))
     }
 
-    private fun footH(m: Meas) = m.lineH(11f, false) + 11f
+    // the margin under the last row (dp), comfortably clear of the widget's rounded edge; the footer line, when there is
+    // one, sits in it
+    private const val BOT = 14f
+    private fun footH(m: Meas) = m.lineH(11f, false) + 2f
 
     private fun foot(v: RemoteViews, text: String) {
         if (text.isEmpty()) return
         v.setTextViewText(R.id.foot, text)
         v.setViewVisibility(R.id.foot, View.VISIBLE)
+        val px = { dp: Float -> (dp * Resources.getSystem().displayMetrics.density).toInt() }
+        v.setViewPadding(R.id.list, px(10f), px(4f), px(10f), px(2f))
     }
 
     // nothing to show yet: say why, and open this app on a tap
@@ -379,7 +385,7 @@ object Widgets {
             when0 = "Tomorrow"
         }
         val hd = header(v, m, w, h, "זמנים", when0, day.optString("hdm"))
-        val avail = h - hd - 4f - 6f
+        val avail = h - hd - 4f - BOT - 2f
         val levels = listOf(Lz(15f, 11f, 21f, 4f), Lz(14f, 10f, 18f, 3f), Lz(14f, 0f, 18f, 3f), Lz(12.5f, 0f, 15.5f, 2f), Lz(11.5f, 0f, 14f, 1.5f)) +
             (if (everything) listOf(Lz(11f, 0f, 13f, 1f), Lz(10.5f, 0f, 12.5f, 0.5f)) else emptyList())
         fun rowH(l: Lz) = 2 * l.pad + maxOf(m.lineH(l.name, true) + (if (l.op > 0) m.lineH(l.op, false) + 1f else 0f), m.lineH(l.time, true)) + 1f
@@ -514,7 +520,7 @@ object Widgets {
         rows.add(listOf("כניסת שבת · שקיעה", "שקיעה", "Shabbat begins at sunset", s.optString("ss")))
         s.optJSONArray("end")?.let { val nm = it.optString(2).ifEmpty { "מוצאי שבת" }; rows.add(listOf(nm, nm, "Shabbat ends · " + s.optString("sd") + " · " + it.optString(1), it.optString(0))) }
         s.optJSONArray("after")?.let { rows.add(listOf("הדלקת נרות · יום טוב", "נרות יום טוב", "יום טוב candles · " + s.optString("sd"), it.optString(0))) }
-        val avail = h - hd - 4f - 8f
+        val avail = h - hd - 4f - BOT - 2f
         val titleSp = if (small) 13f else 15f
         val titleH = m.lineH(titleSp, true) + 8f
         val rowH = (avail - titleH) / rows.size
@@ -578,7 +584,7 @@ object Widgets {
         val mute = c.getColor(R.color.mute)
         val blue = c.getColor(R.color.blue)
         val white = c.getColor(R.color.onBlue)
-        val avail = h - hd - 4f - 6f
+        val avail = h - hd - 4f - BOT - 2f
         val cellW = (w - 20f) / 7f - 2f
         val hdrSp = if (cellW < 34f) 9f else 10f
         val hdrH = m.lineH(hdrSp, false) + 4f
@@ -666,10 +672,10 @@ object Widgets {
         var done = 0
         for (j in 0 until n) if (Store.ticked(c, iso, items.optJSONArray(j)?.optString(0) ?: "")) done++
         val hd = header(v, m, w, h, "לימוד יומי", (if (done == n && n > 0) "כל הכבוד! " else "") + "$done of $n done", day.optString("hdm"))
-        val avail = h - hd - 4f - 6f
+        val avail = h - hd - 4f - BOT - 2f
         // the whole list, in one column: big cards with two lines; one-line cards; plain rows; plain rows without what to
         // learn, down to 11sp
-        val levels = listOf(Ll(true, true, 15f, 12f, 7f, 5f), Ll(true, false, 14f, 11f, 4f, 4f), Ll(false, false, 13f, 10.5f, 2f, 2f), Ll(false, false, 12f, 0f, 1f, 1f), Ll(false, false, 11f, 0f, 0.5f, 0.5f))
+        val levels = listOf(Ll(true, true, 15f, 12f, 7f, 5f), Ll(true, true, 15f, 12f, 5f, 5f), Ll(true, true, 14f, 11f, 4f, 5f), Ll(true, false, 14f, 11f, 4f, 4f), Ll(false, false, 13f, 10.5f, 2f, 2f), Ll(false, false, 12f, 0f, 1f, 1f), Ll(false, false, 11f, 0f, 0.5f, 0.5f))
         fun colW(cols: Int) = (w - 20f - 8f * (cols - 1)) / cols
         // a name too long for its line, even a little smaller, takes two lines (and then nothing beside it)
         fun twoLines(l: Ll, cw: Float, j: Int): Boolean {
@@ -710,6 +716,9 @@ object Widgets {
             shownN = n
             while (shownN > 1 && tallest(l, cols, shownN) > room) shownN--
         }
+        // the room to spare goes into the items (a little more padding each, up to 8dp a side), so they don't end up far
+        // apart; what's left after that goes between them
+        val extra = maxOf(0f, minOf(8f, (avail - (if (shownN < n) m.lineH(12f, false) + 6f else 0f) - tallest(l, cols, shownN)) / maxOf(1, shownN) / 2f * 0.8f))
         val rows = mutableListOf<RemoteViews>()
         for (j in 0 until shownN) {
             val item = items.optJSONArray(j) ?: continue
@@ -722,9 +731,10 @@ object Widgets {
             val textW = cw - 20f - box - 10f
             if (!l.card) {
                 r.setInt(R.id.row, "setBackgroundResource", 0)
-                r.setViewPadding(R.id.row, m.px(4f), m.px(l.pad), m.px(4f), m.px(l.pad))
-            } else if (!l.big) {
-                r.setViewPadding(R.id.row, m.px(8f), m.px(l.pad), m.px(8f), m.px(l.pad))
+                r.setViewPadding(R.id.row, m.px(4f), m.px(l.pad + extra), m.px(4f), m.px(l.pad + extra))
+            } else {
+                val side = if (l.big) 10f else 8f
+                r.setViewPadding(R.id.row, m.px(side), m.px(l.pad + extra), m.px(side), m.px(l.pad + extra))
             }
             val two = twoLines(l, cw, j)
             val ns = if (two) l.name else m.fit(name, l.name, l.name * 0.82f, true, if (l.big) textW else textW * 0.62f)
@@ -988,7 +998,7 @@ object Widgets {
             if (full && chosen == null) styled(sp, (if (twoLines) "\n" else " · ") + (if (tomorrow) "tomorrow" else "in " + dur(nx.optLong(3) - now)), mute)
             return sp
         }
-        val avail = h - hd - 4f - 8f
+        val avail = h - hd - 4f - BOT - 2f
         val cw = w - 20f
         val wide = w >= 250f && (h < 200f || w >= 450f)
         val row = RemoteViews(c.packageName, if (wide) R.layout.row_sun_side else R.layout.row_sun)

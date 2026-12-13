@@ -49,7 +49,8 @@
         android:orientation="vertical"
         android:paddingLeft="10dp"
         android:paddingTop="4dp"
-        android:paddingRight="10dp" />
+        android:paddingRight="10dp"
+        android:paddingBottom="14dp" />
     <TextView
         android:includeFontPadding="false"
         android:id="@+id/foot"
@@ -60,7 +61,7 @@
         android:paddingLeft="16dp"
         android:paddingTop="2dp"
         android:paddingRight="16dp"
-        android:paddingBottom="9dp"
+        android:paddingBottom="12dp"
         android:textAlignment="viewStart"
         android:textColor="@color/mute"
         android:textSize="11sp" />
