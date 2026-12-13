@@ -11,9 +11,11 @@
 //      Medium), Zmanim – month (the month as a calendar: Medium or larger), Zmanim – לימוד יומי (the whole checklist:
 //      Medium or larger) or Zmanim – sun (the sun chart: any size). A widget in a size too small for all of it says so.
 //   After that, nothing more to do: the scripts keep themselves up to date from the site.
-// Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it.
+// Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it (iPadOS
+// opens Scriptable for a moment to do it). To tick right on the home screen, use Apple's Reminders widget: running this
+// script keeps each day's לימוד יומי as a Reminders list of that name, and ticks go both ways.
 
-const VERSION = 20261215;   // the site's copy is fetched now and then; a newer one is saved over this script
+const VERSION = 20261216;   // the site's copy is fetched now and then; a newer one is saved over this script
 
 const KEY = 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', PROJECT = 'accounts-for-ai-websites';
 const SITE = 'https://rafidavidneville-code.github.io/zmanim/';
@@ -545,26 +547,74 @@ function syncSiblings() {
   } catch (e) {}
 }
 
+/* ---------- ticking on the home screen: the checklist as a Reminders list ---------- */
+// A Scriptable widget can't be ticked in place (iPadOS opens Scriptable for any tap), but Apple's Reminders widget can.
+// So today's לימוד יומי is kept as the Reminders list "לימוד יומי" — one reminder an item, due today — and whenever one
+// of these scripts runs, a tick in Reminders goes to your account (the checklist, the other widgets, Android) and a
+// tick made anywhere else shows in Reminders. Yesterday's reminders are cleared away.
+const RLIST = 'לימוד יומי';
+async function remindersList(create) {
+  try { return await Calendar.forRemindersByTitle(RLIST); }
+  catch (e) { return create ? await Calendar.createForReminders(RLIST) : null; }
+}
+async function syncReminders(a, c, create) {
+  try {
+    const d = c.widget && c.widget.data; if (!a || !d || !d.days) return 0;
+    const iso = todayIso(d.tz), day = d.days.find(x => x.iso === iso); if (!day || !day.limud) return 0;
+    const cal = await remindersList(create); if (!cal) return 0;
+    const lfm = FileManager.local(), sp = lfm.joinPath(lfm.documentsDirectory(), 'zmanim-reminders.json');
+    let st = {}; try { st = JSON.parse(lfm.readString(sp)) || {}; } catch (e) {}
+    if (st.iso !== iso) st = { iso, k: {} };   // what Reminders and the account last agreed on, item by item
+    const ticks = (c.ticks && c.ticks.data && c.ticks.data[iso]) || {};
+    const all = [...await Reminder.allIncomplete([cal]), ...await Reminder.allCompleted([cal])];
+    const mark = r => { const m = /zmanim:(\d{4}-\d\d-\d\d):(\S+)/.exec(r.notes || ''); return m ? { iso: m[1], k: m[2] } : null; };
+    const push = [];
+    for (const it of day.limud) {
+      const k = it[0], inAcct = !!(ticks[k] && ticks[k][0]);
+      const r = all.find(x => { const m = mark(x); return m && m.iso === iso && m.k === k; });
+      if (!r) {
+        const n = new Reminder(); n.calendar = cal; n.title = it[1] + (it[2] ? ' — ' + it[2] : '');
+        n.notes = (it[3] ? 'To-do. ' : '') + 'From זמנים · לימוד יומי\nzmanim:' + iso + ':' + k;
+        n.dueDate = new Date(iso + 'T12:00:00'); n.dueDateIncludesTime = false; n.isCompleted = inAcct; n.save();
+        st.k[k] = inAcct; continue;
+      }
+      const inRem = !!r.isCompleted;
+      if (st.k[k] !== undefined && inRem !== st.k[k]) { if (inRem !== inAcct) push.push(k); st.k[k] = inRem; }   // ticked in Reminders
+      else if (inRem !== inAcct) { r.isCompleted = inAcct; r.save(); st.k[k] = inAcct; }                            // ticked elsewhere
+      else st.k[k] = inRem;
+    }
+    // yesterday's, and any whose item has gone (a to-do deleted), are taken away
+    for (const r of all) { const m = mark(r); if (m && (m.iso !== iso || !day.limud.some(it => it[0] === m.k))) r.remove(); }
+    lfm.writeString(sp, JSON.stringify(st));
+    for (const k of push) await toggleTick(a, iso, k);   // (each differs from the account, so flipping it makes them agree)
+    if (push.length) { const t = await getDoc(a, 'ticks'); if (t) { c.ticks = t; try { fm.writeString(CACHE, JSON.stringify(c)); } catch (e) {} } }
+    return 1;
+  } catch (e) { return 0; }
+}
+
 /* ---------- running ---------- */
 let acct = loadAcct();
 const q = args.queryParameters || {};
 if (q.tick && q.iso && acct) {                       // a tap on an item of the לימוד יומי widget
-  try { const v = await toggleTick(acct, q.iso, q.tick); await load(acct); const n = new Notification(); n.title = v ? '✓ Ticked' : 'Unticked'; n.body = 'לימוד יומי'; await n.schedule(); }
+  try { const v = await toggleTick(acct, q.iso, q.tick); await syncReminders(acct, await load(acct), false); const n = new Notification(); n.title = v ? '✓ Ticked' : 'Unticked'; n.body = 'לימוד יומי'; await n.schedule(); }
   catch (e) { const a = new Alert(); a.title = 'Couldn’t tick it'; a.message = e.message; await a.presentAlert(); }
   Script.complete();
 } else if (config.runsInWidget) {
   await selfUpdate(); makeCopies(); syncSiblings();
   const kind = kindOf(args.widgetParameter, Script.name());
-  Script.setWidget(acct ? build(kind, config.widgetFamily, await load(acct)) : messageWidget('Open Scriptable and run this script to sign in.'));
+  const c = acct ? await load(acct) : null;
+  if (c) await syncReminders(acct, c, false);   // (only once Reminders has been allowed and the list made, in the app)
+  Script.setWidget(c ? build(kind, config.widgetFamily, c) : messageWidget('Open Scriptable and run this script to sign in.'));
   Script.complete();
 } else {                                             // run in the app: sign in, or try the widgets
   const updated = await selfUpdate(), made = makeCopies(); syncSiblings();
   if (!acct) { try { acct = await signIn(); } catch (e) { const a = new Alert(); a.title = 'Couldn’t sign in'; a.message = /INVALID|EMAIL_NOT_FOUND/.test(e.message) ? 'That email and password don’t match.' : e.message; await a.presentAlert(); } }
   if (acct) {
-    const c = await load(acct), a = new Alert();
+    const c = await load(acct), rem = await syncReminders(acct, c, true), a = new Alert();
     a.title = 'זמנים widgets';
     a.message = `Signed in as ${acct.email}.` + (c.widget ? ` The widgets have ${c.widget.data.days.length} days, for ${c.widget.data.place}.` : ' Nothing for the widgets in your account yet: open the זמנים app on this device while signed in.') + (c.err ? ' (' + c.err + ')' : '') + (updated ? ' This script has just updated itself to the newest version: it takes effect the next time it runs.' : '')
-      + (made.length ? `\n\nMade a script for each widget: ${made.join(', ')}. When you edit a widget, pick one of them as its Script.` : '');
+      + (made.length ? `\n\nMade a script for each widget: ${made.join(', ')}. When you edit a widget, pick one of them as its Script.` : '')
+      + (rem ? `\n\nTo tick לימוד יומי right on your home screen, add Apple's Reminders widget and choose the list “${RLIST}”: it's kept in step with your checklist.` : '\n\nTo tick לימוד יומי right on your home screen, allow Reminders for Scriptable (Settings → Scriptable) and run this again.');
     ['Preview זמנים', 'Preview שבת', 'Preview the month', 'Preview לימוד יומי', 'Preview the sun'].forEach(x => a.addAction(x));
     a.addDestructiveAction('Sign out'); a.addCancelAction('Done');
     const i = await a.presentAlert();
