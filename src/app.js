@@ -559,7 +559,6 @@ function renderCal() {
   $('#v-calendar').innerHTML = `
   <div class="calhead"><h2>${title}<span class="sub"><bdi class="he">${sub}</bdi></span></h2>
     <button class="btn" data-mon="-1" aria-label="Previous month">←</button><button class="btn" data-mon="0">This month</button><button class="btn" data-mon="1" aria-label="Next month">→</button><button class="btn pri" data-evnew="${selRd}">＋ Event</button><button class="btn" data-evnew="${selRd}" data-evtodo>＋ To-do</button></div>
-  ${upcomingHtml()}
   <div class="toggles" aria-label="Show in each day">${tgl.map(([k, l]) => `<label class="tg"><input type="checkbox" data-cal="${k}" ${P.cal[k] ? 'checked' : ''}>${txt(l)}</label>`).join('')}</div>
   <div class="grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', txt('שבת')].map(d => `<div class="dh">${d}</div>`).join('')}${cells}</div>
   <ul class="agenda">${ag}</ul>

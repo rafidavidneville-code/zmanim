@@ -343,7 +343,6 @@ section.block{margin-top:40px}
 .pdt-li{padding-inline-start:3mm;text-indent:-3mm}.pdt-q{padding-inline:3mm 0;border-inline-start:1.5pt solid #000;font-style:italic}
 .pcard{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;padding:.5mm 0;border-bottom:.5pt dotted #000;font-size:var(--pc);line-height:1.22}
 .pcard .pen{flex:1 1 auto;min-width:0}.pcard .phe{flex:0 1 auto;max-width:56%;font-size:1.04em;line-height:1.28}
-.pmeta{font-size:.82em;font-style:italic;white-space:nowrap}
 .pfoot{margin-top:auto;height:4mm;flex:0 0 4mm;display:flex;justify-content:space-between;align-items:flex-end;font:italic 7.5pt/1 "EB Garamond",Georgia,serif;color:#000}
 .pfoot bdi{font-family:"Noto Serif Hebrew",serif}
 @page{size:A4;margin:8mm}
@@ -2542,7 +2541,6 @@ function renderCal() {
   $('#v-calendar').innerHTML = `
   <div class="calhead"><h2>${title}<span class="sub"><bdi class="he">${sub}</bdi></span></h2>
     <button class="btn" data-mon="-1" aria-label="Previous month">←</button><button class="btn" data-mon="0">This month</button><button class="btn" data-mon="1" aria-label="Next month">→</button><button class="btn pri" data-evnew="${selRd}">＋ Event</button><button class="btn" data-evnew="${selRd}" data-evtodo>＋ To-do</button></div>
-  ${upcomingHtml()}
   <div class="toggles" aria-label="Show in each day">${tgl.map(([k, l]) => `<label class="tg"><input type="checkbox" data-cal="${k}" ${P.cal[k] ? 'checked' : ''}>${txt(l)}</label>`).join('')}</div>
   <div class="grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', txt('שבת')].map(d => `<div class="dh">${d}</div>`).join('')}${cells}</div>
   <ul class="agenda">${ag}</ul>
@@ -3631,11 +3629,16 @@ function cardsInfo(rd) {
   const auto = !!(t && t.ready === 0 && t.studied > 0);
   return { today, t, dueN: VA.dueN, newLeft: VA.newLeft, auto, list: today ? VA.due.slice(0, 40).filter(([id]) => VA.text[id]).map(([id]) => VA.text[id]) : [] };
 }
-// the week's cards, most in need of revision first: the hardest last rating, then the most often rated
+// a verb card's English without the Verb Atlas's "(language; tense; person)" at the end
+const cardStem = en => String(en).replace(/\s*\([^;()]+; [^;()]+; [^;]+\)$/, '').trim();   // the person can be "third person plural (common)"
+// the week's cards, most in need of revision first: the hardest last rating, then the most often rated. A card that
+// says the same as one already on the list (the same Hebrew and English, e.g. the same form in two decks) is left out.
 function weekCards(iso) {
   if (!VA) return [];
-  const w = VA.week[weekSunday(new Date(Date.parse(iso + 'T12:00:00')))] || [];
-  return w.filter(x => VA.text[x[0]]).sort((a, b) => a[2] - b[2] || b[3] - a[3] || a[1] - b[1]).map(x => ({ id: x[0], en: VA.text[x[0]][0], he: VA.text[x[0]][1], r: x[2] }));
+  const w = VA.week[weekSunday(new Date(Date.parse(iso + 'T12:00:00')))] || [], seen = new Set();
+  return w.filter(x => VA.text[x[0]]).sort((a, b) => a[2] - b[2] || b[3] - a[3] || a[1] - b[1])
+    .map(x => ({ id: x[0], en: VA.text[x[0]][0], he: VA.text[x[0]][1], r: x[2] }))
+    .filter(c => { const k = c.he.trim() + '\t' + cardStem(c.en).toLowerCase(); return !seen.has(k) && seen.add(k); });
 }
 
 /* ----- the checklist for a day ----- */
@@ -3796,14 +3799,9 @@ function cleanHtml(h) {
   const walk = n => [...n.childNodes].map(c => c.nodeType === 3 ? esc(c.textContent) : c.nodeType === 1 ? (/^(B|STRONG)$/.test(c.tagName) ? '<b>' + walk(c) + '</b>' : c.tagName === 'I' ? '<i>' + walk(c) + '</i>' : walk(c)) : '').join('');
   return walk(d).replace(/\s+/g, ' ').trim();
 }
-// the Verb Atlas's verb cards end in "(Biblical Hebrew; Perfect; third person masculine singular)": shortened for print
-const LANG_AB = { 'Biblical Hebrew': 'BH', 'Talmudic Aramaic': 'Aram.', 'Mishnaic Hebrew': 'MH', 'Modern Hebrew': 'Mod.' };
-const PERSON_AB = p => { const m = p.match(/^(first|second|third) person (masculine|feminine|common)? ?(singular|plural)$/); return m ? ({ first: 1, second: 2, third: 3 })[m[1]] + (m[2] ? m[2][0] : 'c') + m[3][0] : p; };
-function cardEn(en) {
-  const m = String(en).match(/^(.*) \(([^;()]+); ([^;()]+); ([^;()]+)\)$/);
-  if (!m || !LANG_AB[m[2]]) return esc(en);
-  return `${esc(m[1])} <span class="pmeta">${esc(LANG_AB[m[2]])} · ${esc(m[3].toLowerCase())} · ${esc(PERSON_AB(m[4]))}</span>`;
-}
+// on the sheet a card is just its English and its Hebrew: the Verb Atlas's "(Biblical Hebrew; Perfect; third person
+// masculine singular)" is left off, as the English ("he wrote") already says the tense and the person
+const cardEn = en => esc(cardStem(en));
 const PAPER = { a4: [210, 297], letter: [215.9, 279.4] }, PM = 8, FOOT = 4.6;   // mm: paper, margins, footer
 const MM = 96 / 25.4;
 const SIZES = [11, 10.5, 10, 9.5, 9];   // pt, for the pesukim; רש״י is set at 86% of it and the flashcards at 88%

@@ -27,14 +27,9 @@ function cleanHtml(h) {
   const walk = n => [...n.childNodes].map(c => c.nodeType === 3 ? esc(c.textContent) : c.nodeType === 1 ? (/^(B|STRONG)$/.test(c.tagName) ? '<b>' + walk(c) + '</b>' : c.tagName === 'I' ? '<i>' + walk(c) + '</i>' : walk(c)) : '').join('');
   return walk(d).replace(/\s+/g, ' ').trim();
 }
-// the Verb Atlas's verb cards end in "(Biblical Hebrew; Perfect; third person masculine singular)": shortened for print
-const LANG_AB = { 'Biblical Hebrew': 'BH', 'Talmudic Aramaic': 'Aram.', 'Mishnaic Hebrew': 'MH', 'Modern Hebrew': 'Mod.' };
-const PERSON_AB = p => { const m = p.match(/^(first|second|third) person (masculine|feminine|common)? ?(singular|plural)$/); return m ? ({ first: 1, second: 2, third: 3 })[m[1]] + (m[2] ? m[2][0] : 'c') + m[3][0] : p; };
-function cardEn(en) {
-  const m = String(en).match(/^(.*) \(([^;()]+); ([^;()]+); ([^;()]+)\)$/);
-  if (!m || !LANG_AB[m[2]]) return esc(en);
-  return `${esc(m[1])} <span class="pmeta">${esc(LANG_AB[m[2]])} · ${esc(m[3].toLowerCase())} · ${esc(PERSON_AB(m[4]))}</span>`;
-}
+// on the sheet a card is just its English and its Hebrew: the Verb Atlas's "(Biblical Hebrew; Perfect; third person
+// masculine singular)" is left off, as the English ("he wrote") already says the tense and the person
+const cardEn = en => esc(cardStem(en));
 const PAPER = { a4: [210, 297], letter: [215.9, 279.4] }, PM = 8, FOOT = 4.6;   // mm: paper, margins, footer
 const MM = 96 / 25.4;
 const SIZES = [11, 10.5, 10, 9.5, 9];   // pt, for the pesukim; רש״י is set at 86% of it and the flashcards at 88%

@@ -90,11 +90,16 @@ function cardsInfo(rd) {
   const auto = !!(t && t.ready === 0 && t.studied > 0);
   return { today, t, dueN: VA.dueN, newLeft: VA.newLeft, auto, list: today ? VA.due.slice(0, 40).filter(([id]) => VA.text[id]).map(([id]) => VA.text[id]) : [] };
 }
-// the week's cards, most in need of revision first: the hardest last rating, then the most often rated
+// a verb card's English without the Verb Atlas's "(language; tense; person)" at the end
+const cardStem = en => String(en).replace(/\s*\([^;()]+; [^;()]+; [^;]+\)$/, '').trim();   // the person can be "third person plural (common)"
+// the week's cards, most in need of revision first: the hardest last rating, then the most often rated. A card that
+// says the same as one already on the list (the same Hebrew and English, e.g. the same form in two decks) is left out.
 function weekCards(iso) {
   if (!VA) return [];
-  const w = VA.week[weekSunday(new Date(Date.parse(iso + 'T12:00:00')))] || [];
-  return w.filter(x => VA.text[x[0]]).sort((a, b) => a[2] - b[2] || b[3] - a[3] || a[1] - b[1]).map(x => ({ id: x[0], en: VA.text[x[0]][0], he: VA.text[x[0]][1], r: x[2] }));
+  const w = VA.week[weekSunday(new Date(Date.parse(iso + 'T12:00:00')))] || [], seen = new Set();
+  return w.filter(x => VA.text[x[0]]).sort((a, b) => a[2] - b[2] || b[3] - a[3] || a[1] - b[1])
+    .map(x => ({ id: x[0], en: VA.text[x[0]][0], he: VA.text[x[0]][1], r: x[2] }))
+    .filter(c => { const k = c.he.trim() + '\t' + cardStem(c.en).toLowerCase(); return !seen.has(k) && seen.add(k); });
 }
 
 /* ----- the checklist for a day ----- */
