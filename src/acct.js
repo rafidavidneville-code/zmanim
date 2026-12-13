@@ -223,6 +223,8 @@ async function vaPull() {
 /* ----- the account pop-up ----- */
 const zToast = msg => { let t = $('#ztoast'); if (!t) { t = document.createElement('div'); t.id = 'ztoast'; t.className = 'ztoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); };
 let acctMode = 'in', acctMsg = '', acctNoteMsg = '';
+// the way to the widgets page, from the account panel whether signed in or not
+const acctWidgets = () => `<div class="awid"><div><b>Home-screen widgets</b><span class="small mute">Today’s ${txt('זמנים')}, this week’s ${txt('שבת')} times, the month, ${txt('לימוד יומי')} and the sun chart, on an iPad, iPhone or Android phone</span></div><a class="btn" href="#widgets">Set up widgets →</a></div>`;
 function acctHtml() {
   if (!WEBSITE) return `<p>Accounts work on the website, where the site can reach your account.</p>
     <p><a class="btn pri" href="${SITE}zmanim/" target="_blank" rel="noopener">Open the Zmanim website →</a></p>
@@ -238,7 +240,8 @@ function acctHtml() {
         <button class="btn pri" type="submit">${up ? 'Create account' : 'Sign in'}</button>
         ${up ? '' : '<button type="button" class="linkbtn" id="aForgot">Forgot your password?</button>'}
       </form>
-      <p class="small mute">Signed in, your settings, the daily checklist’s ticks and your calendar events follow you to every device, and the checklist shows your Verb Atlas flashcards.</p>`;
+      <p class="small mute">Signed in, your settings, the daily checklist’s ticks and your calendar events follow you to every device, and the checklist shows your Verb Atlas flashcards.</p>
+      <hr class="ahr">${acctWidgets()}<p class="small mute">The widgets show what’s in your account, so sign in first.</p>`;
   }
   const st = acctState === 'syncing' ? 'Syncing…' : acctState === 'error' ? 'Couldn’t sync: ' + (ZA.err || '') + ' Will try again.' : SYNC.at ? '✓ Synced ' + ago(SYNC.at) : 'Not synced yet';
   const va = VA ? `<p><b>Verb Atlas flashcards</b> · read ${ago(VA.at)}</p><div class="arow"><button class="btn" id="vaRefresh">Refresh flashcards</button></div>`
@@ -246,8 +249,8 @@ function acctHtml() {
   return `<p><b>${esc(ACCT.main.email || 'Signed in')}</b></p><p class="small ${acctState === 'error' ? 'warn' : 'mute'}">${esc(st)}</p>
     <div class="arow"><button class="btn" id="aSync">Sync now</button><button class="btn" id="aOut">Sign out</button></div>
     <p class="small mute">This is the same account as the Tanach Reader and the Verb Atlas. Signing in or out here does the same on them, on this device.</p>
+    <hr class="ahr">${acctWidgets()}
     <hr class="ahr">${va}
-    <p class="small"><a href="#widgets" data-close>Widgets for your home screen →</a></p>
     <p class="small mute">Kept in your account: your settings (except your current location), the daily checklist’s ticks and your calendar events. Signing out keeps everything on this device.</p>`;
 }
 function openAcct() { acctMsg = ''; acctNoteMsg = ''; openSheet(`<div class="sh-h"><div><h2 id="sheetT">Your account</h2></div>${closeX}</div><div id="acctBody">${acctHtml()}</div>`); }
