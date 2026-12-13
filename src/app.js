@@ -396,9 +396,7 @@ function renderToday() {
   <div class="sky"><svg id="skysvg" tabindex="0" role="slider" aria-label="The sun through the day. Drag, or use the arrow keys; Page Up and Page Down jump between zmanim." aria-valuemin="0" aria-valuemax="1440"></svg></div>
   ${rowsHtml(rows, now, 'home')}
   ${now && !rows.some(r => r.t > now) ? '<p><button class="btn" data-day="1">Today’s זמנים have passed. See tomorrow →</button></p>' : ''}
-  <p class="hint">${txt('Tap any זמן for a short explanation. Drag across the sky to explore the day.')}</p>
-  ${eventsOn(rd).length ? `<section class="todayev"><h2>${rd === t ? 'Today' : gDate(rd, { weekday: 'long' })}</h2>${myEvList(rd)}</section>` : ''}
-  ${dailyCard(rd)}`;
+  <p class="hint">${txt('Tap any זמן for a short explanation. Drag across the sky to explore the day.')}</p>`;
   initSky(rd, now, rows);
 }
 
