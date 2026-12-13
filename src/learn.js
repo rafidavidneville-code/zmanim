@@ -205,7 +205,11 @@ function refreshDaily() {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.tick) { const it = dailyItems(rdOfIso(d.iso)).find(i => i.k === d.tick); setTick(d.iso, d.tick, !(it && it.done)); refreshDaily(); }
+  if (d.tick) {
+    const it = dailyItems(rdOfIso(d.iso)).find(i => i.k === d.tick); setTick(d.iso, d.tick, !(it && it.done)); refreshDaily();
+    // a to-do ticked on the calendar or the Today page: show it there too
+    if (b.classList.contains('evtick')) { if ($('#v-calendar') && $('#v-calendar').classList.contains('on')) renderCal(); else if ($('#v-today') && $('#v-today').classList.contains('on')) renderToday(); }
+  }
   else if (d.dstep != null) { dailyRd = d.dstep === '0' ? todayRd() : dailyRd + +d.dstep; renderDaily(); }
   else if (d.drd) { dailyRd = +d.drd; renderDaily(); }
   else if (b.id === 'acctBtn2') openAcct();

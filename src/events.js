@@ -75,7 +75,7 @@ const myEvLines = (rd, max = 3) => { const l = eventsOn(rd); return l.slice(0, m
 function myEvList(rd) {
   const l = eventsOn(rd);
   return `<div class="myevs"><div class="myevh"><h4>Your events and to-dos</h4><span class="arow"><button class="btn" data-evnew="${rd}">＋ Event</button><button class="btn" data-evnew="${rd}" data-evtodo>＋ To-do</button></span></div>
-    ${l.length ? '<ul>' + l.map(e => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${e.todo ? todoBox(e, rd) + 'To-do' : esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${evRepeats(e) ? `<span class="r" title="${esc(whenSummary(e))}">↻</span>` : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">Nothing planned.</p>'}</div>`;
+    ${l.length ? '<ul>' + l.map(e => `<li${e.todo ? ' class="evtodo-li"' : ''}>${e.todo ? tickBox(e, rd) : ''}<button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${e.todo ? 'To-do' : esc(evTime(e))}</span><span class="n">${txt(e.title)}</span>${evRepeats(e) ? `<span class="r" title="${esc(whenSummary(e))}">↻</span>` : ''}</button></li>`).join('') + '</ul>' : '<p class="small mute">Nothing planned.</p>'}</div>`;
 }
 // the next events from today, for the Today page and the calendar
 function upcoming(days = 14, max = 6) {
@@ -83,7 +83,12 @@ function upcoming(days = 14, max = 6) {
   for (let rd = t; rd < t + days && out.length < max; rd++) for (const e of eventsOn(rd)) if (out.length < max) out.push([rd, e]);
   return out;
 }
-const upcomingHtml = () => { const u = upcoming(); return u.length ? `<section class="upc"><h3>Coming up</h3><ul>${u.map(([rd, e]) => `<li><button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${rd === todayRd() ? 'Today' : gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(evTime(e))}</span><span class="n">${txt(e.title)}</span></button></li>`).join('')}</ul></section>` : ''; };
+const upcomingHtml = () => { const u = upcoming(); return u.length ? `<section class="upc"><h3>Coming up</h3><ul>${u.map(([rd, e]) => `<li${e.todo ? ' class="evtodo-li"' : ''}>${e.todo ? tickBox(e, rd) : ''}<button class="myevrow" data-evopen="${esc(e.id)}" data-evrd="${rd}"><span class="t">${rd === todayRd() ? 'Today' : gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' })} · ${e.todo ? 'To-do' : esc(evTime(e))}</span><span class="n">${txt(e.title)}</span></button></li>`).join('')}</ul></section>` : ''; };
+// a to-do's box, to tick it right here (the same tick as on the לימוד יומי checklist for that day)
+function tickBox(e, rd) {
+  const iso = isoOf(rd), on = ticked(iso, 'todo-' + e.id);
+  return `<button class="cbox evtick${on ? ' on' : ''}" data-tick="todo-${esc(e.id)}" data-iso="${iso}" aria-pressed="${on}" aria-label="${esc(e.title)}: ${on ? 'done' : 'not done'}">${on ? '✓' : ''}</button>`;
+}
 
 /* ----- the editor ----- */
 let evDraft = null;
