@@ -92,14 +92,21 @@ function cardsInfo(rd) {
 }
 // a verb card's English without the Verb Atlas's "(language; tense; person)" at the end
 const cardStem = en => String(en).replace(/\s*\([^;()]+; [^;()]+; [^;]+\)$/, '').trim();   // the person can be "third person plural (common)"
+// which dialect a card is from, in a word: from its "(Biblical Hebrew; …)", or else from its id ("bh|root|…")
+const DIALECT = { 'Biblical Hebrew': 'Biblical', 'Mishnaic Hebrew': 'Mishnaic', 'Talmudic Aramaic': 'Aramaic', 'Modern Hebrew': 'Modern' };
+const DIALECT_ID = { bh: 'Biblical', mh: 'Mishnaic', ba: 'Aramaic', mod: 'Modern' };
+function cardDialect(id, en) {
+  const m = String(en).match(/\(([^;()]+); [^;()]+; [^;]+\)$/);
+  return (m && DIALECT[m[1]]) || DIALECT_ID[String(id).split('|')[0]] || '';
+}
 // the week's cards, most in need of revision first: the hardest last rating, then the most often rated. A card that
-// says the same as one already on the list (the same Hebrew and English, e.g. the same form in two decks) is left out.
+// says the same as one already on the list (the same Hebrew, English and dialect) is left out.
 function weekCards(iso) {
   if (!VA) return [];
   const w = VA.week[weekSunday(new Date(Date.parse(iso + 'T12:00:00')))] || [], seen = new Set();
   return w.filter(x => VA.text[x[0]]).sort((a, b) => a[2] - b[2] || b[3] - a[3] || a[1] - b[1])
-    .map(x => ({ id: x[0], en: VA.text[x[0]][0], he: VA.text[x[0]][1], r: x[2] }))
-    .filter(c => { const k = c.he.trim() + '\t' + cardStem(c.en).toLowerCase(); return !seen.has(k) && seen.add(k); });
+    .map(x => ({ id: x[0], en: VA.text[x[0]][0], he: VA.text[x[0]][1], r: x[2], dia: cardDialect(x[0], VA.text[x[0]][0]) }))
+    .filter(c => { const k = [c.he.trim(), cardStem(c.en).toLowerCase(), c.dia].join('\t'); return !seen.has(k) && seen.add(k); });
 }
 
 /* ----- the checklist for a day ----- */

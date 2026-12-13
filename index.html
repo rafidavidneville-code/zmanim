@@ -314,6 +314,7 @@ section.block{margin-top:40px}
 .pfont .phe{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;font-size:.99em;line-height:1.42;text-align:right;direction:rtl}
 .pfont sup{font-size:.66em;font-weight:600;color:#000;line-height:0;vertical-align:baseline;position:relative;top:-.5em}
 .pfont b{font-weight:700}
+.pdia{font-size:.8em;margin-inline-start:.8mm;white-space:nowrap}
 .pnum{font:700 .74em/1 "Frank Ruhl Libre","Noto Serif Hebrew",serif;margin-inline-end:.35em}
 .pbadge{margin-inline-end:1.4mm;font:700 .86em/1 "Noto Serif Hebrew","Frank Ruhl Libre",serif;white-space:nowrap}.pbu{text-decoration:underline;text-decoration-thickness:.6pt;text-underline-offset:.22em}
 .pr .pbadge{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif}
@@ -3631,14 +3632,21 @@ function cardsInfo(rd) {
 }
 // a verb card's English without the Verb Atlas's "(language; tense; person)" at the end
 const cardStem = en => String(en).replace(/\s*\([^;()]+; [^;()]+; [^;]+\)$/, '').trim();   // the person can be "third person plural (common)"
+// which dialect a card is from, in a word: from its "(Biblical Hebrew; …)", or else from its id ("bh|root|…")
+const DIALECT = { 'Biblical Hebrew': 'Biblical', 'Mishnaic Hebrew': 'Mishnaic', 'Talmudic Aramaic': 'Aramaic', 'Modern Hebrew': 'Modern' };
+const DIALECT_ID = { bh: 'Biblical', mh: 'Mishnaic', ba: 'Aramaic', mod: 'Modern' };
+function cardDialect(id, en) {
+  const m = String(en).match(/\(([^;()]+); [^;()]+; [^;]+\)$/);
+  return (m && DIALECT[m[1]]) || DIALECT_ID[String(id).split('|')[0]] || '';
+}
 // the week's cards, most in need of revision first: the hardest last rating, then the most often rated. A card that
-// says the same as one already on the list (the same Hebrew and English, e.g. the same form in two decks) is left out.
+// says the same as one already on the list (the same Hebrew, English and dialect) is left out.
 function weekCards(iso) {
   if (!VA) return [];
   const w = VA.week[weekSunday(new Date(Date.parse(iso + 'T12:00:00')))] || [], seen = new Set();
   return w.filter(x => VA.text[x[0]]).sort((a, b) => a[2] - b[2] || b[3] - a[3] || a[1] - b[1])
-    .map(x => ({ id: x[0], en: VA.text[x[0]][0], he: VA.text[x[0]][1], r: x[2] }))
-    .filter(c => { const k = c.he.trim() + '\t' + cardStem(c.en).toLowerCase(); return !seen.has(k) && seen.add(k); });
+    .map(x => ({ id: x[0], en: VA.text[x[0]][0], he: VA.text[x[0]][1], r: x[2], dia: cardDialect(x[0], VA.text[x[0]][0]) }))
+    .filter(c => { const k = [c.he.trim(), cardStem(c.en).toLowerCase(), c.dia].join('\t'); return !seen.has(k) && seen.add(k); });
 }
 
 /* ----- the checklist for a day ----- */
@@ -3799,9 +3807,9 @@ function cleanHtml(h) {
   const walk = n => [...n.childNodes].map(c => c.nodeType === 3 ? esc(c.textContent) : c.nodeType === 1 ? (/^(B|STRONG)$/.test(c.tagName) ? '<b>' + walk(c) + '</b>' : c.tagName === 'I' ? '<i>' + walk(c) + '</i>' : walk(c)) : '').join('');
   return walk(d).replace(/\s+/g, ' ').trim();
 }
-// on the sheet a card is just its English and its Hebrew: the Verb Atlas's "(Biblical Hebrew; Perfect; third person
-// masculine singular)" is left off, as the English ("he wrote") already says the tense and the person
-const cardEn = en => esc(cardStem(en));
+// on the sheet a card is its English, the dialect it's from in small italics, and its Hebrew; the tense and person of
+// the Verb Atlas's "(Biblical Hebrew; Perfect; third person masculine singular)" are left off, as the English says them
+const cardEn = c => esc(cardStem(c.en)) + (c.dia ? ` <i class="pdia">${esc(c.dia)}</i>` : '');
 const PAPER = { a4: [210, 297], letter: [215.9, 279.4] }, PM = 8, FOOT = 4.6;   // mm: paper, margins, footer
 const MM = 96 / 25.4;
 const SIZES = [11, 10.5, 10, 9.5, 9];   // pt, for the pesukim; רש״י is set at 86% of it and the flashcards at 88%
@@ -3898,7 +3906,7 @@ const sheetHead = S => `<div class="phead"><bdi class="pt" dir="rtl" lang="he">$
 // no bubbles: a pasuk's number is plain bold; a label is underlined and followed by a colon
 const ring = n => `<b class="pnum">${n}</b>`;
 const badge = t => `<span class="pbadge"><span class="pbu">${t}</span>:</span>`;
-const cardHtml = c => `<div class="pcard"><div class="pen">${cardEn(c.en)}</div><div class="phe" dir="rtl" lang="he">${esc(c.he)}</div></div>`;
+const cardHtml = c => `<div class="pcard"><div class="pen">${cardEn(c)}</div><div class="phe" dir="rtl" lang="he">${esc(c.he)}</div></div>`;
 // the sheet as rows, top to bottom; fr = the English share of the width in each section (pesukim, רש״י, Nach)
 function sheetRows(S, fr) {
   const on = P.sheetParts, rows = [];

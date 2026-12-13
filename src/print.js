@@ -27,9 +27,9 @@ function cleanHtml(h) {
   const walk = n => [...n.childNodes].map(c => c.nodeType === 3 ? esc(c.textContent) : c.nodeType === 1 ? (/^(B|STRONG)$/.test(c.tagName) ? '<b>' + walk(c) + '</b>' : c.tagName === 'I' ? '<i>' + walk(c) + '</i>' : walk(c)) : '').join('');
   return walk(d).replace(/\s+/g, ' ').trim();
 }
-// on the sheet a card is just its English and its Hebrew: the Verb Atlas's "(Biblical Hebrew; Perfect; third person
-// masculine singular)" is left off, as the English ("he wrote") already says the tense and the person
-const cardEn = en => esc(cardStem(en));
+// on the sheet a card is its English, the dialect it's from in small italics, and its Hebrew; the tense and person of
+// the Verb Atlas's "(Biblical Hebrew; Perfect; third person masculine singular)" are left off, as the English says them
+const cardEn = c => esc(cardStem(c.en)) + (c.dia ? ` <i class="pdia">${esc(c.dia)}</i>` : '');
 const PAPER = { a4: [210, 297], letter: [215.9, 279.4] }, PM = 8, FOOT = 4.6;   // mm: paper, margins, footer
 const MM = 96 / 25.4;
 const SIZES = [11, 10.5, 10, 9.5, 9];   // pt, for the pesukim; רש״י is set at 86% of it and the flashcards at 88%
@@ -126,7 +126,7 @@ const sheetHead = S => `<div class="phead"><bdi class="pt" dir="rtl" lang="he">$
 // no bubbles: a pasuk's number is plain bold; a label is underlined and followed by a colon
 const ring = n => `<b class="pnum">${n}</b>`;
 const badge = t => `<span class="pbadge"><span class="pbu">${t}</span>:</span>`;
-const cardHtml = c => `<div class="pcard"><div class="pen">${cardEn(c.en)}</div><div class="phe" dir="rtl" lang="he">${esc(c.he)}</div></div>`;
+const cardHtml = c => `<div class="pcard"><div class="pen">${cardEn(c)}</div><div class="phe" dir="rtl" lang="he">${esc(c.he)}</div></div>`;
 // the sheet as rows, top to bottom; fr = the English share of the width in each section (pesukim, רש״י, Nach)
 function sheetRows(S, fr) {
   const on = P.sheetParts, rows = [];
