@@ -2774,6 +2774,15 @@ async function osmPlace(lat, lng) {
   if (hood === city) hood = '';
   return hood || city ? { hood, city } : null;
 }
+// a second map service (Photon, from OpenStreetMap's data), for when the first is busy or unreachable
+async function photonPlace(lat, lng) {
+  const r = await timeout(fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&limit=1${inIsrael(lat, lng) ? '' : '&lang=en'}`), 7000);
+  const p = ((((await r.json()).features || [])[0]) || {}).properties || {};
+  const city = p.city || p.town || p.village || p.county || '';
+  let hood = p.district || p.locality || p.suburb || (['district', 'locality'].includes(p.type) ? p.name : '') || '';
+  if (hood === city) hood = '';
+  return hood || city ? { hood, city } : null;
+}
 async function mapElevation(lat, lng) {
   const r = await timeout(fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lng}`), 6000);
   const e = (await r.json()).elevation; return Array.isArray(e) && isFinite(e[0]) ? Math.round(e[0]) : null;
@@ -2782,7 +2791,8 @@ async function describePlace(lat, lng) {
   const key = inIsrael(lat, lng) ? 'il' : 'world', got = await loadPlaces(key);
   const b = builtinPlace(lat, lng) || {};
   const pl = { hood: b.hood || '', city: b.city || '', near: b.near || 0, src: got ? 'builtin' : '', elevTown: b.elevTown == null ? null : b.elevTown, elevMap: null };
-  const [o, e] = await Promise.allSettled([osmPlace(lat, lng), mapElevation(lat, lng)]);
+  const named = osmPlace(lat, lng).catch(() => null).then(x => x && x.hood ? x : photonPlace(lat, lng).then(y => y && (y.hood || !x) ? y : x, () => x));
+  const [o, e] = await Promise.allSettled([named, mapElevation(lat, lng)]);
   if (o.status === 'fulfilled' && o.value) Object.assign(pl, o.value, { near: 0, src: 'osm' });
   if (e.status === 'fulfilled' && e.value != null) pl.elevMap = e.value;
   return pl;
@@ -2855,7 +2865,15 @@ function locate(silent) {
     .then(f => {
       locating = false;
       if (!P.useGeo) return;
-      const old = P.geoFix, moved = !old || kmBetween(f.lat, f.lng, old.lat, old.lng) > 0.04;
+      const old = P.geoFix;
+      // a rough reading (no GPS this time) that agrees with the last precise one: keep the precise one and its
+      // neighbourhood, as you most likely haven't moved
+      if (old && old.acc <= 500 && f.acc > 500 && kmBetween(f.lat, f.lng, old.lat, old.lng) * 1000 <= Math.min(f.acc, 3000)) {
+        P.geoFix = Object.assign({}, old, { t: Date.now() });
+        if (!silent) locMsg = 'Your device gave only a rough position this time, so your last precise one (accurate to ' + fmtM(old.acc) + ') is kept.';
+        save(); rerender(); refreshSheet(); return;
+      }
+      const moved = !old || kmBetween(f.lat, f.lng, old.lat, old.lng) > 0.04;
       P.geoFix = Object.assign({}, f, { t: Date.now(), place: moved ? null : old.place, city: old && old.city });
       applyGeo();
       locMsg = f.acc > 1500 ? 'Your device gave only a rough position (accurate to ' + fmtM(f.acc) + '). Turn on precise location for this browser to see your neighbourhood.' : silent ? locMsg : 'Using your current location.';
@@ -2876,7 +2894,15 @@ function locate(silent) {
 // already has permission and the saved position is more than 30 minutes old.
 function refreshIfAllowed() {
   if (!P.useGeo || !P.geoFix) return;
-  if (!P.geoFix.place) describePlace(P.geoFix.lat, P.geoFix.lng).then(pl => { if (P.useGeo && P.geoFix && !P.geoFix.place) { P.geoFix.place = pl; applyGeo(); save(); rerender(); } });
+  // no name yet, or only one from the built-in list (the map services weren't reached): ask them again, now and then
+  const g0 = P.geoFix, pl0 = g0.place;
+  if (!pl0 || (pl0.src !== 'osm' && !(g0.lookT > Date.now() - 10 * MIN))) {
+    g0.lookT = Date.now();
+    describePlace(g0.lat, g0.lng).then(pl => {
+      const g = P.geoFix; if (!P.useGeo || !g || g.lat !== g0.lat || g.lng !== g0.lng) return;
+      if (!g.place || pl.src === 'osm') { g.place = pl; applyGeo(); save(); rerender(); }
+    });
+  }
   if (P.geoFix.t && Date.now() - P.geoFix.t < 30 * MIN) return;
   try { navigator.permissions.query({ name: 'geolocation' }).then(s => { if (s.state === 'granted') locate(true); }, () => {}); } catch (e) {}
 }
@@ -3180,7 +3206,7 @@ async function cloudSync(quiet) {
       }
       sent[name] = js;
     }
-    try { await pushWidget(remote.widget); } catch (e) {}   // the widgets' data (src/widget.js)
+    try { await pushWidget(remote); } catch (e) {}   // the widgets' data (src/widget.js)
     SYNC.at = Date.now(); saveSyncLS(); acctState = ''; if (ZA.err) { delete ZA.err; saveAcctLS(); }
     if (changed.length) cloudTookIn(changed);
     if (!quiet) zToast('Synced');
@@ -3202,6 +3228,19 @@ function applyRemoteSettings(d) {
 }
 // what came in from another device: show it
 function cloudTookIn() { if (typeof rerender === 'function') rerender(); }
+// Ticks made elsewhere (on a widget, or on another device) come in within 20 seconds while this page is open, and at
+// once on coming back to it: only the ticks are read, which is quick. Not while you're typing or a panel is open.
+async function ticksPoll() {
+  if (!ACCT.main || document.hidden || acctBusy || ZA.uid !== ACCT.main.uid) return;
+  const busy = () => !$('#sheetBg').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  if (busy()) return;
+  try {
+    const j = await fsReq(docUrl('ticks')); if (!j || !j.fields || !j.fields.json) return;
+    const rm = JSON.parse(j.fields.json.stringValue), theirs = (rm && rm.data) || {}, merged = mergeTicks(TICKS, theirs);
+    if (JSON.stringify(merged) !== JSON.stringify(TICKS) && !busy()) { TICKS = merged; saveTicks(false); cloudTookIn(['ticks']); }
+    if (JSON.stringify(merged) !== JSON.stringify(theirs)) acctNote();   // ticks made here that the account hasn't got yet
+  } catch (e) {}
+}
 
 /* ----- your Verb Atlas flashcards, as the Verb Atlas saves them in the same account ----- */
 let VA = lsGet('zmanim.va', null);   // { at, today: {…}, due: [[id, dueMs]], newLeft, week: { sunday: [[id, firstSeen, rating, times]] }, text: { id: [en, he] } }
@@ -4005,29 +4044,43 @@ function measureRows(sand, S, rows) {
   const all = []; for (const r of rows) { all.push(r); if (r.parts) all.push(...r.parts); }
   const flows = []; for (const r of rows) if (r.flow) for (const k of r.ks) flows.push([r, k]);
   sand.innerHTML = sheetHead(S) + all.map(r => r.h).join('')
-    + flows.map(([r, k]) => `<div class="pcardsec"><div class="pcol">${r.items.join('')}</div>${'<div class="pcol"></div>'.repeat(k - 1)}</div>`).join('');
+    + flows.map(([r, k]) => `<div class="pcardsec"><div class="pcol">${r.items.join('')}</div>${'<div class="pcol"></div>'.repeat(k - 1)}</div>`).join('')
+    + '<div>x</div>';   // one line of text, the measure of "a few lines" under a heading
   const kids = sand.children, ht = el => el.getBoundingClientRect().height;
   let i = 0; const head = ht(kids[i++]);
   for (const r of all) r.ht = ht(kids[i++]);
   for (const [r, k] of flows) (r.fh = r.fh || {})[k] = [...kids[i++].firstElementChild.children].map(ht);
-  return { head };
+  return { head, line: ht(kids[i++]) };
 }
 // pack the rows onto pages of H px. A part in columns fills k columns down each page (kc for the flashcards, which
-// can be two or three), evened out at its end; an item marked to keep stays with the item after it
+// can be two or three), evened out at its end. A heading (an item marked to keep) never ends a page or a column: it
+// goes with the headings right after it and at least three lines of what follows them (all of it, if that's shorter)
 function packSheet(rows, m, kc, H) {
+  const MINL = 3 * (m.line || 16);
   const pages = [{ items: [], used: m.head }];
   let pg = pages[0];
   const next = () => { pg = { items: [], used: 0 }; pages.push(pg); };
   const empty = () => !pg.items.length;
   const kOf = r => r.ks.length > 1 ? kc : r.ks[0];
-  const firstHt = r => !r ? 0 : r.flow ? r.ht + ((r.fh[kOf(r)] || [])[0] || 0) : r.parts ? r.parts[0].ht : r.ht;
   const q = rows.slice();
+  // the height that must go with a heading, from row i on: the headings after it, then MINL of text
+  const tail = i => {
+    let s = 0, c = 0;
+    for (let x = i; x < q.length && c < MINL; x++) {
+      const r = q[x];
+      if (r.flow) { if (c) break; const ch = r.fh[kOf(r)] || []; let t = 0; for (let y = 0; y < ch.length && t < MINL; y++) t += ch[y]; return s + r.ht + t; }
+      if (r.keep) { if (c) break; s += r.ht; continue; }
+      if (r.parts) for (const p of r.parts) { s += p.ht; c += p.ht; if (c >= MINL) break; }
+      else { s += r.ht; c += r.ht; }
+    }
+    return s;
+  };
   for (let i = 0; i < q.length; i++) {
     const r = q[i];
     if (r.flow) {
       const k = kOf(r), ch = r.fh[k], keeps = r.keeps, n = ch.length;
-      // what must go with item j: it, and the items kept with it, and the first one after them
-      const chain = j => { let s = 0, x = j; while (x < n) { s += ch[x]; if (!keeps[x]) break; x++; } return s; };
+      // what must go with item j: it, the items kept with it, and at least MINL of what follows them
+      const chain = j => { let s = 0, x = j; while (x < n && keeps[x]) s += ch[x++]; let c = 0; while (x < n && c < MINL && !(c && keeps[x])) c += ch[x++]; return s + c; };
       let j = 0, first = true;
       while (j < n) {
         const hh = first ? r.ht : 0, avail = H - pg.used - hh;
@@ -4042,6 +4095,8 @@ function packSheet(rows, m, kc, H) {
           return { cols, end: jj }; };
         let f = fill(avail);
         if (f.end === j || !f.cols[0] || !f.cols[0].col.length) { if (empty()) break; next(); continue; }
+        // the part's heading needs a few lines under it on this page (unless the whole part fits)
+        if (first && !empty() && f.end < n && f.cols[0].s < MINL - .5) { next(); continue; }
         if (f.end === n) {   // the last columns: as even as they can be
           let lo = Math.max(...ch.slice(j)) - 1, hi = avail;
           while (hi - lo > .5) { const mid = (lo + hi) / 2; if (fill(mid).end === n) hi = mid; else lo = mid; }
@@ -4054,7 +4109,7 @@ function packSheet(rows, m, kc, H) {
       }
       continue;
     }
-    const need = r.ht + (r.keep ? firstHt(q[i + 1]) : 0);
+    const need = r.ht + (r.keep ? tail(i + 1) : 0);
     if (pg.used + need <= H + .5) { pg.items.push(r); pg.used += r.ht; continue; }
     if (r.parts && !empty() && pg.used + r.parts[0].ht <= H + .5) { q.splice(i, 1, ...r.parts); i--; continue; }   // split the pesukim of this row
     if (!empty()) next();
@@ -4148,15 +4203,15 @@ document.addEventListener('change', e => {
    The widgets don't run the zmanim engine. This page works out what they show for the next 30 days, with your choices
    and your location: the day's zmanim (one line per time, as on the Today page), the calendar (the day's holidays,
    candle lighting, fasts and your own events) and לימוד יומי. It keeps that in your account at
-   users/<uid>/zmanim/widget ({ json: "{ data, t }" }), where the widgets read it, with the checklist's ticks (which the
-   Android widget can also change). It is sent when something in it has changed, and only from a phone or tablet, so a
+   users/<uid>/zmanim/widget ({ json: "{ data, t }" }) for Android, and widget-ios for an iPad or iPhone, where the
+   widgets read it, with the checklist's ticks (which the widgets can also change). It is sent when something in it has changed, and only from a phone or tablet, so a
    computer elsewhere doesn't give your widgets its own location's times. */
 const WIDGET_DAYS = 30;   // full days (zmanim, the sun, לימוד יומי) from today; the calendar's days cover this month and the next
 const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 // one day, as the widgets draw it (format 2):
 //   z: [[names, opinions, time, ms, special]] — one entry per box of the Today page (zmanim at the same minute share it)
 //   chips: [[text, red]] — Shabbat, chagim, fasts (red, as on the Today page) and the like
-//   times: [[label, time]] — the calendar's times (candles, מוצאי שבת, fasts …); mine: [[time, title]] — your events
+//   times: [[label, time]] — the calendar's times (candles, מוצאי שבת, fasts …); mine: [[time, title, to-do's key]] — your events
 //   limud: [[key, Hebrew name, what to learn]] and the day's to-dos [['todo-<id>', title, time · notes, 1]]
 //   sun: the sun's height every 15 minutes from midnight to midnight (97 values, tenths of a degree), for the sun chart
 //   sky: [midnight, next midnight, sunrise, sunset, midday, עלות 16.1°, צאת 8.5°] (ms, null if none) — the sky's colours
@@ -4169,7 +4224,8 @@ function widgetDay(rd, full = true) {
   const chips = ev.map(e => [e.heShort || e.he, ['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? 1 : 0]);
   if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift([al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת', 1]); }
   if (ev.omer) chips.push(['ספירת העומר הלילה: ' + ev.omer, 0]);
-  const mine = eventsOn(rd).map(e => [e.allDay ? '' : e.start || '', (e.todo ? (ticked(iso, 'todo-' + e.id) ? '☑ ' : '☐ ') : '') + (e.title || '')]);
+  // (a to-do carries its key, so a widget can draw its box from the ticks as they are now)
+  const mine = eventsOn(rd).map(e => e.todo ? [e.allDay ? '' : e.start || '', (ticked(iso, 'todo-' + e.id) ? '☑ ' : '☐ ') + (e.title || ''), 'todo-' + e.id] : [e.allDay ? '' : e.start || '', e.title || '']);
   const limud = !full ? [] : dailyItems(rd).map(it => {
     const line = it.k === 'cards' && rd !== todayRd() ? (it.he === 'כרטיסיות' ? 'Hebrew flashcards' : it.en) : it.lines.map(l => [l.he, l.en].filter(Boolean).join(' · ')).join(' · ');
     return it.todo ? [it.k, it.he, line, 1] : [it.k, it.he, line];
@@ -4201,13 +4257,17 @@ function widgetData() {
   }
   return { v: 2, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, scheme: P.scheme, days, shabbat };
 }
-// called at the end of each sync; remote = the account's copy, if any
+// An iPad or iPhone keeps its own copy (widget-ios), and an Android phone the one the Android widgets read (widget),
+// so each device's widgets show the times and place of that device, not of whichever device was used last
+const appleDevice = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const widgetDoc = () => appleDevice() ? 'widget-ios' : 'widget';
+// called at the end of each sync; remote = the account's documents
 async function pushWidget(remote) {
   if (!ACCT.main || !widgetDevice()) return;
-  const data = widgetData();
-  if (remote && JSON.stringify(remote.data) === JSON.stringify(data)) return;
-  try { await cloudPush('widget', { data, t: Date.now() }); }
-  catch (e) { if (e.message === 'RETRY') await cloudPush('widget', { data, t: Date.now() }); else throw e; }
+  const data = widgetData(), name = widgetDoc(), mine = remote && remote[name];
+  if (mine && JSON.stringify(mine.data) === JSON.stringify(data)) return;
+  try { await cloudPush(name, { data, t: Date.now() }); }
+  catch (e) { if (e.message === 'RETRY') await cloudPush(name, { data, t: Date.now() }); else throw e; }
 }
 
 /* ----- the page that explains the widgets (#widgets) ----- */
@@ -4215,7 +4275,9 @@ const APK = 'https://github.com/rafidavidneville-code/zmanim/releases/latest/dow
 function renderWidgets() {
   const signed = !!ACCT.main;
   $('#v-widgets').innerHTML = `<h1>Widgets for your home screen</h1>
-    <p>Five widgets, each in the sizes where all of it fits: ${txt('זמנים')} (every זמן of the day, the next one in bold: large), ${txt('שבת')} (this week’s Shabbat times — candle lighting, sunset and the end of Shabbat — moving on to the next week every Sunday: small or medium), ${txt('חודש')} (the month laid out like a calendar: medium or larger), ${txt('לימוד יומי')} (the whole checklist with your to-dos: medium or larger) and ${txt('השמש')} (the sun chart from the Today page: any size; on Android tap the chart to move the sun, or ◀ Now ▶ to step between zmanim; on an iPad, tapping a part of the day opens the app’s chart at that moment). They show what this app keeps in your account, so ${signed ? 'open the app on your phone or tablet now and then (it saves the next 30 days each time, with your location and choices).' : '<b>sign in first</b>: <button class="linkbtn" id="wSign">Sign in</button>. Then open the app on your phone or tablet now and then; it saves the next 30 days each time.'}</p>
+    <p>Five widgets, each in the sizes where all of it fits: ${txt('זמנים')} (every זמן of the day, the next one in bold: large), ${txt('שבת')} (this week’s Shabbat times — candle lighting, sunset and the end of Shabbat — moving on to the next week every Sunday: small or medium), ${txt('חודש')} (the month laid out like a calendar: medium or larger), ${txt('לימוד יומי')} (the whole checklist with your to-dos: medium or larger) and ${txt('השמש')} (the sun chart from the Today page: any size; on Android tap the chart to move the sun, or ◀ Now ▶ to step between zmanim; on an iPad, tapping a part of the day opens the app’s chart at that moment). They show what this app keeps in your account, so ${signed ? 'open the app on your phone or tablet now and then (it saves the next 30 days each time, with your location and choices).' : '<b>sign in first</b>: <button class="linkbtn" id="wSign">Sign in</button>. Then open the app on your phone or tablet now and then; it saves the next 30 days each time.'}
+      Each device’s widgets show the place and times of that device, from this app on it: on an iPad, open this app on the iPad with current location on to get your neighbourhood’s times there.
+      A tick anywhere reaches the others by itself: this app picks it up within 20 seconds, the Android widgets within a few minutes of using the phone, and the iPad widgets when iPadOS next refreshes them (usually within minutes).</p>
     <section class="wsec"><h2>Android</h2>
       <p>Chrome can’t put a web app’s widgets on the home screen, so they come in a small app of their own.</p>
       <ol><li><a href="${APK}">Download the widgets app</a> (zmanim-widgets.apk) and open it. Android will ask you to allow Chrome to install apps: allow it, then tap Install.</li>
@@ -4278,11 +4340,12 @@ if (ACCT.main) { cloudSync(true); vaPull().catch(() => {}); }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (ACCT.main && acctTimer) { clearTimeout(acctTimer); acctTimer = 0; cloudSync(true); } return; }
   acctCheck();
-  if (ACCT.main && (!SYNC.at || Date.now() - SYNC.at > 60000)) cloudSync(true);
+  if (ACCT.main && (!SYNC.at || Date.now() - SYNC.at > 60000)) cloudSync(true); else ticksPoll();
   if (ACCT.main && (!VA || Date.now() - VA.at > 60000)) vaPull().then(() => refreshDaily()).catch(() => {});
   refreshDaily();
 });
 setInterval(() => { if (!document.hidden && ACCT.main) cloudSync(true); }, 600000);
+setInterval(ticksPoll, 20000);
 
 }
 </script>

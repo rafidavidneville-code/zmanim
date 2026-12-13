@@ -152,7 +152,7 @@ async function cloudSync(quiet) {
       }
       sent[name] = js;
     }
-    try { await pushWidget(remote.widget); } catch (e) {}   // the widgets' data (src/widget.js)
+    try { await pushWidget(remote); } catch (e) {}   // the widgets' data (src/widget.js)
     SYNC.at = Date.now(); saveSyncLS(); acctState = ''; if (ZA.err) { delete ZA.err; saveAcctLS(); }
     if (changed.length) cloudTookIn(changed);
     if (!quiet) zToast('Synced');
@@ -174,6 +174,19 @@ function applyRemoteSettings(d) {
 }
 // what came in from another device: show it
 function cloudTookIn() { if (typeof rerender === 'function') rerender(); }
+// Ticks made elsewhere (on a widget, or on another device) come in within 20 seconds while this page is open, and at
+// once on coming back to it: only the ticks are read, which is quick. Not while you're typing or a panel is open.
+async function ticksPoll() {
+  if (!ACCT.main || document.hidden || acctBusy || ZA.uid !== ACCT.main.uid) return;
+  const busy = () => !$('#sheetBg').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  if (busy()) return;
+  try {
+    const j = await fsReq(docUrl('ticks')); if (!j || !j.fields || !j.fields.json) return;
+    const rm = JSON.parse(j.fields.json.stringValue), theirs = (rm && rm.data) || {}, merged = mergeTicks(TICKS, theirs);
+    if (JSON.stringify(merged) !== JSON.stringify(TICKS) && !busy()) { TICKS = merged; saveTicks(false); cloudTookIn(['ticks']); }
+    if (JSON.stringify(merged) !== JSON.stringify(theirs)) acctNote();   // ticks made here that the account hasn't got yet
+  } catch (e) {}
+}
 
 /* ----- your Verb Atlas flashcards, as the Verb Atlas saves them in the same account ----- */
 let VA = lsGet('zmanim.va', null);   // { at, today: {…}, due: [[id, dueMs]], newLeft, week: { sunday: [[id, firstSeen, rating, times]] }, text: { id: [en, he] } }

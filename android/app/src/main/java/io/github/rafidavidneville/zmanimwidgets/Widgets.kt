@@ -108,7 +108,16 @@ abstract class BaseWidget : AppWidgetProvider() {
 
     override fun onReceive(c: Context, i: Intent) {
         super.onReceive(c, i)
-        if (i.action == ACTION_REFRESH) { Widgets.updateAll(c); return }   // every 15 minutes: the sun and the next זמן move on
+        if (i.action == ACTION_REFRESH) {   // every few minutes while the phone is in use: the sun and the next זמן move on,
+            Widgets.updateAll(c)              // and ticks made in the app or on the iPad come in
+            Widgets.schedule(c)
+            if (!Store.signedIn(c) || System.currentTimeMillis() - Store.lastRefresh(c) < 2 * 60 * 1000L) return
+            val p = goAsync()
+            thread {
+                try { Store.refresh(c); Widgets.updateAll(c) } catch (e: Exception) { /* keep what we have */ } finally { p.finish() }
+            }
+            return
+        }
         if (i.action != ACTION_TICK) return
         val iso = i.getStringExtra("iso") ?: return
         val k = i.getStringExtra("k") ?: return
@@ -192,15 +201,15 @@ object Widgets {
 
     private fun providers(): List<BaseWidget> = listOf(ZmanimWidget(), CalendarWidget(), MonthWidget(), LimudWidget(), SunWidget())
 
-    // Redraw every 15 minutes or so while any widget is on the home screen (not waking the phone for it)
+    // Every 3 minutes while any widget is on the home screen: redraw, and bring in what changed in the account. The alarm
+    // doesn't wake the phone: while it sleeps, it waits, and goes off when the phone is next used.
     fun schedule(c: Context) {
         val am = c.getSystemService(AlarmManager::class.java) ?: return
         val pi = PendingIntent.getBroadcast(c, 7, Intent(c, ZmanimWidget::class.java).setAction(ACTION_REFRESH),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val m = AppWidgetManager.getInstance(c)
         if (providers().any { m.getAppWidgetIds(ComponentName(c, it.javaClass)).isNotEmpty() }) {
-            am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + AlarmManager.INTERVAL_FIFTEEN_MINUTES,
-                AlarmManager.INTERVAL_FIFTEEN_MINUTES, pi)
+            am.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 3 * 60 * 1000L, pi)
         } else {
             am.cancel(pi)
         }
@@ -335,9 +344,13 @@ object Widgets {
         return Pair(d, i0)
     }
 
-    // rows into the list, in one column or two (down the first column, then the second)
-    private fun place(c: Context, v: RemoteViews, rows: List<RemoteViews>, cols: Int) {
-        if (cols < 2) { for (r in rows) v.addView(R.id.list, r); return }
+    // rows into the list, in one column or two (down the first column, then the second); with gaps, the spare height
+    // goes between the rows, so none is left at the bottom
+    private fun place(c: Context, v: RemoteViews, rows: List<RemoteViews>, cols: Int, gaps: Boolean = false) {
+        if (cols < 2) {
+            rows.forEachIndexed { i, r -> if (gaps && i > 0) v.addView(R.id.list, RemoteViews(c.packageName, R.layout.gap)); v.addView(R.id.list, r) }
+            return
+        }
         val pair = RemoteViews(c.packageName, R.layout.row_pair)
         val per = ceil(rows.size / 2.0).toInt()
         rows.forEachIndexed { i, r -> pair.addView(if (i < per) R.id.colA else R.id.colB, r) }
@@ -575,7 +588,7 @@ object Widgets {
         val oneLine = cellH < m.lineH(numSp, true) + m.lineH(numSp * 0.66f, true) + 2f
         val three = !oneLine && cellH >= m.lineH(numSp, true) + m.lineH(numSp * 0.66f, true) + m.lineH(numSp * 0.6f, true) + 2f
         // the weekday letters
-        val hr = RemoteViews(c.packageName, R.layout.row_mweek)
+        val hr = RemoteViews(c.packageName, R.layout.row_mhead)
         val ids = listOf(R.id.m0, R.id.m1, R.id.m2, R.id.m3, R.id.m4, R.id.m5, R.id.m6)
         for (k in 0 until 7) {
             hr.setTextViewText(ids[k], styled(SpannableStringBuilder(), if (cellW < 34f) DAY2[k].take(1) else DAY2[k], if (k == 6) red else mute, sans = true))
@@ -588,8 +601,15 @@ object Widgets {
             val (chips, _) = pairs(x.optJSONArray("chips"))
             val ch = chips.toMutableList()
             if (ch.isNotEmpty() && ch[0].startsWith("שבת פרשת ")) ch[0] = ch[0].removePrefix("שבת פרשת ") else if (ch.firstOrNull() == "שבת") ch.removeAt(0)
+            // a to-do's box from the ticks as they are now (ticked here, in the app or on the iPad), not as the data was saved
             val mine = x.optJSONArray("mine") ?: JSONArray()
-            return ch + (0 until mine.length()).mapNotNull { mine.optJSONArray(it)?.optString(1) }
+            return ch + (0 until mine.length()).mapNotNull { j ->
+                mine.optJSONArray(j)?.let { e ->
+                    val key = e.optString(2)
+                    val t = e.optString(1)
+                    if (key.startsWith("todo-")) (if (Store.ticked(c, x.optString("iso"), key)) "☑ " else "☐ ") + t.removePrefix("☐ ").removePrefix("☑ ") else t
+                }
+            }
         }
         for (r in 0 until weeks) {
             val row = RemoteViews(c.packageName, R.layout.row_mweek)
@@ -723,7 +743,7 @@ object Widgets {
             r.setOnClickPendingIntent(R.id.row, PendingIntent.getBroadcast(c, 100 + j, tick, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             rows.add(r)
         }
-        place(c, v, rows, cols)
+        place(c, v, rows, cols, gaps = true)
         if (shownN < n) {
             val r = RemoteViews(c.packageName, R.layout.row_msg)
             r.setTextViewText(R.id.a, "+ ${n - shownN} more: make the widget taller to see them all")

@@ -225,29 +225,43 @@ function measureRows(sand, S, rows) {
   const all = []; for (const r of rows) { all.push(r); if (r.parts) all.push(...r.parts); }
   const flows = []; for (const r of rows) if (r.flow) for (const k of r.ks) flows.push([r, k]);
   sand.innerHTML = sheetHead(S) + all.map(r => r.h).join('')
-    + flows.map(([r, k]) => `<div class="pcardsec"><div class="pcol">${r.items.join('')}</div>${'<div class="pcol"></div>'.repeat(k - 1)}</div>`).join('');
+    + flows.map(([r, k]) => `<div class="pcardsec"><div class="pcol">${r.items.join('')}</div>${'<div class="pcol"></div>'.repeat(k - 1)}</div>`).join('')
+    + '<div>x</div>';   // one line of text, the measure of "a few lines" under a heading
   const kids = sand.children, ht = el => el.getBoundingClientRect().height;
   let i = 0; const head = ht(kids[i++]);
   for (const r of all) r.ht = ht(kids[i++]);
   for (const [r, k] of flows) (r.fh = r.fh || {})[k] = [...kids[i++].firstElementChild.children].map(ht);
-  return { head };
+  return { head, line: ht(kids[i++]) };
 }
 // pack the rows onto pages of H px. A part in columns fills k columns down each page (kc for the flashcards, which
-// can be two or three), evened out at its end; an item marked to keep stays with the item after it
+// can be two or three), evened out at its end. A heading (an item marked to keep) never ends a page or a column: it
+// goes with the headings right after it and at least three lines of what follows them (all of it, if that's shorter)
 function packSheet(rows, m, kc, H) {
+  const MINL = 3 * (m.line || 16);
   const pages = [{ items: [], used: m.head }];
   let pg = pages[0];
   const next = () => { pg = { items: [], used: 0 }; pages.push(pg); };
   const empty = () => !pg.items.length;
   const kOf = r => r.ks.length > 1 ? kc : r.ks[0];
-  const firstHt = r => !r ? 0 : r.flow ? r.ht + ((r.fh[kOf(r)] || [])[0] || 0) : r.parts ? r.parts[0].ht : r.ht;
   const q = rows.slice();
+  // the height that must go with a heading, from row i on: the headings after it, then MINL of text
+  const tail = i => {
+    let s = 0, c = 0;
+    for (let x = i; x < q.length && c < MINL; x++) {
+      const r = q[x];
+      if (r.flow) { if (c) break; const ch = r.fh[kOf(r)] || []; let t = 0; for (let y = 0; y < ch.length && t < MINL; y++) t += ch[y]; return s + r.ht + t; }
+      if (r.keep) { if (c) break; s += r.ht; continue; }
+      if (r.parts) for (const p of r.parts) { s += p.ht; c += p.ht; if (c >= MINL) break; }
+      else { s += r.ht; c += r.ht; }
+    }
+    return s;
+  };
   for (let i = 0; i < q.length; i++) {
     const r = q[i];
     if (r.flow) {
       const k = kOf(r), ch = r.fh[k], keeps = r.keeps, n = ch.length;
-      // what must go with item j: it, and the items kept with it, and the first one after them
-      const chain = j => { let s = 0, x = j; while (x < n) { s += ch[x]; if (!keeps[x]) break; x++; } return s; };
+      // what must go with item j: it, the items kept with it, and at least MINL of what follows them
+      const chain = j => { let s = 0, x = j; while (x < n && keeps[x]) s += ch[x++]; let c = 0; while (x < n && c < MINL && !(c && keeps[x])) c += ch[x++]; return s + c; };
       let j = 0, first = true;
       while (j < n) {
         const hh = first ? r.ht : 0, avail = H - pg.used - hh;
@@ -262,6 +276,8 @@ function packSheet(rows, m, kc, H) {
           return { cols, end: jj }; };
         let f = fill(avail);
         if (f.end === j || !f.cols[0] || !f.cols[0].col.length) { if (empty()) break; next(); continue; }
+        // the part's heading needs a few lines under it on this page (unless the whole part fits)
+        if (first && !empty() && f.end < n && f.cols[0].s < MINL - .5) { next(); continue; }
         if (f.end === n) {   // the last columns: as even as they can be
           let lo = Math.max(...ch.slice(j)) - 1, hi = avail;
           while (hi - lo > .5) { const mid = (lo + hi) / 2; if (fill(mid).end === n) hi = mid; else lo = mid; }
@@ -274,7 +290,7 @@ function packSheet(rows, m, kc, H) {
       }
       continue;
     }
-    const need = r.ht + (r.keep ? firstHt(q[i + 1]) : 0);
+    const need = r.ht + (r.keep ? tail(i + 1) : 0);
     if (pg.used + need <= H + .5) { pg.items.push(r); pg.used += r.ht; continue; }
     if (r.parts && !empty() && pg.used + r.parts[0].ht <= H + .5) { q.splice(i, 1, ...r.parts); i--; continue; }   // split the pesukim of this row
     if (!empty()) next();

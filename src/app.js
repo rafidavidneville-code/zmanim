@@ -791,6 +791,15 @@ async function osmPlace(lat, lng) {
   if (hood === city) hood = '';
   return hood || city ? { hood, city } : null;
 }
+// a second map service (Photon, from OpenStreetMap's data), for when the first is busy or unreachable
+async function photonPlace(lat, lng) {
+  const r = await timeout(fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&limit=1${inIsrael(lat, lng) ? '' : '&lang=en'}`), 7000);
+  const p = ((((await r.json()).features || [])[0]) || {}).properties || {};
+  const city = p.city || p.town || p.village || p.county || '';
+  let hood = p.district || p.locality || p.suburb || (['district', 'locality'].includes(p.type) ? p.name : '') || '';
+  if (hood === city) hood = '';
+  return hood || city ? { hood, city } : null;
+}
 async function mapElevation(lat, lng) {
   const r = await timeout(fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lng}`), 6000);
   const e = (await r.json()).elevation; return Array.isArray(e) && isFinite(e[0]) ? Math.round(e[0]) : null;
@@ -799,7 +808,8 @@ async function describePlace(lat, lng) {
   const key = inIsrael(lat, lng) ? 'il' : 'world', got = await loadPlaces(key);
   const b = builtinPlace(lat, lng) || {};
   const pl = { hood: b.hood || '', city: b.city || '', near: b.near || 0, src: got ? 'builtin' : '', elevTown: b.elevTown == null ? null : b.elevTown, elevMap: null };
-  const [o, e] = await Promise.allSettled([osmPlace(lat, lng), mapElevation(lat, lng)]);
+  const named = osmPlace(lat, lng).catch(() => null).then(x => x && x.hood ? x : photonPlace(lat, lng).then(y => y && (y.hood || !x) ? y : x, () => x));
+  const [o, e] = await Promise.allSettled([named, mapElevation(lat, lng)]);
   if (o.status === 'fulfilled' && o.value) Object.assign(pl, o.value, { near: 0, src: 'osm' });
   if (e.status === 'fulfilled' && e.value != null) pl.elevMap = e.value;
   return pl;
@@ -872,7 +882,15 @@ function locate(silent) {
     .then(f => {
       locating = false;
       if (!P.useGeo) return;
-      const old = P.geoFix, moved = !old || kmBetween(f.lat, f.lng, old.lat, old.lng) > 0.04;
+      const old = P.geoFix;
+      // a rough reading (no GPS this time) that agrees with the last precise one: keep the precise one and its
+      // neighbourhood, as you most likely haven't moved
+      if (old && old.acc <= 500 && f.acc > 500 && kmBetween(f.lat, f.lng, old.lat, old.lng) * 1000 <= Math.min(f.acc, 3000)) {
+        P.geoFix = Object.assign({}, old, { t: Date.now() });
+        if (!silent) locMsg = 'Your device gave only a rough position this time, so your last precise one (accurate to ' + fmtM(old.acc) + ') is kept.';
+        save(); rerender(); refreshSheet(); return;
+      }
+      const moved = !old || kmBetween(f.lat, f.lng, old.lat, old.lng) > 0.04;
       P.geoFix = Object.assign({}, f, { t: Date.now(), place: moved ? null : old.place, city: old && old.city });
       applyGeo();
       locMsg = f.acc > 1500 ? 'Your device gave only a rough position (accurate to ' + fmtM(f.acc) + '). Turn on precise location for this browser to see your neighbourhood.' : silent ? locMsg : 'Using your current location.';
@@ -893,7 +911,15 @@ function locate(silent) {
 // already has permission and the saved position is more than 30 minutes old.
 function refreshIfAllowed() {
   if (!P.useGeo || !P.geoFix) return;
-  if (!P.geoFix.place) describePlace(P.geoFix.lat, P.geoFix.lng).then(pl => { if (P.useGeo && P.geoFix && !P.geoFix.place) { P.geoFix.place = pl; applyGeo(); save(); rerender(); } });
+  // no name yet, or only one from the built-in list (the map services weren't reached): ask them again, now and then
+  const g0 = P.geoFix, pl0 = g0.place;
+  if (!pl0 || (pl0.src !== 'osm' && !(g0.lookT > Date.now() - 10 * MIN))) {
+    g0.lookT = Date.now();
+    describePlace(g0.lat, g0.lng).then(pl => {
+      const g = P.geoFix; if (!P.useGeo || !g || g.lat !== g0.lat || g.lng !== g0.lng) return;
+      if (!g.place || pl.src === 'osm') { g.place = pl; applyGeo(); save(); rerender(); }
+    });
+  }
   if (P.geoFix.t && Date.now() - P.geoFix.t < 30 * MIN) return;
   try { navigator.permissions.query({ name: 'geolocation' }).then(s => { if (s.state === 'granted') locate(true); }, () => {}); } catch (e) {}
 }

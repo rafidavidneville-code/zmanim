@@ -2,15 +2,15 @@
    The widgets don't run the zmanim engine. This page works out what they show for the next 30 days, with your choices
    and your location: the day's zmanim (one line per time, as on the Today page), the calendar (the day's holidays,
    candle lighting, fasts and your own events) and לימוד יומי. It keeps that in your account at
-   users/<uid>/zmanim/widget ({ json: "{ data, t }" }), where the widgets read it, with the checklist's ticks (which the
-   Android widget can also change). It is sent when something in it has changed, and only from a phone or tablet, so a
+   users/<uid>/zmanim/widget ({ json: "{ data, t }" }) for Android, and widget-ios for an iPad or iPhone, where the
+   widgets read it, with the checklist's ticks (which the widgets can also change). It is sent when something in it has changed, and only from a phone or tablet, so a
    computer elsewhere doesn't give your widgets its own location's times. */
 const WIDGET_DAYS = 30;   // full days (zmanim, the sun, לימוד יומי) from today; the calendar's days cover this month and the next
 const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 // one day, as the widgets draw it (format 2):
 //   z: [[names, opinions, time, ms, special]] — one entry per box of the Today page (zmanim at the same minute share it)
 //   chips: [[text, red]] — Shabbat, chagim, fasts (red, as on the Today page) and the like
-//   times: [[label, time]] — the calendar's times (candles, מוצאי שבת, fasts …); mine: [[time, title]] — your events
+//   times: [[label, time]] — the calendar's times (candles, מוצאי שבת, fasts …); mine: [[time, title, to-do's key]] — your events
 //   limud: [[key, Hebrew name, what to learn]] and the day's to-dos [['todo-<id>', title, time · notes, 1]]
 //   sun: the sun's height every 15 minutes from midnight to midnight (97 values, tenths of a degree), for the sun chart
 //   sky: [midnight, next midnight, sunrise, sunset, midday, עלות 16.1°, צאת 8.5°] (ms, null if none) — the sky's colours
@@ -23,7 +23,8 @@ function widgetDay(rd, full = true) {
   const chips = ev.map(e => [e.heShort || e.he, ['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? 1 : 0]);
   if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift([al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת', 1]); }
   if (ev.omer) chips.push(['ספירת העומר הלילה: ' + ev.omer, 0]);
-  const mine = eventsOn(rd).map(e => [e.allDay ? '' : e.start || '', (e.todo ? (ticked(iso, 'todo-' + e.id) ? '☑ ' : '☐ ') : '') + (e.title || '')]);
+  // (a to-do carries its key, so a widget can draw its box from the ticks as they are now)
+  const mine = eventsOn(rd).map(e => e.todo ? [e.allDay ? '' : e.start || '', (ticked(iso, 'todo-' + e.id) ? '☑ ' : '☐ ') + (e.title || ''), 'todo-' + e.id] : [e.allDay ? '' : e.start || '', e.title || '']);
   const limud = !full ? [] : dailyItems(rd).map(it => {
     const line = it.k === 'cards' && rd !== todayRd() ? (it.he === 'כרטיסיות' ? 'Hebrew flashcards' : it.en) : it.lines.map(l => [l.he, l.en].filter(Boolean).join(' · ')).join(' · ');
     return it.todo ? [it.k, it.he, line, 1] : [it.k, it.he, line];
@@ -55,13 +56,17 @@ function widgetData() {
   }
   return { v: 2, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, scheme: P.scheme, days, shabbat };
 }
-// called at the end of each sync; remote = the account's copy, if any
+// An iPad or iPhone keeps its own copy (widget-ios), and an Android phone the one the Android widgets read (widget),
+// so each device's widgets show the times and place of that device, not of whichever device was used last
+const appleDevice = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const widgetDoc = () => appleDevice() ? 'widget-ios' : 'widget';
+// called at the end of each sync; remote = the account's documents
 async function pushWidget(remote) {
   if (!ACCT.main || !widgetDevice()) return;
-  const data = widgetData();
-  if (remote && JSON.stringify(remote.data) === JSON.stringify(data)) return;
-  try { await cloudPush('widget', { data, t: Date.now() }); }
-  catch (e) { if (e.message === 'RETRY') await cloudPush('widget', { data, t: Date.now() }); else throw e; }
+  const data = widgetData(), name = widgetDoc(), mine = remote && remote[name];
+  if (mine && JSON.stringify(mine.data) === JSON.stringify(data)) return;
+  try { await cloudPush(name, { data, t: Date.now() }); }
+  catch (e) { if (e.message === 'RETRY') await cloudPush(name, { data, t: Date.now() }); else throw e; }
 }
 
 /* ----- the page that explains the widgets (#widgets) ----- */
@@ -69,7 +74,9 @@ const APK = 'https://github.com/rafidavidneville-code/zmanim/releases/latest/dow
 function renderWidgets() {
   const signed = !!ACCT.main;
   $('#v-widgets').innerHTML = `<h1>Widgets for your home screen</h1>
-    <p>Five widgets, each in the sizes where all of it fits: ${txt('זמנים')} (every זמן of the day, the next one in bold: large), ${txt('שבת')} (this week’s Shabbat times — candle lighting, sunset and the end of Shabbat — moving on to the next week every Sunday: small or medium), ${txt('חודש')} (the month laid out like a calendar: medium or larger), ${txt('לימוד יומי')} (the whole checklist with your to-dos: medium or larger) and ${txt('השמש')} (the sun chart from the Today page: any size; on Android tap the chart to move the sun, or ◀ Now ▶ to step between zmanim; on an iPad, tapping a part of the day opens the app’s chart at that moment). They show what this app keeps in your account, so ${signed ? 'open the app on your phone or tablet now and then (it saves the next 30 days each time, with your location and choices).' : '<b>sign in first</b>: <button class="linkbtn" id="wSign">Sign in</button>. Then open the app on your phone or tablet now and then; it saves the next 30 days each time.'}</p>
+    <p>Five widgets, each in the sizes where all of it fits: ${txt('זמנים')} (every זמן of the day, the next one in bold: large), ${txt('שבת')} (this week’s Shabbat times — candle lighting, sunset and the end of Shabbat — moving on to the next week every Sunday: small or medium), ${txt('חודש')} (the month laid out like a calendar: medium or larger), ${txt('לימוד יומי')} (the whole checklist with your to-dos: medium or larger) and ${txt('השמש')} (the sun chart from the Today page: any size; on Android tap the chart to move the sun, or ◀ Now ▶ to step between zmanim; on an iPad, tapping a part of the day opens the app’s chart at that moment). They show what this app keeps in your account, so ${signed ? 'open the app on your phone or tablet now and then (it saves the next 30 days each time, with your location and choices).' : '<b>sign in first</b>: <button class="linkbtn" id="wSign">Sign in</button>. Then open the app on your phone or tablet now and then; it saves the next 30 days each time.'}
+      Each device’s widgets show the place and times of that device, from this app on it: on an iPad, open this app on the iPad with current location on to get your neighbourhood’s times there.
+      A tick anywhere reaches the others by itself: this app picks it up within 20 seconds, the Android widgets within a few minutes of using the phone, and the iPad widgets when iPadOS next refreshes them (usually within minutes).</p>
     <section class="wsec"><h2>Android</h2>
       <p>Chrome can’t put a web app’s widgets on the home screen, so they come in a small app of their own.</p>
       <ol><li><a href="${APK}">Download the widgets app</a> (zmanim-widgets.apk) and open it. Android will ask you to allow Chrome to install apps: allow it, then tap Install.</li>
