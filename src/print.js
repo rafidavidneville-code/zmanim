@@ -123,20 +123,27 @@ function dvParas(d) {
 }
 const sup = n => `<sup>${n}</sup>`;
 const shabbatTitle = S => S.al && S.al.parts.length ? 'שבת פרשת ' + S.al.parts.map(p => p.he).join('־') : 'שבת';
-const sheetHead = S => `<div class="phead"><div class="pd">${gDate(S.rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}<br><bdi dir="rtl" lang="he">${esc(hebFull(S.rd))}</bdi></div><bdi class="pt" dir="rtl" lang="he">${esc(shabbatTitle(S))}</bdi></div>`;
+/* The look is the Tanach Reader's sheets in their eco print: black only, no shading or boxes — the title over a double
+   rule, headings centred between lines, each passage under a reference line (an outlined badge, the place in Hebrew,
+   the English reference) with a rule beneath, pesukim set apart by dotted lines with their numbers in rings, רש״י in
+   Rashi script with its badge, a dvar Torah under a rule with its byline over a dotted line. */
+const sheetHead = S => `<div class="phead"><bdi class="pt" dir="rtl" lang="he">${esc(shabbatTitle(S))}</bdi><div class="pd">${gDate(S.rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · <bdi dir="rtl" lang="he">${esc(hebFull(S.rd))}</bdi></div><div class="prule"></div></div>`;
+const ring = n => `<span class="pnum">${n}</span>`;
+const badge = t => `<span class="pbadge">${t}</span>`;
 const cardHtml = c => `<div class="pcard"><div class="pen">${cardEn(c.en)}</div><div class="phe" dir="rtl" lang="he">${esc(c.he)}</div></div>`;
 // the sheet as rows, top to bottom; fr = the English share of the width in each section (pesukim, רש״י, Nach)
 function sheetRows(S, fr) {
   const on = P.sheetParts, rows = [];
   const two = (cls, f, en, he) => `<div class="prow ${cls}" style="grid-template-columns:${f.toFixed(2)}fr ${(1 - f).toFixed(2)}fr"><div class="pen">${en}</div><div class="phe" dir="rtl" lang="he">${he}</div></div>`;
-  const head = (en, he) => `<div class="ph2"><span>${en}</span><bdi dir="rtl" lang="he">${he}</bdi></div>`;
-  const chap = (b, c) => ({ h: `<div class="pch">${esc(bookEn(b))} ${c} · <bdi dir="rtl" lang="he">${esc(bookHe(b))} ${gematria(c)}</bdi></div>`, keep: 1 });
+  const head = (en, he) => `<div class="ph2"><span class="ph2t"><bdi dir="rtl" lang="he">${he}</bdi> <span class="ph2e">${en}</span></span></div>`;
+  // a passage's reference line: the English on the left; on the right the place in Hebrew and its badge
+  const chap = (b, c, what = 'פסוקים') => ({ h: `<div class="pch"><span class="prefen">${esc(bookEn(b))} ${c}</span><bdi dir="rtl" lang="he">${badge(what)}${esc(bookHe(b))} ${gematria(c)}</bdi></div>`, keep: 1 });
   if (on.shevii) for (const p of S.parts) {
     rows.push({ h: head(`${esc(ALIYOT_EN[6])} · ${esc(p.en)} · ${esc(rangeEn(p))}`, `שביעי · פרשת ${esc(p.he)}`), keep: 1 });
     p.vs.forEach((x, i) => {
       if (x.v === 1 || i === 0) rows.push(chap(p.book, x.c));
-      rows.push({ sec: 'v', h: two('pv', fr.v, sup(x.v) + ' ' + x.en, sup(gematria(x.v)) + ' ' + x.he) });
-      if (on.rashi) x.rhe.forEach((h, j) => rows.push({ sec: 'r', h: two('pr' + (j ? '' : ' pr1'), fr.r, x.ren[j] || '', h) }));
+      rows.push({ sec: 'v', h: two('pv', fr.v, sup(x.v) + ' ' + x.en, ring(gematria(x.v)) + x.he) });
+      if (on.rashi) x.rhe.forEach((h, j) => rows.push({ sec: 'r', h: two('pr' + (j ? '' : ' pr1'), fr.r, x.ren[j] || '', (j ? '' : badge('רש״י')) + h) }));
     });
   }
   // the parsha sheet: two columns of divrei Torah; a title and its byline stay with what follows them
@@ -144,7 +151,7 @@ function sheetRows(S, fr) {
     const items = [], keeps = [];
     const put = (h, keep) => { items.push(h); keeps.push(keep ? 1 : 0); };
     for (const g of S.divrei) {
-      if (S.divrei.length > 1 || g.haft) put(`<div class="pdt-g">${esc(g.en)} · <bdi dir="rtl" lang="he">${esc(g.he)}</bdi></div>`, 1);
+      if (S.divrei.length > 1 || g.haft) put(`<div class="pdt-g"><span>${esc(g.en)}</span><bdi dir="rtl" lang="he">${esc(g.he)}</bdi></div>`, 1);
       for (const d of g.list) {
         const t = dvTitleOf(d), rb = dvRabbis(d).join(' · '), on2 = d.on || {};
         const where = on2.c ? `${esc(bookEn(on2.s || (LD.parshiot[g.id] || [])[2] || 'genesis'))} ${on2.c}${on2.v ? ':' + on2.v : ''}` : '';
@@ -159,9 +166,9 @@ function sheetRows(S, fr) {
   if (on.cards && S.cards.length) rows.push({ flow: 1, ks: [2, 3], items: S.cards.map(cardHtml), keeps: [], h: head(`This week’s flashcards · ${S.cards.length}, hardest first`, 'חזרה על הכרטיסיות') });
   if (on.nach && S.nv.length) {
     rows.push({ h: head(`Nach Yomi · ${esc(nachLabel(S.nach.chs, false))}`, `נ״ך יומי · ${esc(nachLabel(S.nach.chs, true))}`), keep: 1 });
-    const nrow = vs => two('pnr', fr.n, vs.map(x => sup(x.v) + ' ' + x.en).join(' '), vs.map(x => sup(gematria(x.v)) + ' ' + x.he).join(' '));
+    const nrow = vs => two('pnr', fr.n, vs.map(x => sup(x.v) + ' ' + x.en).join(' '), vs.map(x => ring(gematria(x.v)) + x.he).join(' '));
     for (const ch of S.nv) {
-      rows.push(chap(ch.b, ch.c));
+      rows.push(chap(ch.b, ch.c, 'נ״ך יומי'));
       let g = [], n = 0;
       const flush = () => { if (!g.length) return; rows.push({ sec: 'n', h: nrow(g), parts: g.length > 1 ? g.map(x => ({ h: nrow([x]) })) : null }); g = []; n = 0; };
       for (const x of ch.vs) { g.push(x); n += x.en.length; if (g.length >= 5 || n >= 420) flush(); }
@@ -199,7 +206,7 @@ function timesHtml(T) {
   cells.push(cell('כניסת שבת · שקיעה', 'Shabbat begins at sunset, ' + D(T.fri), T.ss, ''));
   if (T.end) cells.push(cell(T.end.nm, 'Shabbat ends, ' + D(T.rd), T.end.t, txt(T.end.op) + (T.more.length ? ' (also ' + T.more.map(m => m.t + ' ' + txt(m.op)).join(', ') + ')' : '')));
   if (T.after) cells.push(cell('הדלקת נרות', 'יום טוב candles, ' + D(T.rd), T.after.t, txt(T.after.op)));
-  return `<div class="ptimes"><div class="ph2"><span>Shabbat times for <span dir="auto">${esc(T.name)}</span></span><bdi dir="rtl" lang="he">זמני שבת</bdi></div><div class="pt-g">${cells.join('')}</div></div>`;
+  return `<div class="ptimes"><div class="ph2"><span class="ph2t"><bdi dir="rtl" lang="he">זמני שבת</bdi> <span class="ph2e">Shabbat times for <span dir="auto">${esc(T.name)}</span></span></span></div><div class="pt-g">${cells.join('')}</div></div>`;
 }
 // the choice of place above the sheet
 function placeSelect() {
@@ -315,7 +322,7 @@ function sheetPagesHtml(S, L) {
 function zoomSheet() { const box = $('#ppages'), pg = box && box.querySelector('.ppage'); if (!pg) return; const z = Math.min(1, (box.clientWidth - 28) / (pg.offsetWidth || 1)); box.style.setProperty('--pz', z.toFixed(3)); }
 addEventListener('resize', () => { if ($('#ppages')) zoomSheet(); });
 const SHEET_PARTS = [['shevii', 'שביעי'], ['rashi', 'רש״י'], ['divrei', 'Divrei Torah'], ['cards', 'Flashcards'], ['nach', 'נ״ך יומי'], ['times', 'Shabbat times']];
-const SHEET_FONTS = ['400 10pt "Source Serif 4"', '700 10pt "Source Serif 4"', 'italic 400 10pt "Source Serif 4"', '400 10pt "Noto Serif Hebrew"', '700 10pt "Noto Serif Hebrew"'];
+const SHEET_FONTS = ['400 10pt "EB Garamond"', '600 10pt "EB Garamond"', 'italic 400 10pt "EB Garamond"', '400 10pt "Noto Serif Hebrew"', '700 10pt "Noto Serif Hebrew"', '400 10pt "Noto Rashi Hebrew"', '700 10pt "Frank Ruhl Libre"'];
 function shabbatRd() { const t = todayRd(); return t + (6 - dow(t)); }
 async function renderShabbat() {
   const rd = shabbatRd(), paper = lsGet('zmanim.paper', /^America\//.test(P.loc.tz) ? 'letter' : 'a4'), want = lsGet('zmanim.ptype', 'auto');

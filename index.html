@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=Noto+Serif+Hebrew:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=Noto+Serif+Hebrew:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Rashi+Hebrew:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, reverent, exact — a shul's printed luach, not an app dashboard.
    IDEA: the wall luach: one sheet of times in hanging columns, red-letter days in red; a sefer with a glossary.
@@ -310,38 +310,41 @@ section.block{margin-top:40px}
 .ppages>.ppage{zoom:var(--pz);flex:0 0 auto}
 .ppage{box-sizing:content-box;padding:8mm;background:#fff;color:#000;box-shadow:0 1px 6px rgba(0,0,0,.18);display:flex;flex-direction:column}
 #psand{position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none}
-.pfont{--pb:10pt;--pr:calc(var(--pb) * .86);--pc:calc(var(--pb) * .88);--pd:calc(var(--pb) * .92);font:400 var(--pb)/1.27 "Source Serif 4",Georgia,"Times New Roman",serif;color:#000;text-align:left;font-optical-sizing:auto}
-.pfont .phe{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;font-size:1.07em;line-height:1.36;text-align:right;direction:rtl}
-.pfont sup{font-size:.62em;font-weight:700;color:#555;line-height:0;vertical-align:baseline;position:relative;top:-.5em}
+.pfont{--pb:10pt;--pr:calc(var(--pb) * .88);--pc:calc(var(--pb) * .9);--pd:calc(var(--pb) * .95);font:400 calc(var(--pb) * 1.08)/1.3 "EB Garamond",Georgia,"Times New Roman",serif;color:#000;text-align:left}
+.pfont .phe{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;font-size:.99em;line-height:1.42;text-align:right;direction:rtl}
+.pfont sup{font-size:.66em;font-weight:600;color:#000;line-height:0;vertical-align:baseline;position:relative;top:-.5em}
 .pfont b{font-weight:700}
+.pnum{display:inline-block;min-width:1.2em;box-sizing:border-box;text-align:center;border:.75pt solid #000;border-radius:1em;padding:0 .22em;margin-inline-end:.3em;font:700 .66em/1.32 "Frank Ruhl Libre","Noto Serif Hebrew",serif;vertical-align:.18em;direction:rtl}
+.pbadge{display:inline-block;border:.75pt solid #000;border-radius:9pt;padding:0 1.6mm;margin-inline-end:1.5mm;font:700 .72em/1.4 "Noto Serif Hebrew","Frank Ruhl Libre",serif;vertical-align:.12em;white-space:nowrap}
+.pr .pbadge{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif}
 .pbody{display:flow-root}
-.prow{display:grid;column-gap:3.5mm;padding:.35mm 0}.prow>div{min-width:0}
-.pr{font-size:var(--pr);line-height:1.22;color:#1c1c1c;padding:.15mm 2.5mm}.pr .phe{line-height:1.3}
-.pr.pr1{border-top:.3pt solid #c4c4c4;padding-top:.5mm}
-.pnr{padding:.5mm 0;text-align:justify}.pnr .phe{text-align:justify}
-.ph2{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;padding:1.8mm 0 .5mm;border-bottom:.7pt solid #000;font-weight:700;font-size:1.04em;line-height:1.2}
-.ph2 bdi{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif;font-size:1.08em}
-.pch{font-weight:700;font-size:.84em;color:#444;padding:1mm 0 .1mm;line-height:1.2}.pch bdi{font-family:"Noto Serif Hebrew",serif}
-.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;border-bottom:1.3pt solid #000;padding-bottom:1.2mm;line-height:1.25}
-.phead .pt{font:700 calc(var(--pb) * 1.9)/1.1 "Noto Serif Hebrew","Frank Ruhl Libre",serif}
-.phead .pd{font-size:.88em;color:#222}.phead .pd bdi{font-family:"Noto Serif Hebrew",serif}
+.prow{display:grid;column-gap:3.5mm;padding:.7mm 0 .8mm}.prow>div{min-width:0}.pv+.pv,.pr+.pv,.pnr+.pnr{border-top:.5pt dotted #000}
+.pr{font-size:var(--pr);line-height:1.24;padding:.1mm 2.5mm .3mm}.pr .phe{font-family:"Noto Rashi Hebrew","Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;line-height:1.42;text-align:justify}.pr .pen{font-style:normal}
+.pr.pr1{padding-top:.5mm}
+.pnr{text-align:justify}.pnr .phe{text-align:justify}
+.ph2{display:flex;align-items:center;gap:3mm;padding:3.2mm 0 1.4mm;line-height:1.2;break-after:avoid}.ph2::before,.ph2::after{content:"";flex:1 1 6mm;border-top:.75pt solid #000}.ph2t{flex:0 1 auto;max-width:86%;text-align:center}
+.ph2 bdi{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;font-weight:700;font-size:1.12em}.ph2e{font-weight:600;font-size:.96em;margin-inline-start:1.5mm}
+.pch{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;padding:1.6mm 0 .5mm;border-bottom:.75pt solid #000;line-height:1.25}.pch bdi{font:700 1.02em/1.25 "Frank Ruhl Libre","Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif}.prefen{font-size:.86em}
+.phead{text-align:center;line-height:1.2;padding-bottom:.6mm}.prule{border-top:2.4pt double #000;margin:1.8mm 0 1.2mm}
+.phead .pt{display:block;font:700 calc(var(--pb) * 2.1)/1.15 "Frank Ruhl Libre","Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif}
+.phead .pd{font-style:italic;font-size:.96em;margin-top:.8mm}.phead .pd bdi{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;font-style:normal}
 .pcardsec{display:flex;gap:3.5mm;padding-top:.5mm}
 .pcol{flex:1 1 0;min-width:0}
 .ptog{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px}.ptog .ptg{display:inline-flex;align-items:center;gap:6px;line-height:1.2;height:34px;box-sizing:border-box;border:1px solid var(--line);border-radius:999px;padding:2px 12px 2px 9px;min-height:34px;font-size:14px;font-weight:600;cursor:pointer;background:var(--bg)}.ptog .ptg:has(input:checked){background:var(--tint);border-color:var(--blue)}.ptog .ptg:has(input:disabled){opacity:.5}.ptog input{width:16px;height:16px;margin:0;accent-color:var(--blue)}.ptog .he,.ptog bdi{font-size:15px;font-weight:700}.pn-n{color:var(--mute);font-size:12px;font-weight:400}
-.ptimes{padding-top:2mm}.pt-g{display:grid;grid-template-columns:repeat(3,1fr);gap:2mm 3mm;padding-top:1.6mm}.pt-g:has(.pt-c:nth-child(4)){grid-template-columns:repeat(2,1fr)}
-.pt-c{border:.5pt solid #888;border-radius:1.6mm;padding:1.2mm 2mm 1.4mm;display:grid;grid-template-columns:1fr auto;column-gap:2mm;align-items:baseline}
-.pt-he{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif;font-weight:700;text-align:right;grid-column:1}.pt-t{grid-column:2;grid-row:1;font-weight:700;font-size:1.3em;order:-1}
-.pt-c .pt-t{grid-column:1;justify-self:start}.pt-c .pt-he{grid-column:2}.pt-en{grid-column:1/-1;font-size:.84em;line-height:1.25;margin-top:.4mm}.pt-op{color:#444}
+.ptimes{padding-top:1mm}.pt-g{display:grid;grid-template-columns:repeat(3,1fr);padding-top:1.4mm}.pt-g:has(.pt-c:nth-child(4)){grid-template-columns:repeat(4,1fr)}
+.pt-c{padding:.4mm 2.5mm .8mm;display:grid;grid-template-columns:auto 1fr;column-gap:2mm;align-items:baseline}.pt-c+.pt-c{border-left:.5pt dotted #000}
+.pt-he{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;font-weight:700;text-align:right;grid-column:2}.pt-t{font-weight:600;font-size:1.32em}
+.pt-c .pt-t{grid-column:1;grid-row:1;justify-self:start}.pt-c .pt-he{grid-column:2;grid-row:1}.pt-en{grid-column:1/-1;font-size:.86em;font-style:italic;line-height:1.25;margin-top:.3mm}.pt-op{font-style:normal}
 .ptplace{white-space:nowrap;gap:6px}.ptplace select{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:min(230px,56vw)}
-.pdt-g{font-weight:700;font-size:.9em;color:#444;padding:1.2mm 0 .2mm;border-bottom:.3pt solid #bbb}.pdt-g bdi{font-family:"Noto Serif Hebrew",serif}
-.pdt-t{font-weight:700;font-size:calc(var(--pd) * 1.08);line-height:1.2;padding:1.6mm 0 .2mm}
-.pdt-m{font-size:calc(var(--pd) * .86);color:#555;line-height:1.2;padding:0 0 .5mm;text-align:start}
-.pdt-p{font-size:var(--pd);line-height:1.28;padding:0 0 .9mm;text-align:justify;hyphens:auto}.pdt-p.phe,.pdt-t.phe{text-align:right}.pdt-p.phe{font-size:calc(var(--pd) * 1.05);line-height:1.35}
-.pdt-li{padding-inline-start:3mm;text-indent:-3mm}.pdt-q{padding-inline:3mm;color:#222;font-style:italic}
-.pcard{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;padding:.4mm 0;border-bottom:.3pt solid #cfcfcf;font-size:var(--pc);line-height:1.2}
-.pcard .pen{flex:1 1 auto;min-width:0}.pcard .phe{flex:0 1 auto;max-width:56%;font-size:1.12em;line-height:1.25}
-.pmeta{color:#555;font-size:.8em;white-space:nowrap}
-.pfoot{margin-top:auto;height:4mm;flex:0 0 4mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:7pt;color:#666;line-height:1}
+.pdt-g{display:flex;justify-content:space-between;gap:2mm;font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:1.4mm 0 .2mm}.pdt-g bdi{font-family:"Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;letter-spacing:0;font-size:1.2em}
+.pdt-t{font-weight:600;font-size:calc(var(--pd) * 1.22);line-height:1.2;padding:1.4mm 0 .3mm;border-top:.75pt solid #000}.pdt-g+.pdt-t{border-top:0;padding-top:.4mm}
+.pdt-m{font-size:calc(var(--pd) * .9);font-style:italic;line-height:1.25;padding:0 0 .6mm;margin-bottom:.8mm;border-bottom:.5pt dotted #000;text-align:start}
+.pdt-p{font-size:var(--pd);line-height:1.3;padding:0 0 1mm;text-align:justify;hyphens:auto}.pdt-p.phe,.pdt-t.phe{text-align:right}.pdt-p.phe{font-size:calc(var(--pd) * .98);line-height:1.42}
+.pdt-li{padding-inline-start:3mm;text-indent:-3mm}.pdt-q{padding-inline:3mm 0;border-inline-start:1.5pt solid #000;font-style:italic}
+.pcard{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;padding:.5mm 0;border-bottom:.5pt dotted #000;font-size:var(--pc);line-height:1.22}
+.pcard .pen{flex:1 1 auto;min-width:0}.pcard .phe{flex:0 1 auto;max-width:56%;font-size:1.04em;line-height:1.28}
+.pmeta{font-size:.82em;font-style:italic;white-space:nowrap}
+.pfoot{margin-top:auto;height:4mm;flex:0 0 4mm;display:flex;justify-content:space-between;align-items:flex-end;font:italic 7.5pt/1 "EB Garamond",Georgia,serif;color:#000}
 .pfoot bdi{font-family:"Noto Serif Hebrew",serif}
 @page{size:A4;margin:8mm}
 @media print{
@@ -3889,20 +3892,27 @@ function dvParas(d) {
 }
 const sup = n => `<sup>${n}</sup>`;
 const shabbatTitle = S => S.al && S.al.parts.length ? 'שבת פרשת ' + S.al.parts.map(p => p.he).join('־') : 'שבת';
-const sheetHead = S => `<div class="phead"><div class="pd">${gDate(S.rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}<br><bdi dir="rtl" lang="he">${esc(hebFull(S.rd))}</bdi></div><bdi class="pt" dir="rtl" lang="he">${esc(shabbatTitle(S))}</bdi></div>`;
+/* The look is the Tanach Reader's sheets in their eco print: black only, no shading or boxes — the title over a double
+   rule, headings centred between lines, each passage under a reference line (an outlined badge, the place in Hebrew,
+   the English reference) with a rule beneath, pesukim set apart by dotted lines with their numbers in rings, רש״י in
+   Rashi script with its badge, a dvar Torah under a rule with its byline over a dotted line. */
+const sheetHead = S => `<div class="phead"><bdi class="pt" dir="rtl" lang="he">${esc(shabbatTitle(S))}</bdi><div class="pd">${gDate(S.rd, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · <bdi dir="rtl" lang="he">${esc(hebFull(S.rd))}</bdi></div><div class="prule"></div></div>`;
+const ring = n => `<span class="pnum">${n}</span>`;
+const badge = t => `<span class="pbadge">${t}</span>`;
 const cardHtml = c => `<div class="pcard"><div class="pen">${cardEn(c.en)}</div><div class="phe" dir="rtl" lang="he">${esc(c.he)}</div></div>`;
 // the sheet as rows, top to bottom; fr = the English share of the width in each section (pesukim, רש״י, Nach)
 function sheetRows(S, fr) {
   const on = P.sheetParts, rows = [];
   const two = (cls, f, en, he) => `<div class="prow ${cls}" style="grid-template-columns:${f.toFixed(2)}fr ${(1 - f).toFixed(2)}fr"><div class="pen">${en}</div><div class="phe" dir="rtl" lang="he">${he}</div></div>`;
-  const head = (en, he) => `<div class="ph2"><span>${en}</span><bdi dir="rtl" lang="he">${he}</bdi></div>`;
-  const chap = (b, c) => ({ h: `<div class="pch">${esc(bookEn(b))} ${c} · <bdi dir="rtl" lang="he">${esc(bookHe(b))} ${gematria(c)}</bdi></div>`, keep: 1 });
+  const head = (en, he) => `<div class="ph2"><span class="ph2t"><bdi dir="rtl" lang="he">${he}</bdi> <span class="ph2e">${en}</span></span></div>`;
+  // a passage's reference line: the English on the left; on the right the place in Hebrew and its badge
+  const chap = (b, c, what = 'פסוקים') => ({ h: `<div class="pch"><span class="prefen">${esc(bookEn(b))} ${c}</span><bdi dir="rtl" lang="he">${badge(what)}${esc(bookHe(b))} ${gematria(c)}</bdi></div>`, keep: 1 });
   if (on.shevii) for (const p of S.parts) {
     rows.push({ h: head(`${esc(ALIYOT_EN[6])} · ${esc(p.en)} · ${esc(rangeEn(p))}`, `שביעי · פרשת ${esc(p.he)}`), keep: 1 });
     p.vs.forEach((x, i) => {
       if (x.v === 1 || i === 0) rows.push(chap(p.book, x.c));
-      rows.push({ sec: 'v', h: two('pv', fr.v, sup(x.v) + ' ' + x.en, sup(gematria(x.v)) + ' ' + x.he) });
-      if (on.rashi) x.rhe.forEach((h, j) => rows.push({ sec: 'r', h: two('pr' + (j ? '' : ' pr1'), fr.r, x.ren[j] || '', h) }));
+      rows.push({ sec: 'v', h: two('pv', fr.v, sup(x.v) + ' ' + x.en, ring(gematria(x.v)) + x.he) });
+      if (on.rashi) x.rhe.forEach((h, j) => rows.push({ sec: 'r', h: two('pr' + (j ? '' : ' pr1'), fr.r, x.ren[j] || '', (j ? '' : badge('רש״י')) + h) }));
     });
   }
   // the parsha sheet: two columns of divrei Torah; a title and its byline stay with what follows them
@@ -3910,7 +3920,7 @@ function sheetRows(S, fr) {
     const items = [], keeps = [];
     const put = (h, keep) => { items.push(h); keeps.push(keep ? 1 : 0); };
     for (const g of S.divrei) {
-      if (S.divrei.length > 1 || g.haft) put(`<div class="pdt-g">${esc(g.en)} · <bdi dir="rtl" lang="he">${esc(g.he)}</bdi></div>`, 1);
+      if (S.divrei.length > 1 || g.haft) put(`<div class="pdt-g"><span>${esc(g.en)}</span><bdi dir="rtl" lang="he">${esc(g.he)}</bdi></div>`, 1);
       for (const d of g.list) {
         const t = dvTitleOf(d), rb = dvRabbis(d).join(' · '), on2 = d.on || {};
         const where = on2.c ? `${esc(bookEn(on2.s || (LD.parshiot[g.id] || [])[2] || 'genesis'))} ${on2.c}${on2.v ? ':' + on2.v : ''}` : '';
@@ -3925,9 +3935,9 @@ function sheetRows(S, fr) {
   if (on.cards && S.cards.length) rows.push({ flow: 1, ks: [2, 3], items: S.cards.map(cardHtml), keeps: [], h: head(`This week’s flashcards · ${S.cards.length}, hardest first`, 'חזרה על הכרטיסיות') });
   if (on.nach && S.nv.length) {
     rows.push({ h: head(`Nach Yomi · ${esc(nachLabel(S.nach.chs, false))}`, `נ״ך יומי · ${esc(nachLabel(S.nach.chs, true))}`), keep: 1 });
-    const nrow = vs => two('pnr', fr.n, vs.map(x => sup(x.v) + ' ' + x.en).join(' '), vs.map(x => sup(gematria(x.v)) + ' ' + x.he).join(' '));
+    const nrow = vs => two('pnr', fr.n, vs.map(x => sup(x.v) + ' ' + x.en).join(' '), vs.map(x => ring(gematria(x.v)) + x.he).join(' '));
     for (const ch of S.nv) {
-      rows.push(chap(ch.b, ch.c));
+      rows.push(chap(ch.b, ch.c, 'נ״ך יומי'));
       let g = [], n = 0;
       const flush = () => { if (!g.length) return; rows.push({ sec: 'n', h: nrow(g), parts: g.length > 1 ? g.map(x => ({ h: nrow([x]) })) : null }); g = []; n = 0; };
       for (const x of ch.vs) { g.push(x); n += x.en.length; if (g.length >= 5 || n >= 420) flush(); }
@@ -3965,7 +3975,7 @@ function timesHtml(T) {
   cells.push(cell('כניסת שבת · שקיעה', 'Shabbat begins at sunset, ' + D(T.fri), T.ss, ''));
   if (T.end) cells.push(cell(T.end.nm, 'Shabbat ends, ' + D(T.rd), T.end.t, txt(T.end.op) + (T.more.length ? ' (also ' + T.more.map(m => m.t + ' ' + txt(m.op)).join(', ') + ')' : '')));
   if (T.after) cells.push(cell('הדלקת נרות', 'יום טוב candles, ' + D(T.rd), T.after.t, txt(T.after.op)));
-  return `<div class="ptimes"><div class="ph2"><span>Shabbat times for <span dir="auto">${esc(T.name)}</span></span><bdi dir="rtl" lang="he">זמני שבת</bdi></div><div class="pt-g">${cells.join('')}</div></div>`;
+  return `<div class="ptimes"><div class="ph2"><span class="ph2t"><bdi dir="rtl" lang="he">זמני שבת</bdi> <span class="ph2e">Shabbat times for <span dir="auto">${esc(T.name)}</span></span></span></div><div class="pt-g">${cells.join('')}</div></div>`;
 }
 // the choice of place above the sheet
 function placeSelect() {
@@ -4081,7 +4091,7 @@ function sheetPagesHtml(S, L) {
 function zoomSheet() { const box = $('#ppages'), pg = box && box.querySelector('.ppage'); if (!pg) return; const z = Math.min(1, (box.clientWidth - 28) / (pg.offsetWidth || 1)); box.style.setProperty('--pz', z.toFixed(3)); }
 addEventListener('resize', () => { if ($('#ppages')) zoomSheet(); });
 const SHEET_PARTS = [['shevii', 'שביעי'], ['rashi', 'רש״י'], ['divrei', 'Divrei Torah'], ['cards', 'Flashcards'], ['nach', 'נ״ך יומי'], ['times', 'Shabbat times']];
-const SHEET_FONTS = ['400 10pt "Source Serif 4"', '700 10pt "Source Serif 4"', 'italic 400 10pt "Source Serif 4"', '400 10pt "Noto Serif Hebrew"', '700 10pt "Noto Serif Hebrew"'];
+const SHEET_FONTS = ['400 10pt "EB Garamond"', '600 10pt "EB Garamond"', 'italic 400 10pt "EB Garamond"', '400 10pt "Noto Serif Hebrew"', '700 10pt "Noto Serif Hebrew"', '400 10pt "Noto Rashi Hebrew"', '700 10pt "Frank Ruhl Libre"'];
 function shabbatRd() { const t = todayRd(); return t + (6 - dow(t)); }
 async function renderShabbat() {
   const rd = shabbatRd(), paper = lsGet('zmanim.paper', /^America\//.test(P.loc.tz) ? 'letter' : 'a4'), want = lsGet('zmanim.ptype', 'auto');
