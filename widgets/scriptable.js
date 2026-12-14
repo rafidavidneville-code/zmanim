@@ -14,7 +14,7 @@
 // Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it (iPadOS
 // opens Scriptable for a moment to do it).
 
-const VERSION = 20261221;   // the site's copy is fetched now and then; a newer one is saved over this script
+const VERSION = 20261222;   // the site's copy is fetched now and then; a newer one is saved over this script
 
 const KEY = 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', PROJECT = 'accounts-for-ai-websites';
 const SITE = 'https://rafidavidneville-code.github.io/zmanim/';
@@ -117,6 +117,7 @@ const SIZE = (() => {
 })();
 const LH = (size, heb) => size * (heb ? 1.28 : 1.22);
 const HEAD = small => small ? 30 : 40;
+const PIN = '📍 ';   // before the place the times are for
 const BOT = small => small ? 12 : 14;   // the margin under the last row: comfortably clear of the widget's rounded edge
 const SP = 8;   // the least a flexible spacer takes on iPadOS: the one at the end (which keeps everything at the top) is part of that margin
 // the end of a widget: the margin under the last row, and a flexible spacer that takes up whatever is left
@@ -161,7 +162,9 @@ function zmanimWidget(d, fam) {
   let day = all[i0], next = day.z.findIndex(z => z[3] > now), when = day.date;
   if (next < 0 && all[i0 + 1] && all[i0 + 1].z) { day = all[i0 + 1]; next = 0; when = 'Tomorrow'; }
   const [W, H] = SIZE[fam] || SIZE.large;
-  const { w, body } = frame('זמנים', when, day.hdm, SITE + '#today', false);
+  // the header says where the times are for (the place this device's app last saved), under the date. (A pin, not
+  // "Times for": a Hebrew place name then reads right to left on a line of its own.)
+  const { w, body } = frame('זמנים', [when, day.hdm].filter(Boolean).join(' · '), d.place ? PIN + d.place : day.hdm, SITE + '#today', false);
   const avail = H - HEAD(false) - 4 - BOT(false), n = day.z.length;
   // [name, opinion (0: beside the name, if there's room), time, padding]: the largest that shows every זמן of the day,
   // in one column; never smaller than 10.5 points
@@ -193,7 +196,8 @@ function zmanimWidget(d, fam) {
     if (j < list.length - 1) sep(body);
   });
   if (list.length < n) { const m = body.addStack(); m.setPadding(2, 6, 0, 6); text(m, `${n - list.length} more: tap to see the whole day`, Font.systemFont(10.5), C.mute); }
-  if (withFoot) foot(w, [...(day.chips || []).map(c => c[0]), d.place].filter(Boolean).join(' · ')); else close(w, body, 4, 9, false);
+  const chipLine = (day.chips || []).map(c => c[0]).join(' · ');
+  if (withFoot && chipLine) foot(w, chipLine); else close(w, body, 4, 9, false);
   const nz = day.z[next]; w.refreshAfterDate = new Date(Math.min(nz ? nz[3] + 60000 : now + 3600000, now + 3600000));
   return w;
 }
@@ -268,7 +272,7 @@ function shabbatWidget(d, fam) {
   const today = todayIso(d.tz), s = (d.shabbat || []).find(x => x.iso >= today), small = fam === 'small';
   if (!s) return messageWidget('Open the זמנים app on this device once while signed in: it saves the Shabbat times for this widget.');
   const [W, H] = SIZE[fam] || SIZE.medium;
-  const { w, body } = frame('שבת', small ? '' : s.date + ' · ' + s.he, small ? s.date : (d.place ? 'Times for ' + d.place : ''), SITE + '#calendar', small);
+  const { w, body } = frame('שבת', small ? '' : s.date + ' · ' + s.he, small ? s.date : (d.place ? PIN + d.place : ''), SITE + '#calendar', small);
   // [Hebrew, short Hebrew (small), English, time]
   const rows = [];
   if (s.cand) rows.push(['הדלקת נרות', 'הדלקת נרות', 'Candle lighting · ' + s.fd, s.cand[0]]);

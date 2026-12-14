@@ -402,7 +402,10 @@ object Widgets {
             next = 0
             when0 = "Tomorrow"
         }
-        val hd = header(v, m, w, h, "זמנים", when0, day.optString("hdm"))
+        // the header says where the times are for (the place this phone's app last saved), under the date, after a pin
+        // (so a Hebrew place name reads right to left on a line of its own)
+        val place = d.optString("place")
+        val hd = header(v, m, w, h, "זמנים", listOf(when0, day.optString("hdm")).filter { it.isNotEmpty() }.joinToString(" · "), if (place.isNotEmpty()) "📍 $place" else day.optString("hdm"))
         val avail = h - hd - 4f - BOT - 2f
         val levels = listOf(Lz(15f, 11f, 21f, 4f), Lz(14f, 10f, 18f, 3f), Lz(14f, 0f, 18f, 3f), Lz(12.5f, 0f, 15.5f, 2f), Lz(11.5f, 0f, 14f, 1.5f)) +
             (if (everything) listOf(Lz(11f, 0f, 13f, 1f), Lz(10.5f, 0f, 12.5f, 0.5f)) else emptyList())
@@ -483,7 +486,7 @@ object Widgets {
         // the day's chagim and the place, if there's room for them
         val used = ceil(rows.size / cols.toDouble()).toFloat() * rowH(l)
         val (chips, _) = pairs(day.optJSONArray("chips"))
-        if (avail - used >= footH(m)) foot(v, (if (chips.isEmpty()) "" else chips.joinToString(" · ") + "  ·  ") + d.optString("place"))
+        if (avail - used >= footH(m) && chips.isNotEmpty()) foot(v, chips.joinToString(" · "))
         return v
     }
 
@@ -529,7 +532,7 @@ object Widgets {
         if (s == null) { message(c, v, "Open the זמנים app on this phone once: it saves the Shabbat times for this widget"); return v }
         val small = w < 250f
         val place = d.optString("place")
-        val hd = header(v, m, w, h, "שבת", s.optString("date") + " · " + s.optString("he"), if (place.isNotEmpty()) "Times for $place" else "", small || h < 150f)
+        val hd = header(v, m, w, h, "שבת", s.optString("date") + " · " + s.optString("he"), if (place.isNotEmpty()) "📍 $place" else "", small || h < 150f)
         val red = c.getColor(R.color.red)
         val blue = c.getColor(R.color.blue)
         // [Hebrew, short Hebrew, English, time]
