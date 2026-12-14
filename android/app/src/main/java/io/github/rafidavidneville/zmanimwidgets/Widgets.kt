@@ -685,7 +685,15 @@ object Widgets {
         val m = Meas(c)
         val day = days(d)[i0]
         val iso = day.optString("iso")
-        val items = day.optJSONArray("limud") ?: JSONArray()
+        // (a to-do without a date carries its first day, and is gone once it was ticked on an earlier day)
+        val all = day.optJSONArray("limud") ?: JSONArray()
+        val items = JSONArray()
+        for (j in 0 until all.length()) {
+            val it = all.optJSONArray(j) ?: continue
+            val from = it.optString(4)
+            if (from.isNotEmpty() && Store.tickedBetween(c, it.optString(0), from, iso)) continue
+            items.put(it)
+        }
         val n = items.length()
         var done = 0
         for (j in 0 until n) if (Store.ticked(c, iso, items.optJSONArray(j)?.optString(0) ?: "")) done++

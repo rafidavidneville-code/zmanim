@@ -206,6 +206,13 @@ object Store {
         JSONObject()
     }
 
+    /** Was k ticked on some day from `from` up to (not including) `before`? */
+    fun tickedBetween(c: Context, k: String, from: String, before: String): Boolean {
+        val d = ticks(c).optJSONObject("data") ?: return false
+        for (iso in d.keys()) if (iso >= from && iso < before && (d.optJSONObject(iso)?.optJSONArray(k)?.optInt(0) ?: 0) == 1) return true
+        return false
+    }
+
     fun ticked(c: Context, iso: String, k: String): Boolean {
         val a = ticks(c).optJSONObject("data")?.optJSONObject(iso)?.optJSONArray(k) ?: return false
         return a.optInt(0) == 1

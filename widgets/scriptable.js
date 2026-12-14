@@ -14,7 +14,7 @@
 // Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it (iPadOS
 // opens Scriptable for a moment to do it).
 
-const VERSION = 20261220;   // the site's copy is fetched now and then; a newer one is saved over this script
+const VERSION = 20261221;   // the site's copy is fetched now and then; a newer one is saved over this script
 
 const KEY = 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', PROJECT = 'accounts-for-ai-websites';
 const SITE = 'https://rafidavidneville-code.github.io/zmanim/';
@@ -438,7 +438,10 @@ function sunWidget(d, fam) {
 }
 
 function limudWidget(d, fam, ticks) {
-  const iso = todayIso(d.tz), day = d.days.find(x => x.iso === iso), items = day.limud || [];
+  const iso = todayIso(d.tz), day = d.days.find(x => x.iso === iso), T = (ticks && ticks.data) || {};
+  // (a to-do without a date — it carries its first day — is gone once it was ticked on an earlier day)
+  const doneBefore = it => !!it[4] && Object.keys(T).some(x => x >= it[4] && x < iso && T[x][it[0]] && T[x][it[0]][0]);
+  const items = (day.limud || []).filter(it => !doneBefore(it));
   const on = k => !!(ticks && ticks.data && ticks.data[iso] && ticks.data[iso][k] && ticks.data[iso][k][0]);
   const done = items.filter(x => on(x[0])).length, n = items.length;
   const [W, H] = SIZE[fam] || SIZE.medium, small = fam === 'small';

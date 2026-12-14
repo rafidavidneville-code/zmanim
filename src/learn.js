@@ -72,6 +72,7 @@ let TICKS = lsGet('zmanim.ticks', {}) || {};
 function saveTicks(note = true) {
   const cut = isoOf(todayRd() - 400); for (const d in TICKS) if (d < cut) delete TICKS[d];
   lsSet('zmanim.ticks', TICKS); if (note) { ticksPushSoon(); acctNote(); }
+  if (typeof syncOpenDone === 'function') syncOpenDone();   // (a to-do without a date is done once ticked)
 }
 function mergeTicks(a, b) {
   const out = JSON.parse(JSON.stringify(a || {}));

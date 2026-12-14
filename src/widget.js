@@ -11,7 +11,8 @@ const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: 
 //   z: [[names, opinions, time, ms, special]] — one entry per box of the Today page (zmanim at the same minute share it)
 //   chips: [[text, red]] — Shabbat, chagim, fasts (red, as on the Today page) and the like
 //   times: [[label, time]] — the calendar's times (candles, מוצאי שבת, fasts …); mine: [[time, title, to-do's key]] — your events
-//   limud: [[key, Hebrew name, what to learn]] and the day's to-dos [['todo-<id>', title, time · notes, 1]]
+//   limud: [[key, Hebrew name, what to learn]] and the day's to-dos [['todo-<id>', title, time · notes, 1]] (a to-do
+//   without a date adds its first day: [… , 1, 'YYYY-MM-DD'], and a widget leaves it out once ticked on an earlier day)
 //   sun: the sun's height every 15 minutes from midnight to midnight (97 values, tenths of a degree), for the sun chart
 //   sky: [midnight, next midnight, sunrise, sunset, midday, עלות 16.1°, צאת 8.5°] (ms, null if none) — the sky's colours
 //   skyT: [הנץ, חצות, שקיעה] as the Today page writes them
@@ -24,10 +25,11 @@ function widgetDay(rd, full = true) {
   if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift([al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת', 1]); }
   if (ev.omer) chips.push(['ספירת העומר הלילה: ' + ev.omer, 0]);
   // (a to-do carries its key, so a widget can draw its box from the ticks as they are now)
-  const mine = eventsOn(rd).map(e => e.todo ? [e.allDay ? '' : e.start || '', (ticked(iso, 'todo-' + e.id) ? '☑ ' : '☐ ') + (e.title || ''), 'todo-' + e.id] : [e.allDay ? '' : e.start || '', e.title || '']);
+  const mine = eventsOn(rd).filter(e => !isOpen(e)).map(e => e.todo ? [e.allDay ? '' : e.start || '', (ticked(iso, 'todo-' + e.id) ? '☑ ' : '☐ ') + (e.title || ''), 'todo-' + e.id] : [e.allDay ? '' : e.start || '', e.title || '']);
   const limud = !full ? [] : dailyItems(rd).map(it => {
     const line = it.k === 'cards' && rd !== todayRd() ? (it.he === 'כרטיסיות' ? 'Hebrew flashcards' : it.en) : it.lines.map(l => [l.he, l.en].filter(Boolean).join(' · ')).join(' · ');
-    return it.todo ? [it.k, it.he, line, 1] : [it.k, it.he, line];
+    // (a to-do without a date also carries its first day: a widget leaves it out once it's been ticked on an earlier day)
+    return it.todo ? (isOpen(it.todo) ? [it.k, it.he, line, 1, it.todo.date] : [it.k, it.he, line, 1]) : [it.k, it.he, line];
   });
   return { iso, date: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }), wd: gDate(rd, { weekday: 'short' }), dn: gFromRd(rd).d, mon: gDate(rd, { month: 'short' }),
     he: hebFull(rd), hdm: hebDM(rd), chips, times: cellTimeList(rd), mine, ...(full ? { z, limud, ...widgetSky(rd) } : {}) };
