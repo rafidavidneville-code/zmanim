@@ -741,5 +741,124 @@ const SOURCES = {
 "he": "מאחרין תפלת ערבית, כדי להוסיף מחל על הקדש.",
 "en": "ערבית [on מוצאי שבת] is said late, so as to add from the weekday onto the holy day.",
 "learn": "Adding to שבת at its end is a practical rule: ערבית on Saturday night is not rushed. So the end of שבת is usually given a little later than the weekday צאת הכוכבים."
+},
+"sa1_3": {
+"n": "שולחן ערוך, אורח חיים א׳:ג׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.1.3",
+"he": "ראוי לכל ירא שמים שיהא מיצר ודואג על חרבן בית המקדש.",
+"en": "Every God-fearing person should feel pain and grief over the destruction of the בית המקדש.",
+"learn": "The source of [[tikkun-chatzot|תיקון חצות]]: mourning the destruction of the בית המקדש. The משנה ברורה (next) puts it just before [[chatzot|חצות הלילה]]."
+},
+"mb1_9": {
+"n": "משנה ברורה א׳:ט׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.1.9",
+"he": "וזמן חצות הוא תמיד באמצעות הלילה ממש בכל מקום, ואפילו בלילות הארוכות או הקצרות. והיא י\"ב שעות אחר חצי היום. והעת להתאונן על החורבן נכון יותר שיהיה קודם חצות מעט, ומחצות ואילך יעסוק בתורה",
+"en": "The time of חצות is always the very middle of the night, in every place, even when the nights are long or short: twelve hours after midday. The time to mourn the destruction is better a little before חצות, and from חצות on one should learn Torah.",
+"learn": "חצות הלילה is the middle of the night, twelve hours after midday — the time on the חצות הלילה page. Mourning (תיקון חצות) is best a little before it, and learning Torah after it."
+},
+"sa47_13": {
+"n": "שולחן ערוך, אורח חיים מ״ז:י״ג",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.47.13",
+"he": "המשכים קדם אור היום ללמד, מברך ברכת התורה, ואינו צריך לחזר ולברך כשילך לבית הכנסת. המשכים קדם אור היום, מברך כל סדר הברכות, חוץ מברכת הנותן לשכוי בינה ופרשת התמיד עין לעיל סי' א' סעיף ו' שימתין מלאמרם עד שיאור היום",
+"en": "One who gets up before daylight to learn says ברכות התורה, and need not say them again when he goes to the synagogue. One who gets up before daylight says the whole order of the morning ברכות, except הנותן לשכוי בינה and the passage of the תמיד (see above, 1:6), which he waits to say until it is light.",
+"learn": "ברכות התורה and the morning ברכות need not wait for daylight: one who is up before it says them then. Only הנותן לשכוי בינה (thanking for telling day from night) and the passage of the תמיד wait until it is light."
+},
+"mb47_30": {
+"n": "משנה ברורה מ״ז:ל׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.47.30",
+"he": "ואפילו במשכים אחר חצות לילה לאיזה ענין ודעתו לחזור ולישן עוד אח\"כ שינת קבע אפ\"ה יוכל לברך כל אלו הברכות ושוב לא יצטרך לברך אותם כשיקום בבוקר לבד ברכת אלקי נשמה יאמר בלי חתימה והמעביר שינה יאמר בלי הזכרת השם ואח\"כ כשיקום בבוקר יאמר אותן בהזכרת שם ומלכות כראוי",
+"en": "Even one who gets up after חצות הלילה for some purpose, and means to go back to sleep properly afterwards, may say all these ברכות, and need not say them again when he gets up in the morning — except that he says אלקי נשמה without its closing ברכה, and המעביר שינה without the Name; then, when he gets up in the morning, he says them properly, with the Name and kingship.",
+"learn": "From [[chatzot|חצות הלילה]] the night counts as the start of the morning for these ברכות: someone up after חצות may say them, even if he will sleep again. Two of them, about waking, are said in part then and in full on getting up."
+},
+"mb47_31": {
+"n": "משנה ברורה מ״ז:ל״א",
+"u": "https://www.sefaria.org/Mishnah_Berurah.47.31",
+"he": "והאחרונים הסכימו שגם ברכה זו יכול לברך אפילו קודם שיאיר היום אך י\"א שלכתחלה יש ליזהר שלא לברך אותה קודם שיאיר היום אם לא ששמע קול תרנגול ובדיעבד יצא אפילו לא שמע קול תרנגול ודוקא שיברך אותה מחצות לילה ואילך אבל קודם חצות אפילו בדיעבד יחזור ויברך ואפילו אם שמע קול תרנגול",
+"en": "The later authorities agreed that this ברכה too may be said before daylight. Some say that לכתחילה one should take care not to say it before it is light unless he heard a rooster; בדיעבד he has fulfilled his obligation even if he did not hear one — but only if he said it from חצות הלילה on. Before חצות, even בדיעבד he says it again, even if he heard a rooster.",
+"learn": "חצות הלילה is the earliest time for the morning ברכות: said before it they do not count, even בדיעבד."
+},
+"sa89_3": {
+"n": "שולחן ערוך, אורח חיים פ״ט:ג׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.89.3",
+"he": "אסור לו להתעסק בצרכיו או לילך לדרך עד שיתפלל תפלת י\"ח ויש מקלין לאחר שאמרו מקצת ברכות קדם שאמרו ברוך שאמר, וטוב להחמיר בזה (תרומת הדשן סי' י\"ח) ולא לאכל ולא לשתות, אבל מים מתר לשתות קדם תפלה, בין בחל ובין בשבת ויום טוב, וכן אכלין ומשקין לרפואה מתר.",
+"en": "He may not attend to his own affairs or set out on a journey until he has prayed the שמונה עשרה. Some are lenient once he has said some of the ברכות, before ברוך שאמר, but it is good to be strict about this. Nor may he eat or drink; but water may be drunk before praying, on weekdays, שבת and יום טוב alike, and food and drink taken as medicine are allowed.",
+"learn": "Once the time for שחרית has come (from [[alot-hashachar|עלות השחר]], next source), one does not eat, start work or set out on a journey before praying. Water, and food or drink taken as medicine, are allowed."
+},
+"mb89_8": {
+"n": "משנה ברורה פ״ט:ח׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.89.8",
+"he": "היינו מעמוד השחר",
+"en": "“The time of prayer” — that is, from עמוד השחר.",
+"learn": "The rules of the time before שחרית — not eating, not starting work — begin at [[alot-hashachar|עלות השחר]]."
+},
+"sa286_1": {
+"n": "שולחן ערוך, אורח חיים רפ״ו:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.286.1",
+"he": "זמן תפלת מוסף מיד אחר תפלת השחר ואין לאחרה יותר מעד סוף שבע שעות. ואם התפלל אותה אחר שבע שעות נקרא פושע ואף על פי כן יצא י\"ח מפני שזמנה כל היום",
+"en": "The time of מוסף is straight after שחרית, and it should not be put off beyond the end of seven hours. One who prays it after seven hours is called negligent; even so, he has fulfilled his obligation, since its time is the whole day.",
+"learn": "מוסף should be said by the end of the seventh [[shaah-zmanit|שעה זמנית]] — one שעה זמנית after [[chatzot|חצות היום]]. Said later it still counts."
+},
+"sa232_2": {
+"n": "שולחן ערוך, אורח חיים רל״ב:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.232.2",
+"he": "לא ישב אדם להסתפר סמוך למנחה, עד שיתפלל; ולא יכנס למרחץ ולא לברסקי (מקום שמעבדין שם העורות), ולא לדין ולא לאכל, אפלו סעדה קטנה סמוך למנחה גדולה; ואם התחיל באחת מכל אלו, אינו מפסיק אף על פי שהתחיל באסור; והוא שיהא שהות ביום להתפלל אחר שיגמר סעודתו או מלאכתו, אבל אם אין שהות להתפלל אחר כך, צריך להפסיק מיד",
+"en": "One should not sit down for a haircut close to מנחה until he has prayed; nor go into the bathhouse or a tannery, nor sit in judgement, nor eat — even a small meal — close to מנחה גדולה. If he began any of these he need not stop, even though he began when it was forbidden — provided there is time left in the day to pray after he finishes his meal or work; but if there will not be time to pray afterwards, he must stop at once.",
+"learn": "Close to the time for מנחה one does not begin a meal, a haircut, a bath or anything else that may go on, in case מנחה is forgotten. Something already begun may be finished if there will still be time to pray."
+},
+"sa31_1": {
+"n": "שולחן ערוך, אורח חיים ל״א:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.31.1",
+"he": "בשבת ויום טוב אסור להניח תפלין, מפני שהם עצמם אות ואם מניחים בהם אות אחר, היה זלזול לאות שלהם.",
+"en": "On שבת and יום טוב one may not put on תפילין, because those days are themselves a sign; to put on another sign would belittle theirs.",
+"learn": "No [[tefillin|תפילין]] on שבת or [[yom-tov|יום טוב]], so they are not listed at משיכיר on those days."
+},
+"sa31_2": {
+"n": "שולחן ערוך, אורח חיים ל״א:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.31.2",
+"he": "בחל המועד גם כן אסור להניח תפלין מהטעם הזה בעצמו שימי חל המועד גם הם אות: הגה: ויש אומרים שחל המועד חיב בתפלין (בית יוסף בשם הרא\"ש) וכן נוהגין בכל גלילות אלו להניחם במועד ולברך עליהם אלא שאין מברכין עליהם בקול רם בב\"ה כמו שאר ימות השנה:",
+"en": "On חול המועד too it is forbidden to put on תפילין, for this same reason: the days of חול המועד are also a sign. רמ״א: Some say one is obliged to wear תפילין on חול המועד, and the custom in all these lands is to put them on during the festival with a ברכה — but the ברכה is not said aloud in the synagogue, as it is on the rest of the year’s days.",
+"learn": "On [[chol-hamoed|חול המועד]] customs differ: Sefardim, חסידים and the custom in ארץ ישראל is not to put on [[tefillin|תפילין]]; many Ashkenazim outside ארץ ישראל do. This site leaves them off the list on those days."
+},
+"mb233_14": {
+"n": "משנה ברורה רל״ג:י״ד",
+"u": "https://www.sefaria.org/Mishnah_Berurah.233.14",
+"he": "ודע דאף שמהמחבר והרמ\"א משמע דלדידן דנוהגים להתפלל מעריב אחר צה\"כ מותר להתפלל מנחה אפי' אחר שקיעה עד סמוך לצ\"ה יש פוסקים רבים שחולקים בזה ודעתם שתפלת המנחה הוא רק קודם שקיעת החמה ולכן לכתחלה צריך כל אדם ליזהר להתפלל קודם שקיעת החמה דוקא דהיינו שיגמור תפלתו בעוד שלא נתכסה השמש מעינינו ומוטב להתפלל בזמנה ביחידות מלהתפלל אח\"כ בצבור ובדיעבד יוכל לסמוך על דעת המקילים להתפלל אחר שקיעה עד רבע שעה קודם צה\"כ",
+"en": "Although the מחבר and the רמ״א imply that we, who pray ערבית after צאת הכוכבים, may pray מנחה even after sunset, until close to צאת הכוכבים, many authorities disagree and hold that מנחה is only before sunset. So לכתחילה everyone must take care to pray before sunset — to finish his prayer while the sun has not yet disappeared from view — and it is better to pray on time alone than afterwards with a congregation. בדיעבד one may rely on the lenient view and pray after sunset, until a quarter of an hour before צאת הכוכבים.",
+"learn": "[[mincha|מנחה]] should be finished before [[shkiah|שקיעה]]. In real need, some allow it after sunset until a quarter of an hour before [[tzeit|צאת הכוכבים]]."
+},
+"sa232_2r": {
+"n": "רמ״א, אורח חיים רל״ב:ב׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.232.2",
+"he": "ונהגו להקל כשתי הסברות, דהינו בסעדה גדולה סמוך למנחה גדולה, ובסעדה קטנה סמוך למנחה קטנה; ואפשר הטעם משום דעכשיו קורין לבית הכנסת, לא חיישינן דלמא יפשע ולא יתפלל (אגדה פ\"ק דשבת), ועין לעיל סי' פ\"ט; מיהו בסעדה גדולה יש להחמיר אפלו סמוך למנחה גדולה, ואפלו אם התחיל קדם לכן, כשמגיע מנחה קטנה והשעה עוברת, צריך לקום ולהתפלל",
+"en": "רמ״א: … The custom is to be lenient in line with both views: a large meal close to מנחה גדולה, and a small meal close to מנחה קטנה. The reason may be that nowadays people are called to the synagogue, so there is no fear that one will neglect to pray. … Still, with a large meal one should be strict even close to מנחה גדולה; and even if he began earlier, when מנחה קטנה comes and the time is passing, he must get up and pray.",
+"learn": "The custom is lenient: a small meal is fine even close to [[mincha|מנחה קטנה]], but a large meal is avoided from close to מנחה גדולה. If time is running short once מנחה קטנה has come, one stops even a large meal to pray."
+},
+"sa233_1r": {
+"n": "שולחן ערוך, אורח חיים רל״ג:א׳, סופו",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.233.1",
+"he": "ואסיקנא, דעבד כמר, עבד; ודעבד כמר, עבד; והוא שיעשה לעולם כחד מינייהו, שאם עושה כרבנן ומתפלל מנחה עד הלילה, שוב אינו יכול להתפלל ערבית מפלג המנחה ולמעלה; ואם עושה כר' יהודה ומתפלל ערבית מפלג המנחה ולמעלה, צריך לזהר שלא יתפלל מנחה באותה שעה; ועכשו שנהגו להתפלל תפלת מנחה עד הלילה, אין להתפלל תפלת ערבית קדם שקיעת החמה; ואם בדיעבד התפלל תפלת ערבית מפלג המנחה ולמעלה, יצא. ובשעת הדחק, יכול להתפלל תפלת ערבית מפלג המנחה ולמעלה",
+"en": "The conclusion is that one who acts like either opinion has acted rightly — provided he always acts like one of them: if he follows the Sages and prays מנחה until night, he cannot then pray ערבית from פלג המנחה; if he follows ר׳ יהודה and prays ערבית from פלג המנחה, he must take care not to pray מנחה at that time. Now that the custom is to pray מנחה until night, ערבית should not be prayed before sunset; but if one prayed ערבית from פלג המנחה, בדיעבד he has fulfilled his obligation, and in time of need he may pray ערבית from פלג המנחה.",
+"learn": "From [[plag|פלג המנחה]] ערבית may be said in time of need, as ר׳ יהודה holds; but then מנחה must be said before פלג that day, not after it."
+},
+"sa235_1r": {
+"n": "שולחן ערוך, אורח חיים רל״ה:א׳, סופו",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.235.1",
+"he": "ואם קראה קדם לכן, חוזר וקורא אותה בלא ברכות; ואם הצבור מקדימים לקרות קריאת שמע מבעוד יום, יקרא עמהם קריאת שמע וברכותיה ויתפלל עמהם, וכשיגיע זמן, קורא קריאת שמע בלא ברכות",
+"en": "If he read it earlier, he reads it again without its ברכות. If the congregation reads קריאת שמע while it is still day, he reads קריאת שמע and its ברכות with them and prays with them; and when its time comes, he reads קריאת שמע without its ברכות.",
+"learn": "Someone who said ערבית before [[tzeit|צאת הכוכבים]] says שמע again once the stars are out."
+},
+"mb18_10": {
+"n": "משנה ברורה י״ח:י׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.18.10",
+"he": "ובפמ\"ג כתב אם השעה דחוקה המיקל להניח מע\"ה ואילך אין גוערין בו ועכ\"פ לכתחלה בודאי נכון מאד להמתין מלברך עד שיכיר בין תכלת ללבן וכן נראה דעת הא\"ר. ובדיעבד נראה דאפי' אם בירך קודם עמוד השחר לא יחזור ויברך",
+"en": "If time is pressing, one who is lenient and puts it on [with a ברכה] from עמוד השחר on is not rebuked. At any rate, לכתחילה it is certainly very proper to wait before saying the ברכה until one can tell תכלת from white. בדיעבד, even if he said the ברכה before עמוד השחר, he does not say it again.",
+"learn": "The ברכה on [[tallit|ציצית]] waits for [[misheyakir|משיכיר]]; when time is pressing, some allow it from [[alot-hashachar|עלות השחר]]."
+},
+"mb232_7": {
+"n": "משנה ברורה רל״ב:ז׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.232.7",
+"he": "היינו חצי שעה קודם דהוא תחלת שעה שביעית שהוא מחצי היום ומעלה ואין חילוק בין היום ארוך או קצר לעולם חשבינן לדעה זו סמוך למנחה אחר חצי היום",
+"en": "“Close to מנחה” means half an hour before it, which is the start of the seventh hour, from midday on. Whether the day is long or short, by this view “close to מנחה” always means after midday.",
+"learn": "“Close to מנחה” starts at [[chatzot|חצות היום]], half an hour before [[mincha|מנחה גדולה]]."
 }
 };

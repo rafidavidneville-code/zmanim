@@ -296,7 +296,42 @@ S.update(dict([
     talmud('yoma81b2', 'Yoma', '81b', [2],
            'This teaches only its beginning; how do we know its end? The verse says “from evening to evening”. This teaches only יום כיפור; how do we know ימים טובים? The verse says “you shall rest”. How do we know שבתות? The verse says “your rest”. How so? Wherever rest is commanded, we add from the weekday onto the holy day.'),
     sa('sa293_1', 293, 1, 'ערבית [on מוצאי שבת] is said late, so as to add from the weekday onto the holy day.'),
+    # ---- for "What you can do from this time" on the זמן pages ----
+    sa('sa1_3', 1, 3, 'Every God-fearing person should feel pain and grief over the destruction of the בית המקדש.'),
+    mb('mb1_9', 1, 9, 'The time of חצות is always the very middle of the night, in every place, even when the nights are long or short: twelve hours after midday. The time to mourn the destruction is better a little before חצות, and from חצות on one should learn Torah.',
+       'וזמן חצות הוא תמיד', 'ומחצות ואילך יעסוק בתורה'),
+    sa('sa47_13', 47, 13, 'One who gets up before daylight to learn says ברכות התורה, and need not say them again when he goes to the synagogue. One who gets up before daylight says the whole order of the morning ברכות, except הנותן לשכוי בינה and the passage of the תמיד (see above, 1:6), which he waits to say until it is light.',
+       'המשכים קדם אור היום ללמד', 'עד שיאור היום'),
+    mb('mb47_30', 47, 30, 'Even one who gets up after חצות הלילה for some purpose, and means to go back to sleep properly afterwards, may say all these ברכות, and need not say them again when he gets up in the morning — except that he says אלקי נשמה without its closing ברכה, and המעביר שינה without the Name; then, when he gets up in the morning, he says them properly, with the Name and kingship.',
+       'ואפילו במשכים אחר חצות לילה', 'בהזכרת שם ומלכות כראוי'),
+    mb('mb47_31', 47, 31, 'The later authorities agreed that this ברכה too may be said before daylight. Some say that לכתחילה one should take care not to say it before it is light unless he heard a rooster; בדיעבד he has fulfilled his obligation even if he did not hear one — but only if he said it from חצות הלילה on. Before חצות, even בדיעבד he says it again, even if he heard a rooster.',
+       'והאחרונים הסכימו', 'ואפילו אם שמע קול תרנגול'),
+    sa('sa89_3', 89, 3, 'He may not attend to his own affairs or set out on a journey until he has prayed the שמונה עשרה. Some are lenient once he has said some of the ברכות, before ברוך שאמר, but it is good to be strict about this. Nor may he eat or drink; but water may be drunk before praying, on weekdays, שבת and יום טוב alike, and food and drink taken as medicine are allowed.'),
+    mb('mb89_8', 89, 8, '“The time of prayer” — that is, from עמוד השחר.', 'היינו מעמוד השחר', 'היינו מעמוד השחר'),
+    sa('sa286_1', 286, 1, 'The time of מוסף is straight after שחרית, and it should not be put off beyond the end of seven hours. One who prays it after seven hours is called negligent; even so, he has fulfilled his obligation, since its time is the whole day.',
+       'זמן תפלת מוסף', 'מפני שזמנה כל היום'),
+    sa('sa232_2', 232, 2, 'One should not sit down for a haircut close to מנחה until he has prayed; nor go into the bathhouse or a tannery, nor sit in judgement, nor eat — even a small meal — close to מנחה גדולה. If he began any of these he need not stop, even though he began when it was forbidden — provided there is time left in the day to pray after he finishes his meal or work; but if there will not be time to pray afterwards, he must stop at once.',
+       'לא ישב אדם להסתפר', 'צריך להפסיק מיד'),
+    sa('sa31_1', 31, 1, 'On שבת and יום טוב one may not put on תפילין, because those days are themselves a sign; to put on another sign would belittle theirs.'),
+    sa('sa31_2', 31, 2, 'On חול המועד too it is forbidden to put on תפילין, for this same reason: the days of חול המועד are also a sign. רמ״א: Some say one is obliged to wear תפילין on חול המועד, and the custom in all these lands is to put them on during the festival with a ברכה — but the ברכה is not said aloud in the synagogue, as it is on the rest of the year’s days.'),
+    mb('mb233_14', 233, 14, 'Although the מחבר and the רמ״א imply that we, who pray ערבית after צאת הכוכבים, may pray מנחה even after sunset, until close to צאת הכוכבים, many authorities disagree and hold that מנחה is only before sunset. So לכתחילה everyone must take care to pray before sunset — to finish his prayer while the sun has not yet disappeared from view — and it is better to pray on time alone than afterwards with a congregation. בדיעבד one may rely on the lenient view and pray after sunset, until a quarter of an hour before צאת הכוכבים.',
+       'ודע דאף שמהמחבר', 'עד רבע שעה קודם צה"כ'),
+    sa('sa232_2r', 232, 2, 'רמ״א: … The custom is to be lenient in line with both views: a large meal close to מנחה גדולה, and a small meal close to מנחה קטנה. The reason may be that nowadays people are called to the synagogue, so there is no fear that one will neglect to pray. … Still, with a large meal one should be strict even close to מנחה גדולה; and even if he began earlier, when מנחה קטנה comes and the time is passing, he must get up and pray.',
+       'ונהגו להקל כשתי הסברות', 'צריך לקום ולהתפלל'),
+    sa('sa233_1r', 233, 1, 'The conclusion is that one who acts like either opinion has acted rightly — provided he always acts like one of them: if he follows the Sages and prays מנחה until night, he cannot then pray ערבית from פלג המנחה; if he follows ר׳ יהודה and prays ערבית from פלג המנחה, he must take care not to pray מנחה at that time. Now that the custom is to pray מנחה until night, ערבית should not be prayed before sunset; but if one prayed ערבית from פלג המנחה, בדיעבד he has fulfilled his obligation, and in time of need he may pray ערבית from פלג המנחה.',
+       'ואסיקנא', 'יכול להתפלל תפלת ערבית מפלג המנחה ולמעלה'),
+    sa('sa235_1r', 235, 1, 'If he read it earlier, he reads it again without its ברכות. If the congregation reads קריאת שמע while it is still day, he reads קריאת שמע and its ברכות with them and prays with them; and when its time comes, he reads קריאת שמע without its ברכות.',
+       'ואם קראה קדם לכן', 'קורא קריאת שמע בלא ברכות'),
+    mb('mb18_10', 18, 10, 'If time is pressing, one who is lenient and puts it on [with a ברכה] from עמוד השחר on is not rebuked. At any rate, לכתחילה it is certainly very proper to wait before saying the ברכה until one can tell תכלת from white. בדיעבד, even if he said the ברכה before עמוד השחר, he does not say it again.',
+       'ובפמ"ג כתב', 'לא יחזור ויברך'),
+    mb('mb232_7', 232, 7, '“Close to מנחה” means half an hour before it, which is the start of the seventh hour, from midday on. Whether the day is long or short, by this view “close to מנחה” always means after midday.',
+       'היינו חצי שעה קודם', 'אחר חצי היום'),
 ]))
+# the later part of a סעיף, cited next to its start: named so the two buttons differ
+S['sa232_2r']['n'] = 'רמ״א, אורח חיים רל״ב:ב׳'
+S['sa233_1r']['n'] = 'שולחן ערוך, אורח חיים רל״ג:א׳, סופו'
+S['sa235_1r']['n'] = 'שולחן ערוך, אורח חיים רל״ה:א׳, סופו'
+
 
 # ---- highlights and "what we learn" notes ----
 sys.path.insert(0, str(Path(__file__).resolve().parent))

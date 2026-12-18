@@ -54,6 +54,10 @@ function bidiHtml(items) {
   return out;
 }
 const txt = s => bidiHtml(bidiItems(String(s == null ? '' : s), false));
+// The same for plain text, where no HTML can go (a menu's options): each Hebrew stretch is isolated with Unicode's
+// right-to-left isolate (U+2067 … U+2069), so brackets and numbers next to it keep to the English order — without
+// it "נץ אמיתי (1.583°)" in a menu showed its brackets the wrong way round
+const plainBidi = s => String(s == null ? '' : s).replace(/[֐-׿](?:[֐-׿\s"'״׳־–,.-]*[֐-׿])?/g, m => '\u2067' + m + '\u2069');
 const rich = s => bidiHtml(bidiItems(String(s || ''), true));
 // A label that starts with Hebrew is laid out right-to-left as a whole (numbers and Latin inside keep their own direction)
 const L = s => firstStrong(s) === 'rtl' ? `<bdi dir="rtl" class="lab">${txt(s)}</bdi>` : txt(s);
@@ -271,6 +275,13 @@ function rowsFor(rd, all) {
   // rows of their own first, so that tags for the night after a holy day go on the מוצאי שבת row
   for (const e of sp) if (e.standalone) { const r = Object.assign({ tags: [], spec: 1 }, e); rows.push(r); if (e.opId && !own[e.opId]) own[e.opId] = r; }
   for (const e of sp) if (!e.standalone) (own[e.op] || byOp[e.op] || mk(e.op)).tags.push(e);
+  // what you can do from each זמן (cando.js); the line under the name goes on the earliest row of each זמן
+  const D = cdDay(rd, c), first = {};
+  for (const r of rows) if (CANDO[r.cat] && (!r.spec || r.kind === 'end')) {
+    r.cd = cdItems(r.cat, D); r.cdD = D;
+    if (r.cd.length && isFinite(r.t) && (!first[r.cat] || r.t < first[r.cat].t)) first[r.cat] = r;
+  }
+  for (const r of Object.values(first)) r.cdShow = 1;
   return groupRows(rows);
 }
 // זמנים that fall at the same minute share one box: { t, r, items: [rows] }
@@ -291,7 +302,7 @@ function opHtml(r) {
   return d === 'rtl' ? `<bdi dir="rtl" class="lab">${h}</bdi>` : h;
 }
 // One box per time; a box holds every זמן that falls at that minute
-const zItemHtml = r => `<span class="it${r.spec || r.tags.length ? ' spec' : ''}"><span class="nm">${L(r.nm)}</span><span class="op">${opHtml(r)}</span></span>`;
+const zItemHtml = r => `<span class="it${r.spec || r.tags.length ? ' spec' : ''}"><span class="nm">${L(r.nm)}</span><span class="op">${opHtml(r)}</span>${cdLine(r)}</span>`;
 const gName = g => g.items.map(r => r.nm).join(' · ');
 const gLabel = g => g.items.length > 1 ? gName(g) : g.items[0].nm + ' · ' + g.items[0].op;
 function rowsHtml(groups, now, key) {
@@ -329,7 +340,7 @@ function openZmanSheet(g) {
   openSheet(`<div class="sh-h"><div><h2 id="sheetT">${txt(r.nm)}</h2></div>${closeX}</div>
     <div class="sh-time"><span class="big">${fmtT(r.t, r.r)}</span><span><b>${L(r.op)}</b><br><span class="small mute">${rich(r.desc)}</span></span></div>
     ${tagsHtml(r)}
-    <p>${rich(r.brief || k.brief)}</p>
+    <p>${rich(r.brief || k.brief)}</p>${cdSheetHtml(r)}
     <div class="sh-act"><a class="btn pri" href="${href}">${r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a>${/^chanukah/.test(r.cat || '') ? `<a class="btn" href="#moed-chanukah">${txt('חנוכה')} times →</a>` : ''}<button class="btn" data-close>Close</button></div>`);
 }
 // Several זמנים at the same minute: one section each
@@ -339,7 +350,7 @@ function openGroupSheet(g) {
     <div class="sh-time"><span class="big">${fmtT(g.t, g.r)}</span><span class="sh-names">${g.items.map(r => `<b>${L(r.nm)}</b>`).join('')}</span></div>
     ${g.items.map(r => { const k = CAT[r.cat], href = r.href || '#learn-' + k.slug;
       return `<section class="sh-sec"><h3>${L(r.nm)}</h3><p class="small"><b>${L(r.op)}</b><br><span class="mute">${rich(r.desc)}</span></p>
-        ${tagsHtml(r)}<p>${rich(r.brief || k.brief)}</p><a class="small" href="${href}">${r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a></section>`; }).join('')}
+        ${tagsHtml(r)}<p>${rich(r.brief || k.brief)}</p>${cdSheetHtml(r)}<a class="small" href="${href}">${r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a></section>`; }).join('')}
     <div class="sh-act"><button class="btn" data-close>Close</button></div>`);
 }
 function openSourceSheet(key) {
@@ -592,7 +603,7 @@ let locMsg = '', lastDeleted = null;
 const isActive = p => p.name === P.loc.name && Math.abs(p.lat - P.loc.lat) < 1e-4 && Math.abs(p.lng - P.loc.lng) < 1e-4;
 function locPanel() {
   const on = P.useGeo, il = CITIES.filter(x => x.il), wo = CITIES.filter(x => !x.il);
-  const opt = x => `<option value="${CITIES.indexOf(x)}" ${x.name === P.loc.name && !on ? 'selected' : ''}>${esc(x.name)}${x.il ? '' : ', ' + esc(x.country)}</option>`;
+  const opt = x => `<option value="${CITIES.indexOf(x)}" ${x.name === P.loc.name && !on ? 'selected' : ''}>${esc(plainBidi(x.name))}${x.il ? '' : ', ' + esc(x.country)}</option>`;
   return `<section class="panel" id="loc"><h2>Location</h2>
     <p class="small mute">Now: <b>${L(P.loc.name)}</b> · ${(+P.loc.lat).toFixed(on ? 5 : 3)}, ${(+P.loc.lng).toFixed(on ? 5 : 3)} · ${esc(P.loc.tz)} · ${P.israel ? 'Israel' : 'Diaspora'} calendar</p>
     <label class="switch"><input type="checkbox" role="switch" id="useGeo" ${on ? 'checked' : ''}><span>Use my current location</span></label>
@@ -633,7 +644,9 @@ function renderLearnHome() {
     ${locPanel()}
     <section class="panel"><h2>Calendar & display</h2><p class="small mute">${rich('Israel keeps one day of [[yom-tov|יום טוב]]; outside Israel two are kept ([[yom-tov-sheni|יום טוב שני של גלויות]]).')}</p>
       <div class="presets"><div class="seg"><button data-il="1" aria-pressed="${P.israel}">Israel</button><button data-il="0" aria-pressed="${!P.israel}">Diaspora</button></div>
-      <div class="seg"><button data-h24="1" aria-pressed="${P.h24}">24-hour</button><button data-h24="0" aria-pressed="${!P.h24}">12-hour</button></div></div></section>
+      <div class="seg"><button data-h24="1" aria-pressed="${P.h24}">24-hour</button><button data-h24="0" aria-pressed="${!P.h24}">12-hour</button></div></div>
+      <p class="small mute" style="margin:14px 0 6px">${txt('Under each זמן on the home page, what you can do from then — such as ציצית, תפילין or מנחה.')}</p>
+      <div class="seg" role="group" aria-label="What you can do"><button data-cando="1" aria-pressed="${P.cando !== false}">Show what you can do</button><button data-cando="0" aria-pressed="${P.cando === false}">Hide it</button></div></section>
     <section class="panel" id="look"><h2>Appearance</h2><p class="small mute">Choose a colour scheme. Each has a light and a dark version; Automatic follows your device.</p>
       <div class="swatches">${SCHEMES.map(s => `<button class="sw" data-scheme="${s.id}" aria-pressed="${P.scheme === s.id}"><span class="swp" style="--a:${s.field};--b:${s.bg};--c:${s.accent};--d:${s.red};--e:${s.ink}" aria-hidden="true"><b></b><span><i></i><i></i><em></em></span></span>${L(s.name)}</button>`).join('')}</div>
       <div class="seg" aria-label="Light or dark">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${P.mode === k}">${l}</button>`).join('')}</div></section>
@@ -655,19 +668,22 @@ const chanLinks = skip => CHAN_PAGES.filter(([id]) => id !== skip).map(([id, l])
 const chanRel = k => /^chanukah/.test(k.id) ? `<h2 style="margin-top:30px">${txt('נר חנוכה')} on other nights</h2><div class="zgrid">${chanLinks(k.id)}</div>` : '';
 function renderZman(k) {
   const c = dayCtx(todayRd()), i = CATS.indexOf(k), prev = CATS[i - 1], next = CATS[i + 1];
-  const fastSel = (id, cur, label) => `<label class="f" style="margin-top:12px">${txt(label)}
-      <select id="${id}"><option value="">Same as my first choice above</option>${k.ops.map(o => `<option value="${o[0]}" ${cur === o[0] ? 'selected' : ''}>${esc(o[1])} — ${fmtT(o[3](c), o[4])} today</option>`).join('')}</select></label>`;
+  // (the label's words in a span of their own: a grid label makes each loose piece of text a row, which put the
+  // brackets round Hebrew on lines of their own)
+  const fastSel = (id, cur, label) => `<label class="f" style="margin-top:12px"><span>${txt(label)}</span>
+      <select id="${id}"><option value="">Same as my first choice above</option>${k.ops.map(o => `<option value="${o[0]}" ${cur === o[0] ? 'selected' : ''}>${esc(plainBidi(o[1]))} — ${fmtT(o[3](c), o[4])} today</option>`).join('')}</select></label>`;
   const fastStartPanel = k.id === 'alos' ? `<div class="panel motz">${fastSel('fastStart', P.fastStart, 'Time used for the start of fasts (תחילת הצום)')}
       <p class="small mute">${rich('Minor fasts begin at עלות השחר. Some use an earlier time for fasts as a [[chumra|חומרא]]. See [[taanit|צומות]].')}</p></div>` : '';
   const motz = k.id === 'tzeis' ? `<div class="panel motz">${fastSel('fastEnd', P.fastEnd, 'Time used for the end of fasts (סוף הצום)')}
       <p class="small mute">${rich('Shown at the end of every minor fast and of תשעה באב. Some end fasts at an earlier צאת הכוכבים than the one they use for שבת. The end of שבת, יום טוב and יום כיפור has its own page: מוצאי שבת.')}</p></div>`
-    : k.id === 'motzash' ? `<div class="panel motz"><label class="f">${txt('Time used for whatever waits for the end of שבת or יום טוב')}
-      <select id="motzUse"><option value="">My first choice above</option>${k.ops.map(o => `<option value="${o[0]}" ${P.motzUse === o[0] ? 'selected' : ''}>${esc(o[1])} — ${fmtT(o[3](c), o[4])} today</option>`).join('')}</select></label>
+    : k.id === 'motzash' ? `<div class="panel motz"><label class="f"><span>${txt('Time used for whatever waits for the end of שבת or יום טוב')}</span>
+      <select id="motzUse"><option value="">My first choice above</option>${k.ops.map(o => `<option value="${o[0]}" ${P.motzUse === o[0] ? 'selected' : ''}>${esc(plainBidi(o[1]))} — ${fmtT(o[3](c), o[4])} today</option>`).join('')}</select></label>
       <p class="small mute">${rich('Used for the end of יום כיפור, candles on the second night of [[yom-tov|יום טוב]], and נר חנוכה on מוצאי שבת. It is also shown on Saturday night if it is not one of the opinions ticked above.')}</p></div>` : '';
   $('#v-learn').innerHTML = `<div class="zpage"><a class="back" href="#learn">← All ${txt('זמנים')}</a>
     <div class="zh"><h1>${txt(k.he)}</h1></div>
     <div class="about">${paras(k.about, 'lead')}</div>
     <div class="common"><b>What is commonly used, and why</b>${rich(k.common)}</div>
+    ${cdLearnHtml(k.id, c)}
     <h2 style="margin-top:30px">${k.single ? 'Choose your custom' : 'The opinions: who holds them and why'}</h2>
     <p class="small mute">${k.single ? 'Choose one. It appears on your home page on the days it applies.' : k.id === 'motzash' ? txt('Tick one or more. Each appears on your home page on Saturday night and when יום טוב ends.') : txt('Tick any number to show them on your home page, or none to hide this זמן.')} Times are for ${esc(P.loc.name)} today.</p>
     <div class="opts">${k.ops.map(o => `<label class="opt"><input type="${k.single ? 'radio' : 'checkbox'}" name="o-${k.id}" data-cat="${k.id}" value="${o[0]}" ${P.sel[k.id].includes(o[0]) ? 'checked' : ''}>
@@ -1035,6 +1051,7 @@ document.addEventListener('click', e => {
   else if (ds.mode) { P.mode = ds.mode; save(); applyAppearance(); document.querySelectorAll('button[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === P.mode)); }
   else if (ds.il != null) { P.israel = ds.il === '1'; save(); rerender(); }
   else if (ds.h24 != null) { P.h24 = ds.h24 === '1'; _f = {}; save(); rerender(); }
+  else if (ds.cando != null) { P.cando = ds.cando === '1'; save(); rerender(); }
   else if (ds.sheetlang) { // switch languages in place, keeping the reader's position
     P.sheetLang = ds.sheetlang; save();
     for (const sh of document.querySelectorAll('.ssheet')) sh.dataset.lang = P.sheetLang;

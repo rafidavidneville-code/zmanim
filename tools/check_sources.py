@@ -1,6 +1,6 @@
 # Checks every source sheet: each source shows its highlights (Hebrew and English) and its "what we learn"
 # note, every source is used somewhere, and the Hebrew reads in the right order. Also opens the calendar
-# source pop-ups on the Learn page.
+# source pop-ups on the Learn page, and those under "What you can do at this time" on each זמן page.
 # Needs Playwright and Chrome: python3 tools/check_sources.py
 import asyncio, json, sys, pathlib
 HERE = pathlib.Path(__file__).resolve().parent
@@ -39,6 +39,15 @@ async def main():
                         problems.append((h, k, c['he'], nh))
                 o = await pg.evaluate(CHECK); wrong += o['nbad']
                 if o['nbad']: problems.append((h, 'order', o['bad'][:3]))
+                # the sources under "What you can do at this time" open as pop-ups with their highlights and note
+                for i in range(await pg.locator('.cdlist .srcbtn').count()):
+                    k = await pg.locator('.cdlist .srcbtn').nth(i).get_attribute('data-src'); seen.add(k)
+                    await pg.locator('.cdlist .srcbtn').nth(i).click(); await pg.wait_for_timeout(80)
+                    ok = await pg.evaluate("[document.querySelectorAll('#sheet .src-he mark').length, !!document.querySelector('#sheet .learn p')]")
+                    if ok[0] != len(NOTES[k][0]) or not ok[1]: problems.append((h, 'pop-up', k, ok))
+                    o = await pg.evaluate(CHECK); wrong += o['nbad']
+                    if o['nbad']: problems.append((h, k, 'order', o['bad'][:3]))
+                    await pg.keyboard.press('Escape')
             # the calendar sources on the Learn page still open as pop-ups
             await pg.goto(U + '#learn'); await pg.wait_for_timeout(300)
             for i in range(await pg.locator('.srcbtn').count()):

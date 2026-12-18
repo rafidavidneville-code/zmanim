@@ -207,10 +207,10 @@ function timesHtml(T) {
 // the choice of place above the sheet
 function placeSelect() {
   const pl = sheetPlace(), key = pl ? pl.key : 'here', il = CITIES.filter(x => x.il), wo = CITIES.filter(x => !x.il);
-  const o = (v, label) => `<option value="${v}" ${v === key ? 'selected' : ''}>${esc(label)}</option>`;
+  const o = (v, label) => `<option value="${v}" ${v === key ? 'selected' : ''}>${esc(plainBidi(label))}</option>`;
   const known = key === 'here' || (key[0] === 'p' && P.places[+key.slice(1)] && P.places[+key.slice(1)].name === pl.loc.name) || (key[0] === 'c' && CITIES[+key.slice(1)] && CITIES[+key.slice(1)].name === pl.loc.name);
   return `<label class="ptg ptplace">Times for <select id="pPlace" aria-label="The place for the Shabbat times">
-    ${known ? '' : `<option value="${esc(key)}" selected>${esc(pl.loc.name)}</option>`}${o('here', 'Here · ' + (P.loc.name || 'your location'))}
+    ${known ? '' : `<option value="${esc(key)}" selected>${esc(plainBidi(pl.loc.name))}</option>`}${o('here', 'Here · ' + (P.loc.name || 'your location'))}
     ${P.places.length ? `<optgroup label="Your places">${P.places.map((p, i) => o('p' + i, p.name)).join('')}</optgroup>` : ''}
     <optgroup label="Israel">${il.map(c => o('c' + CITIES.indexOf(c), c.name)).join('')}</optgroup>
     <optgroup label="Rest of the world">${wo.map(c => o('c' + CITIES.indexOf(c), c.name + ', ' + c.country)).join('')}</optgroup></select></label>`;

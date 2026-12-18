@@ -434,4 +434,73 @@ NOTES = {
         ["אין מבדילין בנר של חנוכה שאין נהנין לאורו"],
         ['we do not make הבדלה over the חנוכה lamp, since one may not benefit from its light'],
         'The ברכה over fire in [[havdalah|הבדלה]] needs a flame one may use; the חנוכה lights are only to be seen. So a separate candle is needed.'),
+    # ---- for "What you can do from this time" ----
+    'sa1_3': (
+        ['שיהא מיצר ודואג על חרבן בית המקדש'],
+        ['feel pain and grief over the destruction of the בית המקדש'],
+        'The source of [[tikkun-chatzot|תיקון חצות]]: mourning the destruction of the בית המקדש. The משנה ברורה (next) puts it just before [[chatzot|חצות הלילה]].'),
+    'mb1_9': (
+        ['וזמן חצות הוא תמיד באמצעות הלילה ממש', 'נכון יותר שיהיה קודם חצות מעט', 'ומחצות ואילך יעסוק בתורה'],
+        ['The time of חצות is always the very middle of the night', 'better a little before חצות', 'from חצות on one should learn Torah'],
+        'חצות הלילה is the middle of the night, twelve hours after midday — the time on the חצות הלילה page. Mourning (תיקון חצות) is best a little before it, and learning Torah after it.'),
+    'sa47_13': (
+        ['המשכים קדם אור היום ללמד, מברך ברכת התורה', 'מברך כל סדר הברכות', 'שימתין מלאמרם עד שיאור היום'],
+        ['One who gets up before daylight to learn says ברכות התורה', 'says the whole order of the morning ברכות', 'which he waits to say until it is light'],
+        'ברכות התורה and the morning ברכות need not wait for daylight: one who is up before it says them then. Only הנותן לשכוי בינה (thanking for telling day from night) and the passage of the תמיד wait until it is light.'),
+    'mb47_30': (
+        ['ואפילו במשכים אחר חצות לילה', 'ושוב לא יצטרך לברך אותם כשיקום בבוקר', 'ברכת אלקי נשמה יאמר בלי חתימה והמעביר שינה יאמר בלי הזכרת השם'],
+        ['Even one who gets up after חצות הלילה', 'need not say them again when he gets up in the morning', 'he says אלקי נשמה without its closing ברכה, and המעביר שינה without the Name'],
+        'From [[chatzot|חצות הלילה]] the night counts as the start of the morning for these ברכות: someone up after חצות may say them, even if he will sleep again. Two of them, about waking, are said in part then and in full on getting up.'),
+    'mb47_31': (
+        ['ודוקא שיברך אותה מחצות לילה ואילך', 'אבל קודם חצות אפילו בדיעבד יחזור ויברך'],
+        ['but only if he said it from חצות הלילה on', 'Before חצות, even בדיעבד he says it again'],
+        'חצות הלילה is the earliest time for the morning ברכות: said before it they do not count, even בדיעבד.'),
+    'sa89_3': (
+        ['אסור לו להתעסק בצרכיו או לילך לדרך עד שיתפלל', 'ולא לאכל ולא לשתות', 'אבל מים מתר לשתות קדם תפלה'],
+        ['He may not attend to his own affairs or set out on a journey until he has prayed', 'Nor may he eat or drink', 'but water may be drunk before praying'],
+        'Once the time for שחרית has come (from [[alot-hashachar|עלות השחר]], next source), one does not eat, start work or set out on a journey before praying. Water, and food or drink taken as medicine, are allowed.'),
+    'mb89_8': (
+        ['היינו מעמוד השחר'],
+        ['that is, from עמוד השחר'],
+        'The rules of the time before שחרית — not eating, not starting work — begin at [[alot-hashachar|עלות השחר]].'),
+    'sa286_1': (
+        ['ואין לאחרה יותר מעד סוף שבע שעות', 'מפני שזמנה כל היום'],
+        ['it should not be put off beyond the end of seven hours', 'since its time is the whole day'],
+        'מוסף should be said by the end of the seventh [[shaah-zmanit|שעה זמנית]] — one שעה זמנית after [[chatzot|חצות היום]]. Said later it still counts.'),
+    'sa232_2': (
+        ['ולא לאכל, אפלו סעדה קטנה סמוך למנחה גדולה', 'והוא שיהא שהות ביום להתפלל'],
+        ['nor eat — even a small meal — close to מנחה גדולה', 'provided there is time left in the day to pray'],
+        'Close to the time for מנחה one does not begin a meal, a haircut, a bath or anything else that may go on, in case מנחה is forgotten. Something already begun may be finished if there will still be time to pray.'),
+    'mb232_7': (
+        ['היינו חצי שעה קודם', 'שהוא מחצי היום ומעלה'],
+        ['means half an hour before it', 'from midday on'],
+        '“Close to מנחה” starts at [[chatzot|חצות היום]], half an hour before [[mincha|מנחה גדולה]].'),
+    'sa31_1': (
+        ['בשבת ויום טוב אסור להניח תפלין'],
+        ['On שבת and יום טוב one may not put on תפילין'],
+        'No [[tefillin|תפילין]] on שבת or [[yom-tov|יום טוב]], so they are not listed at משיכיר on those days.'),
+    'sa31_2': (
+        ['בחל המועד גם כן אסור להניח תפלין', 'וכן נוהגין בכל גלילות אלו להניחם במועד'],
+        ['On חול המועד too it is forbidden to put on תפילין', 'the custom in all these lands is to put them on during the festival'],
+        'On [[chol-hamoed|חול המועד]] customs differ: Sefardim, חסידים and the custom in ארץ ישראל is not to put on [[tefillin|תפילין]]; many Ashkenazim outside ארץ ישראל do. This site leaves them off the list on those days.'),
+    'mb233_14': (
+        ['לכתחלה צריך כל אדם ליזהר להתפלל קודם שקיעת החמה דוקא', 'ובדיעבד יוכל לסמוך על דעת המקילים'],
+        ['לכתחילה everyone must take care to pray before sunset', 'בדיעבד one may rely on the lenient view'],
+        '[[mincha|מנחה]] should be finished before [[shkiah|שקיעה]]. In real need, some allow it after sunset until a quarter of an hour before [[tzeit|צאת הכוכבים]].'),
+    'sa232_2r': (
+        ['ונהגו להקל כשתי הסברות', 'מיהו בסעדה גדולה יש להחמיר'],
+        ['The custom is to be lenient in line with both views', 'with a large meal one should be strict'],
+        'The custom is lenient: a small meal is fine even close to [[mincha|מנחה קטנה]], but a large meal is avoided from close to מנחה גדולה. If time is running short once מנחה קטנה has come, one stops even a large meal to pray.'),
+    'sa233_1r': (
+        ['והוא שיעשה לעולם כחד מינייהו', 'אין להתפלל תפלת ערבית קדם שקיעת החמה', 'ובשעת הדחק, יכול להתפלל תפלת ערבית מפלג המנחה ולמעלה'],
+        ['provided he always acts like one of them', 'ערבית should not be prayed before sunset', 'in time of need he may pray ערבית from פלג המנחה'],
+        'From [[plag|פלג המנחה]] ערבית may be said in time of need, as ר׳ יהודה holds; but then מנחה must be said before פלג that day, not after it.'),
+    'sa235_1r': (
+        ['ואם קראה קדם לכן, חוזר וקורא אותה בלא ברכות', 'וכשיגיע זמן, קורא קריאת שמע בלא ברכות'],
+        ['If he read it earlier, he reads it again without its ברכות', 'when its time comes, he reads קריאת שמע without its ברכות'],
+        'Someone who said ערבית before [[tzeit|צאת הכוכבים]] says שמע again once the stars are out.'),
+    'mb18_10': (
+        ['אם השעה דחוקה המיקל להניח מע"ה ואילך אין גוערין בו', 'לכתחלה בודאי נכון מאד להמתין מלברך עד שיכיר בין תכלת ללבן'],
+        ['If time is pressing, one who is lenient', 'לכתחילה it is certainly very proper to wait before saying the ברכה'],
+        'The ברכה on [[tallit|ציצית]] waits for [[misheyakir|משיכיר]]; when time is pressing, some allow it from [[alot-hashachar|עלות השחר]].'),
 }
