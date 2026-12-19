@@ -1,6 +1,8 @@
 // זמנים widgets for iPad and iPhone, in the free Scriptable app (https://scriptable.app).
-// The widgets show what the זמנים web app keeps in your account (it saves the next 30 days whenever you open it on a
-// phone or tablet): today's zmanim, the calendar, or לימוד יומי. Set it up (once: after that the script keeps
+// The widgets show what the זמנים web app keeps in your account (the next 30 days, for this device's place, saved by
+// the app on any device — iPad, phone or computer — as soon as an event, a to-do or a setting changes): today's
+// zmanim, the calendar, or לימוד יומי. Each widget reads it again whenever iPadOS refreshes it (it asks for every 5–30
+// minutes; iPadOS decides). Set it up (once: after that the script keeps
 // itself up to date from the site):
 //   1. In Scriptable, delete any old "Zmanim" script first. Tap +, tap in the empty page, Paste. The last line must be
 //      "// end of the Zmanim widget script" — if it isn't, the copy was cut short: delete it and paste again.
@@ -14,7 +16,7 @@
 // Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it (iPadOS
 // opens Scriptable for a moment to do it).
 
-const VERSION = 20261222;   // the site's copy is fetched now and then; a newer one is saved over this script
+const VERSION = 20261223;   // the site's copy is fetched now and then; a newer one is saved over this script
 
 const KEY = 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', PROJECT = 'accounts-for-ai-websites';
 const SITE = 'https://rafidavidneville-code.github.io/zmanim/';
@@ -198,7 +200,8 @@ function zmanimWidget(d, fam) {
   if (list.length < n) { const m = body.addStack(); m.setPadding(2, 6, 0, 6); text(m, `${n - list.length} more: tap to see the whole day`, Font.systemFont(10.5), C.mute); }
   const chipLine = (day.chips || []).map(c => c[0]).join(' · ');
   if (withFoot && chipLine) foot(w, chipLine); else close(w, body, 4, 9, false);
-  const nz = day.z[next]; w.refreshAfterDate = new Date(Math.min(nz ? nz[3] + 60000 : now + 3600000, now + 3600000));
+  // (at the next זמן, and every 15 minutes for changes made on another device)
+  const nz = day.z[next]; w.refreshAfterDate = new Date(Math.min(nz ? nz[3] + 60000 : now + 15 * MIN, now + 15 * MIN));
   return w;
 }
 // An item that keeps its own direction (Hebrew or English) inside a line of the other, and a count of the rest
@@ -264,7 +267,7 @@ function monthWidget(d, fam, ticks) {
     }
   }
   close(w, body, compact ? 2 : 4, 9, compact);
-  w.refreshAfterDate = new Date(Date.now() + 15 * MIN);   // (to-dos ticked elsewhere)
+  w.refreshAfterDate = new Date(Date.now() + 10 * MIN);   // (events and to-dos added or ticked elsewhere)
   return w;
 }
 /* ---------- שבת: this week's Shabbat times (it moves on to the next week on Sunday) ---------- */
@@ -295,8 +298,8 @@ function shabbatWidget(d, fam) {
     text(row, r[3], NUM(tm), k === 0 ? C.blue : C.ink, { scale: 0.7 });
   });
   close(w, body, small ? 4 : 5, 12, small);
-  // the times don't change during the week; it moves on to the next Shabbat on Sunday
-  w.refreshAfterDate = new Date(Math.min(Date.now() + 6 * 3600000, new Date(s.iso + 'T23:59:00').getTime() + 2 * 60000));
+  // it moves on to the next Shabbat on Sunday; every 30 minutes it looks for a change of settings made elsewhere
+  w.refreshAfterDate = new Date(Math.min(Date.now() + 30 * MIN, new Date(s.iso + 'T23:59:00').getTime() + 2 * 60000));
   return w;
 }
 

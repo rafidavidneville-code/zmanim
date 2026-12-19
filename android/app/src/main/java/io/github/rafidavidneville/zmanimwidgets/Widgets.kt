@@ -206,14 +206,15 @@ object Widgets {
 
     private fun providers(): List<BaseWidget> = listOf(ZmanimWidget(), CalendarWidget(), MonthWidget(), LimudWidget(), SunWidget())
 
-    // Every minute or so, while the phone is in use: read the account's ticks (and, every 10 minutes, everything), and
-    // redraw when something changed or 3 minutes have passed. Done in the background; then the broadcast is finished.
+    // Every minute or so, while the phone is in use: read the account's ticks, and everything when the widgets' document
+    // has changed (or every 10 minutes); redraw when something changed or 3 minutes have passed. Done in the background;
+    // then the broadcast is finished.
     fun tick(c: Context, p: android.content.BroadcastReceiver.PendingResult) {
         thread {
             try {
                 val prefs = Store.prefs(c)
                 var changed = false
-                if (Store.signedIn(c)) changed = try { if (Store.stale(c)) { Store.refresh(c); true } else Store.refreshTicks(c) } catch (e: Exception) { false }
+                if (Store.signedIn(c)) changed = try { if (Store.stale(c) || Store.widgetChanged(c)) { Store.refresh(c); true } else Store.refreshTicks(c) } catch (e: Exception) { false }
                 val now = System.currentTimeMillis()
                 if (changed || now - prefs.getLong("drawnAt", 0) >= 3 * 60 * 1000L) { updateAll(c); prefs.edit().putLong("drawnAt", now).apply() }
             } finally { p.finish() }

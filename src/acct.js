@@ -72,7 +72,7 @@ async function fsList(coll, pre) {
     const j = await fsReq(`${fsUser()}/${coll}?pageSize=100${pt ? '&pageToken=' + encodeURIComponent(pt) : ''}`);
     for (const d of (j && j.documents) || []) {
       let k = d.name.split('/').pop(); if (pre) { if (!k.startsWith(pre)) continue; k = k.slice(pre.length); }
-      try { out[k] = JSON.parse(d.fields.json.stringValue); } catch (e) {}
+      try { out[k] = JSON.parse(d.fields.json.stringValue); out[k]._u = d.updateTime; } catch (e) {}   // (_u: when it last changed)
     }
     pt = (j && j.nextPageToken) || '';
   } while (pt);
@@ -118,9 +118,10 @@ const DOCS = ['settings', 'ticks', 'events'];
 function acctNote() { if (!ACCT.main) return; clearTimeout(acctTimer); acctTimer = setTimeout(() => cloudSync(true), 1500); }
 const docUrl = name => `${fsUser()}/${ZA.coll === 'tanach' ? 'tanach/zmanim-' + name : 'zmanim/' + name}`;
 const cloudPullMain = () => ZA.coll === 'tanach' ? fsList('tanach', 'zmanim-') : fsList('zmanim');
-async function cloudPush(name, payload) {
+// (ifUnchanged: the time the document last changed, as read: then it is written only if no one has changed it since)
+async function cloudPush(name, payload, ifUnchanged) {
   const body = JSON.stringify({ fields: { json: { stringValue: JSON.stringify(payload) } } });
-  try { await fsReq(docUrl(name) + '?updateMask.fieldPaths=json', { method: 'PATCH', body }); }
+  try { await fsReq(docUrl(name) + '?updateMask.fieldPaths=json' + (ifUnchanged ? '&currentDocument.updateTime=' + encodeURIComponent(ifUnchanged) : ''), { method: 'PATCH', body }); }
   catch (e) {
     // the database rules may allow only the Tanach Reader's own collection: keep the documents there instead
     if (e.status === 403 && ZA.coll !== 'tanach') { ZA.coll = 'tanach'; saveAcctLS(); throw new Error('RETRY'); }

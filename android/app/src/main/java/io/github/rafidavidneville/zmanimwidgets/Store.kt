@@ -12,8 +12,9 @@ import java.net.URLEncoder
  * The account shared by the Tanach Reader, the Verb Atlas and the זמנים site (Firebase project
  * accounts-for-ai-websites), reached over its REST API.
  *
- * The widgets don't work anything out themselves. The זמנים web app, whenever it runs on a phone or tablet,
- * saves what they show for the next 30 days in the account, at users/<uid>/zmanim/widget, as
+ * The widgets don't work anything out themselves. The זמנים web app saves what they show for the next 30 days,
+ * for this phone's place, whenever something in it changes on any device (this phone, an iPad, a computer), in the
+ * account at users/<uid>/zmanim/widget, as
  * { json: "{ data, t }" }. The widgets read that, and the checklist's ticks (users/<uid>/zmanim/ticks), which
  * the לימוד יומי widget can also change. If the database rules only open the Tanach Reader's collection, the
  * same documents are at users/<uid>/tanach/zmanim-<name>.
@@ -102,13 +103,28 @@ object Store {
         return if (prefs(c).getString("coll", "zmanim") == "tanach") "users/$uid/tanach/zmanim-$name" else "users/$uid/zmanim/$name"
     }
 
-    // the document's JSON string, or null if there isn't one
+    // the document's JSON string, or null if there isn't one (and, for the widgets' document, when it last changed)
     private fun getJsonDoc(c: Context, name: String): String? {
         return try {
             val r = JSONObject(call("GET", "$DOCS/" + docPath(c, name), token = token(c)))
+            if (name == "widget") prefs(c).edit().putString("wUpd", r.optString("updateTime")).apply()
             r.optJSONObject("fields")?.optJSONObject("json")?.optString("stringValue")
         } catch (e: ApiError) {
             if (e.code == 404) null else throw e
+        }
+    }
+
+    /** Has the widgets' document changed since it was read? Asks only for the time it last changed (a few hundred
+     *  bytes, not the document), every minute while the phone is in use: the app on any device — this phone, the iPad,
+     *  a computer — saves a new copy as soon as an event, a to-do or a setting changes. */
+    fun widgetChanged(c: Context): Boolean {
+        if (!signedIn(c)) return false
+        return try {
+            val r = JSONObject(call("GET", "$DOCS/" + docPath(c, "widget") + "?mask.fieldPaths=t", token = token(c)))
+            val u = r.optString("updateTime")
+            u.isNotEmpty() && u != prefs(c).getString("wUpd", "")
+        } catch (e: Exception) {
+            false
         }
     }
 

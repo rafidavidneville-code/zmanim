@@ -1,10 +1,13 @@
 /* ---------- what the home-screen widgets show (the Android widgets app, and Scriptable on an iPad) ----------
    The widgets don't run the zmanim engine. This page works out what they show for the next 30 days, with your choices
-   and your location: the day's zmanim (one line per time, as on the Today page), the calendar (the day's holidays,
+   and a device's location: the day's zmanim (one line per time, as on the Today page), the calendar (the day's holidays,
    candle lighting, fasts and your own events) and לימוד יומי. It keeps that in your account at
    users/<uid>/zmanim/widget ({ json: "{ data, t }" }) for Android, and widget-ios for an iPad or iPhone, where the
-   widgets read it, with the checklist's ticks (which the widgets can also change). It is sent when something in it has changed, and only from a phone or tablet, so a
-   computer elsewhere doesn't give your widgets its own location's times. */
+   widgets read it, with the checklist's ticks (which the widgets can also change).
+   Each copy is for its device's place (kept in it as loc), and the app on any device keeps both up to date: whenever
+   something in them changes (an event, a to-do, a setting), it works out its own device's copy with its location, and
+   the other device's copy with the place saved in it — so a widget shows a change made on another device without the
+   app being opened on its own device. A computer brings both up to date but never gives one its own location. */
 const WIDGET_DAYS = 30;   // full days (zmanim, the sun, לימוד יומי) from today; the calendar's days cover this month and the next
 const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 // one day, as the widgets draw it (format 2):
@@ -56,20 +59,50 @@ function widgetData() {
       cand: T.cand ? [T.cand.t, T.cand.op] : null, ss: T.ss, end: T.end ? [T.end.t, T.end.op, T.end.nm] : null, more: T.more.map(m => [m.t, m.op]), after: T.after ? [T.after.t, T.after.op] : null,
       other: ch.slice(1).map(c => c[0]) });
   }
-  return { v: 2, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, scheme: P.scheme, days, shabbat };
+  const { name, lat, lng, elev, tz } = P.loc;
+  return { v: 2, loc: { name: name || '', lat, lng, elev: +elev || 0, tz }, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, scheme: P.scheme, days, shabbat };
 }
 // An iPad or iPhone keeps its own copy (widget-ios), and an Android phone the one the Android widgets read (widget),
 // so each device's widgets show the times and place of that device, not of whichever device was used last
 const appleDevice = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const widgetDoc = () => appleDevice() ? 'widget-ios' : 'widget';
+// The place a copy was worked out for: { loc, il } for atPlace() (print.js), or null if it isn't known. A copy saved
+// before copies kept their place is matched by its place's name to this device's place or to one of your places.
+function widgetPlaceOf(d) {
+  if (!d) return null;
+  let loc = d.loc;
+  if (!loc) {
+    const l = [P.loc, ...(P.places || [])].find(x => x && (x.name || '') === (d.place || '') && x.tz === d.tz);
+    if (!l) return null;
+    loc = { name: l.name || '', lat: l.lat, lng: l.lng, elev: +l.elev || 0, tz: l.tz };
+  }
+  if (!isFinite(loc.lat) || !isFinite(loc.lng) || !validTz(loc.tz)) return null;
+  // Israel or not: as set here, unless that device is on the other side of the border
+  const there = inIsrael(loc.lat, loc.lng);
+  return { loc, il: there === inIsrael(P.loc.lat, P.loc.lng) ? !!P.israel : there };
+}
 // called at the end of each sync; remote = the account's documents
 async function pushWidget(remote) {
-  if (!ACCT.main || !widgetDevice()) return;
-  const data = widgetData(), name = widgetDoc(), mine = remote && remote[name];
-  if (mine && JSON.stringify(mine.data) === JSON.stringify(data)) return;
-  try { await cloudPush(name, { data, t: Date.now() }); }
-  catch (e) { if (e.message === 'RETRY') await cloudPush(name, { data, t: Date.now() }); else throw e; }
+  if (!ACCT.main) return;
+  const own = widgetDevice() ? widgetDoc() : null;
+  for (const name of ['widget', 'widget-ios']) {
+    const doc = remote && remote[name], d = doc && doc.data;
+    let data = null;
+    if (name === own) data = widgetData();
+    else { const pl = widgetPlaceOf(d); if (pl) data = atPlace(pl, widgetData); }
+    if (!data || (d && JSON.stringify(d) === JSON.stringify(data))) continue;
+    // the other device's copy only if it hasn't changed since it was read (that device may have just saved its new place)
+    const pre = name === own ? null : doc._u;
+    try { await cloudPush(name, { data, t: Date.now() }, pre); if (name !== own) widgetRetry = 0; }
+    catch (e) {
+      if (e.message === 'RETRY') await cloudPush(name, { data, t: Date.now() }, pre);
+      else if (name === own) throw e;
+      // the other device's copy changed meanwhile: read it again and bring it up to date in a few seconds (twice at most)
+      else if (widgetRetry++ < 2) setTimeout(() => cloudSync(true), 4000);
+    }
+  }
 }
+let widgetRetry = 0;
 
 /* ----- the page that explains the widgets (#widgets) ----- */
 const APK = 'https://github.com/rafidavidneville-code/zmanim/releases/latest/download/zmanim-widgets.apk';
