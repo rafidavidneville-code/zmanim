@@ -860,5 +860,75 @@ const SOURCES = {
 "he": "היינו חצי שעה קודם דהוא תחלת שעה שביעית שהוא מחצי היום ומעלה ואין חילוק בין היום ארוך או קצר לעולם חשבינן לדעה זו סמוך למנחה אחר חצי היום",
 "en": "“Close to מנחה” means half an hour before it, which is the start of the seventh hour, from midday on. Whether the day is long or short, by this view “close to מנחה” always means after midday.",
 "learn": "“Close to מנחה” starts at [[chatzot|חצות היום]], half an hour before [[mincha|מנחה גדולה]]."
+},
+"sa562_1": {
+"n": "שולחן ערוך, אורח חיים תקס״ב:א׳",
+"u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.562.1",
+"he": "כל תענית שלא שקעה עליו חמה, דהינו שלא השלימו עד צאת הכוכבים דהינו שיראה ג' כוכבים בינונים או שהלבנה זורחת בכח ותאיר על הארץ (הגהות אשרי פ\"ק דתענית והגהות מימוני פ\"א), אינו תענית",
+"en": "Any fast over which the sun has not set — that is, which was not kept until צאת הכוכבים, when three medium stars are seen, or the moon shines strongly and lights up the earth — is not a fast.",
+"learn": "A fast ends at [[tzeit|צאת הכוכבים]]: three medium stars."
+},
+"mb562_1": {
+"n": "משנה ברורה תקס״ב:א׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.562.1",
+"he": "היינו בין הארבע צומות או איזה תענית יחיד",
+"en": "“Any fast” — whether one of the four fasts or a private fast.",
+"learn": "This holds for all four fasts — תשעה באב among them."
+},
+"mb562_3": {
+"n": "משנה ברורה תקס״ב:ג׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.562.3",
+"he": "אבל גדולים לא מהני דהם נראין אף ביום. והנה בסימן רצ\"ג לענין מוצאי שבת פסק השו\"ע דאין לעשות מלאכה עד שיראו ג' כוכבים קטנים ורצופים והוא משום חומרא דשבת וה\"ה לענין מוצאי יוה\"כ אבל בענינינו סגי בבינונים ואפילו מפוזרים",
+"en": "“Medium” — large stars are not enough, since they can be seen even by day. In סימן רצ״ג, for מוצאי שבת, the שולחן ערוך rules that no מלאכה may be done until three small stars are seen close together; that is because of the strictness of שבת, and the same applies to the end of יום כיפור. But for our matter — a fast — medium stars are enough, even scattered.",
+"learn": "Why a fast may end earlier than שבת: a minor fast needs only three medium stars, while the end of שבת and of יום כיפור waits for three small stars close together."
+},
+"mb489_14": {
+"n": "משנה ברורה תפ״ט:י״ד",
+"u": "https://www.sefaria.org/Mishnah_Berurah.489.14",
+"he": "ר\"ל דמן הדין היה אפשר להקל לספור משתחשך אף קודם צה\"כ דבה\"ש הוא ספק לילה ואזלינן לקולא בספק דרבנן בספירה בזה\"ז שהוא מדרבנן לרוב הפוסקים אלא דמ\"מ אינו נכון להכניס עצמו לספק לכתחלה ולהכי המדקדקים ממתינים עד צה\"כ שהוא בודאי לילה",
+"en": "“The meticulous” — by the letter of the law one could be lenient and count once it is dark, even before צאת הכוכבים: בין השמשות is a doubt whether it is night, and a rabbinic doubt is treated leniently, and counting the עומר nowadays is rabbinic according to most authorities. Still, it is not right to put oneself into a doubt לכתחילה, so the meticulous wait until צאת הכוכבים, when it is certainly night.",
+"learn": "The [[omer|עומר]] could be counted from [[bein-hashmashot|בין השמשות]], but it is better to wait for [[tzeit|צאת הכוכבים]], when it is surely night."
+},
+"mb489_18": {
+"n": "משנה ברורה תפ״ט:י״ח",
+"u": "https://www.sefaria.org/Mishnah_Berurah.489.18",
+"he": "כתבו האחרונים דאם יצאו הכוכבים מותר לו לספור אפילו לא התפלל עדיין מעריב ואפילו הוא במו\"ש דהא לילה הוא לכל מילי ואפילו לקדש ולהבדיל מותר קודם תפלה אלא שאסור במלאכה עד שיבדיל",
+"en": "The later authorities wrote that once the stars are out, one may count even before praying ערבית — even on מוצאי שבת, since it is night for every purpose. One may even say קידוש or הבדלה before praying; only מלאכה is forbidden until one has made הבדלה.",
+"learn": "On [[motzaei-shabbat|מוצאי שבת]] the עומר may be counted once the stars are out, even before הבדלה."
+},
+"mb443_3": {
+"n": "משנה ברורה תמ״ג:ג׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.443.3",
+"he": "הטעם משום יום המעונן דאדם עשוי לטעות אז שתי שעות כיון שאין שמש זורחת",
+"en": "“Two hours before” — the reason is a cloudy day, when people may be mistaken by two hours, since the sun is not shining.",
+"learn": "Why חמץ is forbidden two hours before the תורה forbids it: on a cloudy day people may be mistaken about the time."
+},
+"mb443_8": {
+"n": "משנה ברורה תמ״ג:ח׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.443.8",
+"he": "וחושבין את היום מעלות השחר עד צאת הכוכבים כ\"כ הרבה אחרונים וי\"א דחושבין מהנץ החמה עד עת השקיעה ועד שליש מזה השיעור יהיה מותר לאכול חמץ והוא קולא בעניננו ודעת הגר\"א כמותם ולכתחלה טוב להחמיר",
+"en": "“Until a third of the day” — many later authorities count the day from עלות השחר to צאת הכוכבים. Some count it from sunrise to sunset, and until a third of that one may eat חמץ — a leniency here — and this is the view of the גר״א. לכתחילה it is good to be strict like the first view.",
+"learn": "The hours of ערב פסח are counted by the [[magen-avraham|מגן אברהם]]’s day or the [[gra|גר״א]]’s. The גר״א’s gives a later time; the משנה ברורה advises keeping the earlier one לכתחילה."
+},
+"mb261_19": {
+"n": "משנה ברורה רס״א:י״ט",
+"u": "https://www.sefaria.org/Mishnah_Berurah.261.19",
+"he": "בין בכניסתו ובין ביציאתו וכדאיתא לקמן בסימן רצ\"ג ס\"ב עי\"ש. ואין על הזמן הזה לא לאו ולא כרת כ\"א מ\"ע מה\"ת וילפינן [בגמרא ר\"ה ט'] מדכתיב ביוה\"כ ועניתם את נפשותיכם בתשעה לחודש בערב מערב עד ערב תשבתו שבתכם ואמרינן יכול בט' מתענין ת\"ל בערב אי בערב יכול משתחשך ת\"ל בתשעה הא כיצד מתחיל ומתענה מבעוד יום כדי להוסיף מחול על הקודש וגם ביציאתו מוסיף מדכתיב מערב עד ערב ומדכתיב תשבתו שבתכם ילפינן דכל מקום שנאמר שבות כמו שבת ויו\"ט גם כן צריך להוסיף ולשבות ממלאכה",
+"en": "“One must add” — both as it comes in and as it goes out, as in סימן רצ״ג. This time carries no prohibition or כרת, only a positive commandment of the תורה. The גמרא learns it from the verse on יום כיפור: “you shall afflict yourselves on the ninth of the month in the evening; from evening to evening you shall rest your rest.” One begins the fast while it is still day, to add from the weekday onto the holy day; and as it goes out one adds as well, since it says “from evening to evening.” And from “you shall rest your rest” we learn that wherever rest is commanded, as on שבת and יום טוב, one must also add and refrain from מלאכה.",
+"learn": "Time is added to שבת, [[yom-tov|יום טוב]] and יום כיפור as they end, not only as they begin ([[tosefet-shabbat|תוספת]])."
+},
+"mb431_1": {
+"n": "משנה ברורה תל״א:א׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.431.1",
+"he": "תיכף אחר יציאת הכוכבים שיש עדיין קצת מאור היום ראוי להתחיל לבדוק כדי שלא יתרשל או שלא ישכח",
+"en": "“At the start of the night” — that is, right after the stars come out, while there is still a little daylight, one should begin searching, so as not to become lax or forget.",
+"learn": "[[bedikat-chametz|בדיקת חמץ]] starts straight after [[tzeit|צאת הכוכבים]]."
+},
+"mb687_1": {
+"n": "משנה ברורה תרפ״ז:א׳",
+"u": "https://www.sefaria.org/Mishnah_Berurah.687.1",
+"he": "משעת צאת הכוכבים",
+"en": "“To read the מגילה at night” — from צאת הכוכבים.",
+"learn": "The night reading of the [[megillah|מגילה]] begins at [[tzeit|צאת הכוכבים]]."
 }
 };

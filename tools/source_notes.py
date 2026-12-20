@@ -503,4 +503,45 @@ NOTES = {
         ['אם השעה דחוקה המיקל להניח מע"ה ואילך אין גוערין בו', 'לכתחלה בודאי נכון מאד להמתין מלברך עד שיכיר בין תכלת ללבן'],
         ['If time is pressing, one who is lenient', 'לכתחילה it is certainly very proper to wait before saying the ברכה'],
         'The ברכה on [[tallit|ציצית]] waits for [[misheyakir|משיכיר]]; when time is pressing, some allow it from [[alot-hashachar|עלות השחר]].'),
+    # ---- for "Which time for what" ----
+    'sa562_1': (
+        ['שלא השלימו עד צאת הכוכבים', 'שיראה ג\' כוכבים בינונים'],
+        ['which was not kept until צאת הכוכבים', 'when three medium stars are seen'],
+        'A fast ends at [[tzeit|צאת הכוכבים]]: three medium stars.'),
+    'mb562_1': (
+        ['היינו בין הארבע צומות'],
+        ['whether one of the four fasts'],
+        'This holds for all four fasts — תשעה באב among them.'),
+    'mb562_3': (
+        ['אין לעשות מלאכה עד שיראו ג\' כוכבים קטנים ורצופים', 'וה"ה לענין מוצאי יוה"כ', 'אבל בענינינו סגי בבינונים ואפילו מפוזרים'],
+        ['no מלאכה may be done until three small stars are seen close together', 'the same applies to the end of יום כיפור', 'for our matter — a fast — medium stars are enough'],
+        'Why a fast may end earlier than שבת: a minor fast needs only three medium stars, while the end of שבת and of יום כיפור waits for three small stars close together.'),
+    'mb489_14': (
+        ['דבה"ש הוא ספק לילה', 'ולהכי המדקדקים ממתינים עד צה"כ שהוא בודאי לילה'],
+        ['בין השמשות is a doubt whether it is night', 'the meticulous wait until צאת הכוכבים, when it is certainly night'],
+        'The [[omer|עומר]] could be counted from [[bein-hashmashot|בין השמשות]], but it is better to wait for [[tzeit|צאת הכוכבים]], when it is surely night.'),
+    'mb489_18': (
+        ['אם יצאו הכוכבים מותר לו לספור', 'ואפילו הוא במו"ש'],
+        ['once the stars are out, one may count', 'even on מוצאי שבת'],
+        'On [[motzaei-shabbat|מוצאי שבת]] the עומר may be counted once the stars are out, even before הבדלה.'),
+    'mb443_3': (
+        ['הטעם משום יום המעונן'],
+        ['the reason is a cloudy day'],
+        'Why חמץ is forbidden two hours before the תורה forbids it: on a cloudy day people may be mistaken about the time.'),
+    'mb443_8': (
+        ['וחושבין את היום מעלות השחר עד צאת הכוכבים', 'ודעת הגר"א כמותם', 'ולכתחלה טוב להחמיר'],
+        ['many later authorities count the day from עלות השחר to צאת הכוכבים', 'this is the view of the גר״א', 'לכתחילה it is good to be strict'],
+        'The hours of ערב פסח are counted by the [[magen-avraham|מגן אברהם]]’s day or the [[gra|גר״א]]’s. The גר״א’s gives a later time; the משנה ברורה advises keeping the earlier one לכתחילה.'),
+    'mb261_19': (
+        ['בין בכניסתו ובין ביציאתו', 'דכל מקום שנאמר שבות כמו שבת ויו"ט גם כן צריך להוסיף'],
+        ['both as it comes in and as it goes out', 'wherever rest is commanded, as on שבת and יום טוב, one must also add'],
+        'Time is added to שבת, [[yom-tov|יום טוב]] and יום כיפור as they end, not only as they begin ([[tosefet-shabbat|תוספת]]).'),
+    'mb431_1': (
+        ['תיכף אחר יציאת הכוכבים', 'כדי שלא יתרשל או שלא ישכח'],
+        ['right after the stars come out', 'so as not to become lax or forget'],
+        '[[bedikat-chametz|בדיקת חמץ]] starts straight after [[tzeit|צאת הכוכבים]].'),
+    'mb687_1': (
+        ['משעת צאת הכוכבים'],
+        ['from צאת הכוכבים'],
+        'The night reading of the [[megillah|מגילה]] begins at [[tzeit|צאת הכוכבים]].'),
 }

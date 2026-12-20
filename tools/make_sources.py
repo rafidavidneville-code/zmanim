@@ -327,6 +327,27 @@ S.update(dict([
     mb('mb232_7', 232, 7, '“Close to מנחה” means half an hour before it, which is the start of the seventh hour, from midday on. Whether the day is long or short, by this view “close to מנחה” always means after midday.',
        'היינו חצי שעה קודם', 'אחר חצי היום'),
 ]))
+# ---- for "Which time for what" (times for particular purposes) ----
+S.update(dict([
+    sa('sa562_1', 562, 1, 'Any fast over which the sun has not set — that is, which was not kept until צאת הכוכבים, when three medium stars are seen, or the moon shines strongly and lights up the earth — is not a fast.',
+       'כל תענית', 'אינו תענית'),
+    mb('mb562_1', 562, 1, '“Any fast” — whether one of the four fasts or a private fast.', 'היינו בין הארבע צומות', 'איזה תענית יחיד'),
+    mb('mb562_3', 562, 3, '“Medium” — large stars are not enough, since they can be seen even by day. In סימן רצ״ג, for מוצאי שבת, the שולחן ערוך rules that no מלאכה may be done until three small stars are seen close together; that is because of the strictness of שבת, and the same applies to the end of יום כיפור. But for our matter — a fast — medium stars are enough, even scattered.',
+       'אבל גדולים לא מהני', 'ואפילו מפוזרים'),
+    mb('mb489_14', 489, 14, '“The meticulous” — by the letter of the law one could be lenient and count once it is dark, even before צאת הכוכבים: בין השמשות is a doubt whether it is night, and a rabbinic doubt is treated leniently, and counting the עומר nowadays is rabbinic according to most authorities. Still, it is not right to put oneself into a doubt לכתחילה, so the meticulous wait until צאת הכוכבים, when it is certainly night.',
+       'ר"ל דמן הדין', 'שהוא בודאי לילה'),
+    mb('mb489_18', 489, 18, 'The later authorities wrote that once the stars are out, one may count even before praying ערבית — even on מוצאי שבת, since it is night for every purpose. One may even say קידוש or הבדלה before praying; only מלאכה is forbidden until one has made הבדלה.',
+       'כתבו האחרונים', 'עד שיבדיל'),
+    mb('mb443_3', 443, 3, '“Two hours before” — the reason is a cloudy day, when people may be mistaken by two hours, since the sun is not shining.',
+       'הטעם משום יום המעונן', 'שאין שמש זורחת'),
+    mb('mb443_8', 443, 8, '“Until a third of the day” — many later authorities count the day from עלות השחר to צאת הכוכבים. Some count it from sunrise to sunset, and until a third of that one may eat חמץ — a leniency here — and this is the view of the גר״א. לכתחילה it is good to be strict like the first view.',
+       'וחושבין את היום', 'ולכתחלה טוב להחמיר'),
+    mb('mb261_19', 261, 19, '“One must add” — both as it comes in and as it goes out, as in סימן רצ״ג. This time carries no prohibition or כרת, only a positive commandment of the תורה. The גמרא learns it from the verse on יום כיפור: “you shall afflict yourselves on the ninth of the month in the evening; from evening to evening you shall rest your rest.” One begins the fast while it is still day, to add from the weekday onto the holy day; and as it goes out one adds as well, since it says “from evening to evening.” And from “you shall rest your rest” we learn that wherever rest is commanded, as on שבת and יום טוב, one must also add and refrain from מלאכה.',
+       'בין בכניסתו ובין ביציאתו', 'ולשבות ממלאכה'),
+    mb('mb431_1', 431, 1, '“At the start of the night” — that is, right after the stars come out, while there is still a little daylight, one should begin searching, so as not to become lax or forget.',
+       'תיכף אחר יציאת הכוכבים', 'או שלא ישכח'),
+    mb('mb687_1', 687, 1, '“To read the מגילה at night” — from צאת הכוכבים.', 'משעת צאת הכוכבים', 'משעת צאת הכוכבים'),
+]))
 # the later part of a סעיף, cited next to its start: named so the two buttons differ
 S['sa232_2r']['n'] = 'רמ״א, אורח חיים רל״ב:ב׳'
 S['sa233_1r']['n'] = 'שולחן ערוך, אורח חיים רל״ג:א׳, סופו'
