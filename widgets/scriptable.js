@@ -16,7 +16,7 @@
 // Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it (iPadOS
 // opens Scriptable for a moment to do it).
 
-const VERSION = 20261224;   // the site's copy is fetched now and then; a newer one is saved over this script
+const VERSION = 20261225;   // the site's copy is fetched now and then; a newer one is saved over this script
 
 const KEY = 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', PROJECT = 'accounts-for-ai-websites';
 const SITE = 'https://rafidavidneville-code.github.io/zmanim/';
@@ -95,12 +95,14 @@ async function load(a) {
   }
   return c;
 }
-// a tap on an item: ticked ⇄ not, written to the place the app prefers (the first it may use) and to the other
-// place too if that already has the ticks
-async function toggleTick(a, iso, k) {
+// a tap on an item: it becomes what the tap asked for (on: 1 ticked, 0 not — the opposite of what the widget showed,
+// so a widget not yet redrawn after a change elsewhere still does what you saw), or the opposite of the account's
+// state if the link has no on (a widget drawn by an older script). Written to the place the app prefers (the first it
+// may use) and to the other place too if that already has the ticks.
+async function toggleTick(a, iso, k, on) {
   const { doc, by } = await getBoth(a, 'ticks'), t = doc || { data: {}, t: 0 };
   t.data = t.data || {}; const day = t.data[iso] = t.data[iso] || {};
-  day[k] = [day[k] && day[k][0] ? 0 : 1, Date.now()]; t.t = Date.now();
+  day[k] = [on === '1' ? 1 : on === '0' ? 0 : day[k] && day[k][0] ? 0 : 1, Date.now()]; t.t = Date.now();
   const places = PLACES.filter(pl => by[pl] !== undefined), writes = places.filter((pl, i) => i === 0 || by[pl])
     .map(pl => ({ update: { name: `projects/${PROJECT}/databases/(default)/documents/${placePath(a, pl, 'ticks')}`, fields: { json: { stringValue: JSON.stringify(t) } } }, updateMask: { fieldPaths: ['json'] } }));
   await send('POST', `${DOCS}:commit`, { writes }, { token: await token(a) });
@@ -494,7 +496,7 @@ function limudWidget(d, fam, ticks) {
   const moreH = shown < n ? 16 : 0, own = j => shape(l, cw, items[j]).h - l[6], sum = Array.from({ length: shown }, (_, j) => own(j)).reduce((a, b) => a + b, 0);
   const room = avail - moreH - (shown - 1) * l[6], f = Math.max(0.85, Math.min(1.5, room / sum)), gapX = shown > 1 ? Math.max(0, Math.min(10, (room - sum * f) / (shown - 1))) : 0;
   columns(body, shown, cols, (st, j, isLast, first) => {
-    const [k, he, en] = items[j], ok = on(k), url = small ? null : `scriptable:///run/${encodeURIComponent(Script.name())}?tick=${encodeURIComponent(k)}&iso=${iso}`, sh = shape(l, cw, items[j]);
+    const [k, he, en] = items[j], ok = on(k), url = small ? null : `scriptable:///run/${encodeURIComponent(Script.name())}?tick=${encodeURIComponent(k)}&iso=${iso}&on=${ok ? 0 : 1}`, sh = shape(l, cw, items[j]);
     if (!first) st.addSpacer(l[6] + gapX);
     const r = st.addStack(); r.centerAlignContent(); r.setPadding(l[5], 7, l[5], 7); r.cornerRadius = 9; r.size = new Size(0, own(j) * f);
     if (l[0]) { r.borderWidth = 1; r.borderColor = C.line; r.backgroundColor = ok ? C.tint : C.bg; }
@@ -609,7 +611,7 @@ function syncSiblings() {
 let acct = loadAcct();
 const q = args.queryParameters || {};
 if (q.tick && q.iso && acct) {                       // a tap on an item of the לימוד יומי widget
-  try { const v = await toggleTick(acct, q.iso, q.tick); await load(acct); const n = new Notification(); n.title = v ? '✓ Ticked' : 'Unticked'; n.body = 'לימוד יומי'; await n.schedule(); }
+  try { const v = await toggleTick(acct, q.iso, q.tick, q.on); await load(acct); const n = new Notification(); n.title = v ? '✓ Ticked' : 'Unticked'; n.body = 'לימוד יומי'; await n.schedule(); }
   catch (e) { const a = new Alert(); a.title = 'Couldn’t tick it'; a.message = e.message; await a.presentAlert(); }
   Script.complete();
 } else if (config.runsInWidget) {

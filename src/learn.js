@@ -112,14 +112,16 @@ function weekCards(iso) {
 
 /* ----- the checklist for a day ----- */
 function dailyItems(rd) {
-  const iso = isoOf(rd), al = aliyahFor(rd), nach = nachFor(rd), ci = cardsInfo(rd), items = [];
+  // (each of the first three can be switched off, and נ״ך יומי on, under "What's on your list": plans.js)
+  const iso = isoOf(rd), al = dailyOn('aliyah') && aliyahFor(rd), ci = cardsInfo(rd), items = [];
   if (al) {
     const n = al.n;
     items.push({ k: 'aliyah', he: 'עליית היום · ' + ALIYOT[n], en: (n === 6 ? 'Shevi’i, to the end of the parsha' : ALIYOT_EN[n]),
       lines: al.parts.map(p => ({ he: 'פרשת ' + p.he, en: rangeEn(p), href: `${TANACH}#parsha-${p.id}-${p.c}-${p.v}` })),
       note: al.week.hol ? `This Shabbat is ${al.week.hol}, so this week follows the next parsha.` : '' });
   }
-  if (ci.shab) {
+  if (!dailyOn('cards')) {}
+  else if (ci.shab) {
     const wc = weekCards(iso);
     items.push({ k: 'cards', he: 'חזרה על הכרטיסיות', en: 'Revise this week’s flashcards', lines: [{ en: VA ? (wc.length ? `${wc.length} card${wc.length === 1 ? '' : 's'} seen this week, on the Shabbat sheet` : 'No cards studied this week') : vaHint() }], href: '#shabbat' });
   } else {
@@ -130,9 +132,12 @@ function dailyItems(rd) {
       : `${ci.dueN} due today${ci.newLeft ? ` · up to ${ci.newLeft} new` : ''}`;
     items.push({ k: 'cards', he: 'כרטיסיות', en: 'Today’s Hebrew flashcards', lines: [{ en: l, href: VERB_ATLAS, link: 'Study in the Verb Atlas' }], auto: ci.auto, list: ci.list || [] });
   }
-  items.push({ k: 'nach', he: 'נ״ך יומי', en: `Nach Yomi · day ${nach.day} of ${nach.days}`,
+  const nach = dailyOn('nach') && nachFor(rd);
+  if (nach) items.push({ k: 'nach', he: 'נ״ך יומי', en: `Nach Yomi · day ${nach.day} of ${nach.days}`,
     lines: nach.chs.length ? [{ he: nachLabel(nach.chs, true), en: nachLabel(nach.chs, false) + ` · ${nach.pesukim} pesukim`, href: `${TANACH}#${nach.chs[0].b}-${nach.chs[0].c}` }]
       : [{ en: 'All of Nach is done. Until Simchat Torah, catch up on any perakim you missed.' }] });
+  // your own learning plans
+  for (const p of P.plans || []) { const it = planItem(p, rd); if (it) items.push(it); }
   // your to-dos for the day, from the calendar
   for (const e of eventsOn(rd).filter(x => x.todo)) items.push({ k: 'todo-' + e.id, he: e.title, en: '', todo: e,
     lines: [e.notes || ''].filter(Boolean).map(t => ({ en: t })) });
@@ -169,8 +174,9 @@ function renderDaily() {
     <div class="wk" aria-label="This week">${wk.join('')}</div>
     <p class="dprog"><b>${n} of ${items.length}</b> done${n === items.length ? ' · כל הכבוד!' : ''}</p>
     <ul class="chk">${items.map(i => chkItemHtml(i, iso, false)).join('')}</ul>
-    <p class="daddtodo"><a class="btn" href="#calendar" data-calrd="${rd}">＋ Add to-dos on the Calendar</a> <span class="small mute">for any day, a period, or every week</span></p>
-    <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, this week’s flashcards and Shabbat’s נ״ך יומי, all in English and Hebrew, on as few pages as possible.</span></div>
+    <p class="daddtodo"><a class="btn" href="#calendar" data-calrd="${rd}">＋ Add to-dos on the Calendar</a> <span class="small mute">for any day, from a later day, or until done</span></p>
+    ${dailySetupHtml()}
+    <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, divrei Torah, this week’s flashcards and the Shabbat times, in English and Hebrew, on as few pages as possible.</span></div>
     ${acct}
     ${installHtml()}
     <p class="small"><a href="#widgets">Widgets for your home screen (Android, iPad) →</a></p>

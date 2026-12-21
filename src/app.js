@@ -97,6 +97,7 @@ function normalise() {
   if (P.fastStart && (!OP[P.fastStart] || OP[P.fastStart].cat.id !== 'alos')) P.fastStart = '';
   if (P.fastEnd && (!OP[P.fastEnd] || OP[P.fastEnd].cat.id !== 'tzeis')) P.fastEnd = '';
   normaliseUses();   // the other times for particular purposes (uses.js)
+  normalisePlans();  // what's on the לימוד יומי list, and your learning plans (plans.js)
   for (const c of CATS) { P.sel[c.id] = (P.sel[c.id] || d.sel[c.id] || []).filter(id => OP[id] && OP[id].cat === c); if ((c.single || c.id === 'motzash') && !P.sel[c.id].length) P.sel[c.id] = (d.sel[c.id] || [c.ops[0][0]]).slice(); }
 }
 normalise();

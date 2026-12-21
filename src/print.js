@@ -7,8 +7,7 @@
       Tanach Reader's automatic sheet for the parsha has them), in two columns.
    3. Every flashcard seen in the Verb Atlas this week (Sunday to Shabbat), the hardest first: English left, Hebrew
       right, in two or three columns that run down each page.
-   4. Shabbat's Nach Yomi, English beside Hebrew, a few pesukim to a row.
-   5. At the foot, Shabbat's times — candle lighting, sunset (Shabbat begins) and מוצאי שבת — for the place named
+   4. At the foot, Shabbat's times — candle lighting, sunset (Shabbat begins) and מוצאי שבת — for the place named
       there: your location, or one of your places or a city chosen above the sheet (kept on this device).
    Each part (and רש״י) can be switched off; the choice is kept in your settings (P.sheetParts).
    The texts come from the Tanach Reader's data files (same site on github.io). The sheet is laid out here page by page,
@@ -33,13 +32,12 @@ const cardEn = c => esc(cardStem(c.en)) + (c.dia ? ` <i class="pdia">${esc(c.dia
 const PAPER = { a4: [210, 297], letter: [215.9, 279.4] }, PM = 8, FOOT = 4.6;   // mm: paper, margins, footer
 const MM = 96 / 25.4;
 const SIZES = [11, 10.5, 10, 9.5, 9];   // pt, for the pesukim; רש״י is set at 86% of it and the flashcards at 88%
-let SHEET = null;   // { rd, parts, nach, nv, cards } once loaded
+let SHEET = null;   // { rd, parts, cards, divrei } once loaded
 
 async function loadShabbat(rd) {
-  const al = aliyahFor(rd), nach = nachFor(rd), books = new Set();
+  const al = aliyahFor(rd), books = new Set();
   for (const p of al ? al.parts : []) books.add(p.book);
   const need = []; for (const b of books) need.push(`text/${b}.json`, `rashi/${b}.json`, `rashi-en/${b}.json`);
-  for (const b of new Set(nach.chs.map(x => x.b))) need.push(`text/${b}.json`);
   const got = {}; await Promise.all(need.map(async p => { got[p] = await tdata(p); }));
   const parts = (al ? al.parts : []).map(p => {
     const t = got[`text/${p.book}.json`], rh = got[`rashi/${p.book}.json`], re = got[`rashi-en/${p.book}.json`], vs = [];
@@ -47,8 +45,7 @@ async function loadShabbat(rd) {
       vs.push({ c, v, he: cleanHtml(t.he[c - 1][v - 1]), en: cleanHtml(t.en[c - 1][v - 1]), rhe: ((rh[c - 1] || [])[v - 1] || []).map(cleanHtml), ren: ((re[c - 1] || [])[v - 1] || []).map(cleanHtml) });
     return Object.assign({}, p, { vs });
   });
-  const nv = nach.chs.map(x => { const t = got[`text/${x.b}.json`]; return { b: x.b, c: x.c, vs: t.he[x.c - 1].map((h, i) => ({ v: i + 1, he: cleanHtml(h), en: cleanHtml(t.en[x.c - 1][i]) })) }; });
-  return { rd, al, parts, nach, nv, cards: weekCards(isoOf(rd)), divrei: weekDivrei(await loadDivrei(), (al ? al.parts : []).map(p => p.id)) };
+  return { rd, al, parts, cards: weekCards(isoOf(rd)), divrei: weekDivrei(await loadDivrei(), (al ? al.parts : []).map(p => p.id)) };
 }
 /* ----- the week's parsha sheet from the Tanach Reader: your divrei Torah on the parsha and on its haftarah -----
    The Tanach Reader keeps them in this browser (the same web address) and in your account
@@ -127,7 +124,8 @@ const sheetHead = S => `<div class="phead"><bdi class="pt" dir="rtl" lang="he">$
 const ring = n => `<b class="pnum">${n}</b>`;
 const badge = t => `<span class="pbadge"><span class="pbu">${t}</span>:</span>`;
 const cardHtml = c => `<div class="pcard"><div class="pen">${cardEn(c)}</div><div class="phe" dir="rtl" lang="he">${esc(c.he)}</div></div>`;
-// the sheet as rows, top to bottom; fr = the English share of the width in each section (pesukim, רש״י, Nach)
+// the sheet as rows, top to bottom; fr = the English share of the width in each section (pesukim, רש״י)
+// (Nach Yomi was taken off the sheet at the user's request, Dec 2026)
 function sheetRows(S, fr) {
   const on = P.sheetParts, rows = [];
   const two = (cls, f, en, he) => `<div class="prow ${cls}" style="grid-template-columns:${f.toFixed(2)}fr ${(1 - f).toFixed(2)}fr"><div class="pen">${en}</div><div class="phe" dir="rtl" lang="he">${he}</div></div>`;
@@ -160,17 +158,7 @@ function sheetRows(S, fr) {
     rows.push({ flow: 1, ks: [2], items, keeps, h: head(`Divrei Torah · ${S.al.parts.map(p => esc(p.en)).join('–')} · ${n}`, `דברי תורה · פרשת ${S.al.parts.map(p => esc(p.he)).join('־')}`) });
   }
   if (on.cards && S.cards.length) rows.push({ flow: 1, ks: [2, 3], items: S.cards.map(cardHtml), keeps: [], h: head(`This week’s flashcards · ${S.cards.length}, hardest first`, 'חזרה על הכרטיסיות') });
-  if (on.nach && S.nv.length) {
-    rows.push({ h: head(`Nach Yomi · ${esc(nachLabel(S.nach.chs, false))}`, `נ״ך יומי · ${esc(nachLabel(S.nach.chs, true))}`), keep: 1 });
-    const nrow = vs => two('pnr', fr.n, vs.map(x => sup(x.v) + ' ' + x.en).join(' '), vs.map(x => ring(gematria(x.v)) + x.he).join(' '));
-    for (const ch of S.nv) {
-      rows.push(chap(ch.b, ch.c, 'נ״ך יומי'));
-      let g = [], n = 0;
-      const flush = () => { if (!g.length) return; rows.push({ sec: 'n', h: nrow(g), parts: g.length > 1 ? g.map(x => ({ h: nrow([x]) })) : null }); g = []; n = 0; };
-      for (const x of ch.vs) { g.push(x); n += x.en.length; if (g.length >= 5 || n >= 420) flush(); }
-      flush();
-    }
-  }
+
   if (on.times && S.times) rows.push({ h: timesHtml(S.times) });
   return rows;
 }
@@ -333,7 +321,7 @@ function sheetPagesHtml(S, L) {
 }
 function zoomSheet() { const box = $('#ppages'), pg = box && box.querySelector('.ppage'); if (!pg) return; const z = Math.min(1, (box.clientWidth - 28) / (pg.offsetWidth || 1)); box.style.setProperty('--pz', z.toFixed(3)); }
 addEventListener('resize', () => { if ($('#ppages')) zoomSheet(); });
-const SHEET_PARTS = [['shevii', 'שביעי'], ['rashi', 'רש״י'], ['divrei', 'Divrei Torah'], ['cards', 'Flashcards'], ['nach', 'נ״ך יומי'], ['times', 'Shabbat times']];
+const SHEET_PARTS = [['shevii', 'שביעי'], ['rashi', 'רש״י'], ['divrei', 'Divrei Torah'], ['cards', 'Flashcards'], ['times', 'Shabbat times']];
 const SHEET_FONTS = ['400 10pt "EB Garamond"', '600 10pt "EB Garamond"', 'italic 400 10pt "EB Garamond"', '400 10pt "Noto Serif Hebrew"', '700 10pt "Noto Serif Hebrew"', '400 10pt "Noto Rashi Hebrew"', '700 10pt "Frank Ruhl Libre"'];
 function shabbatRd() { const t = todayRd(); return t + (6 - dow(t)); }
 async function renderShabbat() {
@@ -365,7 +353,6 @@ async function renderShabbat() {
   set('divrei', ` (${nd})`); set('cards', VA ? ` (${SHEET.cards.length})` : '');
   if (on.divrei && !nd) notes.push(SHEET.al ? txt(`No divrei Torah on פרשת ${SHEET.al.parts.map(p => p.he).join('־')} in the Tanach Reader yet${ACCT.main ? '' : ' (sign in to bring in the ones on your other devices)'}.`) : 'No parsha this Shabbat.');
   if (on.cards) notes.push(!VA ? (!WEBSITE ? 'Open the website and sign in to add this week’s flashcards.' : !ACCT.main ? 'Sign in to add this week’s flashcards.' : 'Open the Verb Atlas while signed in to add this week’s flashcards.') : !SHEET.cards.length ? 'No flashcards were studied this week.' : '');
-  if (on.nach && !SHEET.nv.length) notes.push('All of Nach is done this year: there’s no Nach Yomi until Simchat Torah.');
   if (!Object.keys(on).some(k => on[k] && k !== 'rashi')) notes.push('Everything is switched off: tick at least one part.');
   $('#pCut').innerHTML = notes.filter(Boolean).join(' ');
   $('#pPrint').disabled = false;
