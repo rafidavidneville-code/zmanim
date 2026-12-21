@@ -32,7 +32,7 @@ async def run(b, name, lat, lng, acc, online, alt=None, altAcc=None, shot=None):
     await ctx.route('https://nominatim.openstreetmap.org/**', osm)
     await ctx.route('https://api.open-meteo.com/**', elev)
     pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    await pg.goto('https://zmanim.test/index.html#learn'); await pg.wait_for_timeout(400)
+    await pg.goto('https://zmanim.test/index.html#settings'); await pg.wait_for_timeout(400)
     await pg.check('#useGeo'); await pg.wait_for_timeout(2500)
     now = await pg.inner_text('#loc p.small'); info = await pg.inner_text('.geoinfo')
     await pg.goto('https://zmanim.test/index.html#today'); await pg.wait_for_timeout(500)

@@ -51,8 +51,8 @@ async def main():
                     o = await pg.evaluate(CHECK); wrong += o['nbad']
                     if o['nbad']: problems.append((h, k, 'order', o['bad'][:3]))
                     await pg.keyboard.press('Escape')
-            # the calendar sources on the Learn page still open as pop-ups
-            await pg.goto(U + '#learn'); await pg.wait_for_timeout(300)
+            # the calendar sources (Learn → Background) still open as pop-ups
+            await pg.goto(U + '#background'); await pg.wait_for_timeout(300)
             for i in range(await pg.locator('.srcbtn').count()):
                 k = await pg.locator('.srcbtn').nth(i).get_attribute('data-src'); seen.add(k)
                 await pg.locator('.srcbtn').nth(i).click(); await pg.wait_for_timeout(80)

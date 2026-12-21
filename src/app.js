@@ -60,7 +60,11 @@ const txt = s => bidiHtml(bidiItems(String(s == null ? '' : s), false));
 const plainBidi = s => String(s == null ? '' : s).replace(/[֐-׿](?:[֐-׿\s"'״׳־–,.-]*[֐-׿])?/g, m => '\u2067' + m + '\u2069');
 const rich = s => bidiHtml(bidiItems(String(s || ''), true));
 // A label that starts with Hebrew is laid out right-to-left as a whole (numbers and Latin inside keep their own direction)
-const L = s => firstStrong(s) === 'rtl' ? `<bdi dir="rtl" class="lab">${txt(s)}</bdi>` : txt(s);
+// (inside a right-to-left label, a run of Latin letters and numbers such as "72 min" is kept left to right: without
+// that, the space between a number and a word takes the label's direction and "72 min" shows as "min 72")
+const ltrRuns = h => h.replace(/(^|>)([^<]+)(?=<|$)/g, (m, a, t) => a + t.replace(/[A-Za-z0-9][A-Za-z0-9.,:°½'’%\/ ()-]*[A-Za-z0-9°½%)]|[A-Za-z0-9]/g,
+  (x, off, str) => str[off - 1] === '&' || str[off - 1] === '#' || !/[A-Za-z]/.test(x) || !/\s/.test(x.trim()) && !/\d/.test(x) ? x : `<bdi dir="ltr">${x}</bdi>`));
+const L = s => firstStrong(s) === 'rtl' ? `<bdi dir="rtl" class="lab">${ltrRuns(txt(s))}</bdi>` : txt(s);
 
 /* ---------- preferences ---------- */
 function guessCity() {
@@ -651,41 +655,54 @@ function locPanel() {
     <p class="small mute" style="margin-top:14px">Place names © OpenStreetMap contributors, Who’s On First and GeoNames. Elevation from Open-Meteo.</p>
   </section>`;
 }
-function renderLearnHome() {
+// The Learn tab, in three parts (one at a time, chosen by the tabs at its top):
+// the זמנים (#learn), location and settings (#settings), and background (#background)
+const LEARN_PARTS = [['learn', 'זמנים'], ['settings', 'Location & settings'], ['background', 'Background']];
+// the זמנים in groups, by the time of day (each id in CATS once)
+const LEARN_GROUPS = [['Morning', ['alos', 'misheyakir', 'netz', 'shema', 'tefillah']], ['Afternoon', ['chatzos', 'minchaG', 'minchaK', 'plag']],
+  ['Evening and night', ['shkiah', 'candles', 'tzeis', 'motzash', 'chatzosL']], ['נר חנוכה', ['chanukah', 'chanukahFri', 'chanukahSat']]];
+function renderLearnHome(part = 'learn') {
   const c = dayCtx(todayRd());
+  const tabs = `<nav class="ltabs" aria-label="Parts of Learn">${LEARN_PARTS.map(([h, l]) => `<a href="#${h}"${h === part ? ' aria-current="page"' : ''}>${L(l)}</a>`).join('')}</nav>`;
   const card = k => {
     const s = P.sel[k.id], o = OP[s[0] || k.ops[0][0]];
     return `<a class="zc" href="#learn-${k.slug}"><span class="zt${s.length ? '' : ' dim'}">${fmtT(o.fn(c), o.r)}</span>
       <span class="zn">${txt(k.he)}</span>
-      <span class="zs">${s.length ? (k.single ? 'Your custom: ' : 'Your choice: ') + L(s.map(id => OP[id].short).join(', ')) : 'Not on your home page'}</span></a>`;
+      <span class="zs">${s.length ? (k.single ? 'Your custom:' : s.length > 1 ? 'Your choices:' : 'Your choice:') + s.map(id => `<span class="zch">${L(OP[id].short)}</span>`).join('') : 'Not on your home page'}</span></a>`;   // (each choice on a line of its own, so none is split)
   };
   const ideas = [
     ['שעה זמנית', `Most daytime זמנים are counted in [[shaah-zmanit|שעות זמניות]]: a twelfth of the day, whatever its length. In summer one may be 75 minutes and in winter 45. Today’s גר״א hour in ${P.loc.name} is ${dur(c.hGra)}, and the מגן אברהם (72-minute) hour is ${dur((c.ss - c.sr + 144 * MIN) / 12)}.`],
     ['גר״א or מגן אברהם', 'The main disagreement is where the day starts and ends. The [[gra|גר״א]] counts from sunrise to sunset; the [[magen-avraham|מגן אברהם]] counts from עלות השחר to צאת הכוכבים. Because his day starts earlier, his morning deadlines are earlier too.'],
     ['Minutes or degrees', 'The [[gemara|גמרא]] measures twilight in walking time: a [[mil|מיל]] takes 18, 22.5 or 24 minutes. That fits Jerusalem around the equinox. Elsewhere and in other seasons, many authorities convert it to the sun’s depth below the horizon (72 minutes ≈ 16.1°), so the time matches the actual darkness.']
   ];
-  $('#v-learn').innerHTML = `<h1>Learn & set your ${txt('זמנים')}</h1>
-    <p class="lead">${rich('Set your location here, then open any [[zman|זמן]] to read who holds each opinion and why, what is commonly followed, and the sources. Your choices there decide what the home page shows. Underlined Hebrew terms link to the')} <a href="#dictionary">dictionary</a>.</p>
-    ${locPanel()}
-    <section class="panel"><h2>Calendar & display</h2><p class="small mute">${rich('Israel keeps one day of [[yom-tov|יום טוב]]; outside Israel two are kept ([[yom-tov-sheni|יום טוב שני של גלויות]]).')}</p>
+  const parts = {
+    learn: `<p class="lead">${rich('Open any [[zman|זמן]] to read who holds each opinion and why, what is commonly followed, and the sources. Your choices there decide what the home page shows. Underlined Hebrew terms link to the')} <a href="#dictionary">dictionary</a>.</p>
+      <section class="block"><p class="small mute">${rich('Start from a custom, then fine-tune each זמן on its own page. These are typical starting points only: always check your own community’s [[luach|לוח]].')}</p>
+      <div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="btn" data-preset="${k}">${L(p.name)}</button>`).join('')}<button class="linkbtn" id="reset">Restore defaults</button></div>
+      <div class="msg" id="presetMsg"></div>
+      ${LEARN_GROUPS.map(([h, ids]) => `<h2 class="lg">${txt(h)}</h2><div class="zgrid">${ids.filter(id => CAT[id]).map(id => card(CAT[id])).join('')}</div>`).join('')}
+      ${CATS.some(k => !LEARN_GROUPS.some(([, ids]) => ids.includes(k.id))) ? `<div class="zgrid">${CATS.filter(k => !LEARN_GROUPS.some(([, ids]) => ids.includes(k.id))).map(card).join('')}</div>` : ''}
+      <h2 class="lg">Through the year</h2>
+      <a class="zc moedcard" href="#moadim"><span class="zn">${txt('צומות וחגים')}</span><span class="zs">The times that matter on each fast and festival, and why →</span></a>
+      <a class="zc moedcard" href="#times-for"><span class="zn">Which time for what</span><span class="zs">${txt('A time of its own for the end of fasts, ספירת העומר, the hours of ערב פסח and more, with the reasons →')}</span></a></section>`,
+    settings: `<p class="lead">${txt('Where you are, and how times and dates are shown. Times on every page are for this place.')}</p>
+      ${locPanel()}
+      <section class="panel"><h2>Calendar & display</h2><p class="small mute">${rich('Israel keeps one day of [[yom-tov|יום טוב]]; outside Israel two are kept ([[yom-tov-sheni|יום טוב שני של גלויות]]).')}</p>
       <div class="presets"><div class="seg"><button data-il="1" aria-pressed="${P.israel}">Israel</button><button data-il="0" aria-pressed="${!P.israel}">Diaspora</button></div>
       <div class="seg"><button data-h24="1" aria-pressed="${P.h24}">24-hour</button><button data-h24="0" aria-pressed="${!P.h24}">12-hour</button></div></div>
       <p class="small mute" style="margin:14px 0 6px">${txt('Under each זמן on the home page, what you can do from then — such as ציצית, תפילין or מנחה.')}</p>
       <div class="seg" role="group" aria-label="What you can do"><button data-cando="1" aria-pressed="${P.cando !== false}">Show what you can do</button><button data-cando="0" aria-pressed="${P.cando === false}">Hide it</button></div></section>
-    <section class="panel" id="look"><h2>Appearance</h2><p class="small mute">Choose a colour scheme. Each has a light and a dark version; Automatic follows your device.</p>
+      <section class="panel" id="look"><h2>Appearance</h2><p class="small mute">Choose a colour scheme. Each has a light and a dark version; Automatic follows your device.</p>
       <div class="swatches">${SCHEMES.map(s => `<button class="sw" data-scheme="${s.id}" aria-pressed="${P.scheme === s.id}"><span class="swp" style="--a:${s.field};--b:${s.bg};--c:${s.accent};--d:${s.red};--e:${s.ink}" aria-hidden="true"><b></b><span><i></i><i></i><em></em></span></span>${L(s.name)}</button>`).join('')}</div>
-      <div class="seg" aria-label="Light or dark">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${P.mode === k}">${l}</button>`).join('')}</div></section>
-    <section class="block"><h2>The ${txt('זמנים')} of the day</h2>
-      <p class="small mute">${rich('Start from a custom, then fine-tune each זמן on its own page. These are typical starting points only: always check your own community’s [[luach|לוח]].')}</p>
-      <div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="btn" data-preset="${k}">${L(p.name)}</button>`).join('')}<button class="linkbtn" id="reset">Restore defaults</button></div>
-      <div class="msg" id="presetMsg"></div>
-      <div class="zgrid">${CATS.map(card).join('')}</div>
-      <a class="zc moedcard" href="#moadim"><span class="zn">${txt('צומות וחגים')}</span><span class="zs">The times that matter on each fast and festival, and why →</span></a>
-      <a class="zc moedcard" href="#times-for"><span class="zn">Which time for what</span><span class="zs">${txt('A time of its own for the end of fasts, ספירת העומר, the hours of ערב פסח and more, with the reasons →')}</span></a></section>
-    <section class="block"><h2>Key ideas</h2><div class="intro">${ideas.map(([h, p]) => `<div><h3>${txt(h)}</h3><p>${rich(p)}</p></div>`).join('')}</div></section>
-    <section class="block"><h2>The calendar</h2><p style="max-width:70ch">${rich('The fixed Hebrew calendar follows the rules set out by the [[rambam|רמב״ם]]: the [[molad|מולד]], the postponements of ראש השנה, and the 19-year leap cycle. Outside Israel a second day of [[yom-tov|יום טוב]] is kept. Minor fasts that fall on שבת move to Sunday, except תענית אסתר, which moves back to Thursday. Modern Israeli days follow the Chief Rabbinate’s adjustments.')}</p>
+      <div class="seg" aria-label="Light or dark">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${P.mode === k}">${l}</button>`).join('')}</div></section>`,
+    background: `<p class="lead">${txt('The ideas behind the times, how the Hebrew calendar works, and how the times here are worked out.')}</p>
+      <section class="block"><h2>Key ideas</h2><div class="intro">${ideas.map(([h, p]) => `<div><h3>${txt(h)}</h3><p>${rich(p)}</p></div>`).join('')}</div></section>
+      <section class="block"><h2>The calendar</h2><p style="max-width:70ch">${rich('The fixed Hebrew calendar follows the rules set out by the [[rambam|רמב״ם]]: the [[molad|מולד]], the postponements of ראש השנה, and the 19-year leap cycle. Outside Israel a second day of [[yom-tov|יום טוב]] is kept. Minor fasts that fall on שבת move to Sunday, except תענית אסתר, which moves back to Thursday. Modern Israeli days follow the Chief Rabbinate’s adjustments.')}</p>
       ${srcChips(CAL_SOURCES)}</section>
-    <p class="foot">${txt('Times are calculated astronomically (NOAA solar algorithm). Checked against Hebcal’s calculations for Jerusalem, London, New York, Los Angeles and Melbourne, they agree to within a few seconds. Real conditions, such as hills and the air, can shift what you see by a minute or two. Deadlines are rounded earlier and start times later; עלות השחר is rounded earlier because a fast begins then. This is a learning and planning tool: for practical הלכה, follow your community’s לוח and your רב.')}</p>`;
+      <section class="block"><h2>How the times are worked out</h2><p style="max-width:70ch">${txt('Times are calculated astronomically (NOAA solar algorithm). Checked against Hebcal’s calculations for Jerusalem, London, New York, Los Angeles and Melbourne, they agree to within a few seconds. Real conditions, such as hills and the air, can shift what you see by a minute or two. Deadlines are rounded earlier and start times later; עלות השחר is rounded earlier because a fast begins then.')}</p></section>`
+  };
+  $('#v-learn').innerHTML = `<h1>Learn & set your ${txt('זמנים')}</h1>${tabs}${parts[part]}
+    <p class="foot">${txt('This is a learning and planning tool: for practical הלכה, follow your community’s לוח and your רב.')}</p>`;
 }
 
 /* ---------- Zman page ---------- */
@@ -990,7 +1007,7 @@ function route() {
   else if (h === 'daily') { v = 'daily'; fn = renderDaily; }
   else if (h === 'shabbat') { v = 'shabbat'; fn = renderShabbat; }
   else if (h === 'widgets') { v = 'widgets'; fn = renderWidgets; }
-  else if (h === 'learn') { v = 'learn'; fn = renderLearnHome; }
+  else if (h === 'learn' || h === 'settings' || h === 'background') { v = 'learn'; fn = () => renderLearnHome(h); }
   else if (h.startsWith('learn-') && BYSLUG[h.slice(6)]) { v = 'learn'; const k = BYSLUG[h.slice(6)]; fn = () => renderZman(k); }
   else if (h === 'moadim') { v = 'learn'; fn = () => renderMoadim(null); }
   else if (h === 'times-for' || /^times-for-(g\d)$/.test(h) || (h.startsWith('times-for-') && USES[h.slice(10)])) {
@@ -1046,7 +1063,7 @@ document.addEventListener('click', e => {
   }
   else if (b.id === 'delSpot' && P.geoFix) { const g = P.geoFix; P.spotNames = (P.spotNames || []).filter(x => kmBetween(x.lat, x.lng, g.lat, g.lng) >= 0.2); applyGeo(); locMsg = 'Using the map’s name again.'; save(); rerender(); }
   else if ('geooff' in ds) { P.useGeo = false; locMsg = 'Current location turned off. Choose a place or city.'; save(); rerender(); openLocSheet(); }
-  else if (ds.scrollto) { closeSheet(); pendingScroll = ds.scrollto; go('learn'); }
+  else if (ds.scrollto) { closeSheet(); pendingScroll = ds.scrollto; go('settings'); }
   else if (ds.place != null) { const p = P.places[+ds.place]; if (p && !P.useGeo) { setLoc({ name: p.name, lat: p.lat, lng: p.lng, elev: p.elev, tz: p.tz }, p.il, p.cand); locMsg = p.name + ' selected.'; lastDeleted = null; closeSheet(); rerender(); } }
   else if (ds.delplace != null) { const i = +ds.delplace; lastDeleted = { p: P.places[i], i }; P.places.splice(i, 1); locMsg = 'Deleted ' + lastDeleted.p.name + '.'; save(); rerender(); }
   else if (b.id === 'undoDel' && lastDeleted) { P.places.splice(lastDeleted.i, 0, lastDeleted.p); locMsg = 'Restored ' + lastDeleted.p.name + '.'; lastDeleted = null; save(); rerender(); }
