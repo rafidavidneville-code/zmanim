@@ -119,6 +119,7 @@ nav a:hover{background:rgba(255,255,255,.1)}
 .row.multi .it+.it{padding-top:10px;border-top:1px dashed var(--line)}
 .row .cdl{display:flex;flex-direction:column;gap:1px;margin-top:3px;font-size:13.5px;line-height:1.45;color:var(--ink)}.cdk{color:var(--mute);font-weight:600}
 .cds{margin:14px 0 4px;padding-top:4px;border-top:1px solid var(--line)}.cds p{margin:8px 0}
+.notice{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;padding:8px 12px}
 .usec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}.usec h3{margin:0;font-family:"Frank Ruhl Libre",serif;font-size:21px}.usec>p{margin:8px 0}.usec.hit{outline:2px solid var(--blue)}
 .usel{margin-top:10px}.usenext{margin:6px 0 0;color:var(--mute)}.usys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.usys label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;background:var(--bg);cursor:pointer}.usys input{margin:0}
 .useln{margin:4px 0 10px}.useg .zgrid{margin-top:12px}
@@ -3593,6 +3594,11 @@ document.addEventListener('input', e => {
    Your Verb Atlas flashcards are read from users/<uid>/grammar/<doc>, which the Verb Atlas writes.
    If the database rules allow only the Tanach Reader's own collection, the documents are in users/<uid>/tanach
    instead, named zmanim-<name> and grammar-<doc> (the Tanach Reader ignores documents it doesn't know).
+   The two places: a device used to pick one (the second, if the first was refused) and keep to it for good. A device
+   that picked before the rules allowed the first, and a widget signed in after, then used different places and
+   never saw each other's ticks. Now every sync reads both places, puts them together, and writes the result to each
+   place it may write (the second only if it already has that document), so the app and the widgets agree whichever
+   place each one reads.
    Inside the claude.ai preview outside requests are blocked, so accounts work on the website only. */
 const FB = { key: 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', project: 'accounts-for-ai-websites' };
 const AKEY = 'tanach:acct';
@@ -3700,16 +3706,51 @@ function noteSettings(byUser) {
 }
 const DOCS = ['settings', 'ticks', 'events'];
 function acctNote() { if (!ACCT.main) return; clearTimeout(acctTimer); acctTimer = setTimeout(() => cloudSync(true), 1500); }
-const docUrl = name => `${fsUser()}/${ZA.coll === 'tanach' ? 'tanach/zmanim-' + name : 'zmanim/' + name}`;
-const cloudPullMain = () => ZA.coll === 'tanach' ? fsList('tanach', 'zmanim-') : fsList('zmanim');
+// The two places the documents can be (see the top), the first preferred; and every document kept there
+const FS_PLACES = ['zmanim', 'tanach'];
+const FS_DOCS = ['settings', 'ticks', 'events', 'widget', 'widget-ios'];
+const placeUrl = (pl, name) => `${fsUser()}/${pl === 'tanach' ? 'tanach/zmanim-' + name : 'zmanim/' + name}`;
+// One document from one place: its contents with _u (when it last changed); null if it isn't there; undefined if the
+// rules don't let this site read that place
+async function placeGet(pl, name) {
+  try {
+    const j = await fsReq(placeUrl(pl, name)); if (!j || !j.fields || !j.fields.json) return null;
+    const o = JSON.parse(j.fields.json.stringValue); if (o && typeof o === 'object') o._u = j.updateTime; return o;
+  } catch (e) { if (e.status === 403) return undefined; throw e; }
+}
 // (ifUnchanged: the time the document last changed, as read: then it is written only if no one has changed it since)
-async function cloudPush(name, payload, ifUnchanged) {
+async function placePut(pl, name, payload, ifUnchanged) {
   const body = JSON.stringify({ fields: { json: { stringValue: JSON.stringify(payload) } } });
-  try { await fsReq(docUrl(name) + '?updateMask.fieldPaths=json' + (ifUnchanged ? '&currentDocument.updateTime=' + encodeURIComponent(ifUnchanged) : ''), { method: 'PATCH', body }); }
-  catch (e) {
-    // the database rules may allow only the Tanach Reader's own collection: keep the documents there instead
-    if (e.status === 403 && ZA.coll !== 'tanach') { ZA.coll = 'tanach'; saveAcctLS(); throw new Error('RETRY'); }
-    throw e;
+  await fsReq(placeUrl(pl, name) + '?updateMask.fieldPaths=json' + (ifUnchanged ? '&currentDocument.updateTime=' + encodeURIComponent(ifUnchanged) : ''), { method: 'PATCH', body });
+}
+// The same document from each place, put together: ticks and events joined, anything else the newer copy
+function joinDoc(name, docs) {
+  docs = docs.filter(Boolean); if (docs.length < 2) return docs[0] || null;
+  if (name === 'ticks') return { data: docs.reduce((a, d) => mergeTicks(a, d.data), {}), t: Math.max(...docs.map(d => d.t || 0)) };
+  if (name === 'events') return { data: docs.reduce((a, d) => mergeEvents(a, d.data), []), t: Math.max(...docs.map(d => d.t || 0)) };
+  return docs.reduce((a, d) => (d.t || 0) > (a.t || 0) ? d : a);
+}
+// Reads every document from both places. Returns { got: { place: { name: doc } }, places: those it may use, first
+// the one it writes to whatever happens }, or throws if it may use neither.
+async function pullPlaces(names = FS_DOCS) {
+  const got = {};
+  await Promise.all(FS_PLACES.flatMap(pl => names.map(async n => { const v = await placeGet(pl, n); (got[pl] = got[pl] || {})[n] = v; })));
+  const places = FS_PLACES.filter(pl => names.some(n => got[pl][n] !== undefined));
+  if (!places.length) { const e = new Error('PERMISSION_DENIED'); e.status = 403; throw e; }
+  const coll = places[0] === 'tanach' ? 'tanach' : undefined;
+  if (ZA.coll !== coll) { if (coll) ZA.coll = coll; else delete ZA.coll; saveAcctLS(); }
+  return { got, places };
+}
+// Writes a document to the place it is kept, and to the other place too if that already has it — each only where
+// it differs. (ifUnchanged: true = only if no one changed it since it was read.)
+async function pushPlaces(P2, name, payload, ifUnchanged) {
+  const js = JSON.stringify(payload.data);
+  for (const pl of P2.places) {
+    const have = P2.got[pl][name];
+    if (pl !== P2.places[0] && !have) continue;
+    if (have && JSON.stringify(have.data) === js) continue;
+    try { await placePut(pl, name, payload, ifUnchanged && have ? have._u : null); }
+    catch (e) { if (pl === P2.places[0]) throw e; }   // (the other place: next time)
   }
 }
 async function cloudSync(quiet) {
@@ -3718,9 +3759,8 @@ async function cloudSync(quiet) {
   if (acctBusy) { acctAgain = true; return; }
   acctBusy = true; acctState = 'syncing'; acctChanged(true);
   try {
-    let remote;
-    try { remote = await cloudPullMain(); }
-    catch (e) { if (e.status === 403 && ZA.coll !== 'tanach') { ZA.coll = 'tanach'; saveAcctLS(); remote = await cloudPullMain(); } else throw e; }
+    const P2 = await pullPlaces(), remote = {};
+    for (const n of FS_DOCS) remote[n] = joinDoc(n, P2.places.map(pl => P2.got[pl][n]));
     const sent = SYNC.sent || (SYNC.sent = {}), changed = [];
     for (const name of DOCS) {
       const rm = remote[name] || null; let merged, t;
@@ -3731,13 +3771,10 @@ async function cloudSync(quiet) {
       } else if (name === 'ticks') { merged = mergeTicks(TICKS, rm && rm.data); t = Date.now(); if (JSON.stringify(merged) !== JSON.stringify(TICKS)) { TICKS = merged; saveTicks(false); changed.push(name); } }
       else { merged = mergeEvents(EVENTS, rm && rm.data); t = Date.now(); if (JSON.stringify(merged) !== JSON.stringify(EVENTS)) { EVENTS = merged; saveEvents(false); changed.push(name); } }
       const js = JSON.stringify(merged);
-      if (!rm || JSON.stringify(rm.data) !== js) {
-        try { await cloudPush(name, { data: merged, t: t || Date.now() }); }
-        catch (e) { if (e.message === 'RETRY') await cloudPush(name, { data: merged, t: t || Date.now() }); else throw e; }
-      }
+      await pushPlaces(P2, name, { data: merged, t: t || Date.now() });   // (each place only if it differs)
       sent[name] = js;
     }
-    try { await pushWidget(remote); } catch (e) {}   // the widgets' data (src/widget.js)
+    try { await pushWidget(remote, P2); } catch (e) {}   // the widgets' data (src/widget.js)
     SYNC.at = Date.now(); saveSyncLS(); acctState = ''; if (ZA.err) { delete ZA.err; saveAcctLS(); }
     if (changed.length) cloudTookIn(changed);
     if (!quiet) zToast('Synced');
@@ -3766,9 +3803,8 @@ function ticksPushSoon() { if (!ACCT.main) return; clearTimeout(ticksPushT); tic
 async function ticksPush() {
   if (!ACCT.main || ZA.uid !== ACCT.main.uid) return;
   try {
-    const j = await fsReq(docUrl('ticks')), rm = j && j.fields && j.fields.json ? JSON.parse(j.fields.json.stringValue) : null;
-    const merged = mergeTicks(TICKS, rm && rm.data);
-    if (!rm || JSON.stringify(merged) !== JSON.stringify(rm.data)) await cloudPush('ticks', { data: merged, t: Date.now() });
+    const P2 = await pullPlaces(['ticks']), theirs = joinDoc('ticks', P2.places.map(pl => P2.got[pl].ticks));
+    await pushPlaces(P2, 'ticks', { data: mergeTicks(TICKS, theirs && theirs.data), t: Date.now() });
   } catch (e) {}   // (the full sync tries again)
 }
 // Ticks made elsewhere (on a widget, or on another device) come in within 20 seconds while this page is open, and at
@@ -3778,10 +3814,12 @@ async function ticksPoll() {
   const busy = () => !$('#sheetBg').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
   if (busy()) return;
   try {
-    const j = await fsReq(docUrl('ticks')); if (!j || !j.fields || !j.fields.json) return;
-    const rm = JSON.parse(j.fields.json.stringValue), theirs = (rm && rm.data) || {}, merged = mergeTicks(TICKS, theirs);
+    // (both places: a widget may keep its ticks in either)
+    const P2 = await pullPlaces(['ticks']), docs = P2.places.map(pl => P2.got[pl].ticks);
+    const all = joinDoc('ticks', docs), theirs = (all && all.data) || {}, merged = mergeTicks(TICKS, theirs);
     if (JSON.stringify(merged) !== JSON.stringify(TICKS) && !busy()) { TICKS = merged; saveTicks(false); cloudTookIn(['ticks']); }
-    if (JSON.stringify(merged) !== JSON.stringify(theirs)) acctNote();   // ticks made here that the account hasn't got yet
+    // ticks made here that the account hasn't got yet, or a place that lacks some: put right by a full sync
+    if (docs.some((d, i) => (d || i === 0) && JSON.stringify(merged) !== JSON.stringify(d && d.data))) acctNote();
   } catch (e) {}
 }
 
@@ -3797,12 +3835,10 @@ const vaHint = () => !WEBSITE ? 'Open the website and sign in to see your Verb A
 async function vaPull() {
   if (!ACCT.main) return;
   const uid = ACCT.main.uid;
-  let docs;
-  if (ZA.coll === 'tanach') docs = await fsList('tanach', 'grammar-');
-  else {
-    try { docs = await fsList('grammar'); }
-    catch (e) { if (e.status !== 403) throw e; ZA.coll = 'tanach'; saveAcctLS(); docs = await fsList('tanach', 'grammar-'); }
-  }
+  // (where the Verb Atlas keeps them: its own collection, or the Tanach Reader's if the rules allow only that)
+  let docs = null;
+  try { docs = await fsList('grammar'); } catch (e) { if (e.status !== 403) throw e; }
+  if (!docs || !Object.keys(docs).length) { try { docs = await fsList('tanach', 'grammar-'); } catch (e) { if (e.status !== 403) throw e; docs = docs || {}; } }
   if (!ACCT.main || ACCT.main.uid !== uid) return;
   if (!Object.keys(docs).length) { vaNone = true; VA = null; lsSet('zmanim.va', null); acctChanged(); return; }
   vaNone = false;
@@ -4323,7 +4359,8 @@ function renderDaily() {
   const rd = dailyRd, iso = isoOf(rd), items = dailyItems(rd), n = items.filter(i => i.done).length;
   const wk = []; const sun = rd - dow(rd);
   for (let d = sun; d < sun + 7; d++) { const its = dailyItems(d), k = its.filter(i => i.done).length; wk.push(`<button class="wkd${d === rd ? ' sel' : ''}${d === t ? ' today' : ''}" data-drd="${d}"><span>${d === sun + 6 ? txt('שבת') : gDate(d, { weekday: 'short' })}</span><b>${gFromRd(d).d}</b><i class="dots">${its.map(i => `<s class="${i.done ? 'on' : ''}"></s>`).join('')}</i><span class="sr">${k} of ${its.length} done</span></button>`); }
-  const acct = !WEBSITE ? `<p class="small mute">Open the website to sign in and see your flashcards: <a href="${SITE}zmanim/#daily" target="_blank" rel="noopener">rafidavidneville-code.github.io/zmanim</a></p>`
+  // (in the claude.ai preview the account can't be reached: say plainly that ticks here don't reach the widgets)
+  const acct = !WEBSITE ? `<p class="small notice">${txt('This copy can’t reach your account, so ticks made here stay here and ticks from your widgets don’t show. To keep them in step, use the website:')} <a href="${SITE}zmanim/#daily" target="_blank" rel="noopener">rafidavidneville-code.github.io/zmanim</a></p>`
     : ACCT.main ? `<p class="small mute">Signed in as ${esc(ACCT.main.email || '')}${acctState === 'syncing' ? ' · syncing…' : SYNC.at ? ' · synced ' + ago(SYNC.at) : ''}</p>`
     : `<p class="small mute"><button class="linkbtn" id="acctBtn2">Sign in</button> to keep your ticks on every device and see your Verb Atlas flashcards.</p>`;
   $('#v-daily').innerHTML = `<div class="dhead"><div><h1>${txt('לימוד יומי')}</h1>
@@ -4868,22 +4905,20 @@ function widgetPlaceOf(d) {
   const there = inIsrael(loc.lat, loc.lng);
   return { loc, il: there === inIsrael(P.loc.lat, P.loc.lng) ? !!P.israel : there };
 }
-// called at the end of each sync; remote = the account's documents
-async function pushWidget(remote) {
+// called at the end of each sync; remote = the account's documents (both places put together), P2 = each place's
+async function pushWidget(remote, P2) {
   if (!ACCT.main) return;
   const own = widgetDevice() ? widgetDoc() : null;
   for (const name of ['widget', 'widget-ios']) {
-    const doc = remote && remote[name], d = doc && doc.data;
+    const d = remote && remote[name] && remote[name].data;
     let data = null;
     if (name === own) data = widgetData();
     else { const pl = widgetPlaceOf(d); if (pl) data = atPlace(pl, widgetData); }
-    if (!data || (d && JSON.stringify(d) === JSON.stringify(data))) continue;
+    if (!data) continue;
     // the other device's copy only if it hasn't changed since it was read (that device may have just saved its new place)
-    const pre = name === own ? null : doc._u;
-    try { await cloudPush(name, { data, t: Date.now() }, pre); if (name !== own) widgetRetry = 0; }
+    try { await pushPlaces(P2, name, { data, t: Date.now() }, name !== own); if (name !== own) widgetRetry = 0; }
     catch (e) {
-      if (e.message === 'RETRY') await cloudPush(name, { data, t: Date.now() }, pre);
-      else if (name === own) throw e;
+      if (name === own) throw e;
       // the other device's copy changed meanwhile: read it again and bring it up to date in a few seconds (twice at most)
       else if (widgetRetry++ < 2) setTimeout(() => cloudSync(true), 4000);
     }

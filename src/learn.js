@@ -159,7 +159,8 @@ function renderDaily() {
   const rd = dailyRd, iso = isoOf(rd), items = dailyItems(rd), n = items.filter(i => i.done).length;
   const wk = []; const sun = rd - dow(rd);
   for (let d = sun; d < sun + 7; d++) { const its = dailyItems(d), k = its.filter(i => i.done).length; wk.push(`<button class="wkd${d === rd ? ' sel' : ''}${d === t ? ' today' : ''}" data-drd="${d}"><span>${d === sun + 6 ? txt('שבת') : gDate(d, { weekday: 'short' })}</span><b>${gFromRd(d).d}</b><i class="dots">${its.map(i => `<s class="${i.done ? 'on' : ''}"></s>`).join('')}</i><span class="sr">${k} of ${its.length} done</span></button>`); }
-  const acct = !WEBSITE ? `<p class="small mute">Open the website to sign in and see your flashcards: <a href="${SITE}zmanim/#daily" target="_blank" rel="noopener">rafidavidneville-code.github.io/zmanim</a></p>`
+  // (in the claude.ai preview the account can't be reached: say plainly that ticks here don't reach the widgets)
+  const acct = !WEBSITE ? `<p class="small notice">${txt('This copy can’t reach your account, so ticks made here stay here and ticks from your widgets don’t show. To keep them in step, use the website:')} <a href="${SITE}zmanim/#daily" target="_blank" rel="noopener">rafidavidneville-code.github.io/zmanim</a></p>`
     : ACCT.main ? `<p class="small mute">Signed in as ${esc(ACCT.main.email || '')}${acctState === 'syncing' ? ' · syncing…' : SYNC.at ? ' · synced ' + ago(SYNC.at) : ''}</p>`
     : `<p class="small mute"><button class="linkbtn" id="acctBtn2">Sign in</button> to keep your ticks on every device and see your Verb Atlas flashcards.</p>`;
   $('#v-daily').innerHTML = `<div class="dhead"><div><h1>${txt('לימוד יומי')}</h1>

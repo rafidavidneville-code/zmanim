@@ -16,7 +16,7 @@
 // Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it (iPadOS
 // opens Scriptable for a moment to do it).
 
-const VERSION = 20261223;   // the site's copy is fetched now and then; a newer one is saved over this script
+const VERSION = 20261224;   // the site's copy is fetched now and then; a newer one is saved over this script
 
 const KEY = 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', PROJECT = 'accounts-for-ai-websites';
 const SITE = 'https://rafidavidneville-code.github.io/zmanim/';
@@ -54,17 +54,32 @@ async function token(a) {
   Object.assign(a, { idToken: j.id_token, refresh: j.refresh_token || a.refresh, exp: Date.now() + (+j.expires_in || 3600) * 1000 });
   saveAcct(a); return a.idToken;
 }
-const docPath = (a, name) => a.coll === 'tanach' ? `users/${a.uid}/tanach/zmanim-${name}` : `users/${a.uid}/zmanim/${name}`;
-async function getDoc(a, name) {
-  try {
-    const j = await send('GET', `${DOCS}/${docPath(a, name)}`, null, { token: await token(a) });
-    return JSON.parse(j.fields.json.stringValue);
-  } catch (e) {
-    if (e.code === 404) return null;
-    if (e.code === 403 && a.coll !== 'tanach') { a.coll = 'tanach'; saveAcct(a); return getDoc(a, name); }
-    throw e;
-  }
+// The account's documents can be in two places: users/<uid>/zmanim/<name>, or users/<uid>/tanach/zmanim-<name> where
+// the account's rules allow only the Tanach Reader's collection. Both are read and put together (the app writes to
+// both where it can), so a tick reaches the app whichever place it reads.
+const PLACES = ['zmanim', 'tanach'];
+const placePath = (a, pl, name) => pl === 'tanach' ? `users/${a.uid}/tanach/zmanim-${name}` : `users/${a.uid}/zmanim/${name}`;
+// one place's copy: its contents; null if it isn't there; undefined if the rules don't allow that place
+async function getPlace(a, pl, name) {
+  try { const j = await send('GET', `${DOCS}/${placePath(a, pl, name)}`, null, { token: await token(a) }); return JSON.parse(j.fields.json.stringValue); }
+  catch (e) { if (e.code === 404) return null; if (e.code === 403) return undefined; throw e; }
 }
+function mergeTicks(a, b) {
+  const out = JSON.parse(JSON.stringify(a || {}));
+  for (const d in b || {}) for (const k in b[d] || {}) { const x = (out[d] || {})[k], y = b[d][k]; if (Array.isArray(y) && (!x || y[1] > x[1])) (out[d] = out[d] || {})[k] = y; }
+  return out;
+}
+// both places' copies ({ zmanim, tanach }), and the two put together: the ticks joined, anything else the newer copy
+async function getBoth(a, name) {
+  const [x, y] = await Promise.all(PLACES.map(pl => getPlace(a, pl, name)));
+  if (x === undefined && y === undefined) { const e = new Error('The account’s rules don’t allow these documents'); e.code = 403; throw e; }
+  const have = [x, y].filter(Boolean);
+  const doc = have.length < 2 ? have[0] || null
+    : name === 'ticks' ? { data: mergeTicks(x.data, y.data), t: Math.max(x.t || 0, y.t || 0) }
+    : (y.t || 0) > (x.t || 0) ? y : x;
+  return { doc, by: { zmanim: x, tanach: y } };
+}
+const getDoc = async (a, name) => (await getBoth(a, name)).doc;
 // what the widgets show, and the checklist's ticks; kept on this device for when there's no connection
 async function load(a) {
   let c = {}; try { if (fm.fileExists(CACHE)) c = JSON.parse(fm.readString(CACHE)); } catch (e) {}
@@ -80,12 +95,15 @@ async function load(a) {
   }
   return c;
 }
+// a tap on an item: ticked ⇄ not, written to the place the app prefers (the first it may use) and to the other
+// place too if that already has the ticks
 async function toggleTick(a, iso, k) {
-  const t = (await getDoc(a, 'ticks')) || { data: {}, t: 0 };
+  const { doc, by } = await getBoth(a, 'ticks'), t = doc || { data: {}, t: 0 };
   t.data = t.data || {}; const day = t.data[iso] = t.data[iso] || {};
   day[k] = [day[k] && day[k][0] ? 0 : 1, Date.now()]; t.t = Date.now();
-  const write = { update: { name: `projects/${PROJECT}/databases/(default)/documents/${docPath(a, 'ticks')}`, fields: { json: { stringValue: JSON.stringify(t) } } }, updateMask: { fieldPaths: ['json'] } };
-  await send('POST', `${DOCS}:commit`, { writes: [write] }, { token: await token(a) });
+  const places = PLACES.filter(pl => by[pl] !== undefined), writes = places.filter((pl, i) => i === 0 || by[pl])
+    .map(pl => ({ update: { name: `projects/${PROJECT}/databases/(default)/documents/${placePath(a, pl, 'ticks')}`, fields: { json: { stringValue: JSON.stringify(t) } } }, updateMask: { fieldPaths: ['json'] } }));
+  await send('POST', `${DOCS}:commit`, { writes }, { token: await token(a) });
   return day[k][0];
 }
 

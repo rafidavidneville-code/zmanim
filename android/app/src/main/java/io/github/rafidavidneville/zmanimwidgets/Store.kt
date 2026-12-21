@@ -17,7 +17,9 @@ import java.net.URLEncoder
  * account at users/<uid>/zmanim/widget, as
  * { json: "{ data, t }" }. The widgets read that, and the checklist's ticks (users/<uid>/zmanim/ticks), which
  * the לימוד יומי widget can also change. If the database rules only open the Tanach Reader's collection, the
- * same documents are at users/<uid>/tanach/zmanim-<name>.
+ * same documents are at users/<uid>/tanach/zmanim-<name>. Both places are always read and put together (the app
+ * writes to both where it can), and a tick is written to each place that has the ticks: a device that once picked
+ * the second place no longer misses ticks kept in the first, or the other way round.
  */
 object Store {
     const val KEY = "AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc"
@@ -98,31 +100,66 @@ object Store {
 
     /* ---------- the documents ---------- */
 
-    private fun docPath(c: Context, name: String): String {
+    private val PLACES = listOf("zmanim", "tanach")
+    private fun placePath(c: Context, pl: String, name: String): String {
         val uid = prefs(c).getString("uid", "") ?: ""
-        return if (prefs(c).getString("coll", "zmanim") == "tanach") "users/$uid/tanach/zmanim-$name" else "users/$uid/zmanim/$name"
+        return if (pl == "tanach") "users/$uid/tanach/zmanim-$name" else "users/$uid/zmanim/$name"
     }
 
-    // the document's JSON string, or null if there isn't one (and, for the widgets' document, when it last changed)
-    private fun getJsonDoc(c: Context, name: String): String? {
-        return try {
-            val r = JSONObject(call("GET", "$DOCS/" + docPath(c, name), token = token(c)))
-            if (name == "widget") prefs(c).edit().putString("wUpd", r.optString("updateTime")).apply()
-            r.optJSONObject("fields")?.optJSONObject("json")?.optString("stringValue")
-        } catch (e: ApiError) {
-            if (e.code == 404) null else throw e
+    // One place's copy of a document: the GET's answer; null if it isn't there; a missing key if the rules don't allow
+    // that place. (mask: ask only for these fields.)
+    private fun getPlaces(c: Context, name: String, mask: String? = null): Map<String, JSONObject?> {
+        val out = LinkedHashMap<String, JSONObject?>()
+        for (pl in PLACES) {
+            try {
+                out[pl] = JSONObject(call("GET", "$DOCS/" + placePath(c, pl, name) + (if (mask != null) "?mask.fieldPaths=$mask" else ""), token = token(c)))
+            } catch (e: ApiError) {
+                if (e.code == 404) out[pl] = null else if (e.code != 403) throw e
+            }
+        }
+        if (out.isEmpty()) throw ApiError(403, "The account's rules don't allow these documents")
+        return out
+    }
+    private fun jsonOf(r: JSONObject?): JSONObject? = try {
+        r?.optJSONObject("fields")?.optJSONObject("json")?.optString("stringValue")?.let { JSONObject(it) }
+    } catch (e: Exception) { null }
+
+    private fun mergeTicks(a: JSONObject, b: JSONObject?) {
+        if (b == null) return
+        for (iso in b.keys()) {
+            val bd = b.optJSONObject(iso) ?: continue
+            val ad = a.optJSONObject(iso) ?: JSONObject().also { a.put(iso, it) }
+            for (k in bd.keys()) {
+                val y = bd.optJSONArray(k) ?: continue
+                val x = ad.optJSONArray(k)
+                if (x == null || y.optLong(1) > x.optLong(1)) ad.put(k, y)
+            }
         }
     }
 
-    /** Has the widgets' document changed since it was read? Asks only for the time it last changed (a few hundred
-     *  bytes, not the document), every minute while the phone is in use: the app on any device — this phone, the iPad,
-     *  a computer — saves a new copy as soon as an event, a to-do or a setting changes. */
+    // A document from both places, put together, as its JSON string (null if neither has it): the ticks joined,
+    // anything else the newer copy. For the widgets' document it also notes when each copy last changed.
+    private fun getJsonDoc(c: Context, name: String): String? {
+        val got = getPlaces(c, name)
+        if (name == "widget") prefs(c).edit().putString("wUpd", got.values.joinToString("|") { it?.optString("updateTime") ?: "" }).apply()
+        val docs = got.values.mapNotNull { jsonOf(it) }
+        if (docs.isEmpty()) return null
+        if (name == "ticks") {
+            val data = JSONObject()
+            for (d in docs) mergeTicks(data, d.optJSONObject("data"))
+            return JSONObject().put("data", data).put("t", docs.maxOf { it.optLong("t") }).toString()
+        }
+        return docs.maxByOrNull { it.optLong("t") }.toString()
+    }
+
+    /** Has the widgets' document changed since it was read? Asks only for the time each copy last changed (a few
+     *  hundred bytes, not the document), every minute while the phone is in use: the app on any device — this phone,
+     *  the iPad, a computer — saves a new copy as soon as an event, a to-do or a setting changes. */
     fun widgetChanged(c: Context): Boolean {
         if (!signedIn(c)) return false
         return try {
-            val r = JSONObject(call("GET", "$DOCS/" + docPath(c, "widget") + "?mask.fieldPaths=t", token = token(c)))
-            val u = r.optString("updateTime")
-            u.isNotEmpty() && u != prefs(c).getString("wUpd", "")
+            val u = getPlaces(c, "widget", "t").values.joinToString("|") { it?.optString("updateTime") ?: "" }
+            u != prefs(c).getString("wUpd", "")
         } catch (e: Exception) {
             false
         }
@@ -132,17 +169,7 @@ object Store {
     @Synchronized
     fun refresh(c: Context) {
         if (!signedIn(c)) throw ApiError(401, "Not signed in")
-        var w: String? = null
-        try {
-            w = getJsonDoc(c, "widget")
-        } catch (e: ApiError) {
-            if (e.code == 403 && prefs(c).getString("coll", "zmanim") != "tanach") {
-                prefs(c).edit().putString("coll", "tanach").apply()
-                w = getJsonDoc(c, "widget")
-            } else {
-                throw e
-            }
-        }
+        val w = getJsonDoc(c, "widget")
         val ed = prefs(c).edit().putLong("at", System.currentTimeMillis())
         if (w != null) ed.putString("widget", w)
         ed.apply()
@@ -244,28 +271,28 @@ object Store {
         prefs(c).edit().putString("ticks", t.toString()).apply()
     }
 
-    /** Sends one tick to the account: the account's ticks as they are now, with this one changed. */
+    /** Sends one tick to the account: the account's ticks as they are now (both places put together), with this one
+     *  changed — to the place the app prefers (the first allowed), and to the other place too if it has the ticks. */
     @Synchronized
     fun pushTick(c: Context, iso: String, k: String) {
         val mine = ticks(c).optJSONObject("data")?.optJSONObject(iso)?.optJSONArray(k) ?: return
-        val cur = getJsonDoc(c, "ticks")
-        val t = try {
-            JSONObject(cur ?: "{}")
-        } catch (e: Exception) {
-            JSONObject()
-        }
-        val data = t.optJSONObject("data") ?: JSONObject().also { t.put("data", it) }
+        val got = getPlaces(c, "ticks")
+        val data = JSONObject()
+        for (r in got.values) mergeTicks(data, jsonOf(r)?.optJSONObject("data"))
+        val t = JSONObject().put("data", data).put("t", got.values.maxOf { jsonOf(it)?.optLong("t") ?: 0L })
         val day = data.optJSONObject(iso) ?: JSONObject().also { data.put(iso, it) }
         val theirs = day.optJSONArray(k)
         if (theirs == null || theirs.optLong(1) <= mine.optLong(1)) {
             day.put(k, mine)
             t.put("t", System.currentTimeMillis())
-            val name = "projects/$PROJECT/databases/(default)/documents/" + docPath(c, "ticks")
             val fields = JSONObject().put("json", JSONObject().put("stringValue", t.toString()))
-            val write = JSONObject()
-                .put("update", JSONObject().put("name", name).put("fields", fields))
-                .put("updateMask", JSONObject().put("fieldPaths", JSONArray().put("json")))
-            call("POST", "$DOCS:commit", JSONObject().put("writes", JSONArray().put(write)).toString(), token = token(c))
+            val writes = JSONArray()
+            got.entries.forEachIndexed { i, (pl, r) ->
+                if (i == 0 || r != null) writes.put(JSONObject()
+                    .put("update", JSONObject().put("name", "projects/$PROJECT/databases/(default)/documents/" + placePath(c, pl, "ticks")).put("fields", fields))
+                    .put("updateMask", JSONObject().put("fieldPaths", JSONArray().put("json"))))
+            }
+            call("POST", "$DOCS:commit", JSONObject().put("writes", writes).toString(), token = token(c))
         }
         prefs(c).edit().putString("ticks", t.toString()).apply()
     }

@@ -9,6 +9,11 @@
    Your Verb Atlas flashcards are read from users/<uid>/grammar/<doc>, which the Verb Atlas writes.
    If the database rules allow only the Tanach Reader's own collection, the documents are in users/<uid>/tanach
    instead, named zmanim-<name> and grammar-<doc> (the Tanach Reader ignores documents it doesn't know).
+   The two places: a device used to pick one (the second, if the first was refused) and keep to it for good. A device
+   that picked before the rules allowed the first, and a widget signed in after, then used different places and
+   never saw each other's ticks. Now every sync reads both places, puts them together, and writes the result to each
+   place it may write (the second only if it already has that document), so the app and the widgets agree whichever
+   place each one reads.
    Inside the claude.ai preview outside requests are blocked, so accounts work on the website only. */
 const FB = { key: 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', project: 'accounts-for-ai-websites' };
 const AKEY = 'tanach:acct';
@@ -116,16 +121,51 @@ function noteSettings(byUser) {
 }
 const DOCS = ['settings', 'ticks', 'events'];
 function acctNote() { if (!ACCT.main) return; clearTimeout(acctTimer); acctTimer = setTimeout(() => cloudSync(true), 1500); }
-const docUrl = name => `${fsUser()}/${ZA.coll === 'tanach' ? 'tanach/zmanim-' + name : 'zmanim/' + name}`;
-const cloudPullMain = () => ZA.coll === 'tanach' ? fsList('tanach', 'zmanim-') : fsList('zmanim');
+// The two places the documents can be (see the top), the first preferred; and every document kept there
+const FS_PLACES = ['zmanim', 'tanach'];
+const FS_DOCS = ['settings', 'ticks', 'events', 'widget', 'widget-ios'];
+const placeUrl = (pl, name) => `${fsUser()}/${pl === 'tanach' ? 'tanach/zmanim-' + name : 'zmanim/' + name}`;
+// One document from one place: its contents with _u (when it last changed); null if it isn't there; undefined if the
+// rules don't let this site read that place
+async function placeGet(pl, name) {
+  try {
+    const j = await fsReq(placeUrl(pl, name)); if (!j || !j.fields || !j.fields.json) return null;
+    const o = JSON.parse(j.fields.json.stringValue); if (o && typeof o === 'object') o._u = j.updateTime; return o;
+  } catch (e) { if (e.status === 403) return undefined; throw e; }
+}
 // (ifUnchanged: the time the document last changed, as read: then it is written only if no one has changed it since)
-async function cloudPush(name, payload, ifUnchanged) {
+async function placePut(pl, name, payload, ifUnchanged) {
   const body = JSON.stringify({ fields: { json: { stringValue: JSON.stringify(payload) } } });
-  try { await fsReq(docUrl(name) + '?updateMask.fieldPaths=json' + (ifUnchanged ? '&currentDocument.updateTime=' + encodeURIComponent(ifUnchanged) : ''), { method: 'PATCH', body }); }
-  catch (e) {
-    // the database rules may allow only the Tanach Reader's own collection: keep the documents there instead
-    if (e.status === 403 && ZA.coll !== 'tanach') { ZA.coll = 'tanach'; saveAcctLS(); throw new Error('RETRY'); }
-    throw e;
+  await fsReq(placeUrl(pl, name) + '?updateMask.fieldPaths=json' + (ifUnchanged ? '&currentDocument.updateTime=' + encodeURIComponent(ifUnchanged) : ''), { method: 'PATCH', body });
+}
+// The same document from each place, put together: ticks and events joined, anything else the newer copy
+function joinDoc(name, docs) {
+  docs = docs.filter(Boolean); if (docs.length < 2) return docs[0] || null;
+  if (name === 'ticks') return { data: docs.reduce((a, d) => mergeTicks(a, d.data), {}), t: Math.max(...docs.map(d => d.t || 0)) };
+  if (name === 'events') return { data: docs.reduce((a, d) => mergeEvents(a, d.data), []), t: Math.max(...docs.map(d => d.t || 0)) };
+  return docs.reduce((a, d) => (d.t || 0) > (a.t || 0) ? d : a);
+}
+// Reads every document from both places. Returns { got: { place: { name: doc } }, places: those it may use, first
+// the one it writes to whatever happens }, or throws if it may use neither.
+async function pullPlaces(names = FS_DOCS) {
+  const got = {};
+  await Promise.all(FS_PLACES.flatMap(pl => names.map(async n => { const v = await placeGet(pl, n); (got[pl] = got[pl] || {})[n] = v; })));
+  const places = FS_PLACES.filter(pl => names.some(n => got[pl][n] !== undefined));
+  if (!places.length) { const e = new Error('PERMISSION_DENIED'); e.status = 403; throw e; }
+  const coll = places[0] === 'tanach' ? 'tanach' : undefined;
+  if (ZA.coll !== coll) { if (coll) ZA.coll = coll; else delete ZA.coll; saveAcctLS(); }
+  return { got, places };
+}
+// Writes a document to the place it is kept, and to the other place too if that already has it — each only where
+// it differs. (ifUnchanged: true = only if no one changed it since it was read.)
+async function pushPlaces(P2, name, payload, ifUnchanged) {
+  const js = JSON.stringify(payload.data);
+  for (const pl of P2.places) {
+    const have = P2.got[pl][name];
+    if (pl !== P2.places[0] && !have) continue;
+    if (have && JSON.stringify(have.data) === js) continue;
+    try { await placePut(pl, name, payload, ifUnchanged && have ? have._u : null); }
+    catch (e) { if (pl === P2.places[0]) throw e; }   // (the other place: next time)
   }
 }
 async function cloudSync(quiet) {
@@ -134,9 +174,8 @@ async function cloudSync(quiet) {
   if (acctBusy) { acctAgain = true; return; }
   acctBusy = true; acctState = 'syncing'; acctChanged(true);
   try {
-    let remote;
-    try { remote = await cloudPullMain(); }
-    catch (e) { if (e.status === 403 && ZA.coll !== 'tanach') { ZA.coll = 'tanach'; saveAcctLS(); remote = await cloudPullMain(); } else throw e; }
+    const P2 = await pullPlaces(), remote = {};
+    for (const n of FS_DOCS) remote[n] = joinDoc(n, P2.places.map(pl => P2.got[pl][n]));
     const sent = SYNC.sent || (SYNC.sent = {}), changed = [];
     for (const name of DOCS) {
       const rm = remote[name] || null; let merged, t;
@@ -147,13 +186,10 @@ async function cloudSync(quiet) {
       } else if (name === 'ticks') { merged = mergeTicks(TICKS, rm && rm.data); t = Date.now(); if (JSON.stringify(merged) !== JSON.stringify(TICKS)) { TICKS = merged; saveTicks(false); changed.push(name); } }
       else { merged = mergeEvents(EVENTS, rm && rm.data); t = Date.now(); if (JSON.stringify(merged) !== JSON.stringify(EVENTS)) { EVENTS = merged; saveEvents(false); changed.push(name); } }
       const js = JSON.stringify(merged);
-      if (!rm || JSON.stringify(rm.data) !== js) {
-        try { await cloudPush(name, { data: merged, t: t || Date.now() }); }
-        catch (e) { if (e.message === 'RETRY') await cloudPush(name, { data: merged, t: t || Date.now() }); else throw e; }
-      }
+      await pushPlaces(P2, name, { data: merged, t: t || Date.now() });   // (each place only if it differs)
       sent[name] = js;
     }
-    try { await pushWidget(remote); } catch (e) {}   // the widgets' data (src/widget.js)
+    try { await pushWidget(remote, P2); } catch (e) {}   // the widgets' data (src/widget.js)
     SYNC.at = Date.now(); saveSyncLS(); acctState = ''; if (ZA.err) { delete ZA.err; saveAcctLS(); }
     if (changed.length) cloudTookIn(changed);
     if (!quiet) zToast('Synced');
@@ -182,9 +218,8 @@ function ticksPushSoon() { if (!ACCT.main) return; clearTimeout(ticksPushT); tic
 async function ticksPush() {
   if (!ACCT.main || ZA.uid !== ACCT.main.uid) return;
   try {
-    const j = await fsReq(docUrl('ticks')), rm = j && j.fields && j.fields.json ? JSON.parse(j.fields.json.stringValue) : null;
-    const merged = mergeTicks(TICKS, rm && rm.data);
-    if (!rm || JSON.stringify(merged) !== JSON.stringify(rm.data)) await cloudPush('ticks', { data: merged, t: Date.now() });
+    const P2 = await pullPlaces(['ticks']), theirs = joinDoc('ticks', P2.places.map(pl => P2.got[pl].ticks));
+    await pushPlaces(P2, 'ticks', { data: mergeTicks(TICKS, theirs && theirs.data), t: Date.now() });
   } catch (e) {}   // (the full sync tries again)
 }
 // Ticks made elsewhere (on a widget, or on another device) come in within 20 seconds while this page is open, and at
@@ -194,10 +229,12 @@ async function ticksPoll() {
   const busy = () => !$('#sheetBg').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
   if (busy()) return;
   try {
-    const j = await fsReq(docUrl('ticks')); if (!j || !j.fields || !j.fields.json) return;
-    const rm = JSON.parse(j.fields.json.stringValue), theirs = (rm && rm.data) || {}, merged = mergeTicks(TICKS, theirs);
+    // (both places: a widget may keep its ticks in either)
+    const P2 = await pullPlaces(['ticks']), docs = P2.places.map(pl => P2.got[pl].ticks);
+    const all = joinDoc('ticks', docs), theirs = (all && all.data) || {}, merged = mergeTicks(TICKS, theirs);
     if (JSON.stringify(merged) !== JSON.stringify(TICKS) && !busy()) { TICKS = merged; saveTicks(false); cloudTookIn(['ticks']); }
-    if (JSON.stringify(merged) !== JSON.stringify(theirs)) acctNote();   // ticks made here that the account hasn't got yet
+    // ticks made here that the account hasn't got yet, or a place that lacks some: put right by a full sync
+    if (docs.some((d, i) => (d || i === 0) && JSON.stringify(merged) !== JSON.stringify(d && d.data))) acctNote();
   } catch (e) {}
 }
 
@@ -213,12 +250,10 @@ const vaHint = () => !WEBSITE ? 'Open the website and sign in to see your Verb A
 async function vaPull() {
   if (!ACCT.main) return;
   const uid = ACCT.main.uid;
-  let docs;
-  if (ZA.coll === 'tanach') docs = await fsList('tanach', 'grammar-');
-  else {
-    try { docs = await fsList('grammar'); }
-    catch (e) { if (e.status !== 403) throw e; ZA.coll = 'tanach'; saveAcctLS(); docs = await fsList('tanach', 'grammar-'); }
-  }
+  // (where the Verb Atlas keeps them: its own collection, or the Tanach Reader's if the rules allow only that)
+  let docs = null;
+  try { docs = await fsList('grammar'); } catch (e) { if (e.status !== 403) throw e; }
+  if (!docs || !Object.keys(docs).length) { try { docs = await fsList('tanach', 'grammar-'); } catch (e) { if (e.status !== 403) throw e; docs = docs || {}; } }
   if (!ACCT.main || ACCT.main.uid !== uid) return;
   if (!Object.keys(docs).length) { vaNone = true; VA = null; lsSet('zmanim.va', null); acctChanged(); return; }
   vaNone = false;

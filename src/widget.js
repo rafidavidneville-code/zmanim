@@ -81,22 +81,20 @@ function widgetPlaceOf(d) {
   const there = inIsrael(loc.lat, loc.lng);
   return { loc, il: there === inIsrael(P.loc.lat, P.loc.lng) ? !!P.israel : there };
 }
-// called at the end of each sync; remote = the account's documents
-async function pushWidget(remote) {
+// called at the end of each sync; remote = the account's documents (both places put together), P2 = each place's
+async function pushWidget(remote, P2) {
   if (!ACCT.main) return;
   const own = widgetDevice() ? widgetDoc() : null;
   for (const name of ['widget', 'widget-ios']) {
-    const doc = remote && remote[name], d = doc && doc.data;
+    const d = remote && remote[name] && remote[name].data;
     let data = null;
     if (name === own) data = widgetData();
     else { const pl = widgetPlaceOf(d); if (pl) data = atPlace(pl, widgetData); }
-    if (!data || (d && JSON.stringify(d) === JSON.stringify(data))) continue;
+    if (!data) continue;
     // the other device's copy only if it hasn't changed since it was read (that device may have just saved its new place)
-    const pre = name === own ? null : doc._u;
-    try { await cloudPush(name, { data, t: Date.now() }, pre); if (name !== own) widgetRetry = 0; }
+    try { await pushPlaces(P2, name, { data, t: Date.now() }, name !== own); if (name !== own) widgetRetry = 0; }
     catch (e) {
-      if (e.message === 'RETRY') await cloudPush(name, { data, t: Date.now() }, pre);
-      else if (name === own) throw e;
+      if (name === own) throw e;
       // the other device's copy changed meanwhile: read it again and bring it up to date in a few seconds (twice at most)
       else if (widgetRetry++ < 2) setTimeout(() => cloudSync(true), 4000);
     }
