@@ -15,7 +15,8 @@ const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: 
 //   chips: [[text, red]] — Shabbat, chagim, fasts (red, as on the Today page) and the like
 //   times: [[label, time]] — the calendar's times (candles, מוצאי שבת, fasts …); mine: [[time, title, to-do's key]] — your events
 //   limud: [[key, Hebrew name, what to learn]] and the day's to-dos [['todo-<id>', title, time · notes, 1]] (a to-do
-//   without a date adds its first day: [… , 1, 'YYYY-MM-DD'], and a widget leaves it out once ticked on an earlier day)
+//   without a date adds its first day — for one that comes back, the day this time began: [… , 1, 'YYYY-MM-DD'] — and a
+//   widget leaves it out once ticked on an earlier day from then)
 //   sun: the sun's height every 15 minutes from midnight to midnight (97 values, tenths of a degree), for the sun chart
 //   sky: [midnight, next midnight, sunrise, sunset, midday, עלות 16.1°, צאת 8.5°] (ms, null if none) — the sky's colours
 //   skyT: [הנץ, חצות, שקיעה] as the Today page writes them
@@ -23,7 +24,7 @@ const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: 
 //   — each week's Shabbat times here, for the שבת widget
 function widgetDay(rd, full = true) {
   const iso = isoOf(rd), groups = full ? rowsFor(rd, false) : [], ev = eventsFor(rd, P.israel);
-  const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm).join(' · '), g.items.map(r => r.op).join(' · '), fmtT(g.t, g.r), rT(g.t, g.r), g.items.some(r => r.spec || r.tags.length) ? 1 : 0]);
+  const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm).join(' · '), [...new Set(g.items.map(r => r.op))].join(' · '), fmtT(g.t, g.r), rT(g.t, g.r), g.items.some(r => r.spec || r.tags.length) ? 1 : 0]);
   const chips = ev.map(e => [e.heShort || e.he, ['yt', 'major', 'fast', 'chag', 'erev'].includes(e.type) ? 1 : 0]);
   if (dow(rd) === 6) { const al = aliyahFor(rd); chips.unshift([al && al.parts.length ? 'שבת פרשת ' + al.parts.map(p => p.he).join('־') : 'שבת', 1]); }
   if (ev.omer) chips.push(['ספירת העומר הלילה: ' + ev.omer, 0]);
@@ -32,7 +33,7 @@ function widgetDay(rd, full = true) {
   const limud = !full ? [] : dailyItems(rd).map(it => {
     const line = it.k === 'cards' && rd !== todayRd() ? (it.he === 'כרטיסיות' ? 'Hebrew flashcards' : it.en) : it.lines.map(l => [l.he, l.en].filter(Boolean).join(' · ')).join(' · ');
     // (a to-do without a date also carries its first day: a widget leaves it out once it's been ticked on an earlier day)
-    return it.todo ? (isOpen(it.todo) ? [it.k, it.he, line, 1, it.todo.date] : [it.k, it.he, line, 1]) : [it.k, it.he, line];
+    return it.todo ? (isOpen(it.todo) ? [it.k, it.he, line, 1, todoFrom(it.todo, rd)] : [it.k, it.he, line, 1]) : [it.k, it.he, line];
   });
   return { iso, date: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }), wd: gDate(rd, { weekday: 'short' }), dn: gFromRd(rd).d, mon: gDate(rd, { month: 'short' }),
     he: hebFull(rd), hdm: hebDM(rd), chips, times: cellTimeList(rd), mine, ...(full ? { z, limud, ...widgetSky(rd) } : {}) };

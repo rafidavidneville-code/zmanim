@@ -43,8 +43,10 @@ const SF = 'https://www.sefaria.org/';
    rounding: 'f' floor (deadlines: be early), 'c' ceil (start times: be late), 'n' nearest */
 const CATS = [
   { id: 'alos', slug: 'alot-hashachar', he: 'עלות השחר', ops: [
-    ['a16_1', '16.1°', 'Sun 16.1° below the horizon', c => c.dawn(16.1), 'f',
+    ['a16_1', '16.1°', 'Sun 16.1° below the horizon', c => c.dawnL(16.1), 'f',
       'This turns the 72 minutes of the [[gemara|גמרא]] into a depth of the sun below the horizon: how far down the sun is 72 minutes before sunrise in Jerusalem at the equinox, when the גמרא’s measures fit exactly. Many [[poskim|פוסקים]] and most modern [[luach|לוחות]] use it. They reason that the גמרא describes a level of light, not a length of time, so in summer or far from Israel the clock time has to change.'],
+    ['a16_9', '16.9° · בעל התניא', 'Sun 16.9° below the horizon', c => c.dawnL(16.9), 'f',
+      'The [[baal-hatanya|בעל התניא]] also counts four [[mil|מילין]] of 18 minutes, 72 minutes, but back from his “true” sunrise ([[netz|נץ אמיתי]], the sun’s centre 1.583° below the horizon) rather than from the visible one. In Jerusalem at the equinox that is the sun 16.9° below the horizon. [[chabad|חב״ד]] calendars and chabad.org use it, also for the start of fasts.'],
     ['a72', '72 minutes', '72 fixed minutes before sunrise', c => c.sr - 72 * MIN, 'f',
       'The גמרא concludes that a person walks four [[mil|מילין]] from עלות השחר to sunrise, and the [[shulchan-aruch|שולחן ערוך]] (459:2) sets a מיל at 18 minutes: 4 × 18 = 72. The [[magen-avraham|מגן אברהם]] (89:2) explains the [[rambam|רמב״ם]]’s “an hour and a fifth” this way. It is used by those who keep 72 clock minutes all year, as many older calendars did.'],
     ['a72z', '72 דקות זמניות', '72 proportional minutes (a tenth of the day)', c => c.sr - 1.2 * c.hGra, 'f',
@@ -53,7 +55,7 @@ const CATS = [
       'Two routes lead to 90 minutes. One is the other view in the גמרא: five מילין of 18 minutes. The other is four מילין of 22.5 minutes each, the length of a מיל that the [[gra|גר״א]] reaches by spreading the 40 מילין of a day over the 15 hours from עלות השחר to צאת הכוכבים. It is used mainly as a [[chumra|חומרא]], for example to stop eating before a fast.'],
     ['a90z', '90 דקות זמניות', '90 proportional minutes (an eighth of the day)', c => c.sr - 1.5 * c.hGra, 'f',
       'The 90-minute view counted in [[zmaniyot|דקות זמניות]], for those who measure the walk as a share of the day.'],
-    ['a19_8', '19.8°', 'Sun 19.8° below the horizon (≈ 90 min)', c => c.dawn(19.8), 'f',
+    ['a19_8', '19.8°', 'Sun 19.8° below the horizon (≈ 90 min)', c => c.dawnL(19.8), 'f',
       'The 90-minute view converted to the sun’s depth below the horizon, in the same way as 16.1° is for 72 minutes. A [[chumra|חומרא]] used in some calendars, especially for fasts.'],
     ['a120', '120 minutes', '120 fixed minutes before sunrise', c => c.sr - 120 * MIN, 'f',
       'Five מילין of 24 minutes, the longest common estimate of a [[mil|מיל]]. It is a strong [[chumra|חומרא]], used by few, mostly for when a fast begins.']
@@ -79,11 +81,11 @@ const CATS = [
       ["sa564_1", "A minor fast also begins at עלות השחר. One may eat until then, as long as one has not gone to sleep for the night."]] },
 
   { id: 'misheyakir', slug: 'misheyakir', he: 'משיכיר', ops: [
-    ['m11_5', '11.5°', 'Sun 11.5° below the horizon', c => c.dawn(11.5), 'c',
+    ['m11_5', '11.5°', 'Sun 11.5° below the horizon', c => c.dawnL(11.5), 'c',
       'The [[gemara|גמרא]] and [[shulchan-aruch|שולחן ערוך]] define משיכיר by sight — recognising an acquaintance four [[amah|אמות]] away — and never give it in minutes, so later authorities estimated it. 11.5° (about 50 minutes before sunrise in Jerusalem at the equinox) is the earliest common estimate, printed in many Israeli [[luach|לוחות]] and relied on when necessary.'],
-    ['m11', '11°', 'Sun 11° below the horizon', c => c.dawn(11), 'c',
+    ['m11', '11°', 'Sun 11° below the horizon', c => c.dawnL(11), 'c',
       'A middle estimate, about 48 minutes before sunrise in Jerusalem at the equinox, used by several calendars.'],
-    ['m10_2', '10.2°', 'Sun 10.2° below the horizon', c => c.dawn(10.2), 'c',
+    ['m10_2', '10.2°', 'Sun 10.2° below the horizon', c => c.dawnL(10.2), 'c',
       'A later, more cautious estimate, about 44 minutes before sunrise in Jerusalem at the equinox, common in North American calendars. Waiting for it satisfies the earlier estimates too.']
   ],
     brief: 'Once there is enough light to recognise an acquaintance at four [[amah|אמות]], you may put on [[tallit|טלית]] and [[tefillin|תפילין]] with a [[berachah|ברכה]] and say the morning [[kriat-shema|קריאת שמע]].',
@@ -168,7 +170,7 @@ const CATS = [
       ["sa443_1", "The same four hours come back once a year, on ערב פסח, when חמץ may be eaten until the end of the fourth hour."]] },
 
   { id: 'chatzos', slug: 'chatzot-hayom', he: 'חצות היום', ops: [
-    ['ch', 'Solar noon', 'Halfway between sunrise and sunset', c => c.noon, 'f',
+    ['ch', 'Solar noon', 'When the sun is at its highest', c => c.noon, 'f',
       'Every opinion agrees: both the [[gra|גר״א]]’s and the [[magen-avraham|מגן אברהם]]’s days are centred on midday, so their midpoints coincide.']
   ],
     brief: 'Midday, halfway between sunrise and sunset. The last time for [[shacharit|שחרית]], and [[mincha|מנחה]] may begin half an hour later.',
@@ -191,7 +193,9 @@ const CATS = [
     ['mg_30', '30 min after midday', '30 fixed minutes after midday', c => c.noon + 30 * MIN, 'c',
       'For those who read the “half hour” as fixed clock time. In summer it is earlier than half a שעה זמנית.'],
     ['mg_mga72', 'מגן אברהם · 72 min', '6½ hours of a day from עלות השחר to צאת הכוכבים', c => c.Z('M72', 6.5), 'c',
-      'Counted in the [[magen-avraham|מגן אברהם]]’s day, which makes it later and more stringent.']
+      'Counted in the [[magen-avraham|מגן אברהם]]’s day, which makes it later and more stringent.'],
+    ['mg_tanya', 'בעל התניא', '6½ hours of a day from נץ אמיתי to שקיעה אמיתית', c => c.Z('TANYA', 6.5), 'c',
+      'Six and a half [[shaah-zmanit|שעות זמניות]] of the [[baal-hatanya|בעל התניא]]’s day, from “true” sunrise to “true” sunset. [[chabad|חב״ד]] calendars and chabad.org print it, even in winter, when it comes less than 30 minutes after midday.']
   ],
     brief: 'The earliest time to pray [[mincha|מנחה]]: half a [[shaah-zmanit|שעה זמנית]] after [[chatzot|חצות]].',
     about: "[[mincha|מנחה]] corresponds to the afternoon [[tamid|תמיד]] offering, and its times come from the times of the תמיד. The earliest is מנחה גדולה, “the great מנחה”: six and a half [[shaah-zmanit|שעות זמניות]] into the day, half an hour after midday. One who prays from then has fulfilled the obligation.\n\nWhy then? By תורה law the תמיד could be slaughtered as soon as the sun had clearly begun to go down, half an hour after midday. It was usually brought much later. But on an [[erev|ערב]] פסח that fell on a Friday, it was brought at six and a half hours, to leave time for the פסח offerings before שבת.\n\nThe usual time of the תמיד, three hours later, gives מנחה קטנה, which the [[shulchan-aruch|שולחן ערוך]] calls the main time. Still, praying from מנחה גדולה is common and fully valid, for example at work or on a short winter afternoon. The “half hour” after midday is read either as half a שעה זמנית or as 30 clock minutes, and many calendars print whichever is later.",
@@ -208,7 +212,9 @@ const CATS = [
     ['mk_gra', 'גר״א', '9½ שעות זמניות of a sunrise-to-sunset day', c => c.Z('GRA', 9.5), 'c',
       'Nine and a half hours of the [[gra|גר״א]]’s day, as the [[gemara|גמרא]] and the [[shulchan-aruch|שולחן ערוך]] (233:1) state. The [[mishnah-berurah|משנה ברורה]] (233:1) calls this the main time for [[mincha|מנחה]], because the daily [[tamid|תמיד]] was usually brought then. One who prays from מנחה גדולה has still fulfilled the obligation.'],
     ['mk_mga72', 'מגן אברהם · 72 min', '9½ hours of a day from עלות השחר to צאת הכוכבים', c => c.Z('M72', 9.5), 'c',
-      'The same nine and a half hours, counted in the [[magen-avraham|מגן אברהם]]’s day.']
+      'The same nine and a half hours, counted in the [[magen-avraham|מגן אברהם]]’s day.'],
+    ['mk_tanya', 'בעל התניא', '9½ hours of a day from נץ אמיתי to שקיעה אמיתית', c => c.Z('TANYA', 9.5), 'c',
+      'Nine and a half hours of the [[baal-hatanya|בעל התניא]]’s day. Followed by [[chabad|חב״ד]], and printed by chabad.org.']
   ],
     brief: '2½ [[shaah-zmanit|שעות זמניות]] before the end of the day. According to many, the preferred time for [[mincha|מנחה]].',
     about: "מנחה קטנה, “the small מנחה”, begins nine and a half [[shaah-zmanit|שעות זמניות]] into the day, two and a half hours before it ends. That is when the afternoon [[tamid|תמיד]] was normally offered. Each day it was held back until then, so that people’s private offerings could be brought first.\n\nSo the [[shulchan-aruch|שולחן ערוך]] calls this the main time for [[mincha|מנחה]]. The [[mishnah-berurah|משנה ברורה]] says to aim for it [[lechatchilah|לכתחילה]], though מנחה said from מנחה גדולה is valid.\n\nמנחה קטנה lasts until [[plag|פלג המנחה]] according to ר׳ יהודה, or until evening according to the חכמים; the page on פלג המנחה explains how to choose. The [[rambam|רמב״ם]] allows מנחה until sunset. In practice many communities pray מנחה late in the afternoon and go straight on to [[maariv|ערבית]].",
@@ -226,7 +232,9 @@ const CATS = [
     ['p_mga72', 'מגן אברהם · 72 min', '10¾ hours of a day from עלות השחר to צאת הכוכבים', c => c.Z('M72', 10.75), 'c',
       'Counted in the [[magen-avraham|מגן אברהם]]’s day. It is later, so it is the stringent choice when using פלג המנחה to start שבת or [[maariv|ערבית]] early.'],
     ['p_mga16', 'מגן אברהם · 16.1°', '10¾ hours of a 16.1°-to-16.1° day', c => c.Z('M16', 10.75), 'c',
-      'The [[magen-avraham|מגן אברהם]]’s count with degree-based עלות השחר and צאת הכוכבים.']
+      'The [[magen-avraham|מגן אברהם]]’s count with degree-based עלות השחר and צאת הכוכבים.'],
+    ['p_tanya', 'בעל התניא', '10¾ hours of a day from נץ אמיתי to שקיעה אמיתית', c => c.Z('TANYA', 10.75), 'c',
+      'An hour and a quarter of the [[baal-hatanya|בעל התניא]]’s [[shaah-zmanit|שעות זמניות]] before his “true” sunset. Followed by [[chabad|חב״ד]], and printed by chabad.org.']
   ],
     brief: '1¼ [[shaah-zmanit|שעות זמניות]] before the end of the day: the earliest time to accept שבת and light candles, and to pray [[maariv|ערבית]] for those who follow ר׳ יהודה.',
     about: "פלג המנחה, “half of מנחה”, is the midpoint of מנחה קטנה: 10¾ [[shaah-zmanit|שעות זמניות]] into the day, or 1¼ hours before its end. ר׳ יהודה holds in the [[mishnah|משנה]] that מנחה may be said only until this point, because the afternoon [[tamid|תמיד]] could be offered only until then. The חכמים say until evening.\n\nFor ר׳ יהודה, the time after פלג המנחה already counts as evening, so [[maariv|ערבית]] may be said from then. The [[gemara|גמרא]] does not decide between the two views: one who follows either has acted properly. But the [[mishnah-berurah|משנה ברורה]] adds that you must be consistent. Do not pray מנחה after פלג המנחה like the חכמים and then ערבית before nightfall like ר׳ יהודה, and certainly not on the same day.\n\nפלג המנחה is also the earliest time to accept שבת, light candles and make קידוש. That is what makes early שבת in summer possible. It is also the earliest time to light the [[chanukah|חנוכה]] lights on Friday. Even when שבת starts early, the evening [[kriat-shema|קריאת שמע]] must be said again after [[tzeit|צאת הכוכבים]].",
@@ -290,11 +298,17 @@ const CATS = [
       'The [[geonim|גאונים]] and the [[gra|גר״א]] hold that [[bein-hashmashot|בין השמשות]] lasts ¾ [[mil|מיל]] after sunset, after which it is night ([[mishnah-berurah|משנה ברורה]] 261:23). With an 18-minute מיל that is 13½ minutes. In practice it is relied on mainly for rabbinic matters.'],
     ['t13_5z', 'גאונים · 13.5 דקות זמניות', '13.5 proportional minutes after sunset', c => c.ss + 0.225 * c.hGra, 'c',
       'The same ¾ מיל counted in [[zmaniyot|דקות זמניות]]. This is the צאת הכוכבים of [[ovadia|הרב עובדיה יוסף]] for most purposes.'],
-    ['t6', '6°', 'Sun 6° below the horizon', c => c.dusk(6), 'c',
-      'The [[baal-hatanya|בעל התניא]]’s צאת הכוכבים, used by [[chabad|חב״ד]].'],
-    ['t7_083', '7.083°', 'Sun 7.083° (7°5′) below the horizon', c => c.dusk(7.083), 'c',
+    ['t15', '15 minutes', '15 fixed minutes after sunset', c => c.ss + 15 * MIN, 'c',
+      'The custom of ר׳ שריה דבליצקי of בני ברק for ending the minor fasts, a little after the גאונים’ ¾ [[mil|מיל]]. yeshiva.org.il gives it, and Hebcal uses it for the minor fasts in Israel.'],
+    ['t18', '18 minutes · זמניות in summer', '18 minutes after sunset, or 18 דקות זמניות when the day is longer than 12 hours', c => c.ss + Math.max(18 * MIN, 0.3 * c.hGra), 'c',
+      'The צאת הכוכבים of ר׳ זלמן ברוך מלמד: at least 18 minutes after sunset, and 18 [[zmaniyot|דקות זמניות]] in summer. yeshiva.org.il uses it for weekday matters and for the end of the fasts.'],
+    ['t6', '6°', 'Sun 6° below the horizon', c => c.duskL(6), 'c',
+      'The [[baal-hatanya|בעל התניא]]’s צאת הכוכבים, used by [[chabad|חב״ד]]. chabad.org prints it as nightfall and as the end of every fast.'],
+    ['t6_45', '6.45°', 'Sun 6.45° below the horizon', c => c.duskL(6.45), 'c',
+      'The calculation of ר׳ יחיאל מיכל טוקצינסקי for ארץ ישראל, about 28 to 31 minutes after sunset there. Because the Sages forbade even [[bein-hashmashot|בין השמשות]] on תשעה באב, yeshiva.org.il and Hebcal end תשעה באב at this time.'],
+    ['t7_083', '7.083°', 'Sun 7.083° (7°5′) below the horizon', c => c.duskL(7.083), 'c',
       'A calculation of when three medium stars appear — the [[gemara|גמרא]]’s definition (שבת ל״ה ע״ב). Widely used in American calendars for weekday matters.'],
-    ['t8_5', '8.5°', 'Sun 8.5° below the horizon', c => c.dusk(8.5), 'c',
+    ['t8_5', '8.5°', 'Sun 8.5° below the horizon', c => c.duskL(8.5), 'c',
       'When three small stars are visible, the standard the [[shulchan-aruch|שולחן ערוך]] (293:2) requires before ending שבת. It follows the calculations of ר׳ מאיר פוזן, author of אור מאיר, and is widely used in Israel and Europe.'],
     ['t40', '40 minutes', '40 fixed minutes after sunset', c => c.ss + 40 * MIN, 'c',
       'Close to the times many Israeli calendars give for the end of שבת. Used by some as a simple fixed time.'],
@@ -306,7 +320,7 @@ const CATS = [
       'The [[gemara|גמרא]] in פסחים puts four מילין between sunset and צאת הכוכבים, while the גמרא in שבת gives [[bein-hashmashot|בין השמשות]] only ¾ מיל. To reconcile the two, [[rabbeinu-tam|רבינו תם]] speaks of two “sunsets”: בין השמשות begins 3¼ מילין after the visible sunset, and night falls at four מילין, 72 minutes after it. The [[shulchan-aruch|שולחן ערוך]] (261:2) rules this way, and many [[sefardim|ספרדים]] and [[chassidim|חסידים]] wait for it before ending שבת.'],
     ['t72z', 'רבינו תם · 72 דקות זמניות', '72 proportional minutes after sunset', c => c.ss + 1.2 * c.hGra, 'c',
       '[[rabbeinu-tam|רבינו תם]] counted in [[zmaniyot|דקות זמניות]]. [[ovadia|הרב עובדיה יוסף]] uses it for ending שבת as a [[chumra|חומרא]].'],
-    ['t16_1', 'רבינו תם · 16.1°', 'Sun 16.1° below the horizon', c => c.dusk(16.1), 'c',
+    ['t16_1', 'רבינו תם · 16.1°', 'Sun 16.1° below the horizon', c => c.duskL(16.1), 'c',
       '[[rabbeinu-tam|רבינו תם]] converted to degrees, like 16.1° for עלות השחר. Noticeably later in summer and far from Israel.']
   ],
     brief: 'Nightfall, when three stars are visible. The new date begins, the evening [[kriat-shema|קריאת שמע]] may be said and fasts end. שבת and [[yom-tov|יום טוב]] end at the time you choose for מוצאי שבת.',
@@ -329,9 +343,9 @@ const CATS = [
       ["mb261_23", "The משנה ברורה brings the גאונים and the גר״א, for whom night falls about ¾ מיל after the visible sunset."]] },
 
   { id: 'motzash', slug: 'motzaei-shabbat', he: 'מוצאי שבת', special: true, ops: [
-    ['ms7_083', '7.083°', 'Sun 7.083° (7°5′) below the horizon', c => c.dusk(7.083), 'c',
+    ['ms7_083', '7.083°', 'Sun 7.083° (7°5′) below the horizon', c => c.duskL(7.083), 'c',
       'When three medium stars appear, the [[gemara|גמרא]]’s definition of night (שבת ל״ה ע״ב). Some calendars use it for the end of שבת too.'],
-    ['ms8_5', '8.5°', 'Sun 8.5° below the horizon', c => c.dusk(8.5), 'c',
+    ['ms8_5', '8.5°', 'Sun 8.5° below the horizon', c => c.duskL(8.5), 'c',
       'Three small stars close together, which the [[shulchan-aruch|שולחן ערוך]] (293:2) requires before ending שבת. This follows the calculations of ר׳ מאיר פוזן, author of אור מאיר, and is widely used in Israel and Europe.'],
     ['ms40', '40 minutes', '40 fixed minutes after sunset', c => c.ss + 40 * MIN, 'c',
       'A fixed time close to the end of שבת printed in many Israeli calendars.'],
@@ -343,7 +357,7 @@ const CATS = [
       'For [[rabbeinu-tam|רבינו תם]], night falls four [[mil|מילין]], 72 minutes, after the visible sunset. The [[shulchan-aruch|שולחן ערוך]] (261:2) follows his timing. Many [[sefardim|ספרדים]] and [[chassidim|חסידים]] wait for it before ending שבת, and others do so as a [[chumra|חומרא]].'],
     ['ms72z', 'רבינו תם · 72 דקות זמניות', '72 proportional minutes after sunset', c => c.ss + 1.2 * c.hGra, 'c',
       '[[rabbeinu-tam|רבינו תם]] counted in [[zmaniyot|דקות זמניות]], so it is longer in summer and shorter in winter. [[ovadia|הרב עובדיה יוסף]] uses it for ending שבת as a חומרא.'],
-    ['ms16_1', 'רבינו תם · 16.1°', 'Sun 16.1° below the horizon', c => c.dusk(16.1), 'c',
+    ['ms16_1', 'רבינו תם · 16.1°', 'Sun 16.1° below the horizon', c => c.duskL(16.1), 'c',
       '[[rabbeinu-tam|רבינו תם]] converted to degrees, like 16.1° for עלות השחר. It is noticeably later in summer and far from Israel.']
   ],
     brief: 'When שבת ends: three small stars close together. [[havdalah|הבדלה]] is said after it, and only then may [[melachah|מלאכה]] be done. The same time ends [[yom-tov|יום טוב]] and יום כיפור.',
@@ -444,12 +458,12 @@ const CATS = [
       ["sa681_1", "The שולחן ערוך rules the same way, so use a separate candle for הבדלה."]] },
 
   { id: 'chatzosL', slug: 'chatzot-halailah', he: 'חצות הלילה', ops: [
-    ['cl', 'Midpoint of the night', 'Halfway between sunset and the next sunrise', c => (c.ss + c.srNext) / 2, 'f',
-      'Halfway between sunset and the following sunrise, matching how [[chatzot|חצות]] of the day is defined. Some use 12 hours after midday instead; the difference is small.']
+    ['cl', 'Midpoint of the night', 'When the sun is at its lowest, twelve hours after midday', c => (c.noon + c.noonNext) / 2, 'f',
+      'The darkest point of the night, when the sun is at its lowest, twelve hours after midday — as the [[mishnah-berurah|משנה ברורה]] (1:9) defines it, and as KosherJava calculates it. It is within a few seconds of halfway between sunset and sunrise in Israel, and within a minute almost anywhere.']
   ],
-    brief: 'Midnight, halfway between sunset and sunrise. The deadline [[lechatchilah|לכתחילה]] for the evening [[kriat-shema|קריאת שמע]], and for the [[afikoman|אפיקומן]] on ליל הסדר.',
-    about: "חצות הלילה is midnight: halfway between sunset and the next sunrise, almost exactly twelve hours after midday.\n\nBy the letter of the law the evening [[kriat-shema|קריאת שמע]] may be said all night, until dawn. But the חכמים set midnight as the deadline, so that people would not put it off and miss it altogether. The [[shulchan-aruch|שולחן ערוך]] rules this way, and [[maariv|ערבית]] too should be said before midnight [[lechatchilah|לכתחילה]].\n\nOn ליל הסדר the [[afikoman|אפיקומן]] should be eaten before midnight, and on the first night of סוכות the meal in the [[sukkah|סוכה]]. Many say [[tikkun-chatzot|תיקון חצות]], mourning the destruction of the בית המקדש, after midnight.",
-    common: 'Most calendars give the midpoint between sunset and sunrise, almost exactly 12 hours after midday.',
+    brief: 'Midnight, twelve hours after midday. The deadline [[lechatchilah|לכתחילה]] for the evening [[kriat-shema|קריאת שמע]], and for the [[afikoman|אפיקומן]] on ליל הסדר.',
+    about: "חצות הלילה is midnight: twelve hours after midday, when the sun is at its lowest, and almost exactly halfway between sunset and the next sunrise.\n\nBy the letter of the law the evening [[kriat-shema|קריאת שמע]] may be said all night, until dawn. But the חכמים set midnight as the deadline, so that people would not put it off and miss it altogether. The [[shulchan-aruch|שולחן ערוך]] rules this way, and [[maariv|ערבית]] too should be said before midnight [[lechatchilah|לכתחילה]].\n\nOn ליל הסדר the [[afikoman|אפיקומן]] should be eaten before midnight, and on the first night of סוכות the meal in the [[sukkah|סוכה]]. Many say [[tikkun-chatzot|תיקון חצות]], mourning the destruction of the בית המקדש, after midnight.",
+    common: "Calendars give the sun’s lowest point, or the midpoint between sunset and sunrise. The two are almost the same.",
     sheet: [
       ["mber11", "In the משנה the חכמים set midnight as the deadline for the evening שמע, while רבן גמליאל allows it until dawn. Why midnight?"],
       ["rmb_ks1_9", "To keep people from putting it off. The mitzvah is from the stars until midnight, but whoever said it before dawn has fulfilled the obligation."],
@@ -460,13 +474,19 @@ const CATS = [
 const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
 const BYSLUG = Object.fromEntries(CATS.map(c => [c.slug, c]));
 const OP = {}; CATS.forEach(c => c.ops.forEach(o => OP[o[0]] = { id: o[0], short: o[1], desc: o[2], fn: o[3], r: o[4], who: o[5], cat: c }));
+// Far from the equator in summer the sun may not get as far below the horizon as an opinion's angle. Then (as
+// chabad.org does, and as ר׳ חיים קלר rules on yeshiva.org.il) the time shown is the darkest point of the night, when
+// the sun is lowest (dayCtx's dawnL and duskL); low(c) says whether that is so today.
+for (const [id, d] of Object.entries({ a16_1: 16.1, a16_9: 16.9, a19_8: 19.8, m11_5: 11.5, m11: 11, m10_2: 10.2 })) OP[id].low = c => isFinite(c.sr) && !isFinite(c.dawn(d));
+for (const [id, d] of Object.entries({ t6: 6, t6_45: 6.45, t7_083: 7.083, t8_5: 8.5, t16_1: 16.1, ms7_083: 7.083, ms8_5: 8.5, ms16_1: 16.1 })) OP[id].low = c => isFinite(c.ss) && !isFinite(c.dusk(d));
+const LOW_NOTE = 'Tonight the sun does not get this far below the horizon, so the time shown is the darkest point of the night, when the sun is lowest.';
 const CAL_SOURCES = ['rambam7_1', 'sa550_3', 'sa686_2', 'sa496_1'];
 
 const PRESETS = {
   israel: { name: 'Common in Israel', sel: { motzash: ['ms8_5'], alos: ['a16_1'], misheyakir: ['m11_5'], netz: ['n_sea'], shema: ['s_mga72', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_later'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t8_5'], chatzosL: [], chanukah: ['cn_ss'] } },
   diaspora: { name: 'Common in America / Europe', sel: { motzash: ['ms50'], alos: ['a72'], misheyakir: ['m11'], netz: ['n_sea'], shema: ['s_mga72', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_later'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t7_083'], chatzosL: [], chanukah: ['cn_tz'] } },
   sefardi: { name: 'ספרדי (ילקוט יוסף)', sel: { motzash: ['ms72z'], alos: ['a72z'], misheyakir: ['m11_5'], netz: ['n_sea'], shema: ['s_mga72z', 's_gra'], tefillah: ['q_gra'], chatzos: ['ch'], minchaG: ['mg_gra'], minchaK: ['mk_gra'], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t13_5z'], chatzosL: [], chanukah: ['cn_ss'] } },
-  chabad: { name: 'בעל התניא (חב״ד)', sel: { motzash: ['ms8_5'], alos: ['a16_1'], misheyakir: ['m10_2'], netz: ['n_sea'], shema: ['s_tanya'], tefillah: ['q_tanya'], chatzos: ['ch'], minchaG: ['mg_gra'], minchaK: [], plag: ['p_gra'], shkiah: ['k_sea'], tzeis: ['t6'], chatzosL: ['cl'], chanukah: ['cn_ss'] } },
+  chabad: { name: 'בעל התניא (חב״ד)', sel: { motzash: ['ms8_5'], alos: ['a16_9'], misheyakir: ['m10_2'], netz: ['n_sea'], shema: ['s_tanya'], tefillah: ['q_tanya'], chatzos: ['ch'], minchaG: ['mg_tanya'], minchaK: ['mk_tanya'], plag: ['p_tanya'], shkiah: ['k_sea'], tzeis: ['t6'], chatzosL: ['cl'], chanukah: ['cn_ss'] } },
   all: { name: 'Everything', sel: Object.fromEntries(CATS.filter(c => !c.single).map(c => [c.id, c.ops.map(o => o[0])])) }
 };
 // Older saved settings: the מוצאי שבת choice used to be a צאת הכוכבים opinion (and before that a הבדלה one)

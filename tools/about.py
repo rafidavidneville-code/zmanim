@@ -108,7 +108,7 @@ The [[shulchan-aruch|שולחן ערוך]] puts the חנוכה lights first in [
 
 The חנוכה lights may not be used for anything, so they cannot serve as the הבדלה flame; use a separate candle. As on every night, they should burn for at least half an hour.''',
 
-'chatzosL': '''חצות הלילה is midnight: halfway between sunset and the next sunrise, almost exactly twelve hours after midday.
+'chatzosL': '''חצות הלילה is midnight: twelve hours after midday, when the sun is at its lowest, and almost exactly halfway between sunset and the next sunrise.
 
 By the letter of the law the evening [[kriat-shema|קריאת שמע]] may be said all night, until dawn. But the חכמים set midnight as the deadline, so that people would not put it off and miss it altogether. The [[shulchan-aruch|שולחן ערוך]] rules this way, and [[maariv|ערבית]] too should be said before midnight [[lechatchilah|לכתחילה]].
 

@@ -151,7 +151,7 @@ function chkItemHtml(it, iso, compact) {
   const lines = it.lines.map(l => `<div class="cl">${l.he ? `<bdi class="he">${esc(l.he)}</bdi>${l.en ? ' · ' : ''}` : ''}${l.en ? esc(l.en) : ''}${l.href && !compact ? ` <a href="${l.href}"${l.href[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${l.link || (l.href[0] === '#' ? 'Open' : 'Open in the Tanach Reader')} →</a>` : ''}</div>`).join('');
   const list = !compact && it.list && it.list.length ? `<details class="clist"><summary>Today’s cards (${it.list.length})</summary><table class="ctab">${it.list.map(([en, he]) => `<tr><td>${esc(en)}</td><td class="he" dir="rtl">${esc(he)}</td></tr>`).join('')}</table></details>` : '';
   return `<li class="ci${it.done ? ' done' : ''}${it.todo ? ' todo' : ''}"><button class="cbox" data-tick="${it.k}" data-iso="${iso}" aria-pressed="${it.done}" aria-label="${esc(it.en || it.he)}: ${it.done ? 'done' : 'not done'}">${it.done ? '✓' : ''}</button>
-    <div class="cbody"><div class="cn">${L(it.he)} <span class="cen">${it.todo ? 'To-do' : esc(it.en)}</span>${it.todo && !compact ? ` <button class="linkbtn small" data-evopen="${esc(it.todo.id)}" data-evrd="${rdOfIso(iso)}">Edit</button>` : ''}</div>${lines}${it.note && !compact ? `<div class="cl small mute">${esc(it.note)}</div>` : ''}${it.href && !compact ? `<a class="small" href="${it.href}">Open the Shabbat sheet →</a>` : ''}${list}</div></li>`;
+    <div class="cbody"><div class="cn">${L(it.he)} <span class="cen">${it.todo ? (todoEvery(it.todo) ? L('To-do · ' + todoShort(it.todo)) : 'To-do') : esc(it.en)}</span>${it.todo && !compact ? ` <button class="linkbtn small" data-evopen="${esc(it.todo.id)}" data-evrd="${rdOfIso(iso)}">Edit</button>` : ''}</div>${lines}${it.note && !compact ? `<div class="cl small mute">${esc(it.note)}</div>` : ''}${it.href && !compact ? `<a class="small" href="${it.href}">Open the Shabbat sheet →</a>` : ''}${list}</div></li>`;
 }
 // the card on the Today page
 function dailyCard(rd) {
@@ -174,7 +174,7 @@ function renderDaily() {
     <div class="wk" aria-label="This week">${wk.join('')}</div>
     <p class="dprog"><b>${n} of ${items.length}</b> done${n === items.length ? ' · כל הכבוד!' : ''}</p>
     <ul class="chk">${items.map(i => chkItemHtml(i, iso, false)).join('')}</ul>
-    <p class="daddtodo"><a class="btn" href="#calendar" data-calrd="${rd}">＋ Add to-dos on the Calendar</a> <span class="small mute">for any day, from a later day, or until done</span></p>
+    <p class="daddtodo"><a class="btn" href="#calendar" data-calrd="${rd}">＋ Add to-dos on the Calendar</a> <span class="small mute">once until done, or coming back on days of the week or of the month</span></p>
     ${dailySetupHtml()}
     <div class="dshab"><a class="btn pri" href="#shabbat">Shabbat sheet to print →</a><span class="small mute">שביעי with רש״י, divrei Torah, this week’s flashcards and the Shabbat times, in English and Hebrew, on as few pages as possible.</span></div>
     ${acct}

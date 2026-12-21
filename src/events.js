@@ -5,8 +5,11 @@
    'todo-<id>'). A to-do has no time and no alert.
    Every to-do lasts until it's ticked: date is the day it starts (the day it was made, or a later day you choose), and
    it's on the list of every day from then until it's ticked — on that day it shows ticked, and after that it's gone.
-   A to-do has no end date and no repeat (until and repeat are ignored for to-dos; older ones made with them keep them
-   in case they're turned back into events). done: the day it was ticked (also found from the ticks; kept on the
+   A to-do has no end date and no event-style repeat (until and repeat are ignored for to-dos; older ones made with
+   them keep them in case they're turned back into events). Instead it can come back (every): 'week' on the days of
+   the week in days, 'month' on day mday of each month, 'hmonth' on day hday of each Hebrew month (in a shorter month,
+   on its last day). Each time it comes back it's on the list from that day until it's ticked, or until the next
+   time comes (key 'todo-<id>', ticked on the day you tick it). done: the day it was ticked (also found from the ticks; kept on the
    to-do so it lasts after old ticks are cleared). open: set on to-dos made since this (older ones count as open too).
    To-dos aren't in the month grid, the widgets' month or the calendar file, which are for things on a date.
    date … until: the period. With repeat 'none' and an until date the event or to-do is on every day of the period
@@ -33,6 +36,32 @@ const REPEATS = [['none', 'Does not repeat'], ['daily', 'Every day'], ['days', '
 const WDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Shabbat'];
 const ALERTS = [[-1, 'No alert'], [0, 'At the time'], [5, '5 minutes before'], [10, '10 minutes before'], [15, '15 minutes before'], [30, '30 minutes before'], [60, '1 hour before'], [120, '2 hours before'], [1440, '1 day before']];
 const isOpen = e => !!(e && e.todo);   // (every to-do: it lasts until it's ticked)
+// to-dos that come back: how often (see the top)
+const TODO_EVERY = [['', 'Once, until it’s ticked'], ['week', 'On days of the week'], ['month', 'On a day of each month'], ['hmonth', 'On a day of each Hebrew month']];
+const todoEvery = e => e && e.todo && ['week', 'month', 'hmonth'].includes(e.every) ? e.every : '';
+// is rd one of the days a to-do comes back? (a day of the month past a short month's end: its last day)
+function todoHits(e, rd) {
+  switch (todoEvery(e)) {
+    case 'week': return (e.days || []).includes(dow(rd));
+    case 'month': { const d = gFromRd(rd).d, n = +e.mday || 1; return d === n || (d < n && gFromRd(rd + 1).d === 1); }
+    case 'hmonth': { const d = hebFromRd(rd).d, n = +e.hday || 1; return d === n || (d < n && hebFromRd(rd + 1).d === 1); }
+  }
+  return false;
+}
+// the day this turn of a to-do began, on or before rd (null before its first day)
+function todoOcc(e, rd) {
+  const r0 = rdOfIso(e.date); if (!(rd >= r0)) return null;
+  if (!todoEvery(e)) return r0;
+  for (let d = rd; d >= Math.max(r0, rd - 31); d--) if (todoHits(e, d)) return d;
+  return null;
+}
+// in a few words, for the list: 'every Tue and Thu', 'on the 15th of each month', 'on ט״ו of each Hebrew month'
+function todoShort(e) {
+  const l = [...new Set(e.days || [])].sort(), n = e.every === 'month' ? +e.mday || 1 : +e.hday || 1;
+  return e.every === 'week' ? (l.length === 7 ? 'every day' : 'every ' + l.map(d => WDAYS[d]).join(', ')) : e.every === 'month' ? 'on the ' + n + ordinal(n) + ' of each month' : e.every === 'hmonth' ? 'on ' + gematria(n) + ' of each Hebrew month' : '';
+}
+// (for the widgets: the first day of the turn shown on day rd)
+const todoFrom = (e, rd) => todoEvery(e) ? isoOf(todoOcc(e, rd)) : e.date;
 // the day an open to-do was ticked ('' if not yet): the first tick from its first day on; else the day kept on it,
 // unless that day's tick has since been taken off
 function openDoneIso(e) {
@@ -43,11 +72,17 @@ function openDoneIso(e) {
 // keep each open to-do's done day in step with the ticks (ticked here, on a widget, or on another device)
 function syncOpenDone() {
   let ch = false;
-  for (const e of liveEvents()) if (isOpen(e)) { const d = openDoneIso(e); if ((e.done || '') !== d) { if (d) e.done = d; else delete e.done; e.u = Date.now(); ch = true; } }
+  for (const e of liveEvents()) if (isOpen(e) && !todoEvery(e)) { const d = openDoneIso(e); if ((e.done || '') !== d) { if (d) e.done = d; else delete e.done; e.u = Date.now(); ch = true; } }
   if (ch) saveEvents();
 }
 // does the event happen on day rd?
 function occursOn(e, rd) {
+  if (isOpen(e) && todoEvery(e)) {
+    // from the day it came back until it's ticked (it shows ticked on that day), or until it comes back again
+    const occ = todoOcc(e, rd); if (occ == null) return false;
+    for (let d = occ; d < rd; d++) if (ticked(isoOf(d), 'todo-' + e.id)) return false;
+    return true;
+  }
   if (isOpen(e)) { if (rd < rdOfIso(e.date)) return false; const d = openDoneIso(e); return !d || rd <= rdOfIso(d); }
   const r0 = rdOfIso(e.date); if (rd < r0 || (e.until && rd > rdOfIso(e.until))) return false;
   if (e.repeat === 'days') return (e.days || []).includes(dow(rd));
@@ -75,6 +110,14 @@ const evTime = e => e.allDay ? 'All day' : e.start + (e.end ? '–' + e.end : ''
 const evRepeats = e => (e.repeat && e.repeat !== 'none') || !!e.until;
 // in words: when it happens
 function whenSummary(e) {
+  const names = l => l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+  if (isOpen(e) && todoEvery(e)) {
+    const r0 = /^\d{4}-\d\d-\d\d$/.test(e.date || '') ? rdOfIso(e.date) : todayRd(), from = r0 > todayRd() ? ', from ' + gDate(r0, { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+    const each = ' Each time, it stays on your list until you tick it or until it comes round again.';
+    if (e.every === 'week') { const l = [...new Set(e.days || [])].sort(); return l.length ? (l.length === 7 ? 'Every day' : 'Every ' + names(l.map(d => WDAYS[d]))) + from + '.' + each : 'Choose the days of the week.'; }
+    if (e.every === 'month') { const n = +e.mday || 1; return 'On the ' + n + ordinal(n) + ' of every month' + (n > 28 ? ' (on the last day, in a shorter month)' : '') + from + '.' + each; }
+    const n = +e.hday || 1; return 'On day ' + n + ' (' + gematria(n) + ') of every Hebrew month' + (n === 30 ? ' (on the 29th, in a month of 29 days)' : '') + from + '.' + each;
+  }
   if (isOpen(e)) {
     const d = openDoneIso(e), D = rd => gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' });
     if (d) return 'Done on ' + D(rdOfIso(d)) + '.';
@@ -84,7 +127,6 @@ function whenSummary(e) {
   if (!/^\d{4}-\d\d-\d\d$/.test(e.date || '')) return '';
   const r0 = rdOfIso(e.date), D = rd => gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }) + (gFromRd(rd).y !== gFromRd(todayRd()).y ? ' ' + gFromRd(rd).y : '');
   const u = e.until && e.until > e.date ? rdOfIso(e.until) : null, till = u ? ' until ' + D(u) : ', with no end';
-  const names = l => l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
   switch (e.repeat) {
     case 'daily': return 'Every day from ' + D(r0) + till + '.';
     case 'days': { const l = [...new Set(e.days || [])].sort(); return l.length ? (l.length === 7 ? 'Every day' : 'Every ' + names(l.map(d => WDAYS[d]))) + ' from ' + D(r0) + till + '.' : 'Choose the days of the week.'; }
@@ -130,6 +172,9 @@ function openEvent(id, rd, todo) {
   evDraft = e ? Object.assign({}, e) : { id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', date: isoOf(todo ? todayRd() : d0), open: !!todo, allDay: !!todo, start: '09:00', end: todo ? '' : '10:00', repeat: 'none', days: [dow(d0)], until: '', alert: todo ? -1 : 30, notes: '', todo: !!todo };
   if (evDraft.repeat === 'weekdays') Object.assign(evDraft, { repeat: 'days', days: [0, 1, 2, 3, 4, 5] });
   if (!Array.isArray(evDraft.days) || !evDraft.days.length) evDraft.days = [dow(rdOfIso(evDraft.date) || d0)];
+  if (!evDraft.mday) evDraft.mday = gFromRd(rdOfIso(evDraft.date) || d0).d;
+  if (!evDraft.hday) evDraft.hday = hebFromRd(rdOfIso(evDraft.date) || d0).d;
+  const ev = todoEvery(evDraft);
   const occ = rd != null ? rd : rdOfIso(evDraft.date), what = evDraft.todo ? 'to-do' : 'event', td = evDraft.todo;
   openSheet(`<div class="sh-h"><div><h2 id="sheetT">${e ? (evDraft.todo ? 'To-do' : 'Event') : 'New ' + what}</h2></div>${closeX}</div>
     <form id="evform" class="evform" novalidate>
@@ -137,11 +182,14 @@ function openEvent(id, rd, todo) {
       <label class="tg evtodo"><input type="checkbox" id="evTodo" ${td ? 'checked' : ''}><span>${txt('A to-do: put it on the לימוד יומי checklist of each day it’s on')}</span></label>
       <div class="evrow"><label><span><span class="evfrom">${td ? 'Starts' : 'From'}</span> <span class="mute evopt" ${td ? '' : 'hidden'}>(optional)</span></span><input type="date" id="evDate" value="${td ? (evDraft.date > isoOf(todayRd()) ? esc(evDraft.date) : '') : esc(evDraft.date)}"${td ? ` min="${isoOf(todayRd())}"` : ''}></label>
         <label class="evsched" ${td ? 'hidden' : ''}><span>Until <span class="mute">(optional)</span></span><input type="date" id="evUntil" value="${esc(evDraft.until || '')}"></label></div>
-      <p class="small mute evtodohint" ${td ? '' : 'hidden'}>A to-do stays on your list every day until you tick it. To have it start on a later day, choose the day.</p>
+      <p class="small mute evtodohint" ${td ? '' : 'hidden'}>A to-do stays on your list every day until you tick it. It can come back on days of the week or on a day of each month. To start it on a later day, choose the day.</p>
+      <label class="evtodoonly" ${td ? '' : 'hidden'}>Comes back<select id="evEvery">${TODO_EVERY.map(([k, n]) => `<option value="${k}" ${ev === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="evtodoonly evmday" ${td && ev === 'month' ? '' : 'hidden'}>Day of the month<select id="evMday">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${+evDraft.mday === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+      <label class="evtodoonly evhday" ${td && ev === 'hmonth' ? '' : 'hidden'}>Day of the Hebrew month<select id="evHday">${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${+evDraft.hday === i + 1 ? 'selected' : ''}>${gematria(i + 1)} · ${i + 1}</option>`).join('')}</select></label>
       <div class="evrow evtime" ${td ? 'hidden' : ''}><label class="tg"><input type="checkbox" id="evAll" ${evDraft.allDay ? 'checked' : ''}>All day</label></div>
       <div class="evrow evtime" id="evTimes" ${td || evDraft.allDay ? 'hidden' : ''}><label>Starts<input type="time" id="evStart" value="${esc(evDraft.start || '')}"></label><label>Ends<input type="time" id="evEnd" value="${esc(evDraft.end || '')}"></label></div>
       <label class="evsched" ${td ? 'hidden' : ''}>Repeats<select id="evRep">${REPEATS.map(([k, n]) => `<option value="${k}" ${evDraft.repeat === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <div class="evdays" id="evDays" role="group" aria-label="Days of the week" ${evDraft.repeat === 'days' && !td ? '' : 'hidden'}>${WDAYS.map((n, i) => `<label class="evday"><input type="checkbox" value="${i}" ${evDraft.days.includes(i) ? 'checked' : ''}>${n}</label>`).join('')}</div>
+      <div class="evdays" id="evDays" role="group" aria-label="Days of the week" ${td ? (ev === 'week' ? '' : 'hidden') : evDraft.repeat === 'days' ? '' : 'hidden'}>${WDAYS.map((n, i) => `<label class="evday"><input type="checkbox" value="${i}" ${evDraft.days.includes(i) ? 'checked' : ''}>${n}</label>`).join('')}</div>
       <p class="small evwhen" id="evWhen">${esc(whenSummary(evDraft))}</p>
       <label class="evtime" ${td ? 'hidden' : ''}>Alert<select id="evAlert">${ALERTS.map(([k, n]) => `<option value="${k}" ${+evDraft.alert === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label>Notes<textarea id="evNotes" rows="3" maxlength="1000">${esc(evDraft.notes || '')}</textarea></label>
@@ -164,23 +212,35 @@ function readDraft() {
   let date = v('evDate') || '';
   if (todo) date = date && date > today ? date : was && was <= today && !date ? was : today;
   Object.assign(evDraft, { title: (v('evTitle') || '').trim(), todo, date, allDay: todo || $('#evAll').checked, start: v('evStart') || '', end: v('evEnd') || '', repeat: todo ? 'none' : v('evRep'),
-    days: [...document.querySelectorAll('#evDays input:checked')].map(x => +x.value), until: todo ? '' : v('evUntil') || '', alert: todo ? -1 : +v('evAlert'), notes: (v('evNotes') || '').trim() });
+    days: [...document.querySelectorAll('#evDays input:checked')].map(x => +x.value), until: todo ? '' : v('evUntil') || '', alert: todo ? -1 : +v('evAlert'), notes: (v('evNotes') || '').trim(),
+    every: todo ? v('evEvery') || '' : '', mday: +v('evMday') || evDraft.mday, hday: +v('evHday') || evDraft.hday });
+  if (!evDraft.every) delete evDraft.every;
   if (evDraft.until && evDraft.until <= evDraft.date) evDraft.until = '';
   if (todo) evDraft.open = true; else { delete evDraft.open; delete evDraft.done; }
+  if (todoEvery(evDraft)) delete evDraft.done;   // (each time it comes back has its own tick)
   return evDraft;
 }
 function saveDraft() {
   const e = readDraft(), m = $('#evMsg');
   const bad = !e.title ? (e.todo ? 'Write what to do.' : 'Give the event a title.') : !/^\d{4}-\d\d-\d\d$/.test(e.date) ? 'Choose the date it starts.'
-    : !e.allDay && !/^\d\d:\d\d$/.test(e.start) ? 'Choose a start time, or tick All day.' : e.repeat === 'days' && !e.days.length ? 'Choose at least one day of the week.' : '';
+    : !e.allDay && !/^\d\d:\d\d$/.test(e.start) ? 'Choose a start time, or tick All day.' : (e.repeat === 'days' || todoEvery(e) === 'week') && !e.days.length ? 'Choose at least one day of the week.' : '';
   if (bad) { m.textContent = bad; m.hidden = false; return false; }
-  if (e.repeat !== 'days') delete e.days;
+  if (e.repeat !== 'days' && todoEvery(e) !== 'week') delete e.days;
+  if (todoEvery(e) !== 'month') delete e.mday;
+  if (todoEvery(e) !== 'hmonth') delete e.hday;
   if (!e.allDay && e.end && e.end <= e.start) e.end = '';
   e.u = Date.now(); delete e.del;
   const i = EVENTS.findIndex(x => x.id === e.id); if (i < 0) EVENTS.push(Object.assign({}, e)); else EVENTS[i] = Object.assign({}, e);
   EVENTS = mergeEvents(EVENTS, []); saveEvents(); return true;
 }
 const afterEventChange = () => { if (typeof current === 'function') current(); };
+// the parts of the form for how it repeats: an event's Repeats and days, or a to-do's Comes back and its day
+function evRepeatParts() {
+  const td = $('#evTodo').checked, every = td ? $('#evEvery').value : '';
+  document.querySelectorAll('#evform .evtodoonly').forEach(x => { x.hidden = !td; });
+  $('#evform .evmday').hidden = every !== 'month'; $('#evform .evhday').hidden = every !== 'hmonth';
+  $('#evDays').hidden = td ? every !== 'week' : $('#evRep').value !== 'days';
+}
 
 /* ----- to the phone's calendar ----- */
 const icsDate = (iso, hm) => iso.replace(/-/g, '') + (hm ? 'T' + hm.replace(':', '') + '00' : '');
@@ -254,10 +314,10 @@ document.addEventListener('change', e => {
     const f = $('#evform .evfrom'), o = $('#evform .evopt'), hint = $('#evform .evtodohint'), dt = $('#evDate');
     if (f) f.textContent = t.checked ? 'Starts' : 'From'; if (o) o.hidden = !t.checked; if (hint) hint.hidden = !t.checked;
     document.querySelectorAll('#evform .evsched').forEach(x => { x.hidden = t.checked; });
-    if (t.checked) { dt.min = isoOf(todayRd()); if (dt.value && dt.value <= dt.min) dt.value = ''; $('#evDays').hidden = true; }
-    else { dt.removeAttribute('min'); if (!dt.value) dt.value = isoOf(todayRd()); $('#evDays').hidden = $('#evRep').value !== 'days'; }
+    if (t.checked) { dt.min = isoOf(todayRd()); if (dt.value && dt.value <= dt.min) dt.value = ''; }
+    else { dt.removeAttribute('min'); if (!dt.value) dt.value = isoOf(todayRd()); }
     if (!t.checked) { const x = $('#evTimes'); if (x) x.hidden = $('#evAll').checked; }
   }
-  if (t.id === 'evRep') { const x = $('#evDays'); if (x) x.hidden = t.value !== 'days'; }
-  if (evDraft && t.closest && t.closest('#evform') && /^ev(Rep|Date|Until|Todo)$|^$/.test(t.id)) { readDraft(); const w = $('#evWhen'); if (w) w.textContent = whenSummary(evDraft); }
+  if (/^ev(Todo|Rep|Every)$/.test(t.id)) evRepeatParts();
+  if (evDraft && t.closest && t.closest('#evform') && /^ev(Rep|Date|Until|Todo|Every|Mday|Hday)$|^$/.test(t.id)) { readDraft(); const w = $('#evWhen'); if (w) w.textContent = whenSummary(evDraft); }
 });

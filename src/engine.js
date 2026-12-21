@@ -99,7 +99,6 @@ function holidays(hy, israel) {
   const map = {}, add = (rd, name, he, type, extra) => (map[rd] = map[rd] || []).push(Object.assign({ name, he, type }, extra || {}));
   const H = (m, d) => rdFromHeb(hy, m, d), adar = isLeap(hy) ? 13 : 12;
   // Tishrei (start of hy)
-  add(rdFromHeb(hy, 7, 1) - 1, 'Erev Rosh Hashanah', 'ערב ראש השנה', 'erev');
   add(rdFromHeb(hy, 7, 1), 'Rosh Hashanah I', 'ראש השנה א׳', 'yt');
   add(rdFromHeb(hy, 7, 2), 'Rosh Hashanah II', 'ראש השנה ב׳', 'yt');
   let g = rdFromHeb(hy, 7, 3); if (dow(g) === 6) g++;
@@ -123,7 +122,11 @@ function holidays(hy, israel) {
   let te = rdFromHeb(hy, adar, 13); if (dow(te) === 6) te -= 2;
   add(te, 'Ta’anit Esther', 'תענית אסתר', 'fast');
   add(rdFromHeb(hy, adar, 14), 'Purim', 'פורים', 'chag', { purim: 14 });
-  add(rdFromHeb(hy, adar, 15), 'Shushan Purim (Jerusalem)', 'שושן פורים (ירושלים)', 'chag', { purim: 15 });
+  // when the 15th is שבת (פורים המשולש), Jerusalem reads the מגילה on Friday the 14th with everyone, and has its
+  // סעודה and משלוח מנות on Sunday the 16th
+  const sp = rdFromHeb(hy, adar, 15), tri = dow(sp) === 6;
+  add(sp, 'Shushan Purim (Jerusalem)', 'שושן פורים (ירושלים)', 'chag', tri ? { purim: 15, meshulash: true } : { purim: 15 });
+  if (tri) add(sp + 1, 'Purim Meshulash (Jerusalem)', 'פורים משולש (ירושלים)', 'chag', { meshulash: true });
   // Nisan
   let tb = rdFromHeb(hy, 1, 14); if (dow(tb) === 6) tb -= 2;
   add(tb, 'Ta’anit Bechorot (firstborn)', 'תענית בכורות', 'fast', { firstborn: true });
@@ -149,6 +152,8 @@ function holidays(hy, israel) {
   add(av - 1, av - 1 === rdFromHeb(hy, 5, 9) ? 'Shabbat — Tisha B’Av postponed' : 'Erev Tisha B’Av', 'ערב תשעה באב', 'erev', { fastEve: true });
   add(av, 'Tisha B’Av' + (av !== rdFromHeb(hy, 5, 9) ? ' (observed)' : ''), 'תשעה באב' + (av !== rdFromHeb(hy, 5, 9) ? ' נדחה' : ''), 'major');
   add(rdFromHeb(hy, 5, 15), 'Tu B’Av', 'ט״ו באב', 'minor');
+  // ערב ראש השנה, the last day of this year (the eve of next year's ראש השנה)
+  add(rdFromHeb(hy + 1, 7, 1) - 1, 'Erev Rosh Hashanah', 'ערב ראש השנה', 'erev');
   // Rosh Chodesh
   for (let m = 1; m <= lastMonth(hy); m++) {
     if (m === 7) continue;

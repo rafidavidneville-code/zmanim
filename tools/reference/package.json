@@ -1,0 +1,6 @@
+{
+  "name": "zmanim-reference",
+  "private": true,
+  "description": "Reference times from KosherJava and Hebcal, to check the site's calculations (see tools/compare_reference.py)",
+  "dependencies": { "kosher-zmanim": "0.10.0", "@hebcal/core": "6.17.2" }
+}

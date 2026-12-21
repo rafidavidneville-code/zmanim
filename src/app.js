@@ -160,8 +160,12 @@ function dayCtx(rd) {
     get noon() { return m('noon', () => solarNoon(g.y, g.m, g.d, lng)); },
     get hGra() { return (c.ss - c.sr) / 12; },
     get srNext() { return m('srN', () => S(90.833, true, gFromRd(rd + 1))); },
+    get noonNext() { return m('noonN', () => { const n = gFromRd(rd + 1); return solarNoon(n.y, n.m, n.d, lng); }); },
     dawn: d => m('d' + d, () => S(90 + d, true)),
     dusk: d => m('k' + d, () => S(90 + d, false)),
+    // (the same, or if the sun doesn't get that low tonight, the darkest point of the night: before the day, or after it)
+    dawnL: d => { const t = c.dawn(d); return isFinite(t) || !isFinite(c.sr) ? t : c.noon - 12 * 60 * MIN; },
+    duskL: d => { const t = c.dusk(d); return isFinite(t) || !isFinite(c.ss) ? t : c.noon + 12 * 60 * MIN; },
     tzP: () => m('tzP', () => OP[P.sel.tzeis[0] || 't8_5'].fn(c)),
     cand: () => m('cand', () => OP[P.sel.candles[0] || 'c18'].fn(c)),
     plagP: () => m('plagP', () => OP[P.sel.plag[0] || 'p_gra'].fn(c)),
@@ -174,8 +178,10 @@ function dayCtx(rd) {
 }
 
 /* ---------- the day's special times ----------
-   Candle lighting, the end of שבת and יום טוב (מוצאי שבת), נר חנוכה and ביעור חמץ get rows of their own. Other special
-   times fall at a regular זמן, so they are shown as tags on that זמן's row (or on the מוצאי שבת row, after a holy day). */
+   Candle lighting, the end of שבת and יום טוב (מוצאי שבת), נר חנוכה and the hours of ערב פסח are rows of their own
+   (standalone). The others are the time of a purpose (סוף הצום, ספירת העומר …) at one of a זמן's opinions. On the home
+   page each is named in full: on the same line as a regular זמן at the same moment, otherwise on a line of its own
+   (rowsFor). */
 // Briefs for the tags; each links to its section on the צומות וחגים page
 const FAST_BRIEF = 'A minor [[taanit|תענית]] begins at [[alot-hashachar|עלות השחר]] and ends at [[tzeit|צאת הכוכבים]]. Eating before dawn is allowed only if you have not gone to sleep for the night, or stipulated before sleeping that you would.';
 const TB_BRIEF = 'תשעה באב begins at [[shkiah|שקיעה]] the evening before — the last meal must end before sunset, and [[bein-hashmashot|בין השמשות]] is already part of the fast — and lasts until [[tzeit|צאת הכוכבים]].';
@@ -220,7 +226,7 @@ function specialEvents(rd, c) {
   else if (fast) { tag(fastStartId(), 'תחילת הצום', 'fast', FAST_BRIEF, '#moed-taanit', 'fastStart'); tag(fastEndId(), 'סוף הצום', 'fast', FAST_BRIEF, '#moed-taanit', 'fastEnd'); }
   if (has(e => e.fastEve)) { const yk = hasN(e => e.majorFast); tag(useId('eveEnd'), 'תחילת הצום', 'fast', yk ? YK_BRIEF : TB_BRIEF, yk ? '#moed-yom-kippur' : '#moed-tisha-bav', 'eveEnd'); }
   if (has(e => e.type === 'major')) {
-    tag('ch', 'חצות בתשעה באב', 'moed', 'The קינות are said until shortly before [[chatzot|חצות]]; from חצות many sit on a normal seat. [[tallit|טלית]] and [[tefillin|תפילין]] are put on at [[mincha|מנחה]].', '#moed-tisha-bav');
+    tag(useId('tbChatzot'), 'חצות בתשעה באב', 'moed', 'The קינות are said until shortly before [[chatzot|חצות]]; from חצות many sit on a normal seat. [[tallit|טלית]] and [[tefillin|תפילין]] are put on at [[mincha|מנחה]].', '#moed-tisha-bav', 'tbChatzot');
     tag(useId('tbEnd'), 'סוף הצום', 'fast', TB_BRIEF, '#moed-tisha-bav', 'tbEnd');
   }
   // פסח
@@ -238,7 +244,7 @@ function specialEvents(rd, c) {
   }
   if (has(e => e.seder)) {
     tag(nightFor('seder'), 'קידוש וסדר', 'moed', 'The סדר may begin — and קידוש may be said — only after [[tzeit|צאת הכוכבים]].', '#moed-pesach', 'seder');
-    tag('cl', 'אפיקומן לפני חצות', 'moed', 'The [[afikoman|אפיקומן]] should be eaten before [[chatzot|חצות הלילה]].', '#moed-pesach');
+    tag(useId('afikoman'), 'אפיקומן לפני חצות', 'moed', 'The [[afikoman|אפיקומן]] should be eaten before [[chatzot|חצות הלילה]].', '#moed-pesach', 'afikoman');
   }
   // ספירת העומר
   if (ev.omer) tag(nightFor('omer'), 'ספירת העומר: ' + ev.omer, 'moed', 'Tonight’s count is ' + ev.omer + '. [[omer|ספירת העומר]] is counted after [[tzeit|צאת הכוכבים]]; if you forgot, you may still count with a ברכה all night.', '#moed-omer', 'omer');
@@ -247,16 +253,17 @@ function specialEvents(rd, c) {
   // סוכות and ראש השנה
   if (has(e => e.sukkahNight)) {
     tag(nightFor('sukkah'), 'סעודה בסוכה', 'moed', 'On the first night' + (has(e => e.sukkahNight === 2) ? 's' : '') + ' of סוכות, the [[sukkah|סוכה]] meal begins only after [[tzeit|צאת הכוכבים]].', '#moed-sukkot', 'sukkah');
-    tag('cl', 'אכילה בסוכה לפני חצות', 'moed', 'The first-night meal in the [[sukkah|סוכה]] should be eaten before [[chatzot|חצות הלילה]].', '#moed-sukkot');
+    tag(useId('sukkahChatzot'), 'אכילה בסוכה לפני חצות', 'moed', 'The first-night meal in the [[sukkah|סוכה]] should be eaten before [[chatzot|חצות הלילה]].', '#moed-sukkot', 'sukkahChatzot');
   }
-  if (h.m === 7 && h.d >= 15 && h.d <= 21 && d !== 6) tag('n_sea', 'נטילת לולב', 'moed', '[[lulav|לולב]] is taken by day, from [[netz|הנץ החמה]] (from [[alot-hashachar|עלות השחר]] if you must leave early), every day of סוכות except שבת.', '#moed-sukkot');
-  if (h.m === 7 && h.d <= 2 && d !== 6) tag('n_sea', 'תקיעת שופר', 'moed', '[[shofar|שופר]] is blown by day: ideally from [[netz|הנץ החמה]], [[bedieved|בדיעבד]] from [[alot-hashachar|עלות השחר]]. It is not blown on שבת.', '#moed-rosh-hashanah');
+  if (h.m === 7 && h.d >= 15 && h.d <= 21 && d !== 6) tag(useId('lulav'), 'נטילת לולב', 'moed', '[[lulav|לולב]] is taken by day, from [[netz|הנץ החמה]] (from [[alot-hashachar|עלות השחר]] if you must leave early), every day of סוכות except שבת.', '#moed-sukkot', 'lulav');
+  if (h.m === 7 && h.d <= 2 && d !== 6) tag(useId('shofar'), 'תקיעת שופר', 'moed', '[[shofar|שופר]] is blown by day: ideally from [[netz|הנץ החמה]], [[bedieved|בדיעבד]] from [[alot-hashachar|עלות השחר]]. It is not blown on שבת.', '#moed-rosh-hashanah', 'shofar');
   // פורים
-  const pn = evN.find(e => e.purim), pd = ev.find(e => e.purim);
+  // (on פורים המשולש Jerusalem reads with everyone on the 14th, so the 15th has no reading)
+  const pn = evN.find(e => e.purim && !e.meshulash), pd = ev.find(e => e.purim && !e.meshulash);
   if (pn) tag(nightFor('megillahNight'), 'מגילה בלילה' + (pn.purim === 15 ? ' (ירושלים)' : ''), 'moed', 'The [[megillah|מגילה]] is read at night, from [[tzeit|צאת הכוכבים]] and all night' + (pn.purim === 15 ? ' — in Jerusalem and other walled cities, on the night of the fifteenth.' : '.'), '#moed-purim', 'megillahNight');
   if (pd) {
-    tag('n_sea', 'מגילה ביום' + (pd.purim === 15 ? ' (ירושלים)' : ''), 'moed', 'The day reading of the [[megillah|מגילה]] is from [[netz|הנץ החמה]] (or [[bedieved|בדיעבד]] from עלות השחר) until sunset.', '#moed-purim');
-    tag('k_sea', 'סוף זמן קריאת המגילה' + (pd.purim === 15 ? ' (ירושלים)' : ''), 'moed', 'The day reading of the [[megillah|מגילה]] must be finished by sunset.', '#moed-purim');
+    tag(useId('megillahDay'), 'מגילה ביום' + (pd.purim === 15 ? ' (ירושלים)' : ''), 'moed', 'The day reading of the [[megillah|מגילה]] is from [[netz|הנץ החמה]] (or [[bedieved|בדיעבד]] from עלות השחר) until sunset.', '#moed-purim', 'megillahDay');
+    tag(useId('megillahEnd'), 'סוף זמן קריאת המגילה' + (pd.purim === 15 ? ' (ירושלים)' : ''), 'moed', 'The day reading of the [[megillah|מגילה]] must be finished by sunset.', '#moed-purim', 'megillahEnd');
   }
   // חנוכה
   const eve = ev.find(e => e.chanukahEve), day = ev.find(e => e.chanukahDay && e.chanukahDay < 8);
@@ -282,13 +289,20 @@ function specialEvents(rd, c) {
   return out;
 }
 function rowsFor(rd, all) {
-  const c = dayCtx(rd), rows = [], byOp = {}, own = {};
-  const mk = id => { const o = OP[id], r = { nm: o.cat.he, op: o.short, desc: o.desc, cat: o.cat.id, opId: id, t: o.fn(c), r: o.r, tags: [] }; rows.push(r); byOp[id] = r; return r; };
+  const c = dayCtx(rd), rows = [];
+  // (an angle the sun doesn't reach tonight: the darkest point of the night, said so)
+  const lowOp = (id, op, desc) => OP[id] && OP[id].low && OP[id].low(c) ? [op + ' · darkest point', LOW_NOTE] : [op, desc];
+  const mk = id => { const o = OP[id], [op, desc] = lowOp(id, o.short, o.desc); rows.push({ nm: o.cat.he, op, desc, cat: o.cat.id, opId: id, t: o.fn(c), r: o.r, tags: [] }); };
   for (const cat of CATS) { if (cat.special) continue; for (const id of all ? cat.ops.map(o => o[0]) : P.sel[cat.id]) mk(id); }
-  const sp = specialEvents(rd, c);
-  // rows of their own first, so that tags for the night after a holy day go on the מוצאי שבת row
-  for (const e of sp) if (e.standalone) { const r = Object.assign({ tags: [], spec: 1 }, e); rows.push(r); if (e.opId && !own[e.opId]) own[e.opId] = r; }
-  for (const e of sp) if (!e.standalone) (own[e.op] || byOp[e.op] || mk(e.op)).tags.push(e);
+  // the special times: named after what they are for
+  for (const e of specialEvents(rd, c)) {
+    if (e.standalone) { const r = Object.assign({ tags: [], spec: 1 }, e); if (e.opId) [r.op, r.desc] = lowOp(e.opId, r.op, r.desc); rows.push(r); continue; }
+    const o = OP[e.op], [op, desc] = lowOp(e.op, o.short, o.desc);
+    rows.push({ nm: e.label, op, desc, cat: o.cat.id, opId: e.op, t: e.t, r: e.r, spec: 1, kind: e.kind, brief: e.brief, href: e.href, use: e.use, tags: [] });
+  }
+  // one at the very moment of a regular זמן is rounded as that זמן is, so the two share a line
+  const reg = rows.filter(r => !r.spec && isFinite(r.t));
+  for (const r of rows) if (r.spec && isFinite(r.t)) { const m = reg.find(x => Math.abs(x.t - r.t) < 1000); if (m) r.r = m.r; }
   // what you can do from each זמן (cando.js); the line under the name goes on the earliest row of each זמן
   const D = cdDay(rd, c), first = {};
   for (const r of rows) if (CANDO[r.cat] && (!r.spec || r.kind === 'end')) {
@@ -305,7 +319,17 @@ function groupRows(rows) {
     const k = isFinite(r.t) ? rT(r.t, r.r) : 'x' + out.length;
     if (by.has(k)) by.get(k).items.push(r); else { const g = { t: r.t, r: r.r, k, items: [r] }; by.set(k, g); out.push(g); }
   }
-  for (const g of out) { g.items.sort((a, b) => a.t - b.t); g.t = g.items[0].t; g.r = g.items[0].r; }
+  for (const g of out) {
+    g.items.sort((a, b) => a.t - b.t); g.t = g.items[0].t; g.r = g.items[0].r;
+    // lines: each regular זמן, with any special time at that minute beside it (the same opinion's first);
+    // special times with no regular זמן at their minute share a line of their own
+    const lines = g.items.filter(r => !r.spec).map(r => [r]);
+    for (const r of g.items.filter(x => x.spec)) {
+      const l = lines.find(l => !l[0].spec && l[0].opId && l[0].opId === r.opId) || lines.find(l => !l[0].spec) || lines.find(l => l[0].spec);
+      if (l) l.push(r); else lines.push([r]);
+    }
+    g.lines = lines;
+  }
   const at = g => isFinite(g.t) ? g.k : 9e15;
   return out.sort((a, b) => at(a) - at(b) || a.t - b.t);
 }
@@ -313,17 +337,21 @@ const LISTS = {};
 function opHtml(r) {
   const h = txt(r.op) + r.tags.map(t => ` <span class="tag">${txt(t.label)}</span>`).join('');
   const d = firstStrong(r.op) || (r.tags.length ? 'rtl' : null);
-  return d === 'rtl' ? `<bdi dir="rtl" class="lab">${h}</bdi>` : h;
+  return d === 'rtl' ? `<bdi dir="rtl" class="lab">${ltrRuns(h)}</bdi>` : h;   // (“72 min” stays left to right)
 }
-// One box per time; a box holds every זמן that falls at that minute
-const zItemHtml = r => `<span class="it${r.spec || r.tags.length ? ' spec' : ''}"><span class="nm">${L(r.nm)}</span><span class="op">${opHtml(r)}</span>${cdLine(r)}</span>`;
+// One box per time; a box holds every זמן that falls at that minute, a line for each, and each special time on the
+// line of the זמן it falls at, its name the same size (in red)
+const lineOps = l => [...new Set(l.map(r => r.op))];
+// (each name kept whole where it fits; what you can do from then, for all of them)
+const lineCd = l => { const c = l.filter(r => r.cdShow); return c.length < 2 ? cdLine(c[0] || l[0]) : cdLine({ cdShow: 1, cd: c.flatMap(r => r.cd).filter((i, n, a) => a.findIndex(j => j.k === i.k && j.he === i.he) === n) }); };
+const zLineHtml = l => `<span class="it${l.some(r => r.spec) ? ' spec' : ''}"><span class="nm">${l.length > 1 ? `<bdi dir="rtl">${l.map(r => `<span class="lnm${r.spec ? ' snm' : ''}">${txt(r.nm)}</span>`).join(' · ')}</bdi>` : `<span${l[0].spec ? ' class="snm"' : ''}>${L(l[0].nm)}</span>`}</span><span class="op">${lineOps(l).map(op => opHtml({ op, tags: [] })).join(' · ')}</span>${lineCd(l)}</span>`;
 const gName = g => g.items.map(r => r.nm).join(' · ');
 const gLabel = g => g.items.length > 1 ? gName(g) : g.items[0].nm + ' · ' + g.items[0].op;
 function rowsHtml(groups, now, key) {
   LISTS[key] = groups;
   const ni = now ? groups.findIndex(g => g.t > now) : -1;
-  return '<ul class="list">' + groups.map((g, i) => `<li><button class="row${g.items.length > 1 ? ' multi' : ''}${now && g.t <= now ? ' past' : ''}${i === ni ? ' next' : ''}" data-list="${key}" data-i="${i}">
-    <span class="its">${g.items.map(zItemHtml).join('')}</span>
+  return '<ul class="list">' + groups.map((g, i) => `<li><button class="row${(g.lines || g.items).length > 1 ? ' multi' : ''}${now && g.t <= now ? ' past' : ''}${i === ni ? ' next' : ''}" data-list="${key}" data-i="${i}">
+    <span class="its">${(g.lines || g.items.map(r => [r])).map(zLineHtml).join('')}</span>
     <span class="tm">${fmtT(g.t, g.r)}</span></button></li>`).join('') + '</ul>';
 }
 function evChips(rd) {
@@ -347,25 +375,25 @@ function closeSheet() {
   if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus();
 }
 const closeX = '<button class="x" data-close aria-label="Close">×</button>';
-const useLink = u => u ? ` <a class="small" href="#times-for-${u}">Change the time used →</a>` : '';
+const useLink = u => u ? ` <a class="small" href="#${useHref(u)}">About this time, and choosing it →</a>` : '';
 const tagsHtml = r => r.tags.map(t => `<div class="sh-tag"><span class="tag">${L(t.label)}</span><p>${rich(t.brief)}</p>${t.href ? `<a class="small" href="${t.href}">More about this →</a>` : ''}${useLink(t.use)}</div>`).join('');
 function openZmanSheet(g) {
   if (g.items.length > 1) return openGroupSheet(g);
-  const r = g.items[0], k = CAT[r.cat], href = r.href || '#learn-' + k.slug;
+  const r = g.items[0], k = CAT[r.cat], href = r.use ? '#' + useHref(r.use) : r.href || '#learn-' + k.slug;
   openSheet(`<div class="sh-h"><div><h2 id="sheetT">${txt(r.nm)}</h2></div>${closeX}</div>
     <div class="sh-time"><span class="big">${fmtT(r.t, r.r)}</span><span><b>${L(r.op)}</b><br><span class="small mute">${rich(r.desc)}</span></span></div>
     ${tagsHtml(r)}
-    <p>${rich(r.brief || k.brief)}</p>${r.use ? `<p>${useLink(r.use)}</p>` : ''}${cdSheetHtml(r)}
-    <div class="sh-act"><a class="btn pri" href="${href}">${r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a>${/^chanukah/.test(r.cat || '') ? `<a class="btn" href="#moed-chanukah">${txt('חנוכה')} times →</a>` : ''}<button class="btn" data-close>Close</button></div>`);
+    <p>${rich(r.brief || k.brief)}</p>${cdSheetHtml(r)}
+    <div class="sh-act"><a class="btn pri" href="${href}">${r.use ? 'About this time, and choosing it' : r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a>${r.use && r.href ? `<a class="btn" href="${r.href}">${txt('צומות וחגים')} →</a>` : ''}${/^chanukah/.test(r.cat || '') ? `<a class="btn" href="#moed-chanukah">${txt('חנוכה')} times →</a>` : ''}<button class="btn" data-close>Close</button></div>`);
 }
 // Several זמנים at the same minute: one section each
 function openGroupSheet(g) {
   const n = g.items.length, word = ['', 'One', 'Two', 'Three', 'Four', 'Five'][n] || n;
   openSheet(`<div class="sh-h"><div><h2 id="sheetT">${word} ${txt('זמנים')} at ${fmtT(g.t, g.r)}</h2></div>${closeX}</div>
     <div class="sh-time"><span class="big">${fmtT(g.t, g.r)}</span><span class="sh-names">${g.items.map(r => `<b>${L(r.nm)}</b>`).join('')}</span></div>
-    ${g.items.map(r => { const k = CAT[r.cat], href = r.href || '#learn-' + k.slug;
-      return `<section class="sh-sec"><h3>${L(r.nm)}</h3><p class="small"><b>${L(r.op)}</b><br><span class="mute">${rich(r.desc)}</span></p>
-        ${tagsHtml(r)}<p>${rich(r.brief || k.brief)}</p>${cdSheetHtml(r)}<a class="small" href="${href}">${r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a></section>`; }).join('')}
+    ${g.items.map(r => { const k = CAT[r.cat], href = r.use ? '#' + useHref(r.use) : r.href || '#learn-' + k.slug;
+      return `<section class="sh-sec"><h3${r.spec ? ' class="snm"' : ''}>${L(r.nm)}</h3><p class="small"><b>${L(r.op)}</b><br><span class="mute">${rich(r.desc)}</span></p>
+        ${tagsHtml(r)}<p>${rich(r.brief || k.brief)}</p>${cdSheetHtml(r)}<a class="small" href="${href}">${r.use ? 'About this time, and choosing it' : r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a></section>`; }).join('')}
     <div class="sh-act"><button class="btn" data-close>Close</button></div>`);
 }
 // The setting of a passage, and who's who in it (tools/people.py). met: the people already introduced on this sheet —
@@ -658,10 +686,12 @@ function locPanel() {
 }
 // The Learn tab, in three parts (one at a time, chosen by the tabs at its top):
 // the זמנים (#learn), location and settings (#settings), and background (#background)
-const LEARN_PARTS = [['learn', 'זמנים'], ['settings', 'Location & settings'], ['background', 'Background']];
-// the זמנים in groups, by the time of day (each id in CATS once)
+const LEARN_PARTS = [['learn', 'זמנים'], ['special', 'Special times'], ['settings', 'Location & settings'], ['background', 'Background']];
+// the זמנים of every day in groups, by the time of day (each id in CATS once; the special ones — candles, מוצאי שבת,
+// נר חנוכה — are in Special times, with the times that rely on a זמן: SPECIAL_GROUPS in uses.js)
 const LEARN_GROUPS = [['Morning', ['alos', 'misheyakir', 'netz', 'shema', 'tefillah']], ['Afternoon', ['chatzos', 'minchaG', 'minchaK', 'plag']],
-  ['Evening and night', ['shkiah', 'candles', 'tzeis', 'motzash', 'chatzosL']], ['נר חנוכה', ['chanukah', 'chanukahFri', 'chanukahSat']]];
+  ['Evening and night', ['shkiah', 'tzeis', 'chatzosL']]];
+const LEARN_ORDER = LEARN_GROUPS.flatMap(([, ids]) => ids);
 function renderLearnHome(part = 'learn') {
   const c = dayCtx(todayRd());
   const tabs = `<nav class="ltabs" aria-label="Parts of Learn">${LEARN_PARTS.map(([h, l]) => `<a href="#${h}"${h === part ? ' aria-current="page"' : ''}>${L(l)}</a>`).join('')}</nav>`;
@@ -682,10 +712,9 @@ function renderLearnHome(part = 'learn') {
       <div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="btn" data-preset="${k}">${L(p.name)}</button>`).join('')}<button class="linkbtn" id="reset">Restore defaults</button></div>
       <div class="msg" id="presetMsg"></div>
       ${LEARN_GROUPS.map(([h, ids]) => `<h2 class="lg">${txt(h)}</h2><div class="zgrid">${ids.filter(id => CAT[id]).map(id => card(CAT[id])).join('')}</div>`).join('')}
-      ${CATS.some(k => !LEARN_GROUPS.some(([, ids]) => ids.includes(k.id))) ? `<div class="zgrid">${CATS.filter(k => !LEARN_GROUPS.some(([, ids]) => ids.includes(k.id))).map(card).join('')}</div>` : ''}
-      <h2 class="lg">Through the year</h2>
-      <a class="zc moedcard" href="#moadim"><span class="zn">${txt('צומות וחגים')}</span><span class="zs">The times that matter on each fast and festival, and why →</span></a>
-      <a class="zc moedcard" href="#times-for"><span class="zn">Which time for what</span><span class="zs">${txt('A time of its own for the end of fasts, ספירת העומר, the hours of ערב פסח and more, with the reasons →')}</span></a></section>`,
+      ${CATS.some(k => !k.special && !LEARN_ORDER.includes(k.id)) ? `<div class="zgrid">${CATS.filter(k => !k.special && !LEARN_ORDER.includes(k.id)).map(card).join('')}</div>` : ''}
+      <a class="zc moedcard" href="#special"><span class="zn">Special times</span><span class="zs">${txt('Candles, the end of שבת and of fasts, נר חנוכה, ספירת העומר, the hours of ערב פסח and more: each with its own page →')}</span></a></section>`,
+    special: specialHomeHtml(),
     settings: `<p class="lead">${txt('Where you are, and how times and dates are shown. Times on every page are for this place.')}</p>
       ${locPanel()}
       <section class="panel"><h2>Calendar & display</h2><p class="small mute">${rich('Israel keeps one day of [[yom-tov|יום טוב]]; outside Israel two are kept ([[yom-tov-sheni|יום טוב שני של גלויות]]).')}</p>
@@ -700,7 +729,7 @@ function renderLearnHome(part = 'learn') {
       <section class="block"><h2>Key ideas</h2><div class="intro">${ideas.map(([h, p]) => `<div><h3>${txt(h)}</h3><p>${rich(p)}</p></div>`).join('')}</div></section>
       <section class="block"><h2>The calendar</h2><p style="max-width:70ch">${rich('The fixed Hebrew calendar follows the rules set out by the [[rambam|רמב״ם]]: the [[molad|מולד]], the postponements of ראש השנה, and the 19-year leap cycle. Outside Israel a second day of [[yom-tov|יום טוב]] is kept. Minor fasts that fall on שבת move to Sunday, except תענית אסתר, which moves back to Thursday. Modern Israeli days follow the Chief Rabbinate’s adjustments.')}</p>
       ${srcChips(CAL_SOURCES)}</section>
-      <section class="block"><h2>How the times are worked out</h2><p style="max-width:70ch">${txt('Times are calculated astronomically (NOAA solar algorithm). Checked against Hebcal’s calculations for Jerusalem, London, New York, Los Angeles and Melbourne, they agree to within a few seconds. Real conditions, such as hills and the air, can shift what you see by a minute or two. Deadlines are rounded earlier and start times later; עלות השחר is rounded earlier because a fast begins then.')}</p></section>`
+      <section class="block"><h2>How the times are worked out</h2><p style="max-width:70ch">${txt('Times are calculated astronomically (NOAA solar algorithm). Every opinion was checked against KosherJava, the calculation library behind most זמנים apps, and Hebcal, in 15 cities on 14 days through the year: they agree to within 3 seconds. chabad.org’s published times for Jerusalem, London, New York and Los Angeles agree to within a minute, with the חב״ד choices, and the dates of the חגים, fasts and ראש חודש match Hebcal’s for 40 years, in Israel and outside it. Where the sun does not get as far below the horizon as an opinion needs, as in London in June, the darkest point of the night is shown, as chabad.org does. Real conditions, such as hills and the air, can shift what you see by a minute or two. Deadlines are rounded earlier and start times later; עלות השחר is rounded earlier because a fast begins then.')}</p></section>`
   };
   $('#v-learn').innerHTML = `<h1>Learn & set your ${txt('זמנים')}</h1>${tabs}${parts[part]}
     <p class="foot">${txt('This is a learning and planning tool: for practical הלכה, follow your community’s לוח and your רב.')}</p>`;
@@ -711,8 +740,10 @@ const CHAN_PAGES = [['chanukah', 'Weekday nights'], ['chanukahFri', 'Friday'], [
 const chanLinks = skip => CHAN_PAGES.filter(([id]) => id !== skip).map(([id, l]) => `<a class="zc" href="#learn-${CAT[id].slug}"><span class="zn">${txt(CAT[id].he)}</span><span class="zs">${l} →</span></a>`).join('');
 const chanRel = k => /^chanukah/.test(k.id) ? `<h2 style="margin-top:30px">${txt('נר חנוכה')} on other nights</h2><div class="zgrid">${chanLinks(k.id)}</div>` : '';
 function renderZman(k) {
-  const c = dayCtx(todayRd()), i = CATS.indexOf(k), prev = CATS[i - 1], next = CATS[i + 1];
-  $('#v-learn').innerHTML = `<div class="zpage"><a class="back" href="#learn">← All ${txt('זמנים')}</a>
+  const c = dayCtx(todayRd()), sp = k.special, ord = sp ? SPECIAL_ORDER : LEARN_ORDER, i = ord.indexOf(sp ? '@' + k.id : k.id);
+  // (the previous and next pages in this זמן's part of Learn)
+  const link = (it, cls, small) => it ? `<a${cls ? ` class="${cls}"` : ''} href="#${sp ? itemHref(it) : 'learn-' + CAT[it].slug}"><small>${small}</small>${txt(sp ? itemName(it) : CAT[it].he)}</a>` : '';
+  $('#v-learn').innerHTML = `<div class="zpage"><a class="back" href="#${sp ? 'special' : 'learn'}">← All ${sp ? 'special times' : txt('זמנים')}</a>
     <div class="zh"><h1>${txt(k.he)}</h1></div>
     <div class="about">${paras(k.about, 'lead')}</div>
     <div class="common"><b>What is commonly used, and why</b>${rich(k.common)}</div>
@@ -720,12 +751,12 @@ function renderZman(k) {
     <h2 style="margin-top:30px">${k.single ? 'Choose your custom' : 'The opinions: who holds them and why'}</h2>
     <p class="small mute">${k.single ? 'Choose one. It appears on your home page on the days it applies.' : k.id === 'motzash' ? txt('Tick one or more. Each appears on your home page on Saturday night and when יום טוב ends.') : txt('Tick any number to show them on your home page, or none to hide this זמן.')} Times are for ${esc(P.loc.name)} today.</p>
     <div class="opts">${k.ops.map(o => `<label class="opt"><input type="${k.single ? 'radio' : 'checkbox'}" name="o-${k.id}" data-cat="${k.id}" value="${o[0]}" ${P.sel[k.id].includes(o[0]) ? 'checked' : ''}>
-      <span class="ob"><b>${L(o[1])}</b><span class="small mute">${rich(o[2])}</span><span class="who">${rich(o[5])}</span></span><span class="t">${fmtT(o[3](c), o[4])}</span></label>`).join('')}</div>
+      <span class="ob"><b>${L(o[1])}</b><span class="small mute">${rich(o[2])}</span><span class="who">${rich(o[5])}</span>${OP[o[0]].low && OP[o[0]].low(c) ? `<span class="who unote"><b>Today:</b> ${LOW_NOTE}</span>` : ''}</span><span class="t">${fmtT(o[3](c), o[4])}</span></label>`).join('')}</div>
     ${usesPanel(k.id, c)}${chanRel(k)}
     <h2 style="margin-top:34px">Source sheet</h2>
     <p class="small mute">${rich('The sources in order, from the משנה and גמרא through the ראשונים to the שולחן ערוך and later authorities.')}</p>
     ${sheetHtml(k.sheet)}
-    <nav class="pn" aria-label="Other zmanim">${prev ? `<a href="#learn-${prev.slug}"><small>← Previous</small>${txt(prev.he)}</a>` : ''}${next ? `<a class="nx" href="#learn-${next.slug}"><small>Next →</small>${txt(next.he)}</a>` : ''}</nav></div>`;
+    <nav class="pn" aria-label="Other zmanim">${link(ord[i - 1], '', '← Previous')}${link(ord[i + 1], 'nx', 'Next →')}</nav></div>`;
 }
 
 /* ---------- Fasts and festivals ---------- */
@@ -1008,12 +1039,13 @@ function route() {
   else if (h === 'daily') { v = 'daily'; fn = renderDaily; }
   else if (h === 'shabbat') { v = 'shabbat'; fn = renderShabbat; }
   else if (h === 'widgets') { v = 'widgets'; fn = renderWidgets; }
-  else if (h === 'learn' || h === 'settings' || h === 'background') { v = 'learn'; fn = () => renderLearnHome(h); }
+  else if (h === 'learn' || h === 'special' || h === 'settings' || h === 'background') { v = 'learn'; fn = () => renderLearnHome(h); }
   else if (h.startsWith('learn-') && BYSLUG[h.slice(6)]) { v = 'learn'; const k = BYSLUG[h.slice(6)]; fn = () => renderZman(k); }
   else if (h === 'moadim') { v = 'learn'; fn = () => renderMoadim(null); }
-  else if (h === 'times-for' || /^times-for-(g\d)$/.test(h) || (h.startsWith('times-for-') && USES[h.slice(10)])) {
-    v = 'learn'; const k = h.slice(10); fn = () => renderUses(USES[k] ? k : null); scrollTo = k ? 'use-' + k : null;
-  }
+  // (the old one-page list of purposes, and its groups: the special times; the time used for the end of שבת: its page)
+  else if (h === 'times-for' || /^times-for-(g\d)$/.test(h)) { v = 'learn'; fn = () => renderLearnHome('special'); }
+  else if (h === 'times-for-motz') { v = 'learn'; fn = () => renderZman(CAT.motzash); }
+  else if (h.startsWith('times-for-') && USES[h.slice(10)]) { v = 'learn'; const k = h.slice(10); fn = () => renderUse(k); }
   else if (h.startsWith('moed-') && MOEDMAP[h.slice(5)]) { v = 'learn'; const s = h.slice(5); fn = () => renderMoadim(s); scrollTo = 'moed-' + s; }
   else if (h === 'dictionary') { v = 'dict'; fn = () => renderDict(null); }
   else if (h.startsWith('dict-') && DICTMAP[h.slice(5)]) { v = 'dict'; const s = h.slice(5); fn = () => renderDict(s); scrollTo = 'd-' + s; }

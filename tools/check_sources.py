@@ -1,7 +1,7 @@
 # Checks every source sheet: each source shows its highlights (Hebrew and English) and its "what we learn"
 # note, every source is used somewhere, and the Hebrew reads in the right order. Also opens the calendar
-# source pop-ups on the Learn page, those under "What you can do at this time" on each זמן page, and those on
-# "Which time for what".
+# source pop-ups on the Learn page and those under "What you can do at this time" on each זמן page. Visits every
+# זמן page and every page in Learn → Special times.
 # Needs Playwright and Chrome: python3 tools/check_sources.py
 import asyncio, json, sys, pathlib
 HERE = pathlib.Path(__file__).resolve().parent
@@ -28,6 +28,9 @@ async def main():
             pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.goto(U + '#learn'); await pg.wait_for_timeout(400)
             pages = ['#moadim'] + await pg.evaluate("[...document.querySelectorAll('a.zc')].map(a=>a.getAttribute('href'))")
+            # and Special times: each time's own page
+            await pg.goto(U + '#special'); await pg.wait_for_timeout(400)
+            pages += await pg.evaluate("[...document.querySelectorAll('.spg a.zc')].map(a=>a.getAttribute('href'))")
             seen, problems, wrong, cards = set(), [], 0, 0
             for h in dict.fromkeys(pages):
                 await pg.goto(U + h); await pg.wait_for_timeout(200)

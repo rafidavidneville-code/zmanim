@@ -65,9 +65,12 @@ async def main():
             await pg.goto(U+'#daily'); await pg.wait_for_timeout(500); await check(pg,'daily checklist')
             await pg.goto(U+'#widgets'); await pg.wait_for_timeout(400); await check(pg,'widgets page')
             await pg.goto(U+'#learn'); await pg.wait_for_timeout(400); await check(pg,'learn hub')
-            for part in ['settings', 'background']:
+            for part in ['special', 'settings', 'background']:
                 await pg.goto(U+'#'+part); await pg.wait_for_timeout(400); await check(pg,'learn '+part)
+            await pg.goto(U+'#learn'); await pg.wait_for_timeout(300)
             slugs = await pg.evaluate("CATS_SLUGS = [...document.querySelectorAll('a.zc')].map(a=>a.getAttribute('href'))")
+            await pg.goto(U+'#special'); await pg.wait_for_timeout(300)
+            slugs += await pg.evaluate("[...document.querySelectorAll('.spg a.zc')].map(a=>a.getAttribute('href'))")
             for s in slugs:
                 await pg.goto(U+s); await pg.wait_for_timeout(250); await check(pg, s)
             await pg.goto(U+'#learn-ner-chanukah'); await pg.wait_for_timeout(300)
