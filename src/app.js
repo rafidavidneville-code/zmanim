@@ -363,9 +363,23 @@ function openGroupSheet(g) {
         ${tagsHtml(r)}<p>${rich(r.brief || k.brief)}</p>${cdSheetHtml(r)}<a class="small" href="${href}">${r.href ? 'Learn more' : 'More about ' + txt(k.he)} →</a></section>`; }).join('')}
     <div class="sh-act"><button class="btn" data-close>Close</button></div>`);
 }
+// The setting of a passage, and who's who in it (tools/people.py). met: the people already introduced on this sheet —
+// someone met before gets only what they hold here; someone new, who they are too.
+function srcWhoHtml(s, met) {
+  const ctx = s.ctx ? `<p class="ss-ctx"><b>The setting:</b> ${rich(s.ctx)}</p>` : '';
+  const rows = (s.who || []).map(([id, here]) => {
+    const p = PEOPLE[id]; if (!p) return '';
+    const first = !met || !met.has(id); if (met) met.add(id);
+    if (!first && !here) return '';
+    // (the name on a line of its own, so it never sits beside the Hebrew that may begin the description)
+    return `<li><b>${txt(p[0])}</b>${first ? `<span class="whod">${rich(p[1])}</span>` : ' <span class="mute">(above)</span>'}${here ? `<span class="whoh"><span class="here">Here:</span> ${rich(here)}</span>` : ''}</li>`;
+  }).filter(Boolean);
+  return ctx + (rows.length ? `<div class="ss-who"><b>Who’s who</b><ul>${rows.join('')}</ul></div>` : '');
+}
 function openSourceSheet(key) {
   const s = SOURCES[key]; if (!s) return;
   openSheet(`<div class="sh-h"><div><h2 id="sheetT"><bdi>${esc(s.n)}</bdi></h2></div>${closeX}</div>
+    ${srcWhoHtml(s, null)}
     <blockquote class="src-he" dir="rtl" lang="he">${esc(s.he).replace(//g, '<mark>').replace(//g, '</mark>')}</blockquote>
     <h3 class="sub">Translation</h3><p class="src-en">${txt(s.en)}</p>
     ${s.learn ? `<div class="learn"><b>What we learn from this</b><p>${rich(s.learn)}</p></div>` : ''}
@@ -377,12 +391,13 @@ function openSourceSheet(key) {
 const marks = h => h.replace(/\uE000/g, '<mark>').replace(/\uE001/g, '</mark>');
 const SHEET_LANGS = [['both', 'Both'], ['he', 'עברית'], ['en', 'English']];
 function sheetHtml(steps) {
-  let n = 0;
+  let n = 0; const met = new Set();   // (who's who: introduced once per sheet)
   const cards = steps.map(([k, lead]) => {
     if (k === '#') return `<h3 class="ss-h">${txt(lead)}</h3>`;
     const s = SOURCES[k]; if (!s) return '';
     return `<article class="ss" data-src="${k}"><p class="ss-lead"><span class="num" aria-hidden="true">${++n}</span><span>${rich(lead)}</span></p>
       <div class="ss-card"><div class="ss-top"><bdi class="ss-title" dir="rtl">${esc(s.n)}</bdi><a class="small" href="${s.u}" target="_blank" rel="noopener">Sefaria ↗</a></div>
+        ${srcWhoHtml(s, met)}
         <div class="ss-texts"><blockquote class="src-he" dir="rtl" lang="he">${marks(esc(s.he))}</blockquote><p class="src-en">${marks(txt(s.en))}</p></div>
         ${s.learn ? `<div class="learn"><b>What we learn</b><p>${rich(s.learn)}</p></div>` : ''}</div></article>`;
   }).join('');
@@ -718,7 +733,9 @@ function renderDict(hl) {
     <div class="letters" dir="rtl">${letters.map(l => `<a href="#dict-${list.find(d => d.he[0] === l).slug}">${l}</a>`).join('')}</div>
     <div id="dlist">${list.map(d => `<div class="de${d.slug === hl ? ' hit' : ''}" id="d-${d.slug}" data-s="${esc((d.he + ' ' + plain(d.def)).toLowerCase())}">
       <h3><bdi class="he">${esc(d.he)}</bdi></h3><p>${rich(d.def)}</p>
-      ${d.see ? `<a class="go" href="#learn-${CAT[d.see].slug}">${txt(CAT[d.see].he)}: times and opinions →</a>` : ''}</div>`).join('')}</div>
+      ${d.see ? `<a class="go" href="#learn-${CAT[d.see].slug}">${txt(CAT[d.see].he)}: times and opinions →</a>` : ''}</div>`).join('')}
+    <h2 class="dwho" id="d-whos-who">Who’s who</h2><p class="small mute">${txt('The Sages, authorities and works quoted on the source sheets, in א–ב order.')}</p>
+    ${Object.entries(PEOPLE).sort((a, b) => a[1][0].localeCompare(b[1][0], 'he')).map(([id, [he, who]]) => `<div class="de" id="d-who-${id}" data-s="${esc((he + ' ' + plain(who)).toLowerCase())}"><h3><bdi class="he">${esc(he)}</bdi></h3><p>${rich(who)}</p></div>`).join('')}</div>
     <p class="mute" id="dnone" hidden>No terms match.</p>`;
 }
 

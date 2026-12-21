@@ -11,7 +11,7 @@ from playwright.async_api import async_playwright
 CHECK = open(HERE / 'check_hebrew_order.py').read().split('CHECK = r"""')[1].split('"""')[0]
 U = (HERE.parent / 'index.html').as_uri()
 _js = (HERE.parent / 'src' / 'sources.js').read_text(encoding='utf8')
-SOURCES = json.loads(_js[_js.index('{'):_js.rindex('}') + 1])
+SOURCES = json.loads(_js[_js.index('{'):_js.index('};\n') + 1])   # (PEOPLE follows it)
 
 CARDS = """()=>[...document.querySelectorAll('.ss')].map(s=>({
   key: s.dataset.src,
