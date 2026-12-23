@@ -4,7 +4,7 @@
    1. שביעי of the week's parsha (as in the checklist: to the end of the parsha; both parshiot in a double week): each
       pasuk in English (left) and Hebrew (right), and under it each of רש״י's comments, English beside Hebrew.
    2. The week's parsha sheet from the Tanach Reader: your divrei Torah on the parsha, then on its haftarah (as the
-      Tanach Reader's automatic sheet for the parsha has them), in two columns.
+      Tanach Reader's automatic sheet for the parsha has them), in one column.
    3. Every flashcard seen in the Verb Atlas this week (Sunday to Shabbat), the hardest first: English left, Hebrew
       right, in two or three columns that run down each page.
    4. At the foot, Shabbat's times — candle lighting, sunset (Shabbat begins) and מוצאי שבת — for the place named
@@ -140,7 +140,7 @@ function sheetRows(S, fr) {
       if (on.rashi) x.rhe.forEach((h, j) => rows.push({ sec: 'r', h: two('pr' + (j ? '' : ' pr1'), fr.r, x.ren[j] || '', (j ? '' : badge('רש״י')) + h) }));
     });
   }
-  // the parsha sheet: two columns of divrei Torah; a title and its byline stay with what follows them
+  // the parsha sheet: divrei Torah in one column; a title and its byline stay with what follows them
   if (on.divrei && S.divrei.length) {
     const items = [], keeps = [];
     const put = (h, keep) => { items.push(h); keeps.push(keep ? 1 : 0); };
@@ -155,7 +155,7 @@ function sheetRows(S, fr) {
       }
     }
     const n = S.divrei.reduce((k, g) => k + g.list.length, 0);
-    rows.push({ flow: 1, ks: [2], items, keeps, h: head(`Divrei Torah · ${S.al.parts.map(p => esc(p.en)).join('–')} · ${n}`, `דברי תורה · פרשת ${S.al.parts.map(p => esc(p.he)).join('־')}`) });
+    rows.push({ flow: 1, ks: [1], items, keeps, h: head(`Divrei Torah · ${S.al.parts.map(p => esc(p.en)).join('–')} · ${n}`, `דברי תורה · פרשת ${S.al.parts.map(p => esc(p.he)).join('־')}`) });
   }
   if (on.cards && S.cards.length) rows.push({ flow: 1, ks: [2, 3], items: S.cards.map(cardHtml), keeps: [], h: head(`This week’s flashcards · ${S.cards.length}, hardest first`, 'חזרה על הכרטיסיות') });
 
