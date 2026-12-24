@@ -155,7 +155,7 @@ const SOURCES = {
 ],
 [
 "r-yehuda",
-"שחרית until four hours, מנחה until פלג המנחה, מוסף until seven hours"
+"שחרית until four hours; מנחה until פלג המנחה; מוסף until seven hours"
 ]
 ],
 "ctx": "The times of the daily prayers. The גמרא goes on to tie them to the daily offerings in the Temple."
@@ -173,7 +173,7 @@ const SOURCES = {
 ],
 [
 "ryb-chanina",
-"the prayers were begun by the אבות — שחרית by אברהם, מנחה by יצחק, ערבית by יעקב"
+"the prayers were begun by the אבות — שחרית by אברהם; מנחה by יצחק; ערבית by יעקב"
 ],
 [
 "rybl",
@@ -1945,7 +1945,7 @@ const SOURCES = {
 "n": "שולחן ערוך, אורח חיים רל״ג:א׳, סופו",
 "u": "https://www.sefaria.org/Shulchan_Arukh,_Orach_Chayim.233.1",
 "he": "ואסיקנא, דעבד כמר, עבד; ודעבד כמר, עבד; והוא שיעשה לעולם כחד מינייהו, שאם עושה כרבנן ומתפלל מנחה עד הלילה, שוב אינו יכול להתפלל ערבית מפלג המנחה ולמעלה; ואם עושה כר' יהודה ומתפלל ערבית מפלג המנחה ולמעלה, צריך לזהר שלא יתפלל מנחה באותה שעה; ועכשו שנהגו להתפלל תפלת מנחה עד הלילה, אין להתפלל תפלת ערבית קדם שקיעת החמה; ואם בדיעבד התפלל תפלת ערבית מפלג המנחה ולמעלה, יצא. ובשעת הדחק, יכול להתפלל תפלת ערבית מפלג המנחה ולמעלה",
-"en": "The conclusion is that one who acts like either opinion has acted rightly — provided he always acts like one of them: if he follows the Sages and prays מנחה until night, he cannot then pray ערבית from פלג המנחה; if he follows ר׳ יהודה and prays ערבית from פלג המנחה, he must take care not to pray מנחה at that time. Now that the custom is to pray מנחה until night, ערבית should not be prayed before sunset; but if one prayed ערבית from פלג המנחה, בדיעבד he has fulfilled his obligation, and in time of need he may pray ערבית from פלג המנחה.",
+"en": "The conclusion is that one who acts like either opinion has acted rightly — provided he always acts like one of them: if he follows the Sages and prays מנחה until night, he cannot then pray ערבית from פלג המנחה; if he follows ר׳ יהודה and prays ערבית from פלג המנחה, he must take care not to pray מנחה at that time. Now that the custom is to pray מנחה until night, ערבית should not be prayed before sunset; but if one prayed ערבית from פלג המנחה, he has בדיעבד fulfilled his obligation, and in time of need he may pray ערבית from פלג המנחה.",
 "learn": "From [[plag|פלג המנחה]] ערבית may be said in time of need, as ר׳ יהודה holds; but then מנחה must be said before פלג that day, not after it.",
 "who": [
 [

@@ -1,5 +1,5 @@
 # Checks that neighbouring Hebrew words appear right-to-left on screen on every page.
-# Words in different sentences or clauses, or either side of an opening bracket, are not neighbours:
+# Words in different sentences or clauses, or either side of an opening bracket, quotation mark or long dash, are not neighbours:
 # in English text they follow the sentence order, left to right.
 # Needs Playwright and Chrome: python3 tools/check_hebrew_order.py
 import asyncio, json
@@ -20,7 +20,7 @@ CHECK = r"""
       if (!n.parentElement.offsetParent && getComputedStyle(n.parentElement).position!=='fixed') continue;
       if (n.parentElement.closest('option,select,script,style,svg,blockquote')) continue;
       // a clause break (". ", ": ", "; ") or an opening bracket separates words: they are not neighbours
-      const re=/[֐-׿]+|[A-Za-z]+|[.:;!?](?=\s|$)|\(/g; let m;
+      const re=/[֐-׿]+|[A-Za-z]+|[.:;!?](?=\s|$)|[“”—(]|\s–\s/g; let m;
       while((m=re.exec(n.data))) {
         if (!HEB.test(m[0])) { toks.push({lat:true, blk:blockOf(n)}); continue; }
         const r=document.createRange(); r.setStart(n,m.index); r.setEnd(n,m.index+m[0].length);

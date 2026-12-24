@@ -39,9 +39,11 @@ function bidiHtml(items) {
   let out = '';
   for (let i = 0; i < items.length; i++) {
     if (!isHe(items[i])) { out += itemHtml(items[i]); continue; }
-    // join Hebrew pieces with the neutral text between them, but not across a clause break (". ", ": ", "; ")
+    // join Hebrew pieces with the neutral text between them, but not across a clause break (". ", ": ", "; "), nor a
+    // quotation mark or long dash: those belong to the English sentence, and joining across them turned words
+    // round (“ברייתות, “ר׳ יהודה” came out in the wrong order). Commas stay joined, so a Hebrew list reads right to left
     let j = i;
-    while (isNeutral(items[j + 1]) && !/[.:;!?]\s/.test(items[j + 1].s) && isHe(items[j + 2])) j += 2;
+    while (isNeutral(items[j + 1]) && !/[.:;!?]\s|[“”—]|\s–\s/.test(items[j + 1].s) && isHe(items[j + 2])) j += 2;
     const opens = k => { let n = 0; for (let q = i; q <= k; q++) n += (items[q].s.match(/\(/g) || []).length - (items[q].s.match(/\)/g) || []).length; return n; };
     const closes = items[j + 1] && items[j + 1].k === 'x' && items[j + 1].s.startsWith(')');
     // keep brackets inside the group balanced: take the closing bracket in, or stop the group before the unclosed one

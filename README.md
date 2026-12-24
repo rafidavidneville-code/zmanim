@@ -23,6 +23,8 @@ Open `index.html` in a browser. No build step or server is needed.
 
 Checks (Playwright with Chrome): `python3 tools/check_times.py` compares every opinion it can, to the second, with Hebcal's published times for Jerusalem (sea level and 786 m), London, New York, Los Angeles and Melbourne in summer and winter (`tools/hebcal_reference.json`; all agree within a few seconds); `python3 tools/check_sources.py` checks every source sheet (highlights, notes, a lead-in for each source, every source used) and Hebrew word order; `python3 tools/check_hebrew_order.py` checks Hebrew word order across the pages. To host it, enable GitHub Pages on this repository (Settings → Pages → deploy from the `main` branch, root folder).
 
+Hebrew inside English text is grouped right to left, but a quotation mark, long dash or clause break ends the group (`bidiHtml` in `src/app.js`); `python3 tools/check_hebrew_order.py` checks the order on every page.
+
 ## Location
 
 With “Use my current location” on, the site takes one precise reading: it watches the device’s GPS for up to 12 seconds and keeps the most accurate fix, stopping as soon as it is within 15 m or stops improving. It shows how accurate the fix is (for example “±8 m”) and names the spot by neighbourhood and town, in Hebrew in Israel:
