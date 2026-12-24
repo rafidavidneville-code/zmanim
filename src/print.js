@@ -147,10 +147,14 @@ function sheetRows(S, fr) {
     for (const g of S.divrei) {
       if (S.divrei.length > 1 || g.haft) put(`<div class="pdt-g"><span>${esc(g.en)}</span><bdi dir="rtl" lang="he">${esc(g.he)}</bdi></div>`, 1);
       for (const d of g.list) {
-        const t = dvTitleOf(d), rb = dvRabbis(d).join(' · '), on2 = d.on || {};
-        const where = on2.c ? `${esc(bookEn(on2.s || (LD.parshiot[g.id] || [])[2] || 'genesis'))} ${on2.c}${on2.v ? ':' + on2.v : ''}` : '';
-        put(`<div class="pdt-t${firstStrong(t) === 'rtl' ? ' phe' : ''}" dir="auto">${esc(t)}</div>`, 1);
-        if ((rb && rb !== t) || where) put(`<div class="pdt-m" dir="auto">${[rb !== t ? esc(rb) : '', where].filter(Boolean).join(' · ')}</div>`, 1);
+        const t = dvTitleOf(d), rbs = dvRabbis(d), on2 = d.on || {};
+        // each name and each reference is isolated, so a Hebrew name and an English reference never reorder each other
+        const iso = x => `<bdi>${esc(x)}</bdi>`, sep = '<span class="dsep"> · </span>';
+        const rb = rbs.join(' · '), named = !(d.title && String(d.title).trim()) && rbs.length;
+        const where = on2.c ? `<bdi dir="ltr">${esc(bookEn(on2.s || (LD.parshiot[g.id] || [])[2] || 'genesis'))} ${on2.c}${on2.v ? ':' + on2.v : ''}</bdi>` : '';
+        const dirOf = x => firstStrong(x) === 'rtl' ? 'rtl' : 'ltr';   // set explicitly: the isolated names would hide the text's own direction
+        put(`<div class="pdt-t${dirOf(t) === 'rtl' ? ' phe' : ''}" dir="${dirOf(t)}">${named ? rbs.map(iso).join(sep) : esc(t)}</div>`, 1);
+        if ((rb && rb !== t) || where) { const bl = rb !== t ? rb : ''; put(`<div class="pdt-m${dirOf(bl || t) === 'rtl' ? ' phe' : ''}" dir="${dirOf(bl || t)}">${[rb !== t ? rbs.map(iso).join(sep) : '', where].filter(Boolean).join(sep)}</div>`, 1); }
         for (const x of dvParas(d)) put(`<div class="pdt-p ${x.cls}${firstStrong(x.h.replace(/<[^>]+>/g, '')) === 'rtl' ? ' phe' : ''}" dir="auto">${x.h}</div>`, 0);
       }
     }
