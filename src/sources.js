@@ -13,15 +13,15 @@ const SOURCES = {
 ],
 [
 "ulla",
-"quotes these figures to measure “a distant road”: fifteen מילין, from Modiin to Jerusalem"
+"He uses these distances to define what counts as a far journey."
 ],
 [
 "rbbc",
-"passes them on in the name of ר׳ יוחנן"
+"He passes on the figures that he heard from ר׳ יוחנן."
 ],
 [
 "r-yochanan",
-"ten פרסאות a day; five מילין from dawn to sunrise, and from sunset to nightfall"
+"He says that it takes the time of five מילין to get from dawn to sunrise, and the same from sunset to night."
 ]
 ],
 "ctx": "Someone too far from Jerusalem on ערב פסח is excused from the קרבן פסח. To fix how far “far” is, the גמרא works out how far a person walks in a day — and on the way gives the time from dawn to sunrise and from sunset to nightfall in מילין, the starting point for every time counted in minutes."
@@ -39,15 +39,15 @@ const SOURCES = {
 ],
 [
 "r-yehuda",
-"four מילין from dawn to sunrise and from sunset to nightfall"
+"He says that it takes the time of four מילין to get from dawn to sunrise, and the same from sunset to night."
 ],
 [
 "rava",
-"had worked from five מילין; refuted here"
+"He had relied on the figure of five מילין, which is disproved here."
 ],
 [
 "ulla",
-"had worked from five מילין too; refuted here"
+"He had also relied on the figure of five מילין."
 ]
 ],
 "ctx": "The same discussion goes on. רבא had used the five-מילין figure to measure the thickness of the sky — the stretch the sun crosses between dawn and sunrise — as a sixth of the day. A ברייתא of ר׳ יהודה gives four מילין instead, a tenth of the day, and the גמרא calls it a refutation. So four מילין — 72 minutes, at 18 minutes a מיל — is the figure that stands."
@@ -65,31 +65,31 @@ const SOURCES = {
 ],
 [
 "r-meir",
-"from when one can tell a wolf from a dog"
+"The day begins when you can tell a wolf from a dog."
 ],
 [
 "r-akiva",
-"from when one can tell a donkey from a wild donkey"
+"The day begins when you can tell a donkey from a wild donkey."
 ],
 [
 "acherim",
-"from when one recognises a friend four אמות away"
+"The day begins when you can recognise a friend from a few steps away."
 ],
 [
 "rav-huna",
-"rules like אחרים"
+"He rules that the law follows the last of these views."
 ],
 [
 "abaye",
-"divides it: תפילין from the time of אחרים, but שמע like the ותיקין"
+"He uses that view for תפילין, but says שמע should be timed like the group who prayed at sunrise."
 ],
 [
 "r-yochanan",
-"reports how the ותיקין timed שמע"
+"He reports how that group timed the שמע."
 ],
 [
 "vatikin",
-"finished שמע as the sun rose"
+"They finished the שמע just as the sun rose."
 ]
 ],
 "ctx": "The משנה says the morning שמע may begin once one can tell תכלת from white. A ברייתא gives other signs of first light, and the גמרא rules between them: the source of משיכיר, the earliest time for ציצית, תפילין and the morning שמע."
@@ -107,7 +107,7 @@ const SOURCES = {
 ],
 [
 "vatikin",
-"finished שמע at sunrise, so the עמידה came straight after the blessing of redemption"
+"They finished the שמע at sunrise and went straight on to the silent prayer."
 ]
 ],
 "ctx": "The same page: a ברייתא confirms ר׳ יוחנן’s report about the ותיקין, and gives their reason."
@@ -125,15 +125,15 @@ const SOURCES = {
 ],
 [
 "tanna-kamma",
-"from when one can tell תכלת from white"
+"The שמע may be said once you can tell blue from white."
 ],
 [
 "r-eliezer",
-"from when one can tell תכלת from leek-green, a little later; and finish by sunrise"
+"The שמע may be said once you can tell blue from green, and should be finished by sunrise."
 ],
 [
 "r-yehoshua",
-"until three hours, when princes get up — still “when you rise”"
+"The שמע may be said until three hours into the day."
 ]
 ],
 "ctx": "After the evening שמע, the משנה turns to the morning: from when it may be said, and until when."
@@ -151,11 +151,11 @@ const SOURCES = {
 ],
 [
 "tanna-kamma",
-"שחרית until midday, מנחה until evening"
+"This view allows the morning prayer until midday and the afternoon prayer until evening."
 ],
 [
 "r-yehuda",
-"שחרית until four hours; מנחה until פלג המנחה; מוסף until seven hours"
+"He allows the morning prayer for the first four hours of the day. He ends the afternoon prayer earlier, at the point called פלג המנחה."
 ]
 ],
 "ctx": "The times of the daily prayers. The גמרא goes on to tie them to the daily offerings in the Temple."
@@ -173,11 +173,11 @@ const SOURCES = {
 ],
 [
 "ryb-chanina",
-"the prayers were begun by the אבות — שחרית by אברהם; מנחה by יצחק; ערבית by יעקב"
+"He teaches that the three daily prayers were started by Abraham, Isaac and Jacob."
 ],
 [
 "rybl",
-"they stand in place of the daily offerings, which is why their times follow the offerings"
+"He teaches that the prayers take the place of the daily offerings, so they share their times."
 ]
 ],
 "ctx": "Where do the three daily prayers come from? The גמרא brings two answers and shows that both are true: the אבות began them, and the Sages set their times by the offerings."
@@ -209,7 +209,7 @@ const SOURCES = {
 ],
 [
 "r-yehuda",
-"פלג is half of מנחה קטנה: eleven hours less a quarter into the day"
+"He puts this point an hour and a quarter before the end of the day."
 ]
 ],
 "ctx": "ר׳ יהודה ends מנחה at פלג המנחה, “half of מנחה”. The גמרא asks which half he means, and a ברייתא answers."
@@ -255,15 +255,15 @@ const SOURCES = {
 ],
 [
 "rabbah",
-"reports the measure"
+"He reports how long twilight lasts."
 ],
 [
 "rav-yehuda",
-"reports it from שמואל"
+"He reports it in the name of שמואל."
 ],
 [
 "shmuel",
-"three quarters of a מיל — about 13½ to 18 minutes, as a מיל is 18 to 24 minutes"
+"He says it lasts for the time it takes to walk three quarters of a מיל, about 13 to 18 minutes."
 ]
 ],
 "ctx": "On the משנה about the last hour before שבת: how long is בין השמשות, the doubtful time between day and night?"
@@ -281,15 +281,15 @@ const SOURCES = {
 ],
 [
 "rav-yehuda",
-"reports it from שמואל"
+"He reports this in the name of שמואל."
 ],
 [
 "shmuel",
-"one star: day; two: בין השמשות; three: night"
+"One star means it is still day, two mean twilight and three mean night."
 ],
 [
 "r-yosi",
-"which stars count: medium ones"
+"He says that the stars counted are medium sized ones."
 ]
 ],
 "ctx": "A sign for telling day, בין השמשות and night apart: the stars."
@@ -347,11 +347,11 @@ const SOURCES = {
 ],
 [
 "vatikin",
-"read שמע so as to finish it at sunrise"
+"They read the שמע so as to finish it at sunrise."
 ],
 [
 "rashi",
-"explains ותיקין as humble people who cherish mitzvot"
+"He explains that they were humble people who loved the mitzvot."
 ]
 ]
 },
@@ -381,15 +381,15 @@ const SOURCES = {
 ],
 [
 "chachamim",
-"מנחה until night"
+"They allow the afternoon prayer until night."
 ],
 [
 "r-yehuda",
-"מנחה until פלג המנחה"
+"He allows the afternoon prayer only until the point called פלג המנחה."
 ],
 [
 "rema",
-"the hours are proportional: a twelfth of each day"
+"He adds that each hour is a twelfth of the daylight, however long the day is."
 ]
 ]
 },
@@ -660,11 +660,11 @@ const SOURCES = {
 ],
 [
 "ma",
-"counts the three hours from dawn"
+"It counts the three hours from dawn."
 ],
 [
 "gra",
-"counts them from sunrise"
+"He counts the three hours from sunrise."
 ]
 ]
 },
@@ -681,15 +681,15 @@ const SOURCES = {
 ],
 [
 "sa",
-"before the east lights up it does not count, even בדיעבד"
+"It rules that praying before the sky begins to light does not count."
 ],
 [
 "acharonim",
-"many agree with the שולחן ערוך"
+"Many of them agree with the שולחן ערוך."
 ],
 [
 "ma",
-"is more lenient"
+"It is more lenient."
 ]
 ]
 },
@@ -719,19 +719,19 @@ const SOURCES = {
 ],
 [
 "sa",
-"brings the view of רבינו תם here"
+"It brings the view of רבינו תם here."
 ],
 [
 "rabbeinu-tam",
-"בין השמשות begins three and a quarter מילין after sunset"
+"He holds that twilight begins well after sunset."
 ],
 [
 "rishonim",
-"many hold it begins straight after sunset"
+"Many of them hold that twilight begins straight after sunset."
 ],
 [
 "gra",
-"agrees with them"
+"He agrees with them."
 ]
 ]
 },
@@ -761,19 +761,19 @@ const SOURCES = {
 ],
 [
 "sa",
-"follows the טור"
+"It follows the wording of the טור."
 ],
 [
 "tur",
-"“from when the sun sets” is the end of sunset"
+"It reads “when the sun sets” as the second and later sunset."
 ],
 [
 "rishonim",
-"many read it as the start of the second sunset, a quarter of an hour earlier"
+"Many of them read it as an earlier moment, a quarter of an hour before that."
 ],
 [
 "gra",
-"lit before מעריב"
+"He lit before the evening prayer."
 ]
 ]
 },
@@ -790,7 +790,7 @@ const SOURCES = {
 ],
 [
 "tosafot",
-"discuss the count, on ברכות ג׳ ע״א"
+"They discuss how these hours are counted."
 ]
 ],
 "ctx": "On the שולחן ערוך’s “three hours” for the morning שמע: from when are they counted?"
@@ -808,7 +808,7 @@ const SOURCES = {
 ],
 [
 "rambam",
-"in his commentary on the משנה: an hour and a fifth before sunrise"
+"He writes that dawn is an hour and a fifth before sunrise."
 ]
 ],
 "ctx": "On “from when עלות השחר rose”: how long before sunrise is that?"
@@ -826,7 +826,7 @@ const SOURCES = {
 ],
 [
 "trumat",
-"counted a מיל from ten פרסאות a day, taking the day from dawn to nightfall"
+"He worked out the length of a מיל by counting the day from dawn to nightfall."
 ]
 ],
 "ctx": "On how long a מיל takes, in the laws of baking מצה. The גר״א rejects counting the twelve hours of the day from dawn to nightfall."
@@ -1074,7 +1074,7 @@ const SOURCES = {
 ],
 [
 "acharonim",
-"oil for half an hour after צאת הכוכבים; מנחה before lighting"
+"They say to use enough oil to burn for half an hour after the stars come out, and to pray the afternoon prayer before lighting."
 ]
 ]
 },
@@ -1117,19 +1117,19 @@ const SOURCES = {
 ],
 [
 "taz",
-"הבדלה first, since it is more frequent"
+"He puts הבדלה first, because it is the more frequent."
 ],
 [
 "acharonim",
-"several follow the ט״ז"
+"Several of them follow him."
 ],
 [
 "sa",
-"נר חנוכה first"
+"It puts the חנוכה light first."
 ],
 [
 "rema",
-"the same at home"
+"He says to do the same at home."
 ]
 ]
 },
@@ -1189,15 +1189,15 @@ const SOURCES = {
 ],
 [
 "r-eliezer",
-"until the end of the first watch of the night"
+"The evening שמע may be said until the first third of the night ends."
 ],
 [
 "chachamim",
-"until midnight — as a fence, so that people do not leave it too late"
+"The שמע should be said before midnight, so that people do not leave it too late."
 ],
 [
 "rg",
-"until dawn: the letter of the law"
+"The שמע may still be said until dawn."
 ]
 ],
 "ctx": "The first משנה of the Talmud: from when, and until when, the evening שמע may be said. It begins with the כהנים, who after immersing may eat תרומה once night falls."
@@ -1243,11 +1243,11 @@ const SOURCES = {
 ],
 [
 "rybl",
-"whose view this ברייתא supports"
+"This teaching supports his view."
 ],
 [
 "r-yehuda",
-"times each prayer by the latest time its offering was brought"
+"He sets each prayer by the latest time its offering could be brought."
 ]
 ],
 "ctx": "Support for the view that the prayers follow the offerings: a ברייתא explains each prayer’s deadline by its offering, and ר׳ יהודה’s earlier deadlines by the earlier times he gives for the offerings."
@@ -1279,7 +1279,7 @@ const SOURCES = {
 ],
 [
 "rava",
-"from “God called the light day”: once the light begins to grow, it is day"
+"He shows from a verse that the day begins once it starts to get light."
 ]
 ],
 "ctx": "The גמרא asks for the source that dawn already counts as day."
@@ -1381,11 +1381,11 @@ const SOURCES = {
 ],
 [
 "r-yehuda",
-"in פסחים he counts four מילין from sunset to nightfall"
+"Elsewhere he allows the time of four מילין from sunset to night."
 ],
 [
 "rabbeinu-tam",
-"two sunsets: the sun first goes from view; three and a quarter מילין later the “end of sunset” starts בין השמשות"
+"He explains that there are two sunsets, and twilight starts only at the second one."
 ]
 ],
 "ctx": "On these pages the גמרא measures בין השמשות as a short time after sunset — three quarters, or two thirds, of a מיל. תוספות ask how that fits פסחים צ״ד, where ר׳ יהודה himself has four מילין from sunset to nightfall, and bring רבינו תם’s answer: there are two sunsets."
@@ -1429,11 +1429,11 @@ const SOURCES = {
 ],
 [
 "behag",
-"once the שבת lamp is lit, שבת has begun"
+"It holds that שבת begins once the candles are lit."
 ],
 [
 "rema",
-"the woman who lights accepts שבת with it"
+"He writes that the woman who lights accepts שבת by doing so."
 ]
 ]
 },
@@ -1476,11 +1476,11 @@ const SOURCES = {
 ],
 [
 "rbbc",
-"reports ר׳ יוחנן’s answer"
+"He reports the answer of ר׳ יוחנן."
 ],
 [
 "r-yochanan",
-"until the תרמודאי, traders who stayed latest in the market, have gone: about half an hour"
+"The lights should burn until the last traders have left the market, which is about half an hour."
 ]
 ],
 "ctx": "The same page: the גמרא asks how long “until the last people have left the marketplace” is."
@@ -1526,11 +1526,11 @@ const SOURCES = {
 ],
 [
 "yosef-porat",
-"light at nightfall without delay; if late, still light, because of the doubt"
+"He says to light at nightfall, but that one who is late should still light."
 ],
 [
 "ri",
-"nowadays the time matters less, since we light indoors for the household"
+"He says the exact time matters less now that we light indoors."
 ]
 ],
 "ctx": "On the גמרא’s “if he has not lit, he may light”: is the half hour a deadline, and does it still matter when we light indoors?"
@@ -1548,11 +1548,11 @@ const SOURCES = {
 ],
 [
 "rambam",
-"no lighting once the half hour has passed"
+"He says not to light once the half hour has passed."
 ],
 [
 "tosafot",
-"indoors, the time is not critical"
+"They say that the time is less strict when lighting indoors."
 ]
 ],
 "ctx": "The טור on the time for lighting נר חנוכה, weighing the רמב״ם against תוספות."
@@ -1635,11 +1635,11 @@ const SOURCES = {
 ],
 [
 "behag",
-"the חנוכה lights first, since lighting the שבת lamp brings in שבת"
+"It says to light the חנוכה lights first, since lighting the שבת candles brings in שבת."
 ],
 [
 "tosafot",
-"lighting does not bring in שבת; only accepting it does"
+"They say that lighting candles does not itself bring in שבת."
 ]
 ],
 "ctx": "The טור on ערב שבת: which comes first, the חנוכה lights or the שבת candles?"
@@ -1698,11 +1698,11 @@ const SOURCES = {
 ],
 [
 "maharal",
-"made הבדלה first, in practice"
+"In practice he made הבדלה first."
 ],
 [
 "mishnah",
-"“the more frequent comes first” — זבחים י׳:א׳"
+"It teaches that the more frequent mitzvah comes first."
 ]
 ],
 "ctx": "The ט״ז on the order on מוצאי שבת: נר חנוכה first, or הבדלה?"
@@ -1720,7 +1720,7 @@ const SOURCES = {
 ],
 [
 "yerushalmi",
-"the חנוכה lights may not serve for הבדלה, since one may not use their light"
+"It says the חנוכה lights cannot be used for הבדלה, since their light may not be used."
 ]
 ],
 "ctx": "The טור on מוצאי שבת: may the חנוכה lights serve as the flame for הבדלה?"
@@ -1817,7 +1817,7 @@ const SOURCES = {
 ],
 [
 "acharonim",
-"agreed that הנותן לשכוי בינה may be said before it is light"
+"They agreed that this morning blessing may be said before it is light."
 ]
 ]
 },
@@ -1916,11 +1916,11 @@ const SOURCES = {
 ],
 [
 "sa",
-"implies מנחה may be said after sunset"
+"It implies that the afternoon prayer may be said after sunset."
 ],
 [
 "rema",
-"implies the same"
+"He implies the same."
 ]
 ]
 },
@@ -1954,11 +1954,11 @@ const SOURCES = {
 ],
 [
 "chachamim",
-"מנחה until night"
+"They allow the afternoon prayer until night."
 ],
 [
 "r-yehuda",
-"ערבית from פלג המנחה"
+"He allows the evening prayer from the point called פלג המנחה."
 ]
 ]
 },
@@ -2040,7 +2040,7 @@ const SOURCES = {
 ],
 [
 "sa",
-"for מוצאי שבת: three small stars close together"
+"It says that for Saturday night one needs three small stars close together."
 ]
 ]
 },
@@ -2070,7 +2070,7 @@ const SOURCES = {
 ],
 [
 "acharonim",
-"once the stars are out one may count, even on מוצאי שבת"
+"They say that once the stars are out the עומר may be counted, even on Saturday night."
 ]
 ]
 },
@@ -2100,11 +2100,11 @@ const SOURCES = {
 ],
 [
 "acharonim",
-"many count the day from dawn to nightfall"
+"Many of them count the day from dawn to nightfall."
 ],
 [
 "gra",
-"from sunrise to sunset, a later time here"
+"He counts from sunrise to sunset, which gives a later time here."
 ]
 ]
 },
@@ -2152,174 +2152,174 @@ const SOURCES = {
 const PEOPLE = {
 "mishnah": [
 "משנה",
-"The first written collection of the Oral Law, arranged by ר׳ יהודה הנשיא in the Land of Israel around 200 CE. Its teachers are called תנאים; an unnamed opening view is the תנא קמא, the “first teacher”."
+"The first written collection of the Oral Law. It was arranged in the Land of Israel around 200 CE by ר׳ יהודה הנשיא. Its teachers are called תנאים."
 ],
 "gemara": [
 "גמרא",
-"The Babylonian Talmud: the discussion of the משנה by the אמוראים, the Sages of about 200–500 CE in Babylonia and the Land of Israel, edited in Babylonia. It also quotes ברייתות — teachings of the תנאים left out of the משנה, introduced by “it was taught”."
+"The discussion of the משנה in the Babylonian Talmud. It records the Sages of about 200 to 500 CE, who are called אמוראים."
 ],
 "yerushalmi": [
 "ירושלמי",
-"The Jerusalem Talmud: the discussion of the משנה by the Sages of the Land of Israel, edited there around 400 CE."
+"The Talmud of the Land of Israel. It discusses the משנה and was edited around 400 CE."
 ],
 "rambam": [
 "רמב״ם",
-"ר׳ משה בן מימון, Maimonides (1138–1204), of Córdoba and later Egypt. His משנה תורה sets out the whole of Jewish law in clear order, usually without the debate behind each ruling."
+"Maimonides (1138–1204), who lived in Spain and later in Egypt. His code, the משנה תורה, sets out all of Jewish law, usually without the debate behind each ruling."
 ],
 "rashi": [
 "רש״י",
-"ר׳ שלמה יצחקי (1040–1105), of Troyes in France. His commentary on the תורה and the Talmud is the basic explanation studied with them."
+"The great commentator on the תורה and the Talmud (1040–1105), who lived in France."
 ],
 "tosafot": [
 "תוספות",
-"The בעלי התוספות: Sages of France and Germany in the 12th and 13th centuries, led by רבינו תם and the ר״י, whose “additions” to רש״י compare passages across the Talmud and resolve contradictions between them."
+"A school of Sages in France and Germany in the 12th and 13th centuries. Their notes compare passages across the Talmud and resolve contradictions between them."
 ],
 "tur": [
 "טור",
-"ר׳ יעקב בן אשר (about 1269–1343), son of the רא״ש, who moved from Germany to Toledo. His ארבעה טורים sets out the law in four parts with the views of the ראשונים; the שולחן ערוך follows its order and numbering."
+"A code of law by ר׳ יעקב בן אשר (about 1269–1343), who moved from Germany to Spain. The later שולחן ערוך follows its order."
 ],
 "sa": [
 "שולחן ערוך",
-"By ר׳ יוסף קארו (1488–1575), born in Spain, later of Safed. Printed in 1565, it is the standard code of Jewish law; where the authorities differ it follows the majority of the רי״ף, the רמב״ם and the רא״ש. The משנה ברורה calls him the מחבר, “the author”."
+"The standard code of Jewish law, printed in 1565. Its author, ר׳ יוסף קארו, was born in Spain and lived in Safed."
 ],
 "rema": [
 "רמ״א",
-"ר׳ משה איסרליש (about 1530–1572), of Kraków. His glosses on the שולחן ערוך add the rulings and customs of Ashkenazi Jewry; printed together, the two became the code for every community."
+"The leading Polish authority ר׳ משה איסרליש (about 1530–1572). His notes on the שולחן ערוך add the rulings and customs of Ashkenazi Jews."
 ],
 "ma": [
 "מגן אברהם",
-"ר׳ אברהם אבלי גומבינר (about 1635–1682), of Kalisz in Poland. His is one of the two classic commentaries on the שולחן ערוך אורח חיים. For many זמנים he counts the day from עלות השחר to צאת הכוכבים."
+"One of the two classic commentaries on the שולחן ערוך, written in Poland in the 17th century. For many times of the day it counts from dawn until the stars come out."
 ],
 "taz": [
 "ט״ז",
-"ר׳ דוד הלוי סגל (about 1586–1667), of Poland. His טורי זהב is the other classic commentary on the שולחן ערוך, printed beside the מגן אברהם."
+"The other classic commentary on the שולחן ערוך, written in Poland in the 17th century and printed beside the text."
 ],
 "gra": [
 "גר״א",
-"The Vilna Gaon, ר׳ אליהו of Vilna (1720–1797). His ביאור הגר״א traces the rulings of the שולחן ערוך to their sources, often with his own view. For most זמנים he counts the day from sunrise to sunset."
+"The Vilna Gaon (1720–1797). His notes trace the rulings of the שולחן ערוך to their sources. For most times of the day he counts from sunrise to sunset."
 ],
 "mb": [
 "משנה ברורה",
-"By ר׳ ישראל מאיר הכהן of Radin, the חפץ חיים (1838–1933). Written 1884–1907 on the שולחן ערוך אורח חיים, it weighs the later authorities and gives practical rulings; most Ashkenazim follow it."
+"A commentary on the daily laws of the שולחן ערוך, written from 1884 to 1907 by the חפץ חיים. Most Ashkenazim follow its practical rulings."
 ],
 "trumat": [
 "תרומת הדשן",
-"ר׳ ישראל איסרליין (about 1390–1460), of Germany and Austria. His responsa, תרומת הדשן, are a main source for the רמ״א."
+"A collection of legal answers by ר׳ ישראל איסרליין (about 1390–1460), who lived in Germany and Austria."
 ],
 "maharal": [
 "מהר״ל",
-"ר׳ יהודה ליווא בן בצלאל, the Maharal of Prague (about 1520–1609), a great halachist and thinker."
+"The Maharal of Prague (about 1520–1609), a great legal authority and thinker."
 ],
 "behag": [
 "בה״ג",
-"הלכות גדולות: an early code of law from the time of the גאונים, in 9th-century Babylonia."
+"An early code of law, written in Babylonia in the 9th century."
 ],
 "rabbeinu-tam": [
 "רבינו תם",
-"ר׳ יעקב בן מאיר (about 1100–1171), of Ramerupt in France: a grandson of רש״י and the leading בעל התוספות. He holds that night comes only four מילין after sunset, about 72 minutes — the source of the times named after him."
+"A grandson of רש״י who lived in France (about 1100–1171). He holds that night begins about 72 minutes after sunset."
 ],
 "ri": [
 "ר״י",
-"ר׳ יצחק of Dampierre (12th century), nephew and student of רבינו תם and, with him, the main voice of the תוספות."
+"A French Sage of the 12th century. He was the nephew and student of רבינו תם."
 ],
 "yosef-porat": [
 "ר׳ יוסף פורת",
-"One of the early בעלי התוספות, in 12th-century France."
+"One of the early Sages of the תוספות, in 12th century France."
 ],
 "rishonim": [
 "ראשונים",
-"The “early” authorities, from about 1000 to 1500 CE: among them רש״י, the תוספות, the רמב״ם and the טור."
+"The name for the earlier authorities, from about 1000 to 1500 CE."
 ],
 "acharonim": [
 "אחרונים",
-"The “later” authorities: the halachists after the שולחן ערוך, from the 16th century on, such as the מגן אברהם, the ט״ז and the גר״א."
+"The name for the later authorities, from the 16th century until today."
 ],
 "chachamim": [
 "חכמים",
-"The Sages: in the משנה, the view of the majority, given without a name. The law usually follows them against a single Sage."
+"The name the משנה gives to the majority view of the Sages. The law usually follows them against a single Sage."
 ],
 "tanna-kamma": [
 "תנא קמא",
-"The “first teacher”: the unnamed view that opens a משנה, before named Sages disagree with it."
+"A label meaning “the first teacher”. It is the unnamed view that opens a משנה, before a named Sage disagrees."
 ],
 "vatikin": [
 "ותיקין",
-"The “steadfast”: especially devout people who timed the morning שמע to end just as the sun rose. Not a single Sage, but a way of praying the גמרא holds up as the best."
+"A group of especially devout people who prayed at sunrise. The גמרא praises their way as the best."
 ],
 "acherim": [
 "אחרים",
-"“Others”: an unnamed תנא or group whose view a ברייתא gives without a name."
+"A label meaning “others”. It is used for a view recorded without its author’s name."
 ],
 "r-eliezer": [
 "ר׳ אליעזר",
-"ר׳ אליעזר בן הורקנוס, a leading תנא around 80–120 CE, student of רבן יוחנן בן זכאי and teacher of ר׳ עקיבא, known for holding fast to the traditions he had received."
+"A leading Sage of about 80 to 120 CE and a teacher of ר׳ עקיבא. He was known for keeping strictly to what he had been taught."
 ],
 "r-yehoshua": [
 "ר׳ יהושע",
-"ר׳ יהושע בן חנניה, a leading תנא of the same generation as ר׳ אליעזר, also a student of רבן יוחנן בן זכאי."
+"A leading Sage of about 80 to 120 CE, who often disagreed with ר׳ אליעזר."
 ],
 "rg": [
 "רבן גמליאל",
-"רבן גמליאל of יבנה, head of the Sanhedrin in the generation after the destruction of the Temple, about 80–110 CE."
+"The head of the Sanhedrin from about 80 to 110 CE, after the Temple was destroyed."
 ],
 "r-akiva": [
 "ר׳ עקיבא",
-"ר׳ עקיבא בן יוסף (died about 135 CE), the greatest תנא of his time, killed by the Romans; teacher of ר׳ מאיר, ר׳ יהודה, ר׳ יוסי and ר׳ שמעון."
+"The greatest Sage of his time, who was killed by the Romans around 135 CE."
 ],
 "r-meir": [
 "ר׳ מאיר",
-"A leading תנא of the mid-2nd century, student of ר׳ עקיבא. Many unnamed משניות follow his view."
+"A leading Sage of the mid 2nd century and a student of ר׳ עקיבא."
 ],
 "r-yehuda": [
 "ר׳ יהודה",
-"ר׳ יהודה בר אילעאי, a leading תנא of the mid-2nd century and a student of ר׳ עקיבא. In the משנה and the ברייתות, “ר׳ יהודה” on its own is he."
+"A leading Sage of the mid 2nd century and a student of ר׳ עקיבא. His father’s name was אילעאי."
 ],
 "r-yosi": [
 "ר׳ יוסי",
-"A Sage the גמרא quotes here by this name alone; the codes adopt his description of the stars."
+"A Sage whom the גמרא quotes here by first name only."
 ],
 "shmuel": [
 "שמואל",
-"A leading Babylonian אמורא (about 165–254 CE), head of the academy in Nehardea and a famous astronomer: he said the paths of the sky were as clear to him as the streets of Nehardea."
+"A leading Sage in Babylonia (about 165 to 254 CE), who was also a famous astronomer."
 ],
 "rav-yehuda": [
 "רב יהודה",
-"רב יהודה בר יחזקאל (died about 299 CE), a Babylonian אמורא and student of רב and שמואל, who founded the academy in Pumbedita."
+"A Sage in Babylonia who died around 299 CE and founded the academy in Pumbedita."
 ],
 "rabbah": [
 "רבה",
-"רבה בר נחמני (died about 320 CE), a Babylonian אמורא who headed the academy in Pumbedita; the uncle and teacher of אביי."
+"A Sage in Babylonia who died around 320 CE and headed the academy in Pumbedita."
 ],
 "rava": [
 "רבא",
-"A leading Babylonian אמורא (died about 352 CE), of Mechoza. In his many debates with אביי the law almost always follows him."
+"A leading Sage in Babylonia who died around 352 CE. In his debates with אביי the law almost always follows him."
 ],
 "abaye": [
 "אביי",
-"A Babylonian אמורא (died about 339 CE) who headed the academy in Pumbedita; his debates with רבא run all through the Talmud."
+"A Sage in Babylonia who died around 339 CE. His debates with רבא run all through the Talmud."
 ],
 "ulla": [
 "עולא",
-"An אמורא of the Land of Israel, around 300 CE, who often travelled to Babylonia and taught there."
+"A Sage from the Land of Israel around 300 CE, who often taught in Babylonia."
 ],
 "rav-huna": [
 "רב הונא",
-"A Babylonian אמורא (died about 297 CE), student of רב and head of the academy in Sura."
+"A Sage in Babylonia who died around 297 CE and headed the academy in Sura."
 ],
 "r-yochanan": [
 "ר׳ יוחנן",
-"ר׳ יוחנן בר נפחא (died about 279 CE), the leading אמורא of the Land of Israel, head of the academy in Tiberias."
+"The leading Sage of the Land of Israel in his time. He died around 279 CE."
 ],
 "rbbc": [
 "רבה בר בר חנה",
-"A Babylonian אמורא of the 3rd century who studied with ר׳ יוחנן in the Land of Israel and brought his teachings back to Babylonia."
+"A Sage of the 3rd century, who brought teachings from the Land of Israel to Babylonia."
 ],
 "ryb-chanina": [
 "ר׳ יוסי ברבי חנינא",
-"An אמורא of the Land of Israel in the late 3rd century, a student of ר׳ יוחנן."
+"A Sage in the Land of Israel in the late 3rd century."
 ],
 "rybl": [
 "ר׳ יהושע בן לוי",
-"A leading אמורא of the Land of Israel in the first half of the 3rd century, of Lod."
+"A leading Sage in the Land of Israel in the early 3rd century."
 ]
 };

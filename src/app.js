@@ -407,7 +407,7 @@ function srcWhoHtml(s, met) {
     const first = !met || !met.has(id); if (met) met.add(id);
     if (!first && !here) return '';
     // (the name on a line of its own, so it never sits beside the Hebrew that may begin the description)
-    return `<li><b>${txt(p[0])}</b>${first ? `<span class="whod">${rich(p[1])}</span>` : ' <span class="mute">(above)</span>'}${here ? `<span class="whoh"><span class="here">Here:</span> ${rich(here)}</span>` : ''}</li>`;
+    return `<li><b>${txt(p[0])}</b>${first ? `<span class="whod">${rich(p[1])}</span>` : ' <span class="mute">(above)</span>'}${here ? `<span class="whoh"><span class="here">In this source:</span> ${rich(here)}</span>` : ''}</li>`;
   }).filter(Boolean);
   return ctx + (rows.length ? `<div class="ss-who"><b>Who’s who</b><ul>${rows.join('')}</ul></div>` : '');
 }
