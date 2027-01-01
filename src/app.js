@@ -1039,6 +1039,7 @@ function route() {
   let v = 'today', fn = renderToday, scrollTo = null;
   if (h === 'calendar') { v = 'calendar'; fn = renderCal; }
   else if (h === 'daily') { v = 'daily'; fn = renderDaily; }
+  else if (h === 'shabbat-times') { v = 'places'; fn = renderShabTimes; }
   else if (h === 'shabbat') { v = 'shabbat'; fn = renderShabbat; }
   else if (h === 'widgets') { v = 'widgets'; fn = renderWidgets; }
   else if (h === 'learn' || h === 'special' || h === 'settings' || h === 'background') { v = 'learn'; fn = () => renderLearnHome(h); }

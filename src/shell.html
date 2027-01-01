@@ -325,6 +325,15 @@ section.block{margin-top:40px}
 .evphone{border-top:1px solid var(--line);padding-top:10px}
 /* the widgets page */
 .wsec{border:1px solid var(--line);border-radius:14px;padding:4px 18px 10px;margin:16px 0}.wsec h2{margin:14px 0 6px;font-size:20px}.wsec ol{padding-inline-start:22px}.wsec li{margin:8px 0}
+/* Shabbat times in other places */
+.sres{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0;min-height:44px;cursor:pointer}
+.weekbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}.weekbar div{display:grid;text-align:center}
+.center{text-align:center}
+.scgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin:12px 0}.scgrid .sc{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sc-h{display:flex;justify-content:space-between;align-items:start;gap:8px}.sc-h h3{margin:0}.sc-h p{margin:2px 0 8px}
+.sc-l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.sc-l small{display:block;color:var(--mute)}.sc-l b{font-size:20px;white-space:nowrap}
+.sc-c{display:flex;align-items:center;gap:8px;padding-top:6px;border-top:1px solid var(--line)}.sc-c select{width:auto;flex:1}
+.sctab{width:100%;border-collapse:collapse}.sctab th,.sctab td{text-align:start;padding:4px 6px;border-top:1px solid var(--line)}.sctab td+td,.sctab th+th{text-align:end;white-space:nowrap}
 /* the Shabbat sheet: laid out in pages exactly as it prints */
 .pbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}.pbar select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .ppages{--pz:1;display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--tint);border-radius:12px;padding:14px;overflow-x:auto}
@@ -386,6 +395,7 @@ section.block{margin-top:40px}
   <button class="acctb" id="acctBtn" aria-label="Sign in">Sign in</button>
   <nav>
     <a href="#today" data-v="today">Today</a>
+    <a href="#shabbat-times" data-v="places">Shabbat</a>
     <a href="#daily" data-v="daily" lang="he">לימוד יומי</a>
     <a href="#calendar" data-v="calendar">Calendar</a>
     <a href="#learn" data-v="learn">Learn</a>
@@ -400,5 +410,6 @@ section.block{margin-top:40px}
   <section class="view" id="v-daily"></section>
   <section class="view" id="v-shabbat"></section>
   <section class="view" id="v-widgets"></section>
+  <section class="view" id="v-places"></section>
 </main>
 <div class="sheet-bg" id="sheetBg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"></div></div>

@@ -15,6 +15,8 @@ A single-page website for halachic times (zmanim) and a Jewish calendar alongsid
 
 Settings are saved in the browser.
 
+**Shabbat times around the world** (`#shabbat-times`, “Shabbat” in the top bar, `src/shabbatcities.js`): search any town of 5,000+ (and every listed place in Israel), or choose a country for its main towns, and see candle lighting, sunset and the end of שבת there, in that town’s own clock, for this or any other week. Looking a town up never changes your own location. Up to 12 towns are kept on the device, each with its own candle-lighting minutes. The list, `places-search.json`, is built by `tools/make_search_places.py` from GeoNames (CC BY 4.0); the weeks when the parsha abroad differs from Israel’s come from `tools/reference/diaspora_parsha.mjs`.
+
 ## Add to Home Screen
 `manifest.json` and the files in `icons/` let the site be installed as an app. Open the hosted site (for example on GitHub Pages) in Safari and choose Share → Add to Home Screen, or use Install app in Chrome. The PNG icons are rendered from `icons/icon.svg` (`icon-maskable.svg` keeps the artwork in Android's safe zone). The manifest's shortcuts (long-press the app's icon) open לימוד יומי, the Calendar and the Shabbat sheet; on Android a shortcut can be dragged onto the home screen as an icon of its own. It also asks for links into the app (`/zmanim/…`) to open in the installed app (`launch_handler`, `handle_links`), and lets a browser tab find out that the app is installed (`related_applications`), so the checklist can point there.
 
