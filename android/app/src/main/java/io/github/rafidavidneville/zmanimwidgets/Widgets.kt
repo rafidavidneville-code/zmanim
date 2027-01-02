@@ -577,15 +577,26 @@ object Widgets {
         // the title: the parsha, and any chag that week (and with two towns, which column is whose)
         val t = RemoteViews(c.packageName, if (o != null) R.layout.row_s2h else R.layout.row_msg)
         val sp = SpannableStringBuilder()
-        styled(sp, if (up) "" else s.optString("title"), red, bold = true)
         val other = s.optJSONArray("other")
-        if (!small && other != null && other.length() > 0) styled(sp, "  " + (0 until other.length()).joinToString(" · ") { other.optString(it) }, blue, 0.8f)
+        var name = if (up) "" else s.optString("title")
+        var more = if (!small && other != null && other.length() > 0) "  " + (0 until other.length()).joinToString(" · ") { other.optString(it) } else ""
+        var nsp = titleSp
+        val ts = if (o != null) m.fit(town, if (small) 11f else 12f, 7.5f, true, c2 + gap + c1 * 0.5f) else 0f
+        if (o != null && !up) {
+            // (beside the towns' names there is less room, and nothing is cut: first without what else is that week, then
+            // without the words שבת and פרשת, which the header says already; the words are bold, a little wider than measured)
+            val room = (w - 36f - maxOf(gap + c2, m.w(town, ts, true) + 4f) - 26f) * 0.92f
+            fun wide(n: String, x: String, z: Float) = m.w(n, z, false) + (if (x.isEmpty()) 0f else m.w(x, z * 0.8f, false))
+            if (wide(name, more, 13f) > room) more = ""
+            if (wide(name, more, 13f) > room) name = parsha
+            if (wide(name, more, 12.5f) > room) name = name.removePrefix("פרשת ")
+            while (nsp > 10f && wide(name, more, nsp) > room) nsp -= 0.5f
+        }
+        styled(sp, name, red, bold = true)
+        if (more.isNotEmpty()) styled(sp, more, blue, 0.8f)
         t.setTextViewText(R.id.a, sp)
-        t.setTextViewTextSize(R.id.a, SP, titleSp)
+        t.setTextViewTextSize(R.id.a, SP, nsp)
         if (o != null) {
-            val ts = m.fit(town, if (small) 11f else 12f, 7.5f, true, c2 + gap + c1 * 0.5f)
-            // (a long parsha is set smaller before it is cut; it is bold, a little wider than it is measured)
-            if (!up) t.setTextViewTextSize(R.id.a, SP, m.fit(s.optString("title"), titleSp, 10.5f, false, (w - 36f - maxOf(gap + c2, m.w(town, ts, true) + 4f) - 26f) * 0.92f))
             t.setViewPadding(R.id.row, m.px(8f), m.px(4f), m.px(8f), m.px(4f))
             t.setTextViewText(R.id.t, "📍")
             t.setTextViewTextSize(R.id.t, SP, if (small) 9f else 10f)
