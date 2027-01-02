@@ -299,7 +299,8 @@ object Widgets {
     // the header, compact on a small widget; returns its height in dp
     private fun header(v: RemoteViews, m: Meas, w: Float, h: Float, title: String, sub1: String, sub2: String, small: Boolean = false): Float {
         val compact = small || h < 150f || w < 150f
-        val ts = if (compact) 16f else 21f
+        // (a long title, as the parsha's in the small שבת widget, leaves room for the date)
+        val ts = if (compact) m.fit(title, 16f, 11f, true, maxOf(44f, w - 42f - m.w(sub1, 9.5f, false))) else 21f
         v.setTextViewTextSize(R.id.title, SP, ts)
         val subW = w - 30f - m.w(title, ts, true) - 10f
         val twoLines = !compact && sub2.isNotEmpty()
@@ -561,8 +562,12 @@ object Widgets {
         val avail = h - hd - 4f - BOT - 2f
         val titleSp = if (small) 13f else 15f
         val titleH = m.lineH(titleSp, true) + 8f
+        // (very low, in a week with יום טוב straight after שבת: the candles and the end before the sunset)
+        if (rows.size > 3 && (avail - titleH) / rows.size < 17f) rows.removeAll { it[1] == "שקיעה" }
         val rowH = (avail - titleH) / rows.size
-        val timeSp = minOf(if (up) 16f else 20f, maxOf(12f, (rowH - 6f) / 1.35f))
+        var timeSp = minOf(if (up) 16f else 20f, maxOf(12f, (rowH - 6f) / 1.35f))
+        // (two columns of times in a narrow widget: small enough for the names beside them)
+        if (up) while (timeSp > 10.5f && rows.maxOf { m.w(it[3], timeSp, true) } + rows.maxOf { m.w(it[4], timeSp, true) } + rows.maxOf { m.w(it[1], timeSp * 0.8f, true) } > w - 36f - 20f) timeSp -= 0.5f
         val nameSp = minOf(15f, timeSp * 0.8f)
         val withEn = !small && rowH >= m.lineH(nameSp, true) + m.lineH(10.5f, false) + 6f
         // the two columns of times: each as wide as the longest in it, and the space before it
