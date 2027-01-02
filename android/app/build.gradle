@@ -13,6 +13,7 @@ android {
         targetSdk 34
         versionCode run
         versionName "1.${run}"
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     // A fixed key, kept in the repository, so each new build installs over the last one.
     signingConfigs {
@@ -39,4 +40,9 @@ android {
         checkReleaseBuilds false
         abortOnError false
     }
+}
+
+dependencies {
+    androidTestImplementation 'androidx.test:runner:1.5.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
 }

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the שבת widget with two towns: the parsha, and whose each column of times is -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:layoutDirection="ltr"
+    android:orientation="horizontal">
+    <TextView
+        android:includeFontPadding="false"
+        android:id="@+id/a"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAlignment="viewStart"
+        android:textColor="@color/ink"
+        android:textSize="15sp" />
+    <TextView
+        android:includeFontPadding="false"
+        android:id="@+id/t"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:paddingStart="8dp"
+        android:textColor="@color/mute"
+        android:textSize="10sp" />
+    <TextView
+        android:includeFontPadding="false"
+        android:id="@+id/t2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/frank_bold"
+        android:maxLines="1"
+        android:paddingStart="8dp"
+        android:textColor="@color/mute"
+        android:textSize="12sp" />
+</LinearLayout>
