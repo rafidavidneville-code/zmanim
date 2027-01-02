@@ -584,6 +584,8 @@ object Widgets {
         t.setTextViewTextSize(R.id.a, SP, titleSp)
         if (o != null) {
             val ts = m.fit(town, if (small) 11f else 12f, 7.5f, true, c2 + gap + c1 * 0.5f)
+            // (a long parsha is set smaller before it is cut; it is bold, a little wider than it is measured)
+            if (!up) t.setTextViewTextSize(R.id.a, SP, m.fit(s.optString("title"), titleSp, 10.5f, false, (w - 36f - maxOf(gap + c2, m.w(town, ts, true) + 4f) - 26f) * 0.92f))
             t.setViewPadding(R.id.row, m.px(8f), m.px(4f), m.px(8f), m.px(4f))
             t.setTextViewText(R.id.t, "📍")
             t.setTextViewTextSize(R.id.t, SP, if (small) 9f else 10f)
