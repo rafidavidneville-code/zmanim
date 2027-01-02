@@ -62,6 +62,7 @@ function shCard(pl, rd, kept) {
     ${T.end ? line('Shabbat ends', T.end.t, day(rd) + ' · ' + txt(T.end.op)) : ''}
     ${T.more.map(m => line('Also', m.t, txt(m.op))).join('')}
     ${T.after ? line('Yom Tov candles', T.after.t, txt(T.after.op)) : ''}
+    ${kept ? `<label class="sc-c small"><input type="checkbox" data-shwid="${esc(pl.id)}"${widgetCity() && widgetCity().id === pl.id ? ' checked' : ''}><span>In the ${txt('שבת')} widget, beside your own place</span></label>` : ''}
     ${kept ? `<label class="sc-c small">Candles <select data-shcand="${esc(pl.id)}">${cands.map(id => `<option value="${id}" ${id === pl.cand ? 'selected' : ''}>${esc(plainBidi(OP[id].short))} before sunset</option>`).join('')}</select></label>` : ''}</article>`;
 }
 
@@ -90,7 +91,7 @@ function shCountries() {
 
 function shList() {
   const rd = shRd(), here = { id: 'here', name: P.loc.name || 'Your location', sub: 'Your location', loc: P.loc, il: P.israel, cand: P.sel.candles[0] };
-  const kept = shCities();
+  const kept = shCities(), w = widgetCity(); if (w && !kept.some(p => p.id === w.id)) kept.unshift(w);   // (the widget's town, also where it was chosen on another device)
   $('#shWeekName').innerHTML = `<b>${gDate(rd, { day: 'numeric', month: 'long', year: 'numeric' })}</b><span class="small mute"><bdi class="hw">${hebDM(rd)}</bdi></span>`;
   $('#shList').innerHTML = kept.map(p => shCard(p, rd, true)).join('') + shCard(here, rd, false);
   $('#shTable').innerHTML = shCountryHtml(rd);
@@ -117,12 +118,13 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-shadd], [data-shdel], [data-shweek]'); if (!b) return;
   const ds = b.dataset;
   if (ds.shadd != null) { shKeep(placeFromRow(SP.p[+ds.shadd])); shQuery = ''; shCountry = ''; renderShabTimes(); $('#shList').scrollIntoView({ block: 'nearest' }); }
-  else if (ds.shdel != null) { lsSet('zmanim.shabCities', shCities().filter(p => p.id !== ds.shdel)); shList(); }
+  else if (ds.shdel != null) { lsSet('zmanim.shabCities', shCities().filter(p => p.id !== ds.shdel)); const w = widgetCity(); if (w && w.id === ds.shdel) { setWidgetCity(null); wCityToast(null); } shList(); }
   else { shWeek = ds.shweek === '0' ? 0 : shWeek + +ds.shweek; renderShabTimes(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'shSearch') { shQuery = e.target.value; shResults(); } });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'shCountry') { shCountry = t.value; shList(); }
-  else if (t.dataset && t.dataset.shcand) { lsSet('zmanim.shabCities', shCities().map(p => p.id === t.dataset.shcand ? Object.assign(p, { cand: t.value }) : p)); shList(); }
+  else if (t.dataset && t.dataset.shcand) { const w = widgetCity(); lsSet('zmanim.shabCities', shCities().map(p => p.id === t.dataset.shcand ? Object.assign(p, { cand: t.value }) : p)); if (w && w.id === t.dataset.shcand) setWidgetCity(Object.assign({}, w, { cand: t.value })); shList(); }
+  else if (t.dataset && t.dataset.shwid) { const w = widgetCity(), p = shCities().find(x => x.id === t.dataset.shwid) || (w && w.id === t.dataset.shwid ? w : null); setWidgetCity(t.checked ? p : null); wCityToast(t.checked ? p : null); shList(); }
 });

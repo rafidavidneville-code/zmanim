@@ -16,7 +16,7 @@
 // Tapping a widget opens the זמנים site. In the לימוד יומי widget (medium or larger), tapping an item ticks it (iPadOS
 // opens Scriptable for a moment to do it).
 
-const VERSION = 20261225;   // the site's copy is fetched now and then; a newer one is saved over this script
+const VERSION = 20270102;   // the site's copy is fetched now and then; a newer one is saved over this script
 
 const KEY = 'AIzaSyD45BCoobOYMp7_lvHB3DSCWC0ZDpcusXc', PROJECT = 'accounts-for-ai-websites';
 const SITE = 'https://rafidavidneville-code.github.io/zmanim/';
@@ -154,7 +154,7 @@ function text(stack, t, font, color, o = {}) {
 function frame(title, l1, l2, url, small) {
   const w = new ListWidget(); w.backgroundColor = C.bg; w.url = url; w.setPadding(0, 0, 0, 0);
   const h = w.addStack(); h.backgroundColor = C.field; h.centerAlignContent(); h.setPadding(small ? 5 : 7, 14, small ? 5 : 7, 14);
-  text(h, title, HEB(small ? 17 : 20, true), Color.white(), { scale: 0.8 });
+  text(h, title, HEB(small ? (title.length > 8 ? 15 : 17) : 20, true), Color.white(), { scale: title.length > 8 ? 0.6 : 0.8 });
   h.addSpacer(8);
   const r = h.addStack(); r.layoutVertically();
   const lines = small ? [l2 || l1] : [l1, l2];
@@ -290,24 +290,35 @@ function monthWidget(d, fam, ticks) {
   w.refreshAfterDate = new Date(Date.now() + 10 * MIN);   // (events and to-dos added or ticked elsewhere)
   return w;
 }
-/* ---------- שבת: this week's Shabbat times (it moves on to the next week on Sunday) ---------- */
+/* ---------- שבת: this week's Shabbat times (it moves on to the next week on Sunday) ----------
+   With one more town (d.city2, s.o2: chosen in the app), its times stand in a second column of the same rows, under its
+   name on the line of the parsha; your own place's are under the pin. The widget is no larger for it. */
 function shabbatWidget(d, fam) {
   const today = todayIso(d.tz), s = (d.shabbat || []).find(x => x.iso >= today), small = fam === 'small';
   if (!s) return messageWidget('Open the זמנים app on this device once while signed in: it saves the Shabbat times for this widget.');
   const [W, H] = SIZE[fam] || SIZE.medium;
-  const { w, body } = frame('שבת', small ? '' : s.date + ' · ' + s.he, small ? s.date : (d.place ? PIN + d.place : ''), SITE + '#calendar', small);
+  const o = d.city2 && s.o2 || null, pm = t => o ? String(t || '–').replace(/\s*PM$/i, '') : t, at = e => pm(e && e[0]);   // (beside each other: 4:06, without PM)
+  // (small, with two towns: the parsha goes up into the header, and its line is for the towns' names)
+  const up = o && small, { w, body } = frame(up ? s.title.replace(/^שבת (?=פרשת )/, '').replace(/^פרשת (?=.{9})/, '') : 'שבת', small ? '' : s.date + ' · ' + s.he, small ? s.date : (d.place ? PIN + d.place : ''), SITE + '#calendar', small);
   // [Hebrew, short Hebrew (small), English, time]
   const rows = [];
-  if (s.cand) rows.push(['הדלקת נרות', 'הדלקת נרות', 'Candle lighting · ' + s.fd, s.cand[0]]);
-  rows.push(['כניסת שבת · שקיעה', 'שקיעה', 'Shabbat begins at sunset', s.ss]);
-  if (s.end) rows.push([s.end[2] || 'מוצאי שבת', s.end[2] || 'מוצאי שבת', 'Shabbat ends · ' + s.sd + ' · ' + s.end[1], s.end[0]]);
-  if (s.after) rows.push(['הדלקת נרות · יום טוב', 'נרות יום טוב', 'יום טוב candles · ' + s.sd, s.after[0]]);
+  if (s.cand || o && o.cand) rows.push(['הדלקת נרות', o ? 'נרות' : 'הדלקת נרות', 'Candle lighting · ' + s.fd, at(s.cand), o && at(o.cand)]);
+  rows.push(['כניסת שבת · שקיעה', 'שקיעה', 'Shabbat begins at sunset', pm(s.ss), o && pm(o.ss)]);
+  if (s.end || o && o.end) { const e = s.end || o.end; rows.push([e[2] || 'מוצאי שבת', o ? 'מוצ״ש' : e[2] || 'מוצאי שבת', 'Shabbat ends · ' + s.sd + (o ? '' : ' · ' + e[1]), at(s.end), o && at(o.end)]); }
+  if (s.after || o && o.after) rows.push(['הדלקת נרות · יום טוב', o ? 'נרות יו״ט' : 'נרות יום טוב', 'יום טוב candles · ' + s.sd, at(s.after), o && at(o.after)]);
   const avail = H - HEAD(small) - (small ? 4 : 5) - BOT(small), titleH = small ? 19 : 22, pad = small ? 3 : 2;
-  const rowH = (avail - titleH - (rows.length - 1)) / rows.length, tm = Math.min(small ? 18 : 18, (rowH - 2 * pad - 1) / 1.22), he = Math.min(14, tm * 0.8);
+  const rowH = (avail - titleH - (rows.length - 1)) / rows.length, tm = Math.min(o && small ? 13 : 18, (rowH - 2 * pad - 1) / 1.22), he = Math.min(14, tm * (o && small ? 0.95 : 0.8));
+  // (the two columns of times: as wide as the longest in them, Georgia's figures being 0.71 of the type's size when bold, 0.61 when not)
+  const c1 = Math.ceil(Math.max(...rows.map(r => String(r[3]).length)) * tm * 0.64) + 2, c2 = o ? Math.ceil(Math.max(...rows.map(r => String(r[4]).length)) * tm * 0.57) + (small ? 3 : 12) : 0;
+  const cell = (row, wd, f) => { const q = row.addStack(); q.size = new Size(wd, 0); q.centerAlignContent(); f(q); };   // (centred, without a spacer: one takes 8 points at least)
   const t = body.addStack(); t.centerAlignContent(); t.size = new Size(0, titleH - (small ? 2 : 4));
-  text(t, s.title, HEB(small ? 13 : 15, true), C.red, { scale: 0.7 });
+  if (!up) text(t, s.title, HEB(small ? 13 : 15, true), C.red, { scale: 0.7 });
   if (!small && s.other.length) { t.addSpacer(6); text(t, s.other.join(' · '), HEB(12, false), C.blue, { scale: 0.7 }); }
   t.addSpacer();
+  if (o) {   // (a long name of a town goes out over half of the other column, whose pin makes way for it)
+    const hb = /[\u0590-\u05ff]/.test(d.city2), ns = hb ? (small ? 10.5 : 12) : (small ? 9 : 10.5), nw = Math.min(Math.max(c2, Math.ceil(String(d.city2).length * ns * (hb ? 0.5 : 0.56)) + 2), c2 + c1 * 0.5);
+    cell(t, c1 + c2 - nw, q => text(q, '📍', Font.systemFont(small ? 8.5 : 10), C.mute)); cell(t, nw, q => text(q, d.city2, hb ? HEB(ns, true) : Font.semiboldSystemFont(ns), C.mute, { scale: 0.5 }));
+  }
   body.addSpacer(small ? 2 : 4);
   rows.forEach((r, k) => {
     if (k) sep(body);
@@ -315,7 +326,9 @@ function shabbatWidget(d, fam) {
     text(row, small ? r[1] : r[0], HEB(he, true), C.ink, { scale: 0.75 });
     if (!small) { row.addSpacer(8); text(row, HB(r[2]), Font.systemFont(10.5), C.mute, { scale: 0.7 }); }
     row.addSpacer();
-    text(row, r[3], NUM(tm), k === 0 ? C.blue : C.ink, { scale: 0.7 });
+    if (!o) { text(row, r[3], NUM(tm), k === 0 ? C.blue : C.ink, { scale: 0.7 }); return; }
+    cell(row, c1, q => text(q, r[3], NUM(tm), k === 0 ? C.blue : C.ink, { scale: 0.7 }));
+    cell(row, c2, q => text(q, r[4], new Font('Georgia', tm), k === 0 ? C.blue : C.ink, { scale: 0.7 }));
   });
   close(w, body, small ? 4 : 5, 12, small);
   // it moves on to the next Shabbat on Sunday; every 30 minutes it looks for a change of settings made elsewhere

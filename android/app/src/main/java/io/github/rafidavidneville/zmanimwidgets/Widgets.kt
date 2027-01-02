@@ -299,7 +299,8 @@ object Widgets {
     // the header, compact on a small widget; returns its height in dp
     private fun header(v: RemoteViews, m: Meas, w: Float, h: Float, title: String, sub1: String, sub2: String, small: Boolean = false): Float {
         val compact = small || h < 150f || w < 150f
-        val ts = if (compact) 16f else 21f
+        // (a long title, as the parsha's in the small שבת widget, leaves room for the date)
+        val ts = if (compact) m.fit(title, 16f, 11f, true, maxOf(44f, w - 42f - m.w(sub1, 9.5f, false))) else 21f
         v.setTextViewTextSize(R.id.title, SP, ts)
         val subW = w - 30f - m.w(title, ts, true) - 10f
         val twoLines = !compact && sub2.isNotEmpty()
@@ -521,7 +522,9 @@ object Widgets {
     private val DAY2 = listOf("Su", "Mo", "Tu", "We", "Th", "Fr", "Sh")
     private fun dowOf(iso: String) = try { LocalDate.parse(iso).dayOfWeek.value % 7 } catch (e: Exception) { 0 }   // 0 = Sunday
 
-    /* ---------- שבת: this week's Shabbat times; on Sunday it moves on to the next week ---------- */
+    /* ---------- שבת: this week's Shabbat times; on Sunday it moves on to the next week ----------
+       With one more town (city2, and o2 in the week: chosen in the app), its times stand in a second column of the same
+       rows, under its name on the line of the parsha; your own place's are under the pin. The widget is no larger for it. */
 
     fun shabbat(c: Context, w: Float, h: Float): RemoteViews {
         val v = base(c, "שבת", Store.SITE + "#calendar", 12)
@@ -533,35 +536,80 @@ object Widgets {
         if (s == null) { message(c, v, "Open the זמנים app on this phone once: it saves the Shabbat times for this widget"); return v }
         val small = w < 250f
         val place = d.optString("place")
-        val hd = header(v, m, w, h, "שבת", s.optString("date") + " · " + s.optString("he"), if (place.isNotEmpty()) "📍 $place" else "", small || h < 150f)
+        val town = d.optString("city2")
+        val o = if (town.isNotEmpty()) s.optJSONObject("o2") else null
+        // (small, with two towns: the parsha goes up into the header, and its line is for the towns' names)
+        val up = small && o != null
+        val parsha = s.optString("title").removePrefix("שבת ").ifEmpty { "שבת" }
+        val title = if (!up) "שבת" else if (parsha.startsWith("פרשת ") && parsha.length > 13) parsha.removePrefix("פרשת ") else parsha
+        if (up) v.setTextViewText(R.id.title, title)
+        val hd = if (up) header(v, m, w, h, title, s.optString("date"), "", true)
+            else header(v, m, w, h, "שבת", s.optString("date") + " · " + s.optString("he"), if (place.isNotEmpty()) "📍 $place" else "", small || h < 150f)
         val red = c.getColor(R.color.red)
         val blue = c.getColor(R.color.blue)
-        // [Hebrew, short Hebrew, English, time]
+        // beside each other the times are without PM: 4:06
+        fun pm(t: String?) = if (o == null) t ?: "" else (t ?: "").replace(Regex("[\\s\u00a0\u202f]*PM$", RegexOption.IGNORE_CASE), "").ifEmpty { "–" }
+        fun at(a: JSONArray?) = pm(a?.optString(0))
+        // [Hebrew, short Hebrew, English, time, the other town's time]
         val rows = mutableListOf<List<String>>()
-        s.optJSONArray("cand")?.let { rows.add(listOf("הדלקת נרות", "הדלקת נרות", "Candle lighting · " + s.optString("fd"), it.optString(0))) }
-        rows.add(listOf("כניסת שבת · שקיעה", "שקיעה", "Shabbat begins at sunset", s.optString("ss")))
-        s.optJSONArray("end")?.let { val nm = it.optString(2).ifEmpty { "מוצאי שבת" }; rows.add(listOf(nm, nm, "Shabbat ends · " + s.optString("sd") + " · " + it.optString(1), it.optString(0))) }
-        s.optJSONArray("after")?.let { rows.add(listOf("הדלקת נרות · יום טוב", "נרות יום טוב", "יום טוב candles · " + s.optString("sd"), it.optString(0))) }
+        val cand = s.optJSONArray("cand"); val cand2 = o?.optJSONArray("cand")
+        if (cand != null || cand2 != null) rows.add(listOf("הדלקת נרות", if (o != null) "נרות" else "הדלקת נרות", "Candle lighting · " + s.optString("fd"), at(cand), at(cand2)))
+        rows.add(listOf("כניסת שבת · שקיעה", "שקיעה", "Shabbat begins at sunset", pm(s.optString("ss")), pm(o?.optString("ss"))))
+        val end = s.optJSONArray("end"); val end2 = o?.optJSONArray("end")
+        (end ?: end2)?.let { val nm = it.optString(2).ifEmpty { "מוצאי שבת" }; rows.add(listOf(nm, if (o != null) "מוצ״ש" else nm, "Shabbat ends · " + s.optString("sd") + (if (o != null) "" else " · " + it.optString(1)), at(end), at(end2))) }
+        val after = s.optJSONArray("after"); val after2 = o?.optJSONArray("after")
+        if (after != null || after2 != null) rows.add(listOf("הדלקת נרות · יום טוב", if (o != null) "נרות יו״ט" else "נרות יום טוב", "יום טוב candles · " + s.optString("sd"), at(after), at(after2)))
         val avail = h - hd - 4f - BOT - 2f
         val titleSp = if (small) 13f else 15f
         val titleH = m.lineH(titleSp, true) + 8f
+        // (very low, in a week with יום טוב straight after שבת: the candles and the end before the sunset)
+        if (rows.size > 3 && (avail - titleH) / rows.size < 17f) rows.removeAll { it[1] == "שקיעה" }
         val rowH = (avail - titleH) / rows.size
-        val timeSp = minOf(20f, maxOf(12f, (rowH - 6f) / 1.35f))
+        var timeSp = minOf(if (up) 16f else 20f, maxOf(12f, (rowH - 6f) / 1.35f))
+        // (two columns of times in a narrow widget: small enough for the names beside them)
+        if (up) while (timeSp > 10.5f && rows.maxOf { m.w(it[3], timeSp, true) } + rows.maxOf { m.w(it[4], timeSp, true) } + rows.maxOf { m.w(it[1], timeSp * 0.8f, true) } > w - 36f - 20f) timeSp -= 0.5f
         val nameSp = minOf(15f, timeSp * 0.8f)
         val withEn = !small && rowH >= m.lineH(nameSp, true) + m.lineH(10.5f, false) + 6f
-        // the title: the parsha, and any chag that week
-        val t = RemoteViews(c.packageName, R.layout.row_msg)
+        // the two columns of times: each as wide as the longest in it, and the space before it
+        val c1 = rows.maxOf { m.w(it[3], timeSp, true) }
+        val c2 = if (o != null) rows.maxOf { m.w(it[4], timeSp, true) } else 0f
+        val gap = if (small) 8f else 14f
+        // the title: the parsha, and any chag that week (and with two towns, which column is whose)
+        val t = RemoteViews(c.packageName, if (o != null) R.layout.row_s2h else R.layout.row_msg)
         val sp = SpannableStringBuilder()
-        styled(sp, s.optString("title"), red, bold = true)
         val other = s.optJSONArray("other")
-        if (!small && other != null && other.length() > 0) styled(sp, "  " + (0 until other.length()).joinToString(" · ") { other.optString(it) }, blue, 0.8f)
+        var name = if (up) "" else s.optString("title")
+        var more = if (!small && other != null && other.length() > 0) "  " + (0 until other.length()).joinToString(" · ") { other.optString(it) } else ""
+        var nsp = titleSp
+        val ts = if (o != null) m.fit(town, if (small) 11f else 12f, 7.5f, true, c2 + gap + c1 * 0.5f) else 0f
+        if (o != null && !up) {
+            // (beside the towns' names there is less room, and nothing is cut: first without what else is that week, then
+            // without the words שבת and פרשת, which the header says already; the words are bold, a little wider than measured)
+            val room = (w - 36f - maxOf(gap + c2, m.w(town, ts, true) + 4f) - 26f) * 0.92f
+            fun wide(n: String, x: String, z: Float) = m.w(n, z, false) + (if (x.isEmpty()) 0f else m.w(x, z * 0.8f, false))
+            if (wide(name, more, 13f) > room) more = ""
+            if (wide(name, more, 13f) > room) name = parsha
+            if (wide(name, more, 12.5f) > room) name = name.removePrefix("פרשת ")
+            while (nsp > 10f && wide(name, more, nsp) > room) nsp -= 0.5f
+        }
+        styled(sp, name, red, bold = true)
+        if (more.isNotEmpty()) styled(sp, more, blue, 0.8f)
         t.setTextViewText(R.id.a, sp)
-        t.setTextViewTextSize(R.id.a, SP, titleSp)
-        t.setViewPadding(R.id.a, m.px(8f), m.px(4f), m.px(8f), m.px(4f))
+        t.setTextViewTextSize(R.id.a, SP, nsp)
+        if (o != null) {
+            t.setViewPadding(R.id.row, m.px(8f), m.px(4f), m.px(8f), m.px(4f))
+            t.setTextViewText(R.id.t, "📍")
+            t.setTextViewTextSize(R.id.t, SP, if (small) 9f else 10f)
+            t.setTextViewText(R.id.t2, town)
+            t.setTextViewTextSize(R.id.t2, SP, ts)
+            t.setViewPadding(R.id.t2, m.px(maxOf(4f, gap + c2 - m.w(town, ts, true))), 0, 0, 0)
+        } else {
+            t.setViewPadding(R.id.a, m.px(8f), m.px(4f), m.px(8f), m.px(4f))
+        }
         v.addView(R.id.list, t)
         rows.forEachIndexed { k, r ->
-            val row = RemoteViews(c.packageName, if (k == 0) R.layout.row_z_next else R.layout.row_z)
-            val nameW = w - 20f - 16f - m.w(r[3], timeSp, true) - 10f
+            val row = RemoteViews(c.packageName, if (o != null) (if (k == 0) R.layout.row_s2_next else R.layout.row_s2) else if (k == 0) R.layout.row_z_next else R.layout.row_z)
+            val nameW = w - 20f - 16f - 10f - (if (o != null) c1 + gap + c2 else m.w(r[3], timeSp, true))
             val name = if (small) r[1] else r[0]
             row.setTextViewText(R.id.a, name)
             row.setTextViewTextSize(R.id.a, SP, m.fit(name, nameSp, nameSp * 0.8f, true, nameW))
@@ -574,6 +622,12 @@ object Widgets {
             }
             row.setTextViewText(R.id.t, r[3])
             row.setTextViewTextSize(R.id.t, SP, timeSp)
+            if (o != null) {
+                row.setViewPadding(R.id.t, m.px(10f + c1 - m.w(r[3], timeSp, true)), 0, 0, 0)
+                row.setTextViewText(R.id.t2, r[4])
+                row.setTextViewTextSize(R.id.t2, SP, timeSp)
+                row.setViewPadding(R.id.t2, m.px(gap + c2 - m.w(r[4], timeSp, true)), 0, 0, 0)
+            }
             row.setViewPadding(R.id.row, m.px(8f), m.px(2f), m.px(8f), m.px(2f))
             v.addView(R.id.list, row)
         }

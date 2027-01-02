@@ -21,7 +21,15 @@ const widgetDevice = () => { try { return standalone() || matchMedia('(pointer: 
 //   sky: [midnight, next midnight, sunrise, sunset, midday, עלות 16.1°, צאת 8.5°] (ms, null if none) — the sky's colours
 //   skyT: [הנץ, חצות, שקיעה] as the Today page writes them
 // and shabbat: [{ iso, fri, title, he, date, fd, sd, cand: [time, how], ss, end: [time, opinion, name], more, after, other }]
-//   — each week's Shabbat times here, for the שבת widget
+//   — each week's Shabbat times here, for the שבת widget; with one more town's beside them, if one is chosen (P.wcity):
+//   o2: { cand, ss, end, after } in that town's own clock, and city2: its name
+// One more town for the שבת widget (chosen on the Shabbat times page or the Widgets page; a setting, so every device's
+// widget has it): a place as the Shabbat times page keeps them. None where it is the widget's own place.
+const widgetCity = () => { const p = P.wcity; return p && p.loc && isFinite(p.loc.lat) && isFinite(p.loc.lng) && validTz(p.loc.tz) ? p : null; };
+const wcityName = p => p.il && /[א-ת]/.test(p.he || '') ? p.he : p.name;
+function setWidgetCity(p) {
+  P.wcity = p ? { id: p.id, name: p.name, he: p.he || '', sub: p.sub || '', loc: p.loc, il: !!p.il, cand: p.cand || 'c18' } : null; save();
+}
 function widgetDay(rd, full = true) {
   const iso = isoOf(rd), groups = full ? rowsFor(rd, false) : [], ev = eventsFor(rd, P.israel);
   const z = groups.filter(g => isFinite(g.t)).map(g => [g.items.map(r => r.nm).join(' · '), [...new Set(g.items.map(r => r.op))].join(' · '), fmtT(g.t, g.r), rT(g.t, g.r), g.items.some(r => r.spec || r.tags.length) ? 1 : 0]);
@@ -52,16 +60,17 @@ function widgetData() {
   const to = Math.max(t0 + WIDGET_DAYS, rdFromG(g.m === 12 ? g.y + 1 : g.y, g.m === 12 ? 2 : g.m === 11 ? 1 : g.m + 2, 1)), days = [];
   for (let rd = from; rd < to; rd++) days.push(widgetDay(rd, rd >= t0 && rd < t0 + WIDGET_DAYS));
   // each week's Shabbat times, here (for the שבת widget, which moves on to the next week on Sunday)
+  const c2 = widgetCity(), two = c2 && kmBetween(c2.loc.lat, c2.loc.lng, P.loc.lat, P.loc.lng) > 3 ? c2 : null, pr = e => e ? [e.t, e.op, e.nm] : null;
   const shabbat = [];
   for (let rd = t0 + (6 - dow(t0)); rd < to; rd += 7) {
-    const T = shabbatTimes(rd, null), ch = widgetDay(rd, false).chips || [];
+    const T = shabbatTimes(rd, null), O = two && shabbatTimes(rd, two), ch = widgetDay(rd, false).chips || [];
     shabbat.push({ iso: isoOf(rd), fri: isoOf(rd - 1), title: ch.length ? ch[0][0] : 'שבת', he: hebDM(rd), date: (gFromRd(rd - 1).m === gFromRd(rd).m ? gFromRd(rd - 1).d : gDate(rd - 1, { day: 'numeric', month: 'short' })) + '–' + gDate(rd, { day: 'numeric', month: 'short' }),
       fd: gDate(rd - 1, { weekday: 'short', day: 'numeric', month: 'short' }), sd: gDate(rd, { weekday: 'short', day: 'numeric', month: 'short' }),
       cand: T.cand ? [T.cand.t, T.cand.op] : null, ss: T.ss, end: T.end ? [T.end.t, T.end.op, T.end.nm] : null, more: T.more.map(m => [m.t, m.op]), after: T.after ? [T.after.t, T.after.op] : null,
-      other: ch.slice(1).map(c => c[0]) });
+      other: ch.slice(1).map(c => c[0]), ...(O ? { o2: { cand: pr(O.cand), ss: O.ss, end: pr(O.end), after: pr(O.after) } } : {}) });
   }
   const { name, lat, lng, elev, tz } = P.loc;
-  return { v: 2, loc: { name: name || '', lat, lng, elev: +elev || 0, tz }, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, scheme: P.scheme, days, shabbat };
+  return { v: 2, loc: { name: name || '', lat, lng, elev: +elev || 0, tz }, tz: P.loc.tz, place: P.loc.name || '', h24: !!P.h24, israel: !!P.israel, scheme: P.scheme, days, shabbat, ...(two ? { city2: wcityName(two) } : {}) };
 }
 // An iPad or iPhone keeps its own copy (widget-ios), and an Android phone the one the Android widgets read (widget),
 // so each device's widgets show the times and place of that device, not of whichever device was used last
@@ -103,6 +112,22 @@ async function pushWidget(remote, P2) {
 }
 let widgetRetry = 0;
 
+// the choice of one more town for the שבת widget, on the widgets page
+function wCityHtml() {
+  const c = widgetCity(), kept = shCities(), o = (v, l, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(plainBidi(l))}</option>`, nm = p => p.name + (p.sub ? ', ' + p.sub : '');
+  const all = [...kept, ...CITIES.map(placeFromCity)], group = (l, a) => a.length ? `<optgroup label="${l}">${a.map(p => o(p.id, nm(p), c && p.id === c.id)).join('')}</optgroup>` : '';
+  return `<h2>One more town in the ${txt('שבת')} widget</h2>
+    <p>Its candle lighting, sunset and end of Shabbat stand beside your own place’s, in the same rows, so the widget stays the size it is.</p>
+    <label class="f">Town<select id="wCity2">${o('', 'Only my own place', !c)}${c && !all.some(p => p.id === c.id) ? o(c.id, nm(c), true) : ''}${group('Towns you looked up', kept)}${group('Israel', CITIES.filter(x => x.il).map(placeFromCity))}${group('Rest of the world', CITIES.filter(x => !x.il).map(placeFromCity))}</select></label>
+    <p class="small mute">Any other town: find it under <a href="#shabbat-times">Shabbat times</a> and tick “In the ${txt('שבת')} widget”. Its minutes for the candles are set there too.</p>`;
+}
+document.addEventListener('change', e => {
+  if (e.target.id !== 'wCity2') return;
+  const v = e.target.value, c = widgetCity(), p = v && (c && c.id === v ? c : [...shCities(), ...CITIES.map(placeFromCity)].find(x => x.id === v));
+  setWidgetCity(p || null); wCityToast(p);
+});
+const wCityToast = p => zToast(p ? `${wcityName(p)} is in the שבת widget now. Yours shows it the next time it refreshes.` : 'The שבת widget shows only your own place.');
+
 /* ----- the page that explains the widgets (#widgets) ----- */
 const APK = 'https://github.com/rafidavidneville-code/zmanim/releases/latest/download/zmanim-widgets.apk';
 function renderWidgets() {
@@ -111,6 +136,7 @@ function renderWidgets() {
     <p>Five widgets, each in the sizes where all of it fits: ${txt('זמנים')} (every זמן of the day, the next one in bold: large), ${txt('שבת')} (this week’s Shabbat times — candle lighting, sunset and the end of Shabbat — moving on to the next week every Sunday: small or medium), ${txt('חודש')} (the month laid out like a calendar: medium or larger), ${txt('לימוד יומי')} (the whole checklist with your to-dos: medium or larger) and ${txt('השמש')} (the sun chart from the Today page: any size; on Android tap the chart to move the sun, or ◀ Now ▶ to step between zmanim; on an iPad, tapping a part of the day opens the app’s chart at that moment). They show what this app keeps in your account, so ${signed ? 'open the app on your phone or tablet now and then (it saves the next 30 days each time, with your location and choices).' : '<b>sign in first</b>: <button class="linkbtn" id="wSign">Sign in</button>. Then open the app on your phone or tablet now and then; it saves the next 30 days each time.'}
       Each device’s widgets show the place and times of that device, from this app on it: on an iPad, open this app on the iPad with current location on to get your neighbourhood’s times there.
       A tick anywhere reaches the others by itself: this app picks it up within 20 seconds, the Android widgets within a few minutes of using the phone, and the iPad widgets when iPadOS next refreshes them (usually within minutes).</p>
+    <section class="wsec" id="wCitySec">${wCityHtml()}</section>
     <section class="wsec"><h2>Android</h2>
       <p>Chrome can’t put a web app’s widgets on the home screen, so they come in a small app of their own.</p>
       <ol><li><a href="${APK}">Download the widgets app</a> (zmanim-widgets.apk) and open it. Android will ask you to allow Chrome to install apps: allow it, then tap Install.</li>
